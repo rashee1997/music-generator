@@ -156,7 +156,7 @@ def missing(rows):
 
 def tier_problems():
     """Rows with no tier, or a row listed in two: the tier map is data (scripts/gate_tiers.py reads
-    references/data/presets/gate/tiers.json). Checked with the coverage, so a new row needs both an entry here and a
+    references/data/presets/gate/data/tiers.json). Checked with the coverage, so a new row needs both an entry here and a
     tier there before it can ship."""
     import gate_tiers
     return gate_tiers.problems()

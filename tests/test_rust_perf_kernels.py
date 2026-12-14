@@ -1,4 +1,4 @@
-"""The Dec 2026 performance kernels agree with the paths they replace (docs/rust_performance_2026-12.md).
+"""The Dec 2026 performance kernels agree with the paths they replace (docs/rust_performance_2026-12.md (not in the repo)).
 
 Each test runs the new kernel and the old arithmetic on the same input. The bounds are the float32 rounding of the
 field (1e-5 relative), and exact-to-1e-9 where the old path is float64 (loudness, harmonics).

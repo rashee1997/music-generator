@@ -9,7 +9,12 @@
 //                the results back, until the model answers in words (or the step limit, or Stop)
 //   the tools    mixer_context (the project, its parts, form, chords, patterns, buses, modulation, render and the
 //                latest quality report), list_commands, run_command, read_rules (AGENTS.md, SKILL.md, CHECKLIST.md
-//                and the references), wait
+//                and the references), plan (the project's direction/plan.json: show it, propose one, ask after the
+//                sketch), wait
+//   the plan     a new piece is planned with the person first (references/workflow/intake.md): the co-pilot proposes
+//                a plan in everyday words, the page shows it with Approve / Change / Skip, and only the person's press
+//                writes the approval (POST /api/project/<p>/plan, plan_gate.py). While the project's plan is a draft
+//                or changed after approval, commands that write notes, place parts or render are refused
 //   on screen    a command opens the tab or designer it belongs to before it runs, so the person sees the change
 //   safety       every edit is an undo step ("Undo this reply" steps back over all of a reply's edits); a command
 //                marked danger (save, render, placing a new part, a designer's save) asks first unless the person
@@ -30,6 +35,8 @@ const ASK_ANYWAY = new Set(['edit.clear_history']);          // not marked dange
 const TAB_OF = { mod: 'mods', macro: 'mods', pattern: 'pattern', chord: 'pattern', bus: 'mixer', route: 'mixer', send: 'mixer',
   console: 'mixer', render: 'render', instruments: 'instruments', library: 'instruments', browser: 'browser', sfx: 'browser',
   editor: 'editor', notes: 'editor', clip: 'editor', lane: 'editor' };
+// commands that write notes, place a new part or render: held while the project's plan waits for the person's yes
+const NEEDS_PLAN = /^(notes\.(set|transform)|pattern\.(add|set)|chord\.(set|replace)|browser\.place|project\.render|render\.add)$/;
 const READS = /\.(list|get|state|values|history|names|queue|jobs|where|lanes|layers\.list|catalog)$/;
 const CONTEXT_PARTS = ['project', 'parts', 'markers', 'chords', 'patterns', 'buses', 'mods', 'macros', 'render', 'history', 'layout', 'studio', 'qa'];
 
@@ -42,6 +49,15 @@ const TOOLS = [
     parameters: { type: 'object', properties: { name: { type: 'string', description: 'the command, e.g. track.set' }, args: { type: 'object', description: 'its arguments as list_commands gives them' } }, required: ['name'] } },
   { name: 'read_rules', description: 'Read the skill\'s rules: with no file, the files and their headings; with file (AGENTS.md, SKILL.md, CHECKLIST.md, or a .md under references/, knowledgebase/ or docs/), its text, or one section by heading, or the lines matching search. Long text comes in parts: pass offset for the next one.',
     parameters: { type: 'object', properties: { file: { type: 'string' }, heading: { type: 'string' }, search: { type: 'string' }, offset: { type: 'number' } } } },
+  { name: 'plan', description: 'The project\'s plan (direction/plan.json, references/workflow/intake.md): what the piece will do, in everyday words, agreed with the person before any note is written. action show: the plan, its status (missing, draft, changed, approved, skipped), its problems and the text the person reads. action propose: write the plan from your questions and their answers, then the page shows it to the person with Approve, Change and Skip buttons and returns their answer; theory words they did not use come back as warnings to rewrite. action sketch: after you rendered the tune, bass and chords alone, ask the person whether it is the tune; returns go or change. You never approve a plan yourself.',
+    parameters: { type: 'object', properties: {
+      action: { type: 'string', enum: ['show', 'propose', 'sketch'] },
+      request: { type: 'string', description: 'propose: the person\'s own words, as they wrote them' },
+      questions: { type: 'array', description: 'propose: [{q, answer, from: "user" | "assumed"}]; assumed marks your guesses', items: { type: 'object' } },
+      references: { type: 'array', description: 'propose: [{track, borrow, not_copy}] for a song they named', items: { type: 'object' } },
+      directions_offered: { type: 'array', description: 'propose: [{name, in_plain_words}] when you offered choices', items: { type: 'object' } },
+      plan: { type: 'object', description: 'propose: {in_one_sentence, where_it_plays, length_s, feel_start, feel_end, what_happens: [{at, what}], tune_carried_by, sound_like, avoid, singing: none | vowels | lyrics for a real singer, experiment: safe | balanced | bold}, every sentence in everyday words' },
+    }, required: ['action'] } },
   { name: 'wait', description: 'Wait some seconds (at most 60), for a render or a background job, then look again.',
     parameters: { type: 'object', properties: { seconds: { type: 'number' } }, required: ['seconds'] } },
 ];
@@ -291,6 +307,10 @@ export function createCopilot({ studio } = {}) {
         if (typeof args === 'string') { try { args = JSON.parse(args); } catch { throw new Error('args must be an object'); } }
         if (BLOCKED.has(name) || name.startsWith('copilot.')) throw new Error(`${name} is not open to the co-pilot: use the command that does the job (list_commands)`);
         if (!control.has(name)) throw new Error(`no command "${name}": list_commands shows them`);
+        if (NEEDS_PLAN.test(name)) {
+          const held = await planHold();
+          if (held) return { refused: true, note: held };
+        }
         const cmd = control.list().find((c) => c.name === name);
         if ((cmd.danger || ASK_ANYWAY.has(name)) && !(await confirmDanger(name, args))) {
           return { refused: true, note: 'The person said no to this step. Do not do it another way; say what you would have done and carry on with the rest.' };
@@ -304,6 +324,7 @@ export function createCopilot({ studio } = {}) {
         for (const k of ['file', 'heading', 'search', 'offset']) if (a[k] != null && a[k] !== '') q.set(k, String(a[k]));
         return api.copilot.rules(q.toString());
       }
+      case 'plan': return planTool(a);
       case 'wait': {
         const s = Math.max(0, Math.min(60, Number(a.seconds) || 0));
         status(`Waiting ${s} s…`);
@@ -312,6 +333,60 @@ export function createCopilot({ studio } = {}) {
       }
       default: throw new Error(`no tool "${call.name}"`);
     }
+  }
+
+  // ------------------------------------------------------------------------------------------------ the plan
+  // Only the person's press writes an approval, a skip or a sketch verdict (api.planAct); the co-pilot only proposes.
+  async function planDoc() {
+    const p = projectState();
+    if (!p) throw new Error('no project is open: project.list and project.open open one');
+    return { p, doc: await api.doc(p.id, 'plan') };
+  }
+  async function planHold() {
+    let doc;
+    try { ({ doc } = await planDoc()); } catch { return null; }
+    if (!doc || !doc.exists) return null;                 // a project made before plans: the prompt asks for one
+    if (doc.status === 'draft') return 'The project\'s plan is waiting for the person\'s approval, so notes, new parts and renders are held. Propose the plan (plan action propose) and wait for their answer.';
+    if (doc.status === 'changed') return 'The plan changed after the person approved it, so notes, new parts and renders are held. Show it again (plan action propose) and wait for their answer.';
+    return null;
+  }
+  function planCard(title, text, problems) {
+    return h('div', { class: 'cp-plan' },
+      h('pre', { class: 'cp-plan-text' }, text),
+      problems && problems.length ? h('p', { class: 'sub' }, `Still to settle: ${problems.join('; ')}`) : '',
+      h('p', { class: 'sub' }, title));
+  }
+  async function planTool(a) {
+    const { p, doc } = await planDoc();
+    if (a.action === 'show') return { exists: doc.exists, status: doc.status || 'missing', text: doc.readable, problems: doc.problems, plan: doc.data };
+    if (a.action === 'propose') {
+      const base = (doc.exists && doc.data) || {};
+      const data = Object.assign({}, base, { plan_version: 1 });
+      for (const k of ['request', 'questions', 'references', 'directions_offered']) if (a[k] !== undefined) data[k] = a[k];
+      if (a.plan) data.plan = Object.assign({}, base.plan || {}, a.plan);
+      if (doc.exists) await api.docSave(p.id, { kind: 'plan', data, proposal: true });
+      else { await api.docSave(p.id, { kind: 'plan', create: 'plan' }); await api.docSave(p.id, { kind: 'plan', data, proposal: true }); }
+      const now = await api.doc(p.id, 'plan');
+      const fails = (now.problems || []).filter((x) => x.level === 'FAIL').map((x) => x.text);
+      const warns = (now.problems || []).filter((x) => x.level === 'WARN').map((x) => x.text);
+      if (fails.length) return { shown: false, problems: fails, warnings: warns, note: 'The plan is not whole yet, so it was not shown. Fill what is missing (guess and mark it assumed) and propose again.' };
+      if (warns.length) return { shown: false, warnings: warns, note: 'Rewrite these in everyday words and propose again; the person cannot check theory words.' };
+      messages.push({ role: 'note', content: `The plan, as shown to you:\n${now.readable}` }); persist(); draw();
+      const r = await choose('The plan for this piece', planCard('Nothing is composed until you approve it. Change sends you back to the chat to say what to change.', now.readable, []), [
+        { label: 'Skip planning', value: 'skip' }, { label: 'Change something', value: 'change' }, { label: 'Approve the plan', value: 'approve', primary: true }]);
+      if (r === 'approve') { await api.planAct(p.id, { approve: 'Approved with the Approve button in the co-pilot panel' }); return { answer: 'approved', note: 'Write the tune, bass and chords first, render them alone and ask with plan action sketch before the full arrangement.' }; }
+      if (r === 'skip') { await api.planAct(p.id, { skip: 'Chose Skip planning in the co-pilot panel' }); return { answer: 'skipped', note: 'The person chose to skip planning: go on with your guesses as the plan states them.' }; }
+      return { answer: 'change', note: 'The person wants something changed. Ask them in one short question what to change, then propose again. Nothing is composed meanwhile.' };
+    }
+    if (a.action === 'sketch') {
+      if (!doc.exists || !['approved', 'skipped'].includes(doc.status)) return { refused: true, note: 'There is no approved plan to sketch against: propose the plan first.' };
+      const r = await choose('Is this the tune?', planCard('This is only the tune, the bass and the chords on a piano. The full sound comes after.', doc.readable, []), [
+        { label: 'Change it', value: 'change' }, { label: 'Yes, that is the tune', value: 'go', primary: true }]);
+      if (!r) return { answer: 'none', note: 'The person closed the question without answering. Ask in the chat.' };
+      await api.planAct(p.id, { sketch: { verdict: r, words: r === 'go' ? 'Yes, that is the tune (button in the co-pilot panel)' : 'Change it (button in the co-pilot panel)' } });
+      return { answer: r, note: r === 'go' ? 'Go on with the full arrangement.' : 'Ask in one short question what to change in the tune, then sketch again.' };
+    }
+    throw new Error('action: show, propose or sketch');
   }
 
   // ------------------------------------------------------------------------------------------------ the loop

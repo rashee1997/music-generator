@@ -1506,4 +1506,5 @@ body.copilot-open #studio, body.copilot-open #stagewrap.fs { right: var(--copilo
 #copilot .cp-input textarea { width: 100%; resize: vertical; min-height: 54px; max-height: 40vh; font: inherit; }
 #copilot .cp-actions { display: flex; gap: 6px; align-items: center; }
 .cp-args { max-height: 240px; overflow: auto; background: var(--well); padding: 6px; border-radius: var(--radius); font-size: var(--fs-xs); }
+.cp-plan-text { white-space: pre-wrap; max-height: 50vh; overflow: auto; background: var(--well); padding: 8px; border-radius: var(--radius); font-size: var(--fs-sm, 13px); line-height: 1.45; }
 @media (max-width: 900px) { :root { --copilot-w: 100vw; } body.copilot-open { padding-right: 0; } }

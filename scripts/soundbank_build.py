@@ -3,7 +3,7 @@
 
 The shipped General MIDI banks have one sample layer per instrument (measured: soundbank_audit.py), so loud and soft
 differ only in level. This builds a bank from sample files you hold the licence for (VSCO 2 CE and VCSL are CC0, the
-Iowa MIS page says "no restrictions"; see docs/REALISM-ENHANCEMENT-PLAN.md), and lays out the performance features the
+Iowa MIS page says "no restrictions"; see docs/REALISM-ENHANCEMENT-PLAN.md (not in the repo)), and lays out the performance features the
 format has no generator for:
 
   round robin     one extra *bank* per variant, behind the same General MIDI program. The player honours bank select

@@ -5,7 +5,7 @@ domain: culture
 status: unverified
 sources: []
 used_by: [AGENTS.md]
-updated: 2026-11-04
+updated: 2026-12-14
 ---
 
 > **Not verified.** These values are a starting point from practice, not a measurement.
@@ -132,6 +132,11 @@ Use these exact mathematical constants and functions in your Python synthesis sc
 
 ### 4.1 Scale lookup (semitone offsets from the MIDI root)
 
+A raga is not only these notes: its way up and way down, the notes its phrases rest on and how each note is ornamented
+are what make it sound like itself. `references/data/presets/ragas/` holds that for each raga below, and
+`scripts/raga.py check` reads a tune against it. Those files need a Carnatic musician's check before a piece leans on
+them as authentic.
+
 | Key | Semitones | Use |
 |---|---|---|
 | `mayamalavagowla_kuthu` | `[0, 1, 4, 5, 7, 8, 11]` | Kuthu, temple, mystic |
@@ -145,10 +150,14 @@ Use these exact mathematical constants and functions in your Python synthesis sc
 
 ### 4.2 Gamaka pitch curves
 
+> **Needs a Carnatic musician's check.** These are starting values, not checked by a musician. Which notes take which
+> ornament depends on the raga: Sa and Pa are held plain, and the raga files in `references/data/presets/ragas/` list
+> the rest (`scripts/raga.py ornament` applies them).
+
 Wrap lead notes in one of three articulation envelopes instead of holding a constant frequency:
 
-1. **Eduppu scoop (attack slide):** start at `f_target * 2^(-45/1200)` (-45 cents) and reach `f_target` at `t = 0.045 s` with `1 - exp(-t / 0.015)`.
-2. **Kampita oscillation (Carnatic shake):** on scale degrees 1, 3, 6 or 11, modulate between the note and the next scale degree up at `5.5-7.0 Hz`.
+1. **Attack scoop (a slide into the note from below):** start at `f_target * 2^(-45/1200)` (-45 cents) and reach `f_target` at `t = 0.045 s` with `1 - exp(-t / 0.015)`. (Eduppu is a different thing: the point in the tala cycle where a composition's line starts, on the beat or after it.)
+2. **Kampita (a shake on the note):** on the notes the raga ornaments (never Sa or Pa), move between the note and the next note of the raga above it at `5.5-7.0 Hz`.
 3. **Oppari release droop:** over the final `60 ms` of a held note, drop pitch exponentially by `-35 cents`.
 
 ### 4.3 Kuthu 12-step (6/8 tisra) grid

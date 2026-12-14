@@ -1,5 +1,5 @@
 {
-  "_what": "Composition tools: the candidate ranker (scripts/candidates.py) and the composer brief check (scripts/composer_brief.py, preflight.composer_brief). A project overrides any key in presets/composition/composition.json; a brief's own max_copy_share wins for that piece.",
+  "_what": "Composition tools: the candidate ranker (scripts/candidates.py) and the composer brief check (scripts/composer_brief.py, preflight.composer_brief). A project overrides any key in presets/composition/composition.json; a brief's own max_copy_share wins for that piece. The plan block holds the plain-words check of direction/plan.json (scripts/plan_gate.py, preflight.plan); the sketch block the piano sketch (scripts/sketch.py); the critique block the musical self-critique (scripts/music_critique.py).",
   "candidates": {
     "weights": {
       "entropy": 0.0833,
@@ -24,5 +24,96 @@
     "against_direction_cost": 0.5,
     "harmony_tail_beats": 0.25,
     "provenance": "Starting values. A move of more than a minor third is a different note, not a fit; a chord tone is preferred over another non-clashing scale tone; the harmony counts as sounding 0.25 beat past its written end, as pattern_audit.harmonic_resolution_feel reads it."
+  },
+  "plan": {
+    "max_questions": 5,
+    "min_what_happens": 2,
+    "singing": [
+      "none",
+      "vowels",
+      "lyrics for a real singer"
+    ],
+    "experiment": [
+      "safe",
+      "balanced",
+      "bold"
+    ],
+    "jargon": [
+      "dorian",
+      "phrygian",
+      "lydian",
+      "mixolydian",
+      "aeolian",
+      "locrian",
+      "modal",
+      "modulat",
+      "cadence",
+      "plagal",
+      "picardy",
+      "ostinato",
+      "pedal point",
+      "tritone",
+      "secondary dominant",
+      "voice leading",
+      "voicing",
+      "suspension",
+      "appoggiatura",
+      "hemiola",
+      "syncopat",
+      "polyrhythm",
+      "counterpoint",
+      "countermelody",
+      "sidechain",
+      "bpm",
+      "lufs",
+      "reverb send",
+      "eq ",
+      "arohanam",
+      "avarohanam",
+      "gamaka",
+      "raga",
+      "tala",
+      "motif",
+      "leitmotif",
+      "tessitura",
+      "orchestration",
+      "diatonic",
+      "chromatic",
+      "ii-v",
+      "i-iv-v",
+      "major seventh",
+      "sus2",
+      "sus4"
+    ],
+    "provenance": "Starting values. Five questions is the most a person answers before the answers get careless. The jargon list holds music-theory words a person without training cannot check; the plan they approve says what the music does in everyday words (a raga name is fine in the plan only when the person used it first)."
+  },
+  "sketch": {
+    "keep_families": [
+      "figure",
+      "harmony",
+      "rhythm"
+    ],
+    "drop_roles": [
+      "drum",
+      "fx",
+      "environment",
+      "texture"
+    ],
+    "instrument": "piano",
+    "provenance": "The sketch keeps what a pianist would play from the score: the tune, the bass and the chords. Drums, effects and atmosphere wait for the full render; they are what makes a wrong tune sound finished."
+  },
+  "critique": {
+    "peak_window": [
+      0.5,
+      0.85
+    ],
+    "stable_degrees": [
+      1,
+      3,
+      5
+    ],
+    "min_section_change": 0.25,
+    "max_bass_repeat_share": 0.6,
+    "provenance": "Starting values from common melody-writing practice: a tune's one highest note usually sits past the middle and before the end; phrases come to rest on the 1st, 3rd or 5th degree; a section that keeps three quarters of the last section's notes sounds like the same section."
   }
 }

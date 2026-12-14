@@ -49,7 +49,7 @@ a hall) is not in the signal to begin with.
 
 | What a commercial library has | What this engine has | Evidence |
 |---|---|---|
-| 3 to 13 velocity layers per note, crossfaded | **0 velocity zones** for every orchestral program in GeneralUser GS, MuseScore General and TimGM6mb | `docs/REALISM-ENHANCEMENT-PLAN.md` §1b; `assets/soundfonts/audit/generaluser_gs.json` (`layers: 0` for violin, cello, brass, reeds) |
+| 3 to 13 velocity layers per note, crossfaded | **0 velocity zones** for every orchestral program in GeneralUser GS, MuseScore General and TimGM6mb | `docs/REALISM-ENHANCEMENT-PLAN.md` (not in the repo) §1b; `assets/soundfonts/audit/generaluser_gs.json` (`layers: 0` for violin, cello, brass, reeds) |
 | ff brass is a different spectrum (harmonics above the 9th rise > 45 dB) | ff = the same sample louder; per-note brightness is a filter that can only *darken* | `family_dsp.py` `velocity_brightness`; plan §1b |
 | Dynamic range of a real instrument ~30-40 dB | measured **9.2-9.8 dB** per program in the audit | `generaluser_gs.json` `dynamic_range_db` |
 | Round robin (2-8 takes) | `rr_count: 0` on every shipped program | same audit |

@@ -22,7 +22,7 @@ The direction sheet, the research and the gate test a piece; they do not write i
 | `hook` | `track`, `at_bar` and the `shape` in words |
 | `form` | what each section does to the hook |
 | `orchestration` | who carries what, at which dynamic |
-| `bold_choices` | exactly three, each `{choice, why, evidence}`: where in the score it is |
+| `bold_choices` | one to three (three is a good number, one is enough if it is the right one), each `{choice, why, evidence}`: where in the score it is |
 | `generic_version` | the piece an inattentive composer would write for this brief |
 | `copy_ok` | parts that repeat by design (a clock, a pedal) |
 

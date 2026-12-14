@@ -6,7 +6,7 @@
 # (at your option) any later version.
 """The gate measures each stem's band once, and the packaging stage reuses the gate's analysis.
 
-`docs/agent_prompt_mix_speed_and_channels.md` step 5: share the per-stem band-filtered signals between
+`docs/agent_prompt_mix_speed_and_channels.md` (not in the repo) step 5: share the per-stem band-filtered signals between
 `band_db`, `_band_frames` and the tier-2 rows, and stop stage 7 re-running `nc.analyse` /
 `cochlear_roughness_check` on audio the gate has just measured.
 

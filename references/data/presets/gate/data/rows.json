@@ -1,5 +1,5 @@
 {
- "_source": "docs/DYNAMIC-GATE-PLAN.md: every gate row's numbers, their ranges and their provenance. scripts/gate_profiles.py builds ROWS from this file; no number here is duplicated in Python.",
+ "_source": "docs/DYNAMIC-GATE-PLAN.md (not in the repo): every gate row's numbers, their ranges and their provenance. scripts/gate_profiles.py builds ROWS from this file; no number here is duplicated in Python.",
  "_rules": [
   "`default` is what a piece is judged by until its own profile or score says otherwise; `low`/`high` bound a profile's or a score's override, so no number can switch a row off.",
   "`source` is either the citation the number came from or the words \"starting value\" when no published measurement exists. Every parameter carries one, copied from the row's own rationale where it had one and written as \"starting value\" where it did not; tests/test_gate_thresholds_provenance.py fails on a number with neither.",

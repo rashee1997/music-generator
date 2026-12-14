@@ -157,10 +157,18 @@ class TestBrief(unittest.TestCase):
     def test_missing_or_placeholder_fields_fail(self):
         b = self.brief()
         b['idea'] = 'TODO'
-        b['bold_choices'] = b['bold_choices'][:2]
+        b['bold_choices'] = []
         p = composer_brief.problems(b)
         self.assertTrue(any('idea' in x for x in p))
         self.assertTrue(any('bold_choices' in x for x in p))
+
+    def test_one_to_three_bold_choices(self):
+        b = self.brief()
+        b['bold_choices'] = b['bold_choices'][:1]
+        self.assertEqual(composer_brief.problems(b), [])
+        b['bold_choices'] = self.brief()['bold_choices'] + [dict(choice='a fourth idea', why='because it is there',
+                                                                 evidence='bar 9 of the horn')]
+        self.assertTrue(any('bold_choices' in x for x in composer_brief.problems(b)))
 
     def test_realisation_check_finds_the_hook_and_flags_copies(self):
         score = {'ts': [4, 4], 'tracks': [{'name': 'horn', 'notes': phrase.compile_spec(SPEC)['horn']},
@@ -208,7 +216,7 @@ class TestBriefPreflight(unittest.TestCase):
     def test_incomplete_brief_or_missing_hook_fails(self):
         import preflight_lint
         b = TestBrief().brief()
-        b['bold_choices'] = b['bold_choices'][:1]
+        b['bold_choices'] = []                       # one to three are allowed; none is incomplete
         self.assertIn('FAIL', self.states(preflight_lint.brief_rows(self.score(), self.project(b))))
         b = TestBrief().brief()
         b['hook']['at_bar'] = 30

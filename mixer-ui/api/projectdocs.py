@@ -6,7 +6,7 @@ emotion arc, metadata.json).
 Nothing here decides a value. Every number is the engine's: the immersive defaults, ranges and enums come from
 mix_schema (references/data/mix_defaults.json), the targets from render_targets, and each document is checked after it
 is written by the same function the pipeline calls (mix_schema.validate, project_gate.immersive_problems,
-bank_performance.validate, composer_brief.problems, notes_plan.problems, emotion_trace.load_arc,
+bank_performance.validate, composer_brief.problems, notes_plan.problems, plan_gate.problems, emotion_trace.load_arc,
 project_gate.direction_problems). A document is written even when its check reports problems - it is a draft until the
 pipeline runs - and the page shows them; every write backs the old file up first (.ui_backups/<stamp>/).
 """
@@ -22,6 +22,8 @@ TEMPLATES = os.path.join(ROOT, 'templates')
 
 # kind -> where it lives in the project, whether several files are allowed, the template a missing file starts from
 DOCS = {
+    'plan': dict(label='Plan', path='direction/plan.json', template=os.path.join(TEMPLATES, 'plan.json'),
+                 hint='what the piece will do, in everyday words, approved by the person before any note (references/workflow/intake.md)'),
     'direction_sheet': dict(label='Direction sheet', path='direction/direction_sheet.json',
                             template=os.path.join(TEMPLATES, 'direction_sheet.json'),
                             hint='the direction, the staging, the hits and the gate reason (CHECKLIST.md step 4)'),
@@ -306,6 +308,13 @@ def check(pdir, kind, data):
             import bank_performance
             for p in bank_performance.validate(data):
                 add('FAIL', p)
+        elif kind == 'plan':
+            import plan_gate
+            for level, p in plan_gate.problems(data):
+                add(level, f'plan.{p}' if not p.startswith('plan') else p)
+            st = plan_gate.status(data)
+            if st in ('draft', 'changed'):
+                add('INFO', 'waiting for the person\'s approval' if st == 'draft' else 'changed after it was approved: ask again')
         elif kind == 'composer_brief':
             import composer_brief
             for p in composer_brief.problems(data):
@@ -341,7 +350,30 @@ def doc_get(pid, kind, rel=None):
         return dict(kind=kind, file=rel, exists=True, data=None, text=text, problems=[dict(level='FAIL', text=f'not valid JSON: {exc}')])
     with ENGINE_LOCK:
         probs = check(pdir, kind, data)
-    return dict(kind=kind, file=rel, exists=True, data=data, problems=probs)
+    out = dict(kind=kind, file=rel, exists=True, data=data, problems=probs)
+    if kind == 'plan':
+        import plan_gate
+        out.update(status=plan_gate.status(data), readable=plan_gate.readable(data))
+    return out
+
+
+def plan_act(pid, body):
+    """The person's own act on the plan, from a button they pressed: {approve: words} | {skip: words, request?} |
+    {sketch: {verdict, words, score?}}. The co-pilot proposes a plan; only these write the person's record."""
+    import plan_gate
+    pdir = project_dir(pid)
+    with ENGINE_LOCK:
+        backup(pdir, [plan_gate.path_of(pdir)])
+        if 'approve' in body:
+            doc = plan_gate.approve(pdir, body.get('approve'))
+        elif 'skip' in body:
+            doc = plan_gate.skip(pdir, body.get('skip'), body.get('request') or '')
+        elif 'sketch' in body:
+            sk = body.get('sketch') or {}
+            doc = plan_gate.record_sketch(pdir, sk.get('verdict'), sk.get('words'), sk.get('score'))
+        else:
+            raise ValueError('approve, skip or sketch')
+    return dict(ok=True, status=plan_gate.status(doc), data=doc)
 
 
 def _starter(pdir, kind, name):
@@ -391,6 +423,9 @@ def doc_save(pid, body):
             data = body.get('data')
             if not isinstance(data, dict):
                 raise ValueError('a document is a JSON object')
+            if kind == 'plan' and body.get('proposal'):
+                # a proposal (the co-pilot's) never carries an approval or a skip: those are the person's
+                data = dict(data, approved=None, skip_plan=None)
         saved = backup(pdir, [path])
         _write_json(path, data)
         import presets

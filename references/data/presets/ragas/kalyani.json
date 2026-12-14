@@ -1,0 +1,71 @@
+{
+  "name": "kalyani",
+  "review": "needs a Carnatic musician's check: the notes of the scale follow the melakarta tables; the phrases, resting notes and ornaments are starting points from common practice, not checked by a musician",
+  "what": "The same notes as the Western Lydian mode; grand, auspicious, wedding and festival music.",
+  "melakarta": "65 (melakarta)",
+  "mode": "raga_kalyani",
+  "arohanam": [
+    "S",
+    "R2",
+    "G3",
+    "M2",
+    "P",
+    "D2",
+    "N3",
+    "S'"
+  ],
+  "avarohanam": [
+    "S'",
+    "N3",
+    "D2",
+    "P",
+    "M2",
+    "G3",
+    "R2",
+    "S"
+  ],
+  "nyasa": [
+    "S",
+    "G3",
+    "P",
+    "N3"
+  ],
+  "plain": [
+    "S",
+    "P"
+  ],
+  "gamaka": {
+    "M2": "slide",
+    "G3": "kampita",
+    "N3": "slide"
+  },
+  "phrases": [
+    [
+      "N3",
+      "R2",
+      "G3",
+      "M2",
+      "P"
+    ],
+    [
+      "G3",
+      "M2",
+      "D2",
+      "N3",
+      "S'"
+    ],
+    [
+      "S'",
+      "N3",
+      "D2",
+      "P",
+      "M2",
+      "G3",
+      "R2",
+      "S"
+    ]
+  ],
+  "mood": "grand, auspicious, joyful",
+  "tamil_film_use": "weddings, festivals, celebration",
+  "source": "the 72-melakarta scheme (P. Sambamoorthy, South Indian Music, vol. 4) for the notes; phrases and gamaka from common practice, not sourced"
+}

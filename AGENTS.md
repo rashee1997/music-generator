@@ -21,6 +21,12 @@ can pass a row.
 
 So, out of the box:
 
+0. **Plan it with the person first.** A new piece, section or part, or a change of what the music is, starts with
+   their words: say the request back, ask at most five questions in everyday words (with choices), offer two or three
+   directions, write `direction/plan.json` and wait for their yes (`references/workflow/intake.md`,
+   `python scripts/plan_gate.py check <dir>`). Two prompts are not a plan. A person who does not know music theory
+   can still say "slower", "sadder", "more like this reference": the plan is how they find out what you understood
+   before the render, not after it. A small edit (a level, a note, a swap) is yours to decide and state.
 1. **Have an idea.** One sentence about what happens, to whom, and one musical decision you would defend to a
    producer. If you cannot say what a listener should notice in the first ten seconds, you are not ready to write
    a note (`references/workflow/compose-first.md`, `composer_brief.json`). **Refine the raw request first:** distil the
@@ -29,7 +35,12 @@ So, out of the box:
    verbatim (`references/workflow/brief-reading.md`). State every assumption the refinement made.
 2. **Write the music before the compliance.** Phrases, a hook, a density map, an ending. Then run the checklist.
    A piece written to satisfy the gate sounds like it (`references/workflow/compose-first.md`).
-   **Mandatory musicology foundation:** Before writing any note, read the three musicology lessons in `knowledgebase/musicology/` (`harmony-counterpoint-and-form.md`, `orchestration-timbre-and-texture.md`, `rhythm-meter-and-world-traditions.md`) and apply their voice-leading, register-spacing, motivic-development, and rhythmic-tradition rules.
+   **The craft foundation:** read `references/workflow/composer-page.md` whole before the first note (the tune, the
+   bass and chords, form and contrast, orchestration, the ending, what makes a piece generic). The three musicology
+   lessons in `knowledgebase/musicology/` (`harmony-counterpoint-and-form.md`, `orchestration-timbre-and-texture.md`,
+   `rhythm-meter-and-world-traditions.md`) hold the voice-leading, register-spacing, motivic-development and
+   rhythmic-tradition rules: look up the section the piece needs (`find_references.py`), not all three end to end.
+   Before the arrangement, play the tune, bass and chords as a piano sketch and ask the person (`scripts/sketch.py`).
 3. **Use the engine's depth when the piece needs it,** not to look thorough. A modelled `synth:` part, a
    `hybrid:` layer, a measured room, an odd bar, a library with the right room: each is a colour, and a colour
    that does not serve the piece is a distraction. Two instruments played well beat six played to fill a quota.
@@ -39,10 +50,13 @@ So, out of the box:
    does not have to fight them (§5.3a in the checklist): adaptive gain staging with a crest guard, no automatic
    carving, one room, per-role sends, no automatic resonator bed, no rest dip. Leave them alone unless a
    measurement or the brief asks for a change.
-5. **Prefer the bolder choice when both are defensible.** A safe 4/4 bed with a GM pad is a valid answer to a
-   vague brief, and it is also the reason most cues sound alike. Say what you rejected and why.
-6. **Ask only where the answer is the user's:** duration, forbidden instruments, whether to add ambience or SFX,
-   and any relaxation of a row that matters to the piece (CHECKLIST.md §7 rule 20). Everything else is yours to decide and state.
+5. **Follow the plan's `experiment` level.** With `balanced` or `bold`, prefer the bolder choice when both are
+   defensible: a safe 4/4 bed with a GM pad is a valid answer to a vague brief, and it is also the reason most cues
+   sound alike. With `safe`, familiar choices done well are the right answer. Either way, say what you rejected and why.
+6. **Ask where the answer is the user's:** what the piece is for and how it should feel (the plan, rule 0),
+   duration, forbidden instruments, whether to add ambience or SFX, whether the sketch is the tune, and any
+   relaxation of a row that matters to the piece (CHECKLIST.md §7 rule 20). Ask in everyday words, never in theory
+   terms the person did not use first. The craft decisions inside an approved plan are yours to decide and state.
 
 A green gate says the render is not faulty. It does not say the piece is good, and no row measures taste.
 
@@ -54,6 +68,7 @@ These are not negotiable.
 
 | Constraint | Rule | What enforces it |
 |---|---|---|
+| **The plan comes first** | A new piece starts with `direction/plan.json` written from the person's answers and approved in their words (`plan_gate.py approve --words "<their yes>"`), or skipped because they asked (`plan_gate.py skip --words "<their words>"`). An approval is invalidated by any later edit to the plan. Never approve a plan for the person, and never write notes, place parts or render a new piece while the plan is a draft. | `preflight.plan` (FAIL on a draft or changed plan), the co-pilot's plan gate |
 | Sound design stays in presets | Sound and space belong in `presets/`, notes in `scores/`, intent in `direction/`. Do not write synthesis, EQ, mixing logic or sound generation in a Python script. | the gate rejects it |
 | Acoustic values are cited or measured | Do not guess formants, tuning, ranges or reverb times. Cite the knowledge base, a research note, or a measurement. | the gate rejects it |
 | A failing gate row is a fact | Find its root cause (`scripts/rca.py`), then fix the score or the presets. Do not loosen a threshold, skip a row or suppress a failure. **The row's tier decides who may relax it** (`scripts/gate_tiers.py`): a tier-1 invariant cannot be relaxed by any profile or score, and the 17 tier-1 rows `rows.json` marks `"relax": "ask"` (the ones a bank, the engine or a codec can break) may be waived only by the user, recorded as `"waiver": true` by `gate_profiles.py relax --user-approved`. A tier-2 row may be relaxed or skipped with measured evidence, a written reason, and a root-cause verdict of `mismatch`. **If the fix would cost something very important to the piece** (the pressure the brief asked for, the declared figure, a deliberate dissonance), do not decide alone: ask the user (CHECKLIST.md §7 rule 20) before relaxing or waiving anything. | the tier map, `gate_profiles.relax_authority`, hard limits in code |
@@ -83,7 +98,7 @@ These are not negotiable.
 | **An invented instrument is declared and layered** | An instrument that does not exist is a `hybrid:<name>` (a model layer and an SF2 layer in one stem, `scripts/hybrid.py`) or an `instrument/2` preset marked INVENTED in its summary and notes, with the physics of each layer cited and its numbers called starting values. Never present one as a real instrument. | `hybrid.problems`, `presets.py validate`, `project_gate.track_problems` |
 | **A room is declared once** | A space's decay may come from `room.rt60`, from its `geometry` (Eyring over box, materials and `absorbers`), or from a measured IR — and the numbers must agree. A space with a geometry builds the shared stereo bus's IR from that box (image taps, per-band Eyring decay, the tail at the mixing time), so the stereo and binaural masters sit in one room; `mix.room_rt60` and `project_gate.space_acoustics_warnings` measure the agreement. Scattering is a material property (`materials` `scattering`, ISO 17497-1), not a preset switch. A space with `engine: "physical"` (or a non-box `shape`, `physics`, `coupled`) is a room of any convex shape with built materials and a ray-traced decay (`references/spatial/room-engine.md`); its `room.rt60` is its traced mid-band T30. | `spatial_hrtf/room.eyring_rt60`, `mix_engine.dsp_utils.make_ir`, the `mix_room_rt60` row |
 | **An ambience, a biome and an effects part are stems** | Every environment track renders its layers, scenes or biome sources as parts, and every `sfx:` track renders each of its hits as a part (`hitNN`, `kind` `sfx_hit`, with the note index, the effect and the label). Stage 4 writes them to `stems/components/<track>__<part>.wav` with `components.json` (track, place, start; a hit's start is its onset in the piece). The mix still uses the summed stem; the parts are what a project edits (a DAW export puts an effects part's hits on one track as clips). Never let a layer or a hit exist only inside the mix. | `environment.render_environment_parts`, `render_natural` (sfx branch), `scripts/env_parts.py`, `pipeline.stage4_render_stems` |
-| **The palette is chosen, not inherited** | Run `python scripts/palette.py --suggest "<the brief>"` before the first note, then choose what the piece needs and write each part's `why` plus the instruments you weighed and rejected. The palette matters more than its headcount: aim for real variety (a third of the parts custom is a good target, four different instruments is a floor, not a goal), and never open with a default General MIDI band. GM is the fallback or a layer, never the default. | `feature.palette` (tier 3, advisory), `palette.report` |
+| **The palette is chosen, not inherited** | Run `python scripts/palette.py --suggest "<the brief>"` before the first note, then choose what the piece needs and write each part's `why` plus the instruments you weighed and rejected. The palette matters more than its headcount: aim for real variety (a third of the parts custom is a good target, four different instruments is a common start, not a floor: a duo can be the right answer), and never open with a default General MIDI band. GM is the fallback or a layer, never the default. | `feature.palette` (tier 3, advisory), `palette.report` |
 | **The bar is chosen, not inherited** | Before the first note the sheet's `meter` block carries the bar, a real `why` and the bars you weighed and rejected (`meter.considered`); the candidates come from `python scripts/meter.py --suggest "<the brief>"` (step 4.9d). Choose from what the brief asks the body to do — a chase leans in 7/8 or aksak 9/8, a ritual sways in 6/8 or 12/8, an unresolved threat takes 5/4, a waltz turns in 3/4 — and write the grouping (9/8 as 3+3+3 or 2+2+2+3, 4/4 as 4 or 3+3+2), because the performance layer accents the groups. Default to *not* 4/4 — but 4/4 is a legitimate choice when the pulse is the subject (a groove, a march, a loop, a club cue, a hit on the downbeat, a pop hook), and it is the wrong reason to avoid it that the rule names, not the bar itself. | `feature.meter` (tier 3, advisory), `meter.decision_problems`, `meter.accent_at` |
 | **A meter change is a plan, and polymeter is declared** | When the form changes air, the score carries a `meter_plan` at section turns (`[{at_beat, num, den}, ...]`); the humanizer, the bar map and the exports read it, so a 9/8 bar is accented on its three groups, not at `t % 4`. A part played against the piece's bar declares its own `meter` (`[num, den]`) on the track: that is polymeter, and it needs an anchor — at least one part keeps the piece's bar/timeline — plus cycles that re-align often enough to be heard as a pattern (6/8 against 9/8 = every 2 bars; 4/4 against 9/8 = every 8). Two long odd cycles (7/8 over 9/8 = 63 beats) are not polymeter, they are a phase that sounds like a mistake. The layers may disagree rhythmically, never harmonically. | `scripts/meter.py` `position`/`accent_at`/`bar_map`, `render_natural._meter_for_track`, `feature.meter`, `tests/test_meter_performance.py` |
 | **A repeat is not a return** | A motif that returns is developed (a plan from `references/data/presets/development/plans.json`, or the project's own), not copied. The plan is written in STATUS.md and the return is measured. A part that repeats by design (a clock, a pedal, a groove cell) is listed in the brief's `copy_ok` and is not a defect. | `feature.theme`, `feature.form` |
@@ -147,7 +162,7 @@ from this file. Keep `<project>/STATUS.md` ticked as you go. The shape is:
 | Phase | What it decides | The one command that gates it |
 |---|---|---|
 | 0 Preparation | what kind of request this is | `references/workflow/brief-reading.md` |
-| 1 Understand & plan | the piece in one paragraph, stated assumptions | — |
+| 1 Understand & plan | the person's plan in everyday words, approved by them | `python scripts/plan_gate.py check <dir>` |
 | 2 Setup | the project's own gate profile, mix preset and metadata | `python scripts/setup_project.py --new-project <dir> --title "<Title>"` |
 | 3 Research | idiom, bank limits, performance, space, emotion words | `python scripts/lessons.py find "<brief>"`, then `research_kb.py` |
 | 4 Direction sheet | the direction, craft pass, harmony, development, meter, palette, emotion arc | `composer_brief.py check`, `emotion_trace.load_arc(<dir>)` |
@@ -169,7 +184,7 @@ Three rules survive the move because they are not procedural:
 
 ## 3. Read table
 
-Open every file that matches the request before Phase 4. The table is `CHECKLIST.md` §3 (with
+Look up what the request needs before Phase 4: the table lists where things live, and the finder below says which sections to open. The table is `CHECKLIST.md` §3 (with
 `§3b` for the SFZ path, `§4`/`§4b`/`§4c` for electronic, cinematic and structural specifics, and `§5`–`§12` for SFZ
 orchestra, gate profiles, focus/intent, the rules for every piece, the self-check, film, the video mixer, the
 humanize engine and libraries).
@@ -226,6 +241,10 @@ was not checked.
 - [ ] `presets/gate/chem/emotion_arc.json` is filled from the brief and the research, and every `section_emotion`
       FLAG is reported with what was done about it
 - [ ] The director's second review is written: what a producer would change first, and what was not measured
+- [ ] The plan was approved (or skipped) in the person's own words, and the sketch was played to them
+- [ ] `python scripts/music_critique.py <score>` was read: the hook comes back changed, one peak past the middle,
+      phrases land, the bass moves, each section changes something, the ending lands
+- [ ] The listening questions were put to the person, and what they liked went into `scripts/taste.py`
 
 If a box is no, fix it or say which step was skipped and why.
 

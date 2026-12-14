@@ -33,7 +33,7 @@ Blind start = writing a 4/4 GM pad and calling it a cue. This gate prevents it.
    - `listen.py` is measurement only (earshot not installed). Never claim "it sounds good". Report what was measured, what was not heard.
 
 4. **Creative obligation (any genre):**
-   - Run `palette.py --suggest` + `meter.py --suggest` + `composer_brief.py` brief. Three bold choices, one generic version it is NOT.
+   - Run `palette.py --suggest` + `meter.py --suggest` + `composer_brief.py` brief. One to three bold choices, one generic version it is NOT.
    - Generate many (`candidates.py`, `--n 32`), rank, choose with a musical reason. Exact copies rank last by design.
    - Idioms per genre (`references/data/presets/idioms/`): pick a figure, vary it every repeat. A copied bar is a defect unless `copy_ok` names it.
    - Cinematic: braam_swell, string_ostinato, hybrid_pulse, timpani_roll_to_hit. EDM/dance: hybrid_pulse + percussion_bridge with swing. Lo-fi/jazz: piano_minimal_arp + choir_breath_pad. World: drone_pedal + percussion_bridge in odd meter. Game loop: string_ostinato + cello_pulse_8ths with a 4-bar variation (never 60% copy).

@@ -1,0 +1,69 @@
+{
+  "name": "keeravani",
+  "review": "needs a Carnatic musician's check: the notes of the scale follow the melakarta tables; the phrases, resting notes and ornaments are starting points from common practice, not checked by a musician",
+  "what": "The same notes as the Western harmonic minor; melodramatic and very common in film songs.",
+  "melakarta": "21 (melakarta)",
+  "mode": "harmonic_minor",
+  "arohanam": [
+    "S",
+    "R2",
+    "G2",
+    "M1",
+    "P",
+    "D1",
+    "N3",
+    "S'"
+  ],
+  "avarohanam": [
+    "S'",
+    "N3",
+    "D1",
+    "P",
+    "M1",
+    "G2",
+    "R2",
+    "S"
+  ],
+  "nyasa": [
+    "S",
+    "G2",
+    "P"
+  ],
+  "plain": [
+    "S",
+    "P"
+  ],
+  "gamaka": {
+    "G2": "kampita",
+    "D1": "slide",
+    "N3": "slide"
+  },
+  "phrases": [
+    [
+      "S",
+      "R2",
+      "G2",
+      "M1",
+      "P"
+    ],
+    [
+      "P",
+      "D1",
+      "N3",
+      "S'"
+    ],
+    [
+      "S'",
+      "N3",
+      "D1",
+      "P",
+      "M1",
+      "G2",
+      "R2",
+      "S"
+    ]
+  ],
+  "mood": "melodramatic, longing, cinematic",
+  "tamil_film_use": "film melodies and dramatic background scores",
+  "source": "the 72-melakarta scheme (P. Sambamoorthy, South Indian Music, vol. 4) for the notes; phrases and gamaka from common practice, not sourced"
+}

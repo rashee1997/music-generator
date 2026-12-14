@@ -302,6 +302,12 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
     with open(direction_dir / "direction_sheet.json", "w", encoding="utf-8") as f:
         json.dump(direction_content, f, indent=2)
 
+    # 1b. direction/plan.json: the plan the person approves before any note (scripts/plan_gate.py; preflight.plan
+    # FAILs a draft, so composing waits for their yes or their words asking to skip it).
+    plan_tmpl = SKILL / 'templates' / 'plan.json'
+    if plan_tmpl.exists() and not (direction_dir / 'plan.json').exists():
+        shutil.copy(plan_tmpl, direction_dir / 'plan.json')
+
     # 2. Generate presets/
     flute_preset = {
         "name": "lead_flute",
@@ -602,6 +608,8 @@ The pipeline will not render until a note cites the knowledge base and lists at 
 
 ## Flow (SKILL.md): tick each step, note decisions below
 - [x] 1. Project scaffolded (direction/ presets/ scores/ midi/ stems/ reports/ scripts/ out/)
+- [ ] 1b. Plan approved by the person (direction/plan.json, references/workflow/intake.md): their words, or their words
+      asking to skip it (`plan_gate.py approve | skip`); then the piano sketch and their verdict (`sketch.py`, step 4.9a)
 - [ ] 2. Research: `research_kb.py` note citing the knowledge base + web sources (reports/research_<topic>.md);
       for every ambience or effect the score uses: `--sounds a,b` and fill each "Real-world references" section (2 sources, licence)
 - [ ] 3. Direction sheet filled (direction/direction_sheet.json)
@@ -643,6 +651,7 @@ or `dry` with a `why`. A shipped chain is a starting point to copy, rename, reti
     print("    requirements.txt       (Project dependencies for uv pip install)")
     print("    direction/             (Direction sheets & 3D spatial staging)")
     print("      direction_sheet.json")
+    print("      plan.json            (the plan the person approves before any note: plan_gate.py)")
     print("    presets/               (Modular sound design & spatial definitions)")
     print("      instruments/         (lead_flute.json, warm_piano.json, acoustic_bass.json)")
     print("      vocals/              (vocal_hum.json)")

@@ -20,7 +20,7 @@
 * presets/drums/<piece>/    the cleanest isolated hits of each drum piece
 * presets/clones/ambient_bed/   a loopable bed + its measured description
 * (MIDI is written by the resynth and drums stages: out/midi/song.mid, out/midi/drums.mid)
-* knowledgebase/instrument_signatures.json   measured templates written back, so the next project starts smarter
+* knowledgebase/data/instrument_signatures.json measured templates written back, so the next project starts smarter
 * reports/extraction_report.json   one consolidated report"""
 import json
 import os

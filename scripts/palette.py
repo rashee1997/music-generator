@@ -143,7 +143,7 @@ def report(score, sheet=None, project=None):
     share = custom / len(played) if played else 0.0
     flags = []
     if len(played) >= 3 and len(set(names)) < int(rules['min_distinct']):
-        flags.append(f'only {len(set(names))} different instrument(s) play ({len(played)} parts); a decided palette fields at least {rules["min_distinct"]}')
+        flags.append(f'only {len(set(names))} different instrument(s) play ({len(played)} parts); a palette usually fields at least {rules["min_distinct"]}, or says in the sheet why fewer serve this piece')
     if played and custom == 0:
         flags.append('every part is a General MIDI or SFZ program: the palette is inherited. Run `python scripts/palette.py --suggest "<the brief>"` and field at least one custom or hybrid colour')
     elif played and share < float(rules['min_custom_share']) and len(played) >= 4:
@@ -179,7 +179,7 @@ def main(argv=None):
             print(f'\n{label}')
             for it in r[key]:
                 print(f'  {it["backend"]:<28} {it["name"]}: {it["why"]}' + (f'  [{it["how"]}]' if key != 'gm' else ''))
-        print(f'\nField at least {r["rules"]["min_distinct"]} different instruments, about {r["rules"]["min_custom_share"]:.0%} of parts custom, one colour a human would not have '
+        print(f'\nA common start is {r["rules"]["min_distinct"]} different instruments (not a floor), about {r["rules"]["min_custom_share"]:.0%} of parts custom, one colour a human would not have '
               'thought of. Write each in the sheet\'s instrumentation.parts[] with a why and two you rejected.')
         return 0
     if a.report:

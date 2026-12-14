@@ -19,6 +19,8 @@ audio row, what here catches it or why only audio can.
 
 Rows
     preflight.range         FAIL  a note is above or below the sampled range of its SFZ patch (it plays silent or stretched)
+    preflight.plan          WARN  no direction/plan.json; FAIL a plan the person has not approved (or that changed after
+                                  they did); WARN approved with no piano sketch heard yet; PASS skipped at their word (plan_gate.py)
     preflight.composer_brief WARN no direction/composer_brief.json; FAIL an incomplete brief or a hook not played where it
                                   says; WARN a part that repeats more than max_copy_share of its bars exactly
     preflight.notes_plan    INFO no direction/notes.json; FAIL a plan error (range, schema) or a section declared tense
@@ -924,6 +926,8 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += master_highpass_rows(score)
     rows += choir_layer_rows(score, lookup)
     rows += performance_rows(score, lookup)
+    import plan_gate
+    rows += plan_gate.preflight_rows(project_dir)
     rows += brief_rows(score, project_dir)
     import notes_plan
     rows += notes_plan.preflight_rows(score, project_dir)

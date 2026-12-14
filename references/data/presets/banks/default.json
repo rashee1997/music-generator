@@ -1,7 +1,7 @@
 {
   "name": "default_banks",
   "character": "Which SoundFont bank a track plays when neither the track nor its instrument preset names one. One ordered list per instrument family: the first bank that is installed and whose audit meets that family's thresholds plays; if none does, the fallback plays, so a machine with only the shipped banks renders exactly as before.",
-  "provenance": "Thresholds are starting values. The shipped banks measure 0 velocity layers for every orchestral family (docs/REALISM-ENHANCEMENT-PLAN.md section 1b), so a bank only becomes the default by beating that on its own audit file (assets/soundfonts/audit/<bank>.json).",
+  "provenance": "Thresholds are starting values. The shipped banks measure 0 velocity layers for every orchestral family (docs/REALISM-ENHANCEMENT-PLAN.md (not in the repo) section 1b), so a bank only becomes the default by beating that on its own audit file (assets/soundfonts/audit/<bank>.json).",
   "fallback": "generaluser_gs",
   "thresholds": {
     "min_layers": 2,

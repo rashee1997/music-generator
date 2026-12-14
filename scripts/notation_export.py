@@ -11,7 +11,9 @@ re-play the performance: swing, microtiming, dynamics, vibrato and microtonal tu
 module writes the two formats a musician actually opens:
 
     MusicXML     one part per pitched track, measures from `meter.bar_map`, key and time signatures, rests, dotted
-                 values and ties across barlines. Opens in MuseScore, Dorico, Sibelius, Finale and Logic.
+                 values and ties across barlines, and a note's `lyric` (or the `syl` the engine sings) under it, so
+                 a vocal part prints as a lead sheet a real singer can read (references/scoring/song-form-and-lyrics.md).
+                 Opens in MuseScore, Dorico, Sibelius, Finale and Logic.
     MIDI         notes plus CC11 dynamics from the score's own curve and pitch bends for a note's `c` cents (or a
                  `gl` glide), so the file carries the tuning the render used; the score's tempo map is written as
                  tempo events.
@@ -87,7 +89,20 @@ def _pitched_tracks(score):
     return out
 
 
-def _note_xml(beats, pitch, fifths, tie=None):
+def _lyric_xml(el, text):
+    """A note's `lyric` (the word or syllable a singer sings on it; "ka-" begins a word, "-ra-" continues it, "-lam"
+    ends it), else its `syl` (the sound the engine sings), as a MusicXML <lyric> for a lead sheet."""
+    text = str(text or '').strip()
+    if not text:
+        return
+    a, b = text.startswith('-'), text.endswith('-') and len(text) > 1
+    syllabic = 'middle' if a and b else 'end' if a else 'begin' if b else 'single'
+    ly = ET.SubElement(el, 'lyric', number='1')
+    ET.SubElement(ly, 'syllabic').text = syllabic
+    ET.SubElement(ly, 'text').text = text.strip('-') or text
+
+
+def _note_xml(beats, pitch, fifths, tie=None, lyric=None):
     el = ET.Element('note')
     if pitch is None:
         ET.SubElement(el, 'rest')
@@ -108,6 +123,8 @@ def _note_xml(beats, pitch, fifths, tie=None):
     if pitch is not None and tie:
         notations = ET.SubElement(el, 'notations')
         ET.SubElement(notations, 'tied', type=tie)
+    if pitch is not None and lyric and tie != 'stop':
+        _lyric_xml(el, lyric)
     return el
 
 
@@ -172,7 +189,9 @@ def write_musicxml(score, path, title=None):
                         tie = 'start'
                     elif t < start - 1e-9 and span >= remaining - 1e-9:
                         tie = 'stop'
-                    m.append(_note_xml(span, int(n['p']), fifths, tie=tie))
+                    first = begin <= t + 1e-9
+                    m.append(_note_xml(span, int(n['p']), fifths, tie=tie,
+                                       lyric=(n.get('lyric') or n.get('syl')) if first else None))
                     begin += span
                     remaining -= span
                 cursor = max(cursor, min(stop, end))
