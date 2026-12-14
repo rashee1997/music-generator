@@ -1369,6 +1369,32 @@ function refreshBrowser() {
 
 // A part played by another instrument: the score is written by the server (backed up), so unsaved edits are saved first
 // and the project is read again. `sfz` is the {library, instrument} block of a library instrument, or null.
+// A voice preset on a recorded part (voicepanel.py): the part becomes a voice part with that repair, tone and loudness.
+async function applyVoice(t, name) {
+  if (!st.pid) return null;
+  t = t || (st.S && st.selected && st.S.tracks.find((x) => x.name === st.selected));
+  if (!t) { toast('Select a recorded voice part first, or drag the preset onto it', true); return null; }
+  if (changed()) { await save(); if (changed()) { toast('Save or undo the open edits first, then try again', true); return null; } }
+  try {
+    await api.voice.apply(st.pid, { track: t.name, preset: name, score: st.S && st.S.score_file });
+    toast(`${t.name} now uses the ${name.replace(/_/g, ' ')} voice preset; render to hear it`);
+    await openProjectQuiet(t.name);
+    return true;
+  } catch (e) { toast(e.message, true); return null; }
+}
+
+// Move a recording to another lane (voice, music, sfx, ambience); the choice is saved on the part as the person's.
+async function moveLane(t, lane) {
+  if (!st.pid || !t) return null;
+  if (changed()) { await save(); if (changed()) { toast('Save or undo the open edits first, then try again', true); return null; } }
+  try {
+    const r = await api.voice.lane(st.pid, { track: t.name, lane, score: st.S && st.S.score_file });
+    toast(r.note || `${t.name} moved to the ${lane} lane`);
+    await openProjectQuiet(t.name);
+    return r;
+  } catch (e) { toast(e.message, true); return null; }
+}
+
 async function assignInstrument(t, value, sfz) {
   if (!st.pid || !t) return null;
   if (t.audio) { toast(`${t.name} plays a recording; it has no instrument to change`, true); return null; }
@@ -1840,6 +1866,7 @@ async function main() {
     openDesigner: (kind, name) => studio && studio.open(kind, name ? { from: name } : {}),
     reload: (keep) => openProjectQuiet(keep),
     stopMain: () => { if (audio.playing) togglePlay(); },
+    applyVoice: (t, name) => applyVoice(t, name),
   });
   instBrowser = createInstrumentBrowser($('dock-instruments'), {
     pid: () => st.pid,
@@ -1881,6 +1908,7 @@ async function main() {
     split: (name, idx, at) => { try { return !!splitClip(name, idx, at); } catch (e) { toast(e.message, true); return false; } },
     playheadBeat: () => (clock ? clock.beat(audio.position()) : 0),
     clock: () => clock, frozen: (name) => isFrozen(name),
+    moveLane: (t, lane) => moveLane(t, lane),
   });
   timeline = createTimeline($('timeline'), {
     // groups (submix buses) as headers that fold over their parts; the fold is a view setting kept per project
@@ -1905,6 +1933,7 @@ async function main() {
     onDropFile: (f, at) => addRecording(f, at),
     onDropSound: (snd, at) => browser && browser.drop(snd, at),
     onDropInstrument: (t, inst) => assignInstrument(t, inst.value, inst.sfz),
+    onDropVoice: (t, name) => applyVoice(t, name),
     onHover: (t) => { st.hover = t ? t.name : null; updateFocus(); },
     onSelect: (t) => t && select(t),
     onMute: toggleMute,

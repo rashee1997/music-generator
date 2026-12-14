@@ -31,7 +31,7 @@ summary and the line numbers of the sections that matched. Read those sections o
 | `workflow/` | how a piece is made: brief, research, direction, score, render, delivery |
 | `scoring/` | what to choose: genres, moods, cultures, fusion, video |
 | `mixing/` | mix presets, balance, humanization, the gate |
-| `instruments-and-vocals/` | sources, ranges, and how voices are built |
+| `instruments-and-vocals/` | sources, ranges, and how voices are built; `voice-tracks.md` for voiceover, podcast, ads and recorded vocals |
 | `spatial/` | space, distance, elevation, physical scenes |
 | `sound-design/` | turning a sound name into a model |
 | `data/` | the JSON the scripts read: presets, styles, vocal data, sound models |

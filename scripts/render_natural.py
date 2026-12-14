@@ -607,7 +607,7 @@ def _timbre_block(tr):
     blk = tr.get('timbre_dynamics') or (inst_cfg or {}).get('timbre_dynamics')
     if not blk:
         return None
-    if raw.startswith(('sfx:', 'env:', 'clone:', 'audio:', 'synth:', 'hybrid:')):
+    if raw.startswith(('sfx:', 'env:', 'clone:', 'audio:', 'voice:', 'synth:', 'hybrid:')):
         raise ValueError(f'track "{tr.get("name", raw)}": timbre_dynamics is for a played instrument, not {raw}')
     if not isinstance(blk, dict):
         raise ValueError(f'track "{tr.get("name", raw)}": timbre_dynamics must be an object')
@@ -678,7 +678,7 @@ def _register_split(tr):
     if not blk or tr.get('_register_split'):
         return None
     raw = str(tr.get('instrument', 'piano'))
-    if raw.startswith(('sfx:', 'env:', 'clone:', 'audio:', 'synth:', 'hybrid:')) or tr.get('role') in ('drum', 'environment'):
+    if raw.startswith(('sfx:', 'env:', 'clone:', 'audio:', 'voice:', 'synth:', 'hybrid:')) or tr.get('role') in ('drum', 'environment'):
         return None
     split = int(blk.get('split_pitch', 72))
     notes = [n for n in tr.get('notes', []) if isinstance(n.get('p'), (int, float))]
@@ -692,7 +692,7 @@ def _register_split(tr):
 def _is_sfz_track(tr):
     """True when render_track would take the SFZ path for this track (mirrors its dispatch order)."""
     raw_inst = str(tr.get('instrument', 'piano'))
-    if raw_inst.startswith(('clone:', 'audio:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
+    if raw_inst.startswith(('clone:', 'audio:', 'voice:', 'sfx:', 'env:', 'synth:', 'hybrid:')):
         return False
     if raw_inst.startswith('sfz:'):
         return True
@@ -948,7 +948,7 @@ def _velocity_timbre(tr):
     if not blk:
         return None
     name = tr.get('name', raw_inst)
-    if raw_inst.startswith(('clone:', 'audio:', 'sfx:', 'env:', 'sfz:', 'synth:', 'hybrid:')) or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
+    if raw_inst.startswith(('clone:', 'audio:', 'voice:', 'sfx:', 'env:', 'sfz:', 'synth:', 'hybrid:')) or tr.get('sfz') or (inst_cfg or {}).get('sfz'):
         raise ValueError(f'track "{name}": velocity_timbre emulates a SoundFont\'s missing velocity layers; '
                          f'this track is not a plain SoundFont track')
     if not isinstance(blk, dict) or any(k not in VELOCITY_TIMBRE_KEYS for k in blk):
@@ -1068,6 +1068,9 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                                strum_dir=tr.get('strum', 'alt'), part=tr.get('name', 'clone'), meter_plan=_mplan)
         _record(tr.get('name', 'clone'), **hz.event_stats(ev, tm, _hcfg), humanize_source=_hsrc)
         return ci.render_events(inst_obj, ev)
+    if raw_inst.startswith('voice:'):                      # a recorded voice: its clips, its voice preset's chain and level
+        from voice_engine import render as voice_render
+        return voice_render.render(tr, tm, SR)
     if raw_inst.startswith('audio:'):                      # a recorded file the user brought (audio_clip.py); each note = one clip
         import audio_clip
         return audio_clip.render(tr, tm, SR)
@@ -1652,7 +1655,7 @@ def _sfz_patch_id(tr):
             if not blocks:
                 return None
             return {'layers': [_block_patch_id(b) for b in blocks]}
-        if raw_inst.startswith(('clone:', 'audio:', 'sfx:', 'env:', 'synth:')):
+        if raw_inst.startswith(('clone:', 'audio:', 'voice:', 'sfx:', 'env:', 'synth:')):
             return None
         inst_cfg = presets.find_instrument(raw_inst) or presets.find_instrument(_name(raw_inst))
         blk = sfz_render.block_of(raw_inst, tr, inst_cfg)
@@ -1722,13 +1725,19 @@ def _preset_fingerprint(tr):
         out['layer_models'] = layer_models
     # a recorded file (audio:) is the sound itself: replacing it under the same name must invalidate the stem
     a = (out.get('instrument') or {}).get('audio')
-    if raw.startswith('audio:') and isinstance(a, dict):
+    if raw.startswith(('audio:', 'voice:')) and isinstance(a, dict):
         try:
             import audio_clip
             st = os.stat(audio_clip.resolve(out['instrument']))
             out['audio_file'] = [st.st_size, int(st.st_mtime)]
         except (OSError, KeyError, TypeError):
             out['audio_file'] = 'missing'
+    if raw.startswith('voice:'):                           # the voice preset's chain, target and ducking shape the stem
+        try:
+            from voice_engine import preset as voice_preset
+            out['voice_preset'] = voice_preset.for_track(tr, out.get('instrument'))
+        except Exception as exc:
+            out['voice_preset'] = f'unresolved: {exc}'
     # round robin, key-off and legato samples, and the microphone sets a bank is mixed from, are presets too: editing
     # one must not leave a cached stem that was rendered with the old numbers
     try:
@@ -1764,7 +1773,7 @@ def _track_cache_key(tr, seed, ts, swing, tm, global_dyn, sr, sfpath=None):
     Stage-5 values (spatial staging, EQ, gain, reverb, pan) are stripped first: re-staging or re-EQing the piece must
     reuse the dry stems, not re-render them."""
     raw_inst = str(tr.get('instrument', 'piano')).strip().lower()
-    uses_sf2 = not (_is_sfz_track(tr) or raw_inst.startswith(('synth:', 'env:', 'sfx:', 'audio:', 'clone:')))
+    uses_sf2 = not (_is_sfz_track(tr) or raw_inst.startswith(('synth:', 'env:', 'sfx:', 'audio:', 'voice:', 'clone:')))
     sf_id = None
     if sfpath and uses_sf2:
         try:
@@ -2014,7 +2023,7 @@ def _is_sustained(tr):
             return isyn.is_sustained(raw)
         except Exception:
             return False
-    if raw.startswith(('sfx:', 'env:', 'clone:', 'audio:')) or (tr or {}).get('role') in ('environment', 'fx', 'drum'):
+    if raw.startswith(('sfx:', 'env:', 'clone:', 'audio:', 'voice:')) or (tr or {}).get('role') in ('environment', 'fx', 'drum'):
         return False
     try:
         if rolelib.canonical((tr or {}).get('role'), default='') in ('pad', 'drone', 'texture'):
@@ -2062,7 +2071,7 @@ def build_stems(score, sfpath=None, seed=None, verbose=True, tracks=None):
         except Exception as exc:
             if verbose:
                 print(f'  frozen {_fname}: {exc}; rendering it instead', flush=True)
-    needs_bank = any(not str(t.get('instrument', '')).startswith(('synth:', 'clone:', 'audio:', 'sfx:', 'env:'))
+    needs_bank = any(not str(t.get('instrument', '')).startswith(('synth:', 'clone:', 'audio:', 'voice:', 'sfx:', 'env:'))
                      for t in (score.get('tracks') or []) if t.get('notes') and (want is None or t.get('name') in want)
                      and t.get('name') not in frozen)
     sfpath = sfpath or (sb.ensure_soundfont() if needs_bank else None)

@@ -248,6 +248,7 @@ Before Phase 4, find the rows that match the request (union several when they ap
 | **Flutes/wind** | `knowledgebase/cultures/flutes.md`, `references/instruments-and-vocals/natural-instruments.md` |
 | **Fusion (2 traditions/genres)** | `references/scoring/genre-fusion.md`, both culture rows, `references/scoring/production-styles.md` |
 | **Vocals/hums/choirs** | `references/instruments-and-vocals/vocals-and-choirs.md` (section 6, choir layers), `references/instruments-and-vocals/vocal-engine.md`, `knowledgebase/cultures/world-other.md`, culture row, `presets/vocals/` preset |
+| **Voiceover, podcast, ads, recorded vocals** | `references/instruments-and-vocals/voice-tracks.md`, `references/data/presets/voice/` preset, `direction/script.json` approved (`voice_script.py approve`), `plan.voice` set in the plan, a `release` per voice, the `voice.*` gate rows |
 | **A part that should move with the form: a swell, a ride under the lead, a send throw, a build, a drop, a fade on a clip** | `references/mixing/automation.md`, `scripts/automation.py`, `references/sound-design/fx-engine.md` |
 | **A form change: a section cut, repeated or moved; a cue point or a loop to name** | `references/scoring/form-edits.md`, `scripts/score_ops.py`, `references/scoring/form-and-hook.md` |
 | **A treatment of a part: riser, downlifter, tape stop, reverse swell, freeze, pass-by, any Pedalboard plugin or a VST3** | `references/sound-design/fx-engine.md`, `references/data/presets/fx/effects.json` |

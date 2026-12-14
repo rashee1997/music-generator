@@ -1,0 +1,36 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "voice_de_reverb",
+  "name": "Voice de-reverb",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Takes the room's late reflections out of a voice recorded in a live room, by spectral subtraction of the late reverberation (Lebart, Boucher and Denbigh 2001): the tail is predicted from the sound a moment earlier, decayed at the room's reverberation time, and taken off. Set the reverberation time near the room's; too long thins the voice.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {
+      "id": "t60_s",
+      "name": "Room decay",
+      "type": "float",
+      "default": 0.5,
+      "min": 0.1,
+      "max": 3.0,
+      "unit": "s",
+      "text": "the room's reverberation time (T60)"
+    },
+    {
+      "id": "floor_db",
+      "name": "Most taken",
+      "type": "float",
+      "default": -15.0,
+      "min": -40.0,
+      "max": -3.0,
+      "unit": "dB",
+      "text": "no frequency is turned down further than this"
+    }
+  ],
+  "python": "plugin.py"
+}

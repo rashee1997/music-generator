@@ -111,6 +111,10 @@ Routes
   POST /api/project/<p>/doc                {kind, file?, data | create: name}: written (old file backed up), then checked
   POST /api/project/<p>/plan               {approve: words} | {skip: words} | {sketch: {verdict, words}}: the person's own act on
                                            direction/plan.json, from a button they pressed (plan_gate.py)
+  GET  /api/project/<p>/voice/presets      the voice presets the Browser lists (voicepanel.py)
+  POST /api/project/<p>/voice/apply        {track, preset, score?}: a recorded part becomes a voice part with that preset
+  POST /api/project/<p>/voice/check        {track}: the part's rendered voice measured against its preset, in words
+  POST /api/project/<p>/voice/lane         {track, lane}: move a recorded part to the voice, music, sfx or ambience lane
   GET  /api/project/<p>/sfx/catalog        the sfx presets and what a hit can be made of (sfxdesign.py)
   POST /api/project/<p>/sfx/render         {preset, seed?, seconds?}: one hit as a WAV (header X-Sfx: the hit check, levels)
   POST /api/project/<p>/sfx/place          {sfx, at_beats, d_beats?, v?, name?}: a new effects part with that hit
@@ -198,6 +202,7 @@ import instlib  # noqa: E402
 import sfxdesign  # noqa: E402
 import plugins  # noqa: E402
 import sounds  # noqa: E402
+import voicepanel  # noqa: E402
 import projectdocs  # noqa: E402
 import transfer  # noqa: E402
 import projects  # noqa: E402
@@ -629,6 +634,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, instlib.catalog(parts[2]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sounds', 'audio']:
                 return self._send(200, sounds.audio(parts[2], (q.get('file') or [''])[0]), 'audio/wav')
+            if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['voice', 'presets']:
+                return self._send(200, voicepanel.catalog(parts[2]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['sfx', 'catalog']:
                 return self._send(200, sfxdesign.catalog(parts[2]))
             if len(parts) == 4 and parts[1] == 'project' and parts[3] in ('presets', 'preset'):
@@ -833,6 +840,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(202, spotting.build_reel(parts[2], body))
             if parts[4] == 'remove':
                 return self._send(200, spotting.remove_cue(parts[2], body))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'voice' and parts[4] in ('apply', 'check', 'lane'):
+            res = dict(apply=voicepanel.apply, check=voicepanel.check, lane=voicepanel.lane)[parts[4]](parts[2], body)
+            return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['soundbanks', 'assign']:
             return self._send(200, gatepanel.assign_instrument(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'compose':

@@ -18,7 +18,7 @@
 // Shift + wheel = scroll in time, plain wheel over the lanes = scroll the parts. An audio file dropped on a lane or the
 // empty space below becomes a recorded part starting where it was dropped; a MIDI file opens the import (transfer.js);
 // a sound dragged from the Browser lands where it is dropped (browser.js).
-// SFX lane: drag a hit to move it (the part's notes, the same edit as a lane), Del removes it, double-click a hit opens
+// SFX lane (shown once the piece has a hit; hidden while it has none): drag a hit to move it (the part's notes, the same edit as a lane), Del removes it, double-click a hit opens
 // its effect in the SFX designer, double-click empty space places a hit there. FX lane: drag a span to move it, its
 // edges to retime it (the part's own mix chain; an effect that comes from a preset is drawn dashed and is changed in
 // the FX tab), double-click opens the part's rack. Both lanes can be hidden from the tool bar.
@@ -464,11 +464,14 @@ export function createTimeline(wrap, cb) {
     if (!S) return;
     const rooms = scenes().length >= 1 && !!(S.space && S.space.name);
     let y = rooms ? ROOM_Y + ROOM_H + 4 : STRUCT_Y + STRUCT_H + 4;
-    SFX_Y = prefs.sfx ? y : 0; if (prefs.sfx) y += SFX_H + 4;
+    // the SFX lane shows only once the piece has an effect in it (an empty lane is only clutter); ＋ SFX, a dragged
+    // SFX preset or a new sfx: part brings it back
+    const sfxOn = prefs.sfx && sfxHits().length > 0;
+    SFX_Y = sfxOn ? y : 0; if (sfxOn) y += SFX_H + 4;
     const rowsN = Math.max(1, ...fxSpans().map((x) => x.row + 1));
     FX_H = rowsN * FX_ROW + 4; FX_Y = prefs.fx ? y : 0; if (prefs.fx) y += FX_H + 4;
     roomLab.hidden = !rooms; roomSep.hidden = !rooms;
-    sfxLab.hidden = !prefs.sfx; sfxSep.hidden = !prefs.sfx;
+    sfxLab.hidden = !sfxOn; sfxSep.hidden = !sfxOn;
     fxLab.hidden = !prefs.fx; fxSep.hidden = !prefs.fx;
     sfxLab.style.top = `${SFX_Y - RULER_H + 5}px`; fxLab.style.top = `${FX_Y - RULER_H + 2}px`;
     sfxSep.style.top = `${SFX_Y - RULER_H - 2}px`; fxSep.style.top = `${FX_Y - RULER_H - 2}px`;
@@ -937,6 +940,14 @@ export function createTimeline(wrap, cb) {
   root.addEventListener('dragover', (ev) => {
     const types = ev.dataTransfer ? [...ev.dataTransfer.types] : [];
     const r = lanes.getBoundingClientRect();
+    if (types.includes('application/x-mixer-voice')) {           // a voice preset: only onto a recorded part
+      const rr = S && rowAtY(ev.clientY - r.top);
+      const ok = rr && rr.t && (rr.t.audio || /^voice:/.test(rr.t.instrument || ''));
+      if (!ok) { if (dropOn) { dropOn = null; drawLanes(); } return; }
+      ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy';
+      if (dropOn !== rr.t) { dropOn = rr.t; drawLanes(); }
+      return;
+    }
     if (types.includes('application/x-mixer-instrument')) {      // an instrument from the Browser: the part under the pointer
       const rr = S && rowAtY(ev.clientY - r.top);
       if (!rr || !rr.t || rr.t.audio) { if (dropOn) { dropOn = null; drawLanes(); } return; }
@@ -953,6 +964,9 @@ export function createTimeline(wrap, cb) {
     ev.preventDefault();
     if (dropOn) {
       const t = dropOn; dropOn = null; drawLanes();
+      let voice = null;
+      try { voice = JSON.parse((ev.dataTransfer && ev.dataTransfer.getData('application/x-mixer-voice')) || 'null'); } catch { voice = null; }
+      if (voice && cb.onDropVoice) { cb.onDropVoice(t, voice.name); return; }
       let inst = null;
       try { inst = JSON.parse((ev.dataTransfer && ev.dataTransfer.getData('application/x-mixer-instrument')) || 'null'); } catch { inst = null; }
       if (inst && cb.onDropInstrument) cb.onDropInstrument(t, inst);

@@ -596,6 +596,31 @@ def follow_rows_f64(c, attack, release):
         return _fell_back('follow_rows_f64', err)
 
 
+# --- voice repair (voice_engine/ops.py) ---------------------------------------------------------------------------
+
+def voice_subtract_gain(mag, noise, sensitivity, floor, smooth):
+    """The noise reduction's per-bin gain on a `(rows, frames)` magnitude with one noise value per row, or None."""
+    if not have('voice_subtract_gain_f64'):
+        return None
+    try:
+        return _ext.voice_subtract_gain_f64(np.ascontiguousarray(mag, dtype=np.float64),
+                                            np.ascontiguousarray(noise, dtype=np.float64).ravel(),
+                                            float(sensitivity), float(floor), float(smooth))
+    except Exception as err:
+        return _fell_back('voice_subtract_gain_f64', err)
+
+
+def voice_late_gain(power, lag, decay, floor_power):
+    """The de-reverb's per-bin gain on a `(rows, frames)` power, or None."""
+    if not have('voice_late_gain_f64'):
+        return None
+    try:
+        return _ext.voice_late_gain_f64(np.ascontiguousarray(power, dtype=np.float64), int(lag), float(decay),
+                                        float(floor_power))
+    except Exception as err:
+        return _fell_back('voice_late_gain_f64', err)
+
+
 # --- shared spatial core (scripts/rust_engine/spatial_core, docs/SPATIAL-CORE.md) ------------------------------
 
 def sh_rotation(order, yaw, pitch, roll):

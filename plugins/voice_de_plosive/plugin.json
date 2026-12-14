@@ -1,0 +1,26 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "voice_de_plosive",
+  "name": "Voice de-plosive",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Finds the low thumps of P and B sounds hitting the microphone (a sudden burst below 150 Hz; iZotope describes the pop as 20-300 Hz energy) and high-passes only those moments, so the rest of the voice keeps its body.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {
+      "id": "cutoff_hz",
+      "name": "Cut below",
+      "type": "float",
+      "default": 120.0,
+      "min": 40.0,
+      "max": 300.0,
+      "unit": "Hz",
+      "text": "during a pop, everything below this is taken out"
+    }
+  ],
+  "python": "plugin.py"
+}

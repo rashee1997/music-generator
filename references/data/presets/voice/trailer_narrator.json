@@ -1,0 +1,109 @@
+{
+  "name": "trailer_narrator",
+  "character": "A big, close, dark narrator for a trailer or a promo: full low end kept, slow words, a short dark room under it.",
+  "use": "speech",
+  "chain": [
+    {
+      "type": "plugin:voice_denoise",
+      "reduction_db": 12,
+      "sensitivity": 1.5,
+      "smooth": 0.7
+    },
+    {
+      "type": "plugin:voice_eq",
+      "hpf_hz": 60,
+      "mud_hz": 350,
+      "mud_db": -1.5,
+      "presence_hz": 3000,
+      "presence_db": 2,
+      "air_db": -1
+    },
+    {
+      "type": "plugin:voice_de_plosive",
+      "cutoff_hz": 90
+    },
+    {
+      "type": "plugin:voice_de_breath",
+      "depth_db": 12
+    },
+    {
+      "type": "de_esser",
+      "freq_hz": 6500,
+      "q": 2.0,
+      "threshold_db": -30,
+      "ratio": 4,
+      "release_ms": 40,
+      "max_cut_db": 8
+    },
+    {
+      "type": "compressor",
+      "threshold_db": -26,
+      "ratio": 3.5,
+      "attack_ms": 15,
+      "release_ms": 150,
+      "makeup_db": 0
+    },
+    {
+      "type": "saturator",
+      "mode": "tube",
+      "drive_db": 3,
+      "bias": 0.15,
+      "ceiling_db": -1,
+      "tone_hz": 12000,
+      "match_level": "yes",
+      "mix": 0.3
+    },
+    {
+      "type": "reverb",
+      "decay_s": 0.9,
+      "predelay_ms": 15,
+      "damp_hz": 5000,
+      "wet_db": -22
+    }
+  ],
+  "target": {
+    "lufs": -24,
+    "gate": "speech",
+    "tolerance_lu": 1.0,
+    "true_peak_db": -2.0,
+    "source": "ATSC A/85: -24 LKFS (dialogue-anchored), true peak -2 dBTP (a trailer for broadcast); a theatrical trailer is mixed to the venue's own loudness rule"
+  },
+  "duck": {
+    "enabled": true,
+    "target_lu": 10,
+    "max_depth_db": 15,
+    "band_hz": [
+      250,
+      3800
+    ],
+    "band_extra_db": 4,
+    "attack_ms": 25,
+    "release_ms": 300,
+    "lookahead_ms": 60,
+    "hold_s": 0.35,
+    "source": "AES e-Library 20711: speech over music at least 7 LU above it, typically 16-23 LU in broadcast; trailers push the music close under the narrator, so 10 LU is a starting value; references/mixing/mix-rules.md and the film dialogue preset: duck attack about 25 ms, release 250-350 ms"
+  },
+  "checks": {
+    "rate": {
+      "min": 90,
+      "max": 160,
+      "advisory": true,
+      "why": "starting value: a trailer narrator is read slower than talk"
+    }
+  },
+  "mix": {
+    "reverb": 0.0,
+    "pan": 0.0
+  },
+  "sources": [
+    {
+      "what": "loudness",
+      "where": "ATSC A/85: -24 LKFS (dialogue-anchored), true peak -2 dBTP"
+    },
+    {
+      "what": "ducking",
+      "where": "AES e-Library 20711: speech over music at least 7 LU above it, typically 16-23 LU in broadcast"
+    }
+  ],
+  "provenance": "Loudness and true peak are ATSC A/85; the chain, the room and the 10 LU duck target are starting values."
+}

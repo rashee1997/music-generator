@@ -341,6 +341,11 @@ class MusicPipeline:
                 print(f"  [WARN] mixing diagnostics did not run for {name} ({exc})")
         else:
             mixer.mix_and_master(score, stems, out_wav, diagnose=True)
+        try:                           # the music's dip under a recorded voice, for the mixer's live preview
+            from voice_engine import mixing as voice_mixing
+            voice_mixing.write_preview(mixer.STATE, os.path.dirname(os.path.abspath(out_wav)))
+        except OSError as exc:
+            print(f"  [WARN] out/voice_duck.json was not written ({exc})")
         if self.verbose:
             print(f"  Wrote {name} deliverable: {out_wav}")
         return out_wav

@@ -1,0 +1,10 @@
+{
+  "_what": "The words a recorded voice says or sings, agreed with the person before the voice is placed (scripts/voice_script.py, references/instruments-and-vocals/voice-tracks.md). One line is one clip on the voice's track. approved is written only by voice_script.py approve, with the person's own words.",
+  "script_version": 1,
+  "kind": "speech",
+  "title": "",
+  "target_wpm": 155,
+  "voices": {},
+  "lines": [],
+  "approved": null
+}

@@ -8,7 +8,7 @@ import { choose, toast } from './ui.js';
 const SHAPES = ['linear', 'exp', 'log', 's'];
 
 // c: {clip(t, idx) -> {t, d, off, kw}, setLayers(name, idx, layers, label), fadeOf(t, idx), setFade(name, idx, patchSec),
-//     split(name, idx, atBeat) -> bool, playheadBeat(), clock(), frozen(name)}
+//     split(name, idx, atBeat) -> bool, playheadBeat(), clock(), frozen(name), moveLane(t, lane) (a recording only)}
 export function createClipEditor(c) {
   let cur = null;                    // {t, idx}
   const body = h('div', { class: 'clip-ed' });
@@ -77,6 +77,16 @@ export function createClipEditor(c) {
       })());
     const add = h('select', { 'aria-label': 'Layer to add' }, ...TYPES.map((x) => h('option', { value: x, disabled: x === 'varispeed' && all.some((l) => l.type === 'varispeed') }, LABELS[x])));
     const inside = c.playheadBeat() > n.t && c.playheadBeat() < n.t + n.d;
+    // the lane a recording sits in (voice, music, sfx, ambience): picked on drop, the person's move is kept
+    const inst = String(cur.t.instrument || '');
+    const laneNow = cur.t.lane || (inst.startsWith('voice:') ? 'voice' : 'music');
+    const lanes = (cur.t.audio || /^(audio|voice):/.test(inst)) && c.moveLane ? (() => {
+      const sel = h('select', { 'aria-label': 'Lane' }, ...['voice', 'music', 'sfx', 'ambience'].map((x) => h('option', { value: x }, x === 'sfx' ? 'SFX' : x[0].toUpperCase() + x.slice(1))));
+      sel.value = laneNow;
+      sel.addEventListener('change', () => { if (sel.value !== laneNow) c.moveLane(cur.t, sel.value); });
+      return h('label', { class: 'clip-field', title: cur.t.lane_by === 'person' ? 'You chose this lane' : 'Picked when the file was dropped; change it if it is wrong' },
+        h('span', { class: 'lbl' }, 'Lane'), sel);
+    })() : '';
     body.replaceChildren(
       h('div', { class: 'note' }, `${cur.t.name} · starts ${k.label(n.t)} · ${len.toFixed(2)} s · from ${(n.off || 0).toFixed(2)} s into the file`),
       fades,

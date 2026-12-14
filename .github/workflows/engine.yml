@@ -32,6 +32,7 @@ jobs:
             tests.test_humanize_stats \
             tests.test_humanize_coupling \
             tests.test_mix_engine \
+            tests.test_voice_tracks \
             tests.test_mix_inert_keys \
             tests.test_automation \
             tests.test_score_ops \

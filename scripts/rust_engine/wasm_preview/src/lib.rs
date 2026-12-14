@@ -24,6 +24,10 @@
 //!   (`binaural_begin` / `binaural_filter_ptr` / `binaural_commit`). The send and the room are unchanged; the stereo
 //!   height cue is skipped, because the head filters carry elevation. Until a filter set is loaded the speaker pan
 //!   plays, so turning the monitor on never goes silent.
+//! - ABI 8 adds the music ducked under a recorded voice (`duck_alloc` / `duck_ptr`, `set_stem_ducked`): one gain curve
+//!   at a control rate, the render's own (voice_engine/duck.py, written by the mixer from the same measurement), read
+//!   by every stem marked ducked and interpolated per sample. The render's extra dip in the voice's band is not
+//!   previewed; the curve is the broadband part of it.
 //!
 //! Loading never blocks the audio thread for long: the worklet copies a stem in chunks through a fixed staging buffer
 //! (`stem_begin` / `stem_chunk_ptr` / `stem_append` / `stem_end`), a few chunks per render quantum. A stem plays only
@@ -189,6 +193,7 @@ struct Stem {
     height: Band,
     height_on: bool,
     sh: binaural::Encoder,
+    ducked: bool,
 }
 
 impl Stem {
@@ -213,6 +218,7 @@ impl Stem {
             chain: StemChain::new(),
             el_rad: 0.0,
             height: Band::IDENT,
+            ducked: false,
             height_on: false,
             sh: binaural::Encoder::SILENT,
         }
@@ -423,6 +429,8 @@ pub struct PreviewEngine {
     out_l: [f32; BLOCK],
     out_r: [f32; BLOCK],
     monitor: binaural::Monitor,
+    duck: Vec<f32>,
+    duck_hz: f32,
     mono: [f32; BLOCK],
 }
 
@@ -450,6 +458,8 @@ impl PreviewEngine {
             out_l: [0.0; BLOCK],
             out_r: [0.0; BLOCK],
             monitor: binaural::Monitor::new(smooth_a),
+            duck: Vec::new(),
+            duck_hz: 0.0,
             mono: [0.0; BLOCK],
         })
     }
@@ -641,6 +651,44 @@ impl PreviewEngine {
         self.send_r.as_ptr()
     }
 
+    /// ABI 8: room for `n` duck gains (linear) at `hz` per second; the host fills them through `duck_ptr`. `n` 0 or
+    /// a bad rate removes the curve (nothing is ducked). Returns the count held, or -1.
+    pub fn duck_alloc(&mut self, n: u32, hz: f32) -> i32 {
+        if n == 0 || !hz.is_finite() || hz <= 0.0 || n > 1 << 22 {
+            self.duck = Vec::new();
+            self.duck_hz = 0.0;
+            return if n == 0 { 0 } else { -1 };
+        }
+        self.duck = vec![1.0; n as usize];
+        self.duck_hz = hz;
+        n as i32
+    }
+
+    pub fn duck_ptr(&mut self) -> *mut f32 {
+        self.duck.as_mut_ptr()
+    }
+
+    pub fn set_stem_ducked(&mut self, idx: u32, on: u32) {
+        if let Some(s) = self.stems.get_mut(idx as usize) {
+            s.ducked = on != 0;
+        }
+    }
+
+    /// The duck gain at sample `pos`: the curve read linearly, 1 outside it.
+    fn duck_at(duck: &[f32], hz: f32, sr: f32, pos: usize) -> f32 {
+        if duck.is_empty() {
+            return 1.0;
+        }
+        let x = pos as f32 * hz / sr;
+        let i = x as usize;
+        if i + 1 >= duck.len() {
+            return if i < duck.len() { duck[i] } else { 1.0 };
+        }
+        let f = x - i as f32;
+        let g = duck[i] + (duck[i + 1] - duck[i]) * f;
+        if g.is_finite() { g.clamp(0.0, 1.0) } else { 1.0 }
+    }
+
     pub fn seek(&mut self, sample_pos: u32) {
         self.playhead = sample_pos as usize;
         for s in &mut self.stems {
@@ -701,6 +749,14 @@ impl PreviewEngine {
             let ch = s.channels;
             let scale = s.scale;
             let data = &s.data[..];
+            // ABI 8: a ducked stem's gain at the block's two ends, interpolated per sample (1, 1 when not ducked)
+            let (d0, d1) = if s.ducked {
+                (Self::duck_at(&self.duck, self.duck_hz, self.sr, pos0),
+                 Self::duck_at(&self.duck, self.duck_hz, self.sr, pos0 + BLOCK))
+            } else {
+                (1.0, 1.0)
+            };
+            let dd = (d1 - d0) * inv_n;
             let mut sq = 0.0_f32;
 
             let chained = s.chain.active();
@@ -711,8 +767,9 @@ impl PreviewEngine {
                 any_send |= gs > 0.0;
                 for i in i0..i1 {
                     let k = (pos0 + i - s.start) * ch;
-                    let xl = data[k] as f32 * scale;
-                    let xr = if ch == 2 { data[k + 1] as f32 * scale } else { xl };
+                    let sc = scale * (d0 + dd * i as f32);
+                    let xl = data[k] as f32 * sc;
+                    let xr = if ch == 2 { data[k + 1] as f32 * sc } else { xl };
                     let ol = xl * gl;
                     let or = xr * gr;
                     if bin {
@@ -739,8 +796,9 @@ impl PreviewEngine {
                     gs += sa * (tgs - gs);
                     aa += sa * (taa - aa);
                     let k = (pos0 + i - s.start) * ch;
-                    let xl = data[k] as f32 * scale;
-                    let xr = if ch == 2 { data[k + 1] as f32 * scale } else { xl };
+                    let sc = scale * (d0 + dd * i as f32);
+                    let xl = data[k] as f32 * sc;
+                    let xr = if ch == 2 { data[k + 1] as f32 * sc } else { xl };
                     let (xl, xr) = if chained { chain.run(xl, xr) } else { (xl, xr) };
                     // the height band on the direct path only: the send below takes the part before placement
                     let (dl, dr) = if high { (hb.tick(0, xl as f64) as f32, hb.tick(1, xr as f64) as f32) } else { (xl, xr) };
@@ -874,7 +932,7 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    7
+    8
 }
 
 #[no_mangle]
@@ -1006,6 +1064,21 @@ pub extern "C" fn binaural_order() -> u32 {
 }
 
 #[no_mangle]
+pub extern "C" fn duck_alloc(n: u32, hz: f32) -> i32 {
+    with_engine!(-1, |e| e.duck_alloc(n, hz))
+}
+
+#[no_mangle]
+pub extern "C" fn duck_ptr() -> *mut f32 {
+    with_engine!(core::ptr::null_mut(), |e| e.duck_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn set_stem_ducked(idx: u32, on: u32) {
+    with_engine!((), |e| e.set_stem_ducked(idx, on))
+}
+
+#[no_mangle]
 pub extern "C" fn seek(sample_pos: u32) {
     with_engine!((), |e| e.seek(sample_pos))
 }
@@ -1067,6 +1140,34 @@ mod tests {
 
     fn energy(v: &[f32]) -> f32 {
         v.iter().map(|x| x * x).sum()
+    }
+
+    #[test]
+    fn a_ducked_stem_follows_the_duck_curve() {
+        let sr = 44100;
+        let x = vec![0.5_f32; sr as usize];
+        let rms = |duck: Option<f32>| {
+            let mut eng = PreviewEngine::new(sr, 1, sr).unwrap();
+            eng.set_room(1.0, 0.0);
+            eng.set_stem_pose(0, 0.0, 0.0, 1.0, 1.0, 0, 0.0);
+            load(&mut eng, 0, 0, &x, 1);
+            if let Some(g) = duck {
+                assert_eq!(eng.duck_alloc(20, 10.0), 20);
+                let p = eng.duck_ptr();
+                unsafe { core::slice::from_raw_parts_mut(p, 20) }.fill(g);
+                eng.set_stem_ducked(0, 1);
+            }
+            let mut last = 0.0;
+            for _ in 0..200 {
+                eng.render_128(1);
+                last = eng.stem_rms[0];
+            }
+            last
+        };
+        let open = rms(None);
+        let half = rms(Some(0.5));
+        assert!(open > 0.0);
+        assert!((half / open - 0.5).abs() < 1e-3, "{half} vs {open}");
     }
 
     #[test]

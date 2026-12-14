@@ -2735,6 +2735,62 @@
      "source": "starting value: a sting or a loop shorter than two phrases has nothing to return to"
     }
    }
+  },
+  "plan.voice": {
+   "meaning": "a recorded voice in the score when the approved plan says it has one: no voice part in a piece planned with none, a voice part placed when the plan names spoken words, sung lyrics or recorded vocals",
+   "hint": "take the voice part out or place it, or show the person a plan that says what the piece now does"
+  },
+  "voice.script": {
+   "meaning": "every placed voice line comes from the approved script or lyric sheet in direction/script.json, and every scripted line is placed",
+   "hint": "write or fix the script (voice_script.py new/check), get the person's words on it (voice_script.py approve), then place it (voice_script.py place)"
+  },
+  "voice.loudness": {
+   "meaning": "the voice's loudness over its speech against its voice preset's target (for example about -16 LUFS for a podcast, from the delivery spec the preset cites)",
+   "hint": "pick the preset that matches the delivery, or move the part's gain; the voice render levels to the target, so a miss usually means a clipped or very quiet take"
+  },
+  "voice.true_peak": {
+   "meaning": "the voice stem's true peak against its preset's ceiling (at most -1 dBTP for podcast and streaming delivery)",
+   "hint": "lower the part's gain or the preset's target, or keep the preset's limiter on"
+  },
+  "voice.clipping": {
+   "meaning": "no clipped runs in the voice stem: clipping in a take cannot be repaired by the mix",
+   "hint": "re-record or re-import the take at a lower level; lower the part's gain if the render clipped it"
+  },
+  "voice.noise_floor": {
+   "meaning": "the noise between the words against the preset's limit (ACX asks for -60 dB RMS or lower for audiobooks)",
+   "hint": "add or strengthen the voice_denoise plugin in the preset's chain, or record in a quieter room"
+  },
+  "voice.music_difference": {
+   "meaning": "the voice stands over the music while it speaks: at least 7 LU by default (AES e-Library 20711), more for a preset that asks for it",
+   "hint": "turn on or deepen the preset's duck, lower the music, or move the voice to a quieter passage"
+  },
+  "voice.sibilance": {
+   "meaning": "sibilant frames against the body of the voice: harsh s and sh sounds",
+   "hint": "raise the preset's de-esser or lower the high shelf of voice_eq"
+  },
+  "voice.plosives": {
+   "meaning": "low-frequency pops on p and b sounds per minute",
+   "hint": "turn on voice_de_plosive in the preset's chain, or re-record with a pop filter"
+  },
+  "voice.breath": {
+   "meaning": "the level of breaths against the speech",
+   "hint": "turn on voice_de_breath or lower its threshold"
+  },
+  "voice.clicks": {
+   "meaning": "mouth clicks per minute",
+   "hint": "turn on voice_de_click in the preset's chain"
+  },
+  "voice.rate": {
+   "meaning": "words per minute of speech, from the approved script's words",
+   "hint": "slow or speed the read, or trim the script; the place step spreads lines over the time given"
+  },
+  "voice.intelligibility": {
+   "meaning": "how much of the speech is audible over the music, as a Speech Intelligibility Index style band audibility (ANSI S3.5-1997)",
+   "hint": "duck the music more, or cut the music's 1-4 kHz under the voice"
+  },
+  "voice.report": {
+   "meaning": "the whole voice in words for an agent that cannot hear it: loudness, true peak, noise floor, breaths, pops, clicks and how it sits over the music",
+   "hint": "read it; the rows above say what to change"
   }
  }
 }

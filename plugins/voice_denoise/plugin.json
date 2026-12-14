@@ -1,0 +1,46 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "voice_denoise",
+  "name": "Voice noise reduction",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Takes steady background noise (hiss, hum, air conditioning, computer fans) out of a recorded voice by spectral subtraction (Boll 1979). The noise is read from the quietest moments of each frequency (minimum statistics, Martin 2001), so no separate noise print is needed. Reduction is the most any frequency is turned down; more sensitivity takes more noise and, past a point, leaves a watery sound.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {
+      "id": "reduction_db",
+      "name": "Reduction",
+      "type": "float",
+      "default": 12.0,
+      "min": 0.0,
+      "max": 40.0,
+      "unit": "dB",
+      "text": "the most any frequency is turned down; 6-12 dB is gentle, past 20 dB the voice starts to sound processed"
+    },
+    {
+      "id": "sensitivity",
+      "name": "Sensitivity",
+      "type": "float",
+      "default": 1.5,
+      "min": 0.5,
+      "max": 4.0,
+      "unit": "x",
+      "text": "how much of the measured noise is taken off (over-subtraction, Berouti et al. 1979)"
+    },
+    {
+      "id": "smooth",
+      "name": "Smoothing",
+      "type": "float",
+      "default": 0.6,
+      "min": 0.0,
+      "max": 0.95,
+      "unit": "",
+      "text": "how slowly the reduction moves from frame to frame; higher is calmer and less watery"
+    }
+  ],
+  "python": "plugin.py"
+}

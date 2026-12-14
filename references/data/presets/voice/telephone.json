@@ -1,0 +1,79 @@
+{
+  "name": "telephone",
+  "character": "A voice heard down a phone line: only the 300-3400 Hz band, a little grit, no room.",
+  "use": "speech",
+  "chain": [
+    {
+      "type": "plugin:voice_denoise",
+      "reduction_db": 10,
+      "sensitivity": 1.4,
+      "smooth": 0.6
+    },
+    {
+      "type": "plugin:voice_eq",
+      "hpf_hz": 300,
+      "lpf_hz": 3400,
+      "mud_hz": 300,
+      "mud_db": 0,
+      "presence_hz": 2000,
+      "presence_db": 3
+    },
+    {
+      "type": "saturator",
+      "mode": "soft_clip",
+      "drive_db": 8,
+      "bias": 0.1,
+      "ceiling_db": -1,
+      "tone_hz": 3400,
+      "match_level": "yes"
+    },
+    {
+      "type": "compressor",
+      "threshold_db": -26,
+      "ratio": 6,
+      "attack_ms": 3,
+      "release_ms": 60,
+      "makeup_db": 0
+    }
+  ],
+  "target": {
+    "lufs": -18,
+    "gate": "speech",
+    "tolerance_lu": 2.0,
+    "true_peak_db": -1.0,
+    "source": "starting value: a phone voice is an effect inside a mix"
+  },
+  "duck": {
+    "enabled": true,
+    "target_lu": 10,
+    "max_depth_db": 12,
+    "band_hz": [
+      250,
+      3800
+    ],
+    "band_extra_db": 3,
+    "attack_ms": 25,
+    "release_ms": 300,
+    "lookahead_ms": 60,
+    "hold_s": 0.35,
+    "source": "AES e-Library 20711: speech over music at least 7 LU above it, typically 16-23 LU in broadcast; references/mixing/mix-rules.md and the film dialogue preset: duck attack about 25 ms, release 250-350 ms"
+  },
+  "checks": {
+    "sibilance": {
+      "max": 20,
+      "advisory": true,
+      "why": "the telephone band has no sibilance band left to judge"
+    }
+  },
+  "mix": {
+    "reverb": 0.0,
+    "pan": 0.0
+  },
+  "sources": [
+    {
+      "what": "band",
+      "where": "ITU-T G.712: the 300-3400 Hz channel of the analogue telephone network"
+    }
+  ],
+  "provenance": "The band is ITU-T G.712; the drive and level are starting values. Unlike the fx chain preset \"telephone\", this one needs no pedalboard."
+}

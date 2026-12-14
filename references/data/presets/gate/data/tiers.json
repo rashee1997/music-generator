@@ -176,7 +176,14 @@
         "vocal.vibrato",
         "plan.length",
         "plan.singing",
-        "variation.repeats"
+        "variation.repeats",
+        "plan.voice",
+        "voice.script",
+        "voice.loudness",
+        "voice.true_peak",
+        "voice.clipping",
+        "voice.noise_floor",
+        "voice.music_difference"
       ]
     },
     "3": {
@@ -214,7 +221,14 @@
         "masking.excess",
         "master.micro_dynamics",
         "master.mono_bands",
-        "mix.room_rt60"
+        "mix.room_rt60",
+        "voice.sibilance",
+        "voice.plosives",
+        "voice.breath",
+        "voice.clicks",
+        "voice.rate",
+        "voice.intelligibility",
+        "voice.report"
       ]
     }
   },

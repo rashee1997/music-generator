@@ -18,6 +18,7 @@ pub mod ola;
 pub mod stats;
 pub mod stream;
 pub mod waveguide;
+pub mod voice;
 pub mod sfz;
 pub mod spatial;
 pub mod modal;
@@ -96,6 +97,8 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(mixcheck::block_peak_f64, m)?)?;
     m.add_function(wrap_pyfunction!(mixcheck::interp_centres_f64, m)?)?;
     m.add_function(wrap_pyfunction!(mixcheck::masked_attacks_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(voice::voice_subtract_gain_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(voice::voice_late_gain_f64, m)?)?;
     procedural::register(m)?;
     spatial::register(m)?;
     m.add_class::<stream::BinauralStream>()?;

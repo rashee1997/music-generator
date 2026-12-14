@@ -1,0 +1,89 @@
+{
+  "name": "audiobook",
+  "character": "A natural, even reading voice to ACX's rules: clean room tone, gentle levelling, no music.",
+  "use": "speech",
+  "chain": [
+    {
+      "type": "plugin:voice_denoise",
+      "reduction_db": 8,
+      "sensitivity": 1.3,
+      "smooth": 0.7
+    },
+    {
+      "type": "plugin:voice_eq",
+      "hpf_hz": 70,
+      "mud_hz": 300,
+      "mud_db": -1.5,
+      "presence_hz": 4000,
+      "presence_db": 1
+    },
+    {
+      "type": "plugin:voice_de_plosive",
+      "cutoff_hz": 110
+    },
+    {
+      "type": "plugin:voice_de_click",
+      "margin_db": 15,
+      "smooth_hz": 3000
+    },
+    {
+      "type": "plugin:voice_de_breath",
+      "depth_db": 6
+    },
+    {
+      "type": "de_esser",
+      "freq_hz": 6500,
+      "q": 2.0,
+      "threshold_db": -30,
+      "ratio": 4,
+      "release_ms": 40,
+      "max_cut_db": 6
+    },
+    {
+      "type": "compressor",
+      "threshold_db": -24,
+      "ratio": 2,
+      "attack_ms": 15,
+      "release_ms": 150,
+      "makeup_db": 0
+    }
+  ],
+  "target": {
+    "lufs": -20,
+    "gate": "integrated",
+    "tolerance_lu": 2.0,
+    "true_peak_db": -3.0,
+    "source": "ACX audio submission requirements (help.acx.com): RMS between -23 and -18 dB, peaks under -3 dB, noise floor -60 dB RMS or lower; -20 LUFS integrated with +-2 LU sits inside the -23..-18 dB RMS window for continuous speech (starting value), and the -3 dB peak limit is kept as a true-peak ceiling"
+  },
+  "duck": {
+    "enabled": false
+  },
+  "checks": {
+    "noise_floor": {
+      "max": -60,
+      "why": "ACX audio submission requirements (help.acx.com): RMS between -23 and -18 dB, peaks under -3 dB, noise floor -60 dB RMS or lower"
+    },
+    "clicks": {
+      "max": 3,
+      "advisory": true,
+      "why": "starting value: an audiobook is heard on headphones, close"
+    },
+    "rate": {
+      "min": 130,
+      "max": 180,
+      "advisory": true,
+      "why": "audiobooks run about 150-160 words a minute (virtualspeech.com)"
+    }
+  },
+  "mix": {
+    "reverb": 0.0,
+    "pan": 0.0
+  },
+  "sources": [
+    {
+      "what": "level, peaks and noise floor",
+      "where": "ACX audio submission requirements (help.acx.com): RMS between -23 and -18 dB, peaks under -3 dB, noise floor -60 dB RMS or lower"
+    }
+  ],
+  "provenance": "The noise floor and peak limit are ACX's; the loudness target is a starting value inside ACX's RMS window; the chain is a starting value."
+}

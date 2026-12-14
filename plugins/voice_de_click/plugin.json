@@ -1,0 +1,36 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "voice_de_click",
+  "name": "Voice mouth de-click",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Finds mouth clicks and lip smacks (bursts of a few milliseconds far above the frames around them) and replaces each with the voice smoothed under it.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {
+      "id": "margin_db",
+      "name": "Sensitivity",
+      "type": "float",
+      "default": 15.0,
+      "min": 6.0,
+      "max": 30.0,
+      "unit": "dB",
+      "text": "how far over its surroundings a burst must stand to count as a click; lower finds more"
+    },
+    {
+      "id": "smooth_hz",
+      "name": "Smooth to",
+      "type": "float",
+      "default": 3000.0,
+      "min": 1000.0,
+      "max": 8000.0,
+      "unit": "Hz",
+      "text": "the click is replaced by the voice low-passed here"
+    }
+  ],
+  "python": "plugin.py"
+}

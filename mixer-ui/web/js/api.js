@@ -126,6 +126,12 @@ export const api = {
       return ab;
     },
   },
+  voice: {                                         // voice presets: listed, dropped on a recorded part, checked (voicepanel.py)
+    presets: (id) => call('GET', `/api/project/${id}/voice/presets`),
+    apply: (id, body) => call('POST', `/api/project/${id}/voice/apply`, body),
+    check: (id, body) => call('POST', `/api/project/${id}/voice/check`, body),
+    lane: (id, body) => call('POST', `/api/project/${id}/voice/lane`, body),
+  },
   sfx: {
     catalog: (id) => call('GET', `/api/project/${id}/sfx/catalog`),
     place: (id, body) => call('POST', `/api/project/${id}/sfx/place`, body),

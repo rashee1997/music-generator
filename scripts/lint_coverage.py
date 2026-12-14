@@ -150,6 +150,20 @@ COVERAGE['project.manifest'] = ('score', 'the project folder\'s project.mgproj.j
                                 'mixer\'s editor uses; pipeline stage 1a stops a render without a valid one')
 COVERAGE['license.output'] = ('score', 'the output licence in the manifest and the licences of the sources the score '
                               'plays (output_license.sources); pipeline stage 1c holds a render with none chosen')
+COVERAGE['plan.voice'] = ('score', "the plan's voice against the score's voice: tracks")
+COVERAGE['voice.script'] = ('score', 'the approved script in direction/script.json against the voice parts the score places')
+COVERAGE['voice.loudness'] = (A, 'integrated loudness (ITU-R BS.1770) of the rendered voice stem')
+COVERAGE['voice.true_peak'] = (A, 'true peak of the rendered voice stem')
+COVERAGE['voice.clipping'] = (A, 'runs of samples at full scale in the voice stem')
+COVERAGE['voice.noise_floor'] = (A, 'level of the quietest frames between speech in the voice stem')
+COVERAGE['voice.music_difference'] = (A, 'loudness of the voice against the ducked music while the voice speaks')
+COVERAGE['voice.sibilance'] = (A, "4-10 kHz energy of sibilant frames against the voice's body")
+COVERAGE['voice.plosives'] = (A, 'sudden low-band bursts per minute of speech')
+COVERAGE['voice.breath'] = (A, 'breath events between phrases against the speech level')
+COVERAGE['voice.clicks'] = (A, 'short clicks within speech per minute')
+COVERAGE['voice.rate'] = (A, "the script's words over the seconds the voice speaks")
+COVERAGE['voice.intelligibility'] = (A, 'band audibility of the voice over the ducked music while the voice speaks')
+COVERAGE['voice.report'] = (A, 'every voice measurement written as sentences')
 
 PREFLIGHT_ROWS = (
     'preflight.range', 'preflight.sfx_length', 'preflight.fx', 'preflight.section_edge', 'preflight.unison', 'preflight.figure_level', 'preflight.placement',

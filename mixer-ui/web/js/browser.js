@@ -12,10 +12,11 @@ import { h } from './strip.js';
 import { modal, toast } from './ui.js';
 
 export const DRAG_TYPE = 'application/x-mixer-sound';
+export const VOICE_DRAG = 'application/x-mixer-voice';       // a voice preset: dropped on a recorded part (voicepanel.py)
 const fmtS = (s) => (s == null ? '' : s < 60 ? `${(+s).toFixed(s < 10 ? 2 : 1)} s` : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`);
 
 export function createBrowser(root, c) {
-  let sounds = null, cat = null, err = '', q = '', group = 'all', cursor = -1, loading = null, loadedFor = null;
+  let sounds = null, cat = null, voices = null, err = '', q = '', group = 'all', cursor = -1, loading = null, loadedFor = null;
   const player = typeof Audio === 'function' ? new Audio() : null;
   let playingFile = null;
   if (player) player.addEventListener('ended', () => { playingFile = null; paintPlaying(); });
@@ -41,8 +42,9 @@ export function createBrowser(root, c) {
     if (loading && !force) return loading;
     loading = (async () => {
       err = '';
-      const [s, k] = await Promise.allSettled([api.sounds.list(pid), api.sfx.catalog(pid)]);
+      const [s, k, v] = await Promise.allSettled([api.sounds.list(pid), api.sfx.catalog(pid), api.voice.presets(pid)]);
       if (c.pid() !== pid) return null;
+      voices = v.status === 'fulfilled' ? v.value : { items: [] };
       sounds = s.status === 'fulfilled' ? s.value : { items: [], groups: [] };
       cat = k.status === 'fulfilled' ? k.value : { items: [] };
       if (s.status === 'rejected') err = `Sounds could not be read: ${s.reason.message}`;
@@ -57,7 +59,7 @@ export function createBrowser(root, c) {
   function rows() {
     const out = [];
     const match = (...xs) => !q || xs.join(' ').toLowerCase().includes(q);
-    if (sounds && group !== 'presets') {
+    if (sounds && group !== 'presets' && group !== 'voices') {
       for (const it of sounds.items) {
         if (group !== 'all' && it.group !== group) continue;
         if (match(it.name, it.owner, it.file, it.group)) out.push({ kind: 'file', it });
@@ -66,11 +68,15 @@ export function createBrowser(root, c) {
     if (cat && (group === 'all' || group === 'presets')) {
       for (const it of cat.items || []) if (match(it.name, it.way, it.summary || '', 'sfx preset effect')) out.push({ kind: 'sfx', it });
     }
+    if (voices && (group === 'all' || group === 'voices')) {
+      for (const it of voices.items || []) if (match(it.name, it.character || '', it.use, 'voice preset vocal')) out.push({ kind: 'voice', it });
+    }
     return out;
   }
   function paintGroups() {
     const gs = [['all', 'All'], ...((sounds && sounds.groups) || []).filter((g) => g.count).map((g) => [g.id, g.label, g.hint, g.count])];
     if (cat && (cat.items || []).length) gs.push(['presets', 'SFX presets', 'The effects the SFX designer made', cat.items.length]);
+    if (voices && (voices.items || []).length) gs.push(['voices', 'Voice presets', 'Drag one onto a recorded voice: its repair, tone and loudness', voices.items.length]);
     if (!gs.some(([id]) => id === group)) group = 'all';
     groups.replaceChildren(...gs.map(([id, label, hint, n]) => h('button', {
       class: id === group ? 'on' : '', 'aria-pressed': String(id === group), title: hint || 'Every sound',
@@ -91,14 +97,32 @@ export function createBrowser(root, c) {
     }
     let last = null;
     rs.forEach((r, i) => {
-      const head = r.kind === 'sfx' ? 'SFX presets' : (((sounds.groups || []).find((g) => g.id === r.it.group) || {}).label || r.it.group);
+      const head = r.kind === 'sfx' ? 'SFX presets' : r.kind === 'voice' ? 'Voice presets' : (((sounds.groups || []).find((g) => g.id === r.it.group) || {}).label || r.it.group);
       if (group === 'all' && head !== last) { kids.push(h('div', { class: 'br-head' }, head)); last = head; }
       kids.push(row(r, i));
     });
     list.replaceChildren(...kids);
     paintPlaying();
   }
+  function voiceRow(r, i) {
+    const it = r.it, t = it.target || {};
+    const sub = [it.use === 'sung' ? 'singing' : 'speech', t.lufs != null ? `${t.lufs} LUFS` : '', it.duck && it.duck.enabled ? 'ducks the music' : '',
+      it.origin === 'project' ? 'this project' : ''].filter(Boolean).join(' · ');
+    const el = h('div', { class: `br-row${i === cursor ? ' cur' : ''}`, role: 'option', draggable: 'true', 'aria-selected': String(i === cursor), 'data-i': i,
+      title: `${it.character || it.name}: drag onto a recorded voice part, or select the part and press Use` },
+    h('span', { class: 'br-play', 'aria-hidden': 'true' }, '🎙'),
+    h('div', { class: 'br-name' }, h('span', {}, it.name.replace(/_/g, ' ')), h('span', { class: 'sub' }, sub)),
+    h('span', { class: 'br-len' }),
+    h('button', { class: 'br-add', title: 'Use it on the selected recorded part', onclick: (e) => { e.stopPropagation(); c.applyVoice && c.applyVoice(null, it.name); } }, 'Use'));
+    el.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData(VOICE_DRAG, JSON.stringify({ kind: 'voice', name: it.name }));
+      e.dataTransfer.setData('text/plain', `voice preset ${it.name}`);
+      e.dataTransfer.effectAllowed = 'copy';
+    });
+    return el;
+  }
   function row(r, i) {
+    if (r.kind === 'voice') return voiceRow(r, i);
     const it = r.it, file = r.kind === 'file';
     const sub = file ? [it.owner || it.file.split('/').slice(0, -1).join('/'), it.channels === 1 ? 'mono' : it.channels === 2 ? 'stereo' : `${it.channels} ch`, `${Math.round(it.rate / 100) / 10} kHz`].filter(Boolean).join(' · ')
       : [it.way, it.origin === 'project' ? 'this project' : 'library'].filter(Boolean).join(' · ');

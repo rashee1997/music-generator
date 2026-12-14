@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rashee1997/music-generator/references/schemas/voice_script.schema.json",
+  "title": "Voice script or lyric sheet",
+  "description": "direction/script.json: the words a recorded voice says or sings, agreed with the person before the voice is placed (scripts/voice_script.py, references/instruments-and-vocals/voice-tracks.md). Checked by scripts/schema_check.py and voice_script.problems.",
+  "type": "object",
+  "required": [
+    "script_version",
+    "kind",
+    "voices",
+    "lines"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "_what": {
+      "type": "string"
+    },
+    "script_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1,
+      "title": "Format version"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "speech",
+        "lyrics",
+        "both"
+      ],
+      "title": "Kind",
+      "description": "speech: spoken words (voiceover, podcast, ad, dialogue). lyrics: sung words. both: a piece with both."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "target_wpm": {
+      "type": "number",
+      "minimum": 60,
+      "maximum": 300,
+      "title": "Target speaking rate",
+      "description": "Words a minute the read aims for; podcasts and radio run about 150-160."
+    },
+    "voices": {
+      "type": "object",
+      "title": "Voices",
+      "description": "One entry per voice, keyed by its name in the lines.",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "track"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "track": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The score track that plays this voice."
+          },
+          "talent": {
+            "type": "string",
+            "description": "Who speaks or sings it."
+          },
+          "preset": {
+            "type": "string",
+            "description": "A voice preset in references/data/presets/voice/."
+          },
+          "instrument": {
+            "type": "string",
+            "description": "The recording the track plays (voice:<instrument>), when it differs from the track name."
+          },
+          "release": {
+            "type": "string",
+            "description": "The speaker or singer's agreement: own voice, signed release, synthetic voice: <service and its terms>, public domain recording or licensed recording."
+          }
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "title": "Lines",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "voice",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "voice": {
+            "type": "string",
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "section": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "description": "How to read it: warm, smiling, urgent."
+          },
+          "take": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "file",
+              "start_s",
+              "end_s"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "start_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "end_s": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "approved": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "readOnly": true,
+      "description": "Written only by voice_script.py approve, with the person's own words.",
+      "properties": {
+        "by_user": {
+          "type": "boolean"
+        },
+        "at": {
+          "type": "string"
+        },
+        "words": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

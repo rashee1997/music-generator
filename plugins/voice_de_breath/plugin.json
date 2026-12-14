@@ -1,0 +1,36 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "voice_de_breath",
+  "name": "Voice de-breath",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Finds the breaths between phrases (noise-like, unpitched, quieter than the words, a tenth of a second to a second and a half long: Ruinskiy and Lavner 2007) and turns them down by the depth, with short ramps so the cut is not heard. A breath is kept, only quieter: taking it out entirely makes a voice sound edited.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {
+      "id": "depth_db",
+      "name": "Depth",
+      "type": "float",
+      "default": 12.0,
+      "min": 0.0,
+      "max": 40.0,
+      "unit": "dB",
+      "text": "how far each breath is turned down"
+    },
+    {
+      "id": "ramp_ms",
+      "name": "Ramp",
+      "type": "float",
+      "default": 15.0,
+      "min": 2.0,
+      "max": 60.0,
+      "unit": "ms",
+      "text": "how long the fade into and out of each cut is"
+    }
+  ],
+  "python": "plugin.py"
+}

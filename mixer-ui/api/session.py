@@ -457,7 +457,7 @@ def _session(pid, pdir, score):
                 except Exception:
                     continue
             audio = None
-            if inst.lower().startswith('audio:') and isinstance((preset or {}).get('audio'), dict):
+            if inst.lower().startswith(('audio:', 'voice:')) and isinstance((preset or {}).get('audio'), dict):
                 try:
                     import audio_clip
                     f = audio_clip.resolve(preset)
@@ -648,6 +648,9 @@ def _session(pid, pdir, score):
                      master_fx=_resolved_chain(((mix_raw or {}).get('mastering') or {}).get('fx'), warnings, 'mix.mastering.fx'),
                      schema=mix_schema_meta),
             tracks=tracks,
+            # the music's dip under a recorded voice from the last render (voice_engine/mixing.py), played live by the
+            # preview engine (wasm_preview ABI 8) on the stems it names
+            voice_duck=_load_json(os.path.join(pdir, 'out', 'voice_duck.json'), None),
             telemetry_available=os.path.exists(os.path.join(pdir, 'stems', 'telemetry.json')),
             warnings=warnings)
         return out

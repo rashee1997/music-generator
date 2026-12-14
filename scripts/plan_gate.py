@@ -28,6 +28,9 @@ sketch.py) and the person's verdict on it is kept here too.
               "what_happens": [{"at": "0:00", "what": "..."}],
               "tune_carried_by": "...", "sound_like": "...", "avoid": "...",
               "singing": "none" | "vowels" | "lyrics for a real singer",
+              "voice": "none" | "spoken words" | "sung lyrics" | "spoken and sung" | "recorded vocals"
+                       (a recorded voice track: voiceover, podcast, advert, dialogue, a singer's take; its words go on
+                       the script sheet, direction/script.json, which the person approves the same way: voice_script.py),
               "experiment": "safe" | "balanced" | "bold",
               "returns": "" | "the same each time" | "a little different each time" | "changes a lot each time"
                          (optional: when the tune comes back; scripts/variation.py reads it),
@@ -51,7 +54,8 @@ The gate (one path for a CLI agent and for the mixer's co-pilot, which renders t
                            or changed after the yes, or when the score contradicts the plan in a way the score shows
                            (a part that sings in a piece planned with no singing)
     quality gate rows      `gate_rows`, after the render: plan.approved (tier 1, protected), plan.length (the master's
-                           length against plan.length_s) and plan.singing; the sheet records what they found
+                           length against plan.length_s), plan.singing and plan.voice; the sheet records what they found
+                           (a voice track's words are checked against the approved script by voice.script, voice_script.py)
 
 Status, and the preflight row (preflight.plan)
     missing    FAIL  no plan.json: nothing is composed or rendered until there is a plan the person agreed to
@@ -212,6 +216,8 @@ def problems(doc, cfg=None):
         out.append(('FAIL', f'plan.experiment: one of {cfg.get("experiment")}'))
     if plan.get('returns') and plan['returns'] not in cfg.get('returns', []):
         out.append(('FAIL', f'plan.returns: one of {cfg.get("returns")} (or empty, and the experiment answer decides)'))
+    if 'voice' in plan and plan.get('voice') not in cfg.get('voice', []):
+        out.append(('FAIL', f'plan.voice: one of {cfg.get("voice")}'))
     lic = plan.get('output_license')
     try:
         import output_license
@@ -341,10 +347,13 @@ def readable(doc):
         if isinstance(step, dict):
             lines.append(f'  {step.get("at")}: {step.get("what")}')
     for label, k in (('The tune is carried by', 'tune_carried_by'), ('Sounds like', 'sound_like'), ('Leaves out', 'avoid'),
-                     ('Singing', 'singing'), ('How adventurous', 'experiment'),
+                     ('Singing', 'singing'), ('A recorded voice', 'voice'), ('How adventurous', 'experiment'),
                      ('When the tune comes back', 'returns')):
         if plan.get(k):
             lines.append(f'{label}: {plan[k]}')
+    if plan.get('voice') and plan.get('voice') != 'none' and (doc or {}).get('_project'):
+        import voice_script
+        lines.append(f'The words: {voice_script.readable_status(doc["_project"])}')
     if plan.get('output_license'):
         try:
             import output_license
@@ -448,10 +457,42 @@ def ensure(project, request=''):
 
 
 def _voices(score):
-    """Names of the score's parts that sing (the stem gate's own reading of a vocal track)."""
+    """Names of the score's parts that sing (the stem gate's own reading of a vocal track). A recorded voice track
+    whose voice preset is for speech (a voiceover, a podcast host) talks, it does not sing."""
     import stem_gate
     return [str(t.get('name') or t.get('instrument') or '?') for t in (score or {}).get('tracks', []) or []
-            if isinstance(t, dict) and stem_gate._is_vocal(t) and t.get('notes', True)]
+            if isinstance(t, dict) and stem_gate._is_vocal(t) and t.get('notes', True) and not _speaks(t)]
+
+
+def _speaks(track):
+    if not str(track.get('instrument', '')).lower().startswith('voice:'):
+        return False
+    try:
+        from voice_engine import preset as voice_preset
+        return voice_preset.for_track(track).get('use') == 'speech'
+    except Exception:
+        return False
+
+
+def _voice_tracks(score):
+    return [t for t in (score or {}).get('tracks', []) or [] if isinstance(t, dict)
+            and str(t.get('instrument', '')).lower().startswith('voice:') and t.get('mute') is not True and t.get('notes')]
+
+
+def voice_rows(doc, score):
+    """plan.voice: the score's recorded voice tracks against the plan's `voice`. "none" with a voice track is a voice
+    the person did not agree to; a planned voice with no voice track is reported (the music may be rendered first)."""
+    plan = (doc or {}).get('plan') or {}
+    want = plan.get('voice')
+    if score is None or status(doc) != 'approved' or not want:
+        return []
+    names = [str(t.get('name') or '?') for t in _voice_tracks(score)]
+    if want == 'none' and names:
+        return [('FAIL', 'plan.voice', f'the approved plan has no recorded voice, but {", ".join(names[:4])} speak or '
+                 'sing: take the voice out, or show the person a plan with it')]
+    if want != 'none' and not names:
+        return [('WARN', 'plan.voice', f'the approved plan has a voice ("{want}") and no voice track is placed yet')]
+    return [('PASS', 'plan.voice', f'voice "{want}" as planned' + (f': {", ".join(names[:4])}' if names else ''))]
 
 
 def singing_rows(doc, score):
@@ -534,11 +575,22 @@ def render_problems(project_dir, score=None, request=''):
                 f'their words asking to skip it (plan_gate.py approve | skip){tail}']
     if st == 'changed':
         return [f'the plan changed after the person approved it: show the new plan ({where}) and ask again']
-    return [m for lvl, _, m in singing_rows(doc, score) if lvl == 'FAIL']
+    out = [m for lvl, _, m in singing_rows(doc, score) + voice_rows(doc, score) if lvl == 'FAIL']
+    if _voice_tracks(score):
+        import voice_script
+        try:
+            vst = voice_script.status(voice_script.load(project_dir))
+        except ValueError:
+            vst = 'draft'
+        if vst in ('draft', 'changed'):
+            out.append(f'the words of the voice are waiting for the person\'s yes: show {voice_script.SHEET} and render '
+                       'after it (voice_script.py approve --words "their words")')
+    return out
 
 
 def gate_rows(project_dir, score=None, duration_s=None, gp=None):
-    """The quality gate's plan rows for one render: plan.approved, plan.length, plan.singing. The sheet records them.
+    """The quality gate's plan rows for one render: plan.approved, plan.length, plan.singing, plan.voice. The sheet
+    records them.
     A folder that is not a project (no direction/) reports INFO, since there is nothing to hold a plan."""
     if not project_dir:
         return [('INFO', 'plan.approved', 'no project folder, so no plan: the render is not checked against one')]
@@ -569,6 +621,8 @@ def gate_rows(project_dir, score=None, duration_s=None, gp=None):
         rows += length_rows(doc, duration_s, share, min_s)
     if on('plan.singing'):
         rows += singing_rows(doc, score)
+    if on('plan.voice'):
+        rows += voice_rows(doc, score)
     try:
         write_sheet(project_dir, doc, rows)
     except OSError:
