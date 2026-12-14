@@ -15,20 +15,46 @@ WebCLAP). No code, header or binary from those projects is used.
 | Host | `scripts/plugin_host.py` (render, command line), `mixer-ui/api/plugins.py` (API), `mixer-ui/web/js/plugins.js` and `plugin-worklet.js` (page) |
 | Format version | `format_version: 1` |
 | WASM ABI | 1 |
-| Examples | `plugins/tilt/` (a processor: Rust → WebAssembly, with a Python twin), `plugins/meter/` (an analyzer with a panel) |
+| Examples | `plugins/tilt/` (a processor: Rust → WebAssembly, with a Python twin), `plugins/meter/` (an analyzer with a panel); the shipped pack is listed under [The shipped plugins](#the-shipped-plugins) |
+| Manager | the mixer's **Plugins** tab (`mixer-ui/web/js/pluginmgr.js`), the `plugin.*` commands, `plugin_host.py on/off/folders` |
 
 **A plugin is code that runs with your permissions.** Nothing in the project downloads, installs or uploads a plugin,
-and the API has no route that writes one. Put a plugin in place by hand, and only one whose source you trust.
+and the API has no route that writes one. Put a plugin in place by hand, or add the folder it is in with the plugin
+manager (nothing is copied), and only one whose source you trust. A plugin in an added folder starts turned off; the
+page asks before it turns one on or adds a folder, whoever asked for it (a click, a panel or the co-pilot).
 
 ## Where plugins are found
 
 In this order, the first folder that has a given id wins:
 
 1. every folder in `MUSICGEN_PLUGIN_PATH` (separated like `PATH`);
-2. `plugins/` of each open project (the most recently added project first);
-3. `plugins/` of this repository.
+2. every folder added in the plugin manager: a folder of plugin folders, or one plugin's own folder;
+3. `plugins/` of each open project (the most recently added project first);
+4. `plugins/` of this repository.
 
 A plugin's folder is named by its id: `plugins/<id>/plugin.json`.
+
+## The plugin manager
+
+The mixer's **Plugins** tab (in the bottom panel, beside Render) lists every plugin found: its name, version, kind, how
+it runs (live in the preview, render only, a report, a page), where it came from and its problems. Each row has:
+
+- a switch that turns the plugin **on or off**. A plugin that is off is still listed, but it is not an effect (a chain
+  that names it is reported as using an unknown effect), it runs no report, its files are not served and its panel does
+  not open; the preview passes it dry from the next graph on. Shipped, project and `MUSICGEN_PLUGIN_PATH` plugins start
+  on; a plugin from an added folder starts off;
+- **Settings**: the description, id, vendor, licence, folder, latency, the corrective law it stands for and every
+  parameter with its range, default and meaning;
+- **Open panel** and **Analyze** where the plugin has them.
+
+**Add folder** takes an absolute path: one plugin's folder, or a folder that holds plugin folders. It is read where it
+is, and **Remove** takes it off the search path without touching the disk. **Rescan** reads every folder again.
+
+The switches and the added folders live in a small state file: `MUSICGEN_PLUGIN_STATE`, by default
+`~/.config/music-generator/plugins.json`. The same actions are commands, so a panel or the co-pilot can drive them:
+`plugin.manager` (open the tab), `plugin.list`, `plugin.info`, `plugin.enable` (asks the person first when it turns a
+plugin on), `plugin.folders`, `plugin.add_folder` (asks first), `plugin.remove_folder`, `plugin.rescan`, `plugin.files`
+(the renders an analyzer can read, with their version and kind, and the stems), `plugin.analyze` and `plugin.panel`.
 
 ## The manifest: `plugin.json`
 
@@ -59,12 +85,15 @@ A plugin's folder is named by its id: `plugins/<id>/plugin.json`.
 | `id` | yes | lowercase letters, digits, `_` and `-`, 2 to 48 characters, starting with a letter; the folder's name |
 | `name`, `version`, `licence`, `description` | yes | shown on the page; `licence` is an SPDX expression |
 | `vendor` | no | who made it |
-| `kind` | yes | `processor` (audio in, the same channels out) or `analyzer` (audio in, a JSON report out) |
+| `kind` | yes | `processor` (audio in, the same channels out), `analyzer` (audio in, a JSON report out) or `panel` (a page only, no code) |
 | `params` | no | the parameters, in order (see below). The order is the WASM parameter index |
 | `python` | one of `python`/`wasm` | a Python file in the folder; an analyzer needs it |
 | `wasm` | one of `python`/`wasm` | the WebAssembly file in the folder, built or shipped |
-| `panel` | no | an HTML page in the folder that the mixer opens in a frame |
-| `channels`, `latency_samples` | no | informational in version 1: a processor must work on any channel count it accepts in `mgp_init`, and report no latency |
+| `panel` | no (yes for kind `panel`) | an HTML page in the folder that the mixer opens in a frame |
+| `channels` | no | informational: a processor must work on any channel count it accepts in `mgp_init` |
+| `latency_samples` | no | a processor's delay in samples (see [Latency](#latency)); 0 when left out |
+| `input` | no | an analyzer only: `mix` (the default; one WAV) or `stems` (the project's `stems/*.wav`, as `{name: audio}`) |
+| `corrective_law` | no | a processor only: `brightness`, `saturation` or `attack`, when the plugin is that corrective law for the part it is on (see [Corrective laws](#corrective-laws)) |
 
 ### Parameters
 
@@ -95,6 +124,23 @@ def analyze(x, sr, params):      # analyzer: return a dict that json.dumps can w
 
 `params` holds every parameter by id, the given value over the default. A result of another shape, or with a NaN or an
 infinity, is refused with the plugin's name. The file is imported once per process and may import numpy and scipy.
+An analyzer with `"input": "stems"` gets `x` as `{stem name: (frames, channels) float32}`, all at one sample rate.
+
+### Latency
+
+A processor that looks ahead (an STFT, a look-ahead limiter) declares `latency_samples`. Its Python twin returns output
+already lined up with its input; the host lines up a WebAssembly-only plugin's output the same way in the render. The
+page cannot look ahead, so the preview plays such a plugin `latency_samples` late. A parity test compares the page and
+the render shifted by the latency (`plugins/spectral` declares 1024).
+
+### Corrective laws
+
+AGENTS.md allows one corrective law per part: one brightness law, one saturation law, one attack law. A processor that
+is one of them says so with `corrective_law`. In `scripts/treatment.py`, such a plugin in a part's chain takes the
+place of the stem-wide stand-in of that law (the stage reads `off`, with the plugin named as the reason), and
+`treatment.law_conflicts` names every clash: two plugins for one law, a brightness plugin beside a `velocity_timbre`
+block or a family brightness law, a saturation plugin on a family that saturates, an attack plugin beside a
+`velocity_attack` law. `scripts/preflight_lint.py` fails the part's fx row on any of them.
 
 ## The WebAssembly ABI, version 1
 
@@ -131,8 +177,8 @@ plugin with a `Cargo.toml` for `wasm32-unknown-unknown` and copies the result to
 | Kind | Render | Mixer page |
 |---|---|---|
 | processor | a chain entry `{"type": "plugin:<id>", <params>, "mix", "start_s", "end_s", "edge_ms"}` in any `fx` chain; checked like a built-in effect (`fx_engine.spec`) | in the effect library with the other effects; **live** in the preview when it has a WebAssembly build, otherwise **engine only** (passed dry, applied by the render) |
-| analyzer | `python scripts/plugin_host.py run <id> file.wav` | Project → Plugins → **Analyze** (the newest WAV in `out/`), or the `plugin.analyze` command |
-| panel | – | Project → Plugins → **Open panel**, or the `plugin.panel` command |
+| analyzer | `python scripts/plugin_host.py run <id> file.wav` | Plugins tab or Project → Plugins → **Analyze** (the newest WAV in `out/`, or the stems for `"input": "stems"`), or the `plugin.analyze` command |
+| panel (any plugin with a `panel`, and kind `panel`) | – | Plugins tab or Project → Plugins → **Open panel**, or the `plugin.panel` command |
 
 A panel is an ordinary HTML page served from the plugin's folder (`GET /api/plugins/<id>/file/<name>`; `.html`, `.js`,
 `.css`, `.json`, `.svg`, `.png` and `.wasm` only). It drives the mixer through the control API's frame door:
@@ -149,9 +195,13 @@ render and starts and stops the transport.
 
 | Route | Meaning |
 |---|---|
-| `GET /api/plugins` | `{format, format_version, wasm_abi, plugins: [{id, name, version, vendor, licence, kind, description, params, python, wasm, wasm_file, panel, problems}]}` |
-| `GET /api/plugins/<id>/file/<name>` | one file of the plugin's folder (types above) |
-| `POST /api/project/<p>/plugins/<id>/analyze` | `{file?, params?}` → `{plugin, file, files, seconds, report}` for a WAV in `out/` (the newest by default; at most 30 minutes are read) |
+| `GET /api/plugins` | `{format, format_version, wasm_abi, plugins: [{id, name, version, vendor, licence, kind, description, params, python, wasm, wasm_file, panel, problems, enabled, source, folder, input, corrective_law, latency_samples}], folders: [{path, exists, plugins}], state_file}` |
+| `GET /api/plugins/<id>/file/<name>` | one file of the plugin's folder (types above); refused while the plugin is off |
+| `POST /api/plugins/<id>/enable` | `{on: true \| false}` → the listing |
+| `POST /api/plugins/folders` | `{add: "/abs/path"}` or `{remove: "/abs/path"}` → the listing |
+| `POST /api/plugins/rescan` | read the folders again → the listing |
+| `GET /api/project/<p>/plugins/files` | `{project, files: [{file, render, version, kind, stem, range, mtime}], stems}`: the WAVs in `out/` and `out/renders/*/`, newest first, with what `render.json` says of each, and the names in `stems/` |
+| `POST /api/project/<p>/plugins/<id>/analyze` | `{file?, params?}` → `{plugin, file, files, seconds, report}` for a WAV from the list above (the newest by default; at most 30 minutes are read); for `"input": "stems"`, `{plugin, file: "stems", stems, seconds, report}` |
 | `GET /api/fx-library` | the effect library, with every processor plugin as `plugin:<id>` |
 
 ## Command line
@@ -161,6 +211,8 @@ python scripts/plugin_host.py list
 python scripts/plugin_host.py check [id]
 python scripts/plugin_host.py build [id]
 python scripts/plugin_host.py run <id> in.wav [out.wav] [--param name=value ...]
+python scripts/plugin_host.py on|off <id>
+python scripts/plugin_host.py folders [--add DIR | --remove DIR]
 ```
 
 ## Writing one
@@ -173,6 +225,31 @@ python scripts/plugin_host.py run <id> in.wav [out.wav] [--param name=value ...]
    reload the page: the effect plays live.
 4. Test it the way `tests/test_plugin_host.py` tests the examples: the Python twin and the WebAssembly build run on the
    same noise (`tests/js/run_plugin_worklet.mjs` runs the page's own worklet in Node) and must agree to 1e-4.
+
+## The shipped plugins
+
+| Id | Kind | Live in the preview | What it does |
+|---|---|---|---|
+| `tilt` | processor | yes | tips the spectrum about a pivot (the WebAssembly example) |
+| `dyn_eq` | processor | yes | a dynamic EQ band: a bell that cuts only while its band is loud; `listen` solos the band |
+| `haas_widen` | processor | yes | delays one side by a few milliseconds above a crossover, so a mono part widens while its low end stays together (unlike `stereo_width`, which scales the side) |
+| `harmonic_enhancer` | processor | yes | adds upper harmonics above a corner, for a sampled part that sounds dull; `corrective_law: brightness`, so it replaces the stem tilt and refuses to sit beside another brightness law |
+| `slew_clip` | processor | yes | a soft clipper with a ceiling, a slew limiter, or both (a second WebAssembly example) |
+| `texture_noise` | processor | yes | tape hiss, vinyl crackle or both on a part, following the part's level; only when a brief or the user asks for that texture, never a bed |
+| `spectral` | processor | yes, 1024 samples late | an FFT gate (bins under a threshold are turned down) or a freeze (holds the spectrum of the last loud frame); the module has its own FFT, since it imports nothing |
+| `formant_shift` | processor | no (render only) | moves the vowels (the spectral envelope) up or down without moving the pitch, for the vocal engine |
+| `loudness_report` | analyzer | – | integrated loudness, loudness range, the loudest 3 s, true peak and where it falls, judged against the master default or a delivery standard the way the gate does |
+| `spectral_balance` | analyzer | – | the octave balance against a reference slope; advisory |
+| `phase_mono` | analyzer | – | stereo correlation over time and in the low end, side to mid, what folding to mono loses per band, a flipped polarity |
+| `masking` | analyzer (stems) | – | which pairs of stems crowd the same third-octave bands at the same time, and where |
+| `loop_seam` | analyzer | – | whether a loop's end runs into its start without a click, a level jump or a change of tone, and a better end when it does not |
+| `meter` | analyzer with a panel | – | peak, RMS, crest factor and DC per channel (the analyzer example) |
+| `qc` | analyzer with a panel | – | runs `loudness_report`, `phase_mono`, `spectral_balance` and, for a loop, `loop_seam`; its panel shows one pass/fail list, plays the mix from the time a check points at, runs `masking` on the stems and solos a clashing pair |
+| `compare` | panel | – | two renders side by side (by default the newest mix and the one before it): loudness, range, peak, correlation, mono fold and the octave balance with what changed, and a player for each |
+
+Every analyzer's report has `checks: [{id, label, value, unit, limit, passed, advisory, at_s, why}]` and `passed`; a
+failed advisory check is something to look at, not a failure. None of them is the quality gate: the gate still decides
+a render.
 
 ## Sources of the ideas
 

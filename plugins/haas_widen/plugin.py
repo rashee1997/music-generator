@@ -6,8 +6,9 @@
 # (at your option) any later version.
 """Haas widener, the render's twin of src/lib.rs (docs/PLUGINS.md).
 
-On the delayed side: low = one-pole low-pass at low_hz, high = the rest; out = low + (1 - amount) * high +
-amount * high delayed by round(delay_ms * sr / 1000) samples. The other side is untouched. One channel passes as it is.
+On the delayed side: high = two one-pole high-passes at low_hz in a row (h1 = x - lp(x), high = h1 - lp(h1)), so less
+of the low end leaks into the late part; out = x + amount * (high delayed by round(delay_ms * sr / 1000) samples - high).
+The other side is untouched. One channel passes as it is.
 """
 import math
 
@@ -24,9 +25,9 @@ def process(x, sr, params):
     f = min(max(float(params['low_hz']), 10.0), 0.45 * sr)
     a = math.exp(-2.0 * math.pi * f / sr)
     s = x[:, c].astype(np.float64)
-    low = lfilter([1.0 - a], [1.0, -a], s)
-    high = s - low
+    h1 = s - lfilter([1.0 - a], [1.0, -a], s)
+    high = h1 - lfilter([1.0 - a], [1.0, -a], h1)
     late = np.concatenate([np.zeros(min(d, len(s))), high[:len(s) - d]]) if d else high
     amt = float(params['amount'])
-    y[:, c] = (low + (1.0 - amt) * high + amt * late).astype(np.float32)
+    y[:, c] = (s + amt * (late - high)).astype(np.float32)
     return y

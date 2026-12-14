@@ -438,10 +438,23 @@ def add_folder(path):
     st = load_state()
     if _norm(full) not in [_norm(f) for f in st['folders']]:
         st['folders'].append(full)
-    for pid in ([os.path.basename(full)] if single else kids):
+    ids = [_manifest_id(full)] if single else [_manifest_id(os.path.join(full, n)) for n in kids]
+    for pid in ids:
         st['switches'].setdefault(pid, False)
     _save_state(st)
-    return dict(path=full, plugins=[os.path.basename(full)] if single else kids)
+    return dict(path=full, plugins=ids)
+
+
+def _manifest_id(folder):
+    """The id a plugin folder's manifest gives (the folder's name when it cannot be read)."""
+    try:
+        with open(os.path.join(folder, 'plugin.json'), encoding='utf-8') as fh:
+            pid = json.load(fh).get('id')
+        if isinstance(pid, str) and pid:
+            return pid
+    except (OSError, ValueError, AttributeError):
+        pass
+    return os.path.basename(folder)
 
 
 def remove_folder(path):
@@ -461,9 +474,17 @@ def fx(y, sr, p, rng, kind):
     return plug.process(y, sr, {k: v for k, v in p.items() if k not in RESERVED})
 
 
+def rescan():
+    """Forget what was read, so the next discover() reads every manifest and module again."""
+    _cache.clear()
+    return discover()
+
+
 def file_path(pid, name):
-    """A file the API may serve from a plugin folder (its wasm, its panel and what the panel loads), or ValueError."""
+    """A file the API may serve from a plugin folder (its wasm, its panel and what the panel loads), or ValueError.
+    A switched-off plugin serves nothing: its WebAssembly and its panel are code too."""
     plug = get(pid)
+    plug.require_on()
     if not isinstance(name, str) or '..' in name.replace('\\', '/').split('/') or os.path.isabs(name):
         raise ValueError('a file inside the plugin folder')
     if os.path.splitext(name)[1].lower() not in SERVED:

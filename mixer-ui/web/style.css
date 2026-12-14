@@ -1457,6 +1457,19 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .pl-dialog { width: min(900px, 92vw); height: min(640px, 86vh); padding: 0; border: 1px solid var(--line); border-radius: 8px; }
 .pl-dialog .pl-head { padding: 6px 10px; justify-content: space-between; }
 .pl-frame { width: 100%; height: calc(100% - 40px); border: 0; }
+/* the plugin manager (pluginmgr.js): the Plugins tab of the bottom panel */
+.dock-body.pm { overflow: auto; padding: 4px 10px; display: block; }
+.pm .pm-path { flex: 1; min-width: 220px; }
+.pm-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.pm-row.warn { color: var(--warn); }
+.pm-row.off > b, .pm-row.off > .sub, .pl-row.off { opacity: .6; }
+.pm-row .grow { flex: 1; }
+.pm-on input { margin: 0; }
+.pm-sub { font-size: 11px; color: var(--sub); margin: 8px 0 2px; text-transform: uppercase; letter-spacing: .04em; }
+.pm-detail { padding: 4px 0 8px 26px; font-size: 12px; border-bottom: 1px solid var(--line); }
+.pm-detail p { margin: 2px 0 4px; max-width: 80ch; }
+.pm-detail ul { margin: 2px 0; padding-left: 18px; }
+.dock-body.pm[hidden] { display: none; }
 
 /* ================================================================ AI co-pilot (js/copilot.js)
    A drawer on the right, above the designers, below dialogs; the page makes room for it while it is open. */

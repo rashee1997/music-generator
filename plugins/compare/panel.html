@@ -1,0 +1,170 @@
+<!doctype html>
+<!-- Compare renders: an older and a newer render side by side. Its numbers come from the loudness, phase and spectral
+     balance analyzers through the control API's frame door (plugin.files, plugin.analyze); its players read the
+     renders from the mixer's own render route. -->
+<meta charset="utf-8">
+<title>Compare renders</title>
+<style>
+  body { font: 13px system-ui, sans-serif; margin: 12px; color: #ddd; background: #16161c; }
+  button, select { font: inherit; padding: 3px 9px; }
+  select { max-width: 340px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; }
+  .side > div { background: #1d1d25; padding: 6px 8px; border-radius: 6px; }
+  .side b { display: block; margin-bottom: 4px; }
+  audio { width: 100%; }
+  table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+  td, th { padding: 3px 8px; text-align: right; border-bottom: 1px solid #333; }
+  th { color: #999; font-weight: normal; }
+  td:first-child, th:first-child { text-align: left; }
+  .up { color: #fc6; } .down { color: #6cf; } .same { color: #777; }
+  .bad { color: #f66; }
+  #msg, .note { margin-top: 6px; color: #aaa; }
+  h3 { font-size: 13px; margin: 16px 0 4px; color: #ccc; }
+</style>
+<div class="bar">
+  <label>Older <select id="a"></select></label>
+  <label>Newer <select id="b"></select></label>
+  <label><input type="checkbox" id="mixonly" checked> Mixes only</label>
+  <button id="go">Compare</button>
+</div>
+<div class="side">
+  <div><b id="aname">Older</b><audio id="aplay" controls preload="none"></audio></div>
+  <div><b id="bname">Newer</b><audio id="bplay" controls preload="none"></audio></div>
+</div>
+<div class="bar"><button id="swap" title="Jump the other player to the same time and play it">Switch players at the same time</button></div>
+<div id="msg"></div>
+<div id="out"></div>
+<script>
+  let seq = 0;
+  const waiting = new Map();
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (ev.source !== window.parent || !d || d.type !== 'mixer.result' || !waiting.has(d.id)) return;
+    const { ok, no } = waiting.get(d.id);
+    waiting.delete(d.id);
+    d.ok ? ok(d.result) : no(new Error(d.error));
+  });
+  function run(name, args = {}) {
+    return new Promise((ok, no) => {
+      const id = `compare-${++seq}`;
+      waiting.set(id, { ok, no });
+      window.parent.postMessage({ type: 'mixer.run', id, name, args }, '*');
+    });
+  }
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const say = (t) => { $('msg').textContent = t || ''; };
+  let project = null, all = [];
+
+  const label = (f) => (f.render ? `v${f.version ?? '?'} · ${f.file.split('/').slice(2).join('/')}${f.range ? ` · ${f.range}` : ''}` : `out/${f.file}`);
+  const isMix = (f) => !f.render || f.kind === 'mix' || f.kind == null;
+
+  // A render's own file route; a WAV straight in out/ has none, so its player stays empty.
+  function src(f) {
+    if (!f || !f.render || !project) return '';
+    const q = new URLSearchParams({ folder: f.render, name: f.file.split('/').slice(2).join('/') });
+    return `/api/project/${encodeURIComponent(project)}/renders/file?${q}`;
+  }
+
+  function fill() {
+    const list = $('mixonly').checked ? all.filter(isMix) : all;
+    for (const id of ['a', 'b']) $(id).replaceChildren(...list.map((f) => { const o = el('option', label(f)); o.value = f.file; return o; }));
+    // The newest render is the newer one; the older is the newest file from another render of the same kind.
+    const b = list[0];
+    const a = b && (list.find((f) => f.render !== b.render && f.kind === b.kind && (f.stem || null) === (b.stem || null)) || list[1]);
+    if (b) $('b').value = b.file;
+    if (a) $('a').value = a.file;
+    sync();
+  }
+  function sync() {
+    for (const id of ['a', 'b']) {
+      const f = all.find((g) => g.file === $(id).value);
+      $(`${id}name`).textContent = f ? label(f) : (id === 'a' ? 'Older' : 'Newer');
+      const s = src(f);
+      if ($(`${id}play`).getAttribute('src') !== s) { if (s) $(`${id}play`).src = s; else $(`${id}play`).removeAttribute('src'); }
+    }
+  }
+
+  async function load() {
+    try {
+      const r = await run('plugin.files');
+      project = r.project; all = r.files;
+      if (all.length < 2) say('Render the project twice to compare two versions.');
+      fill();
+    } catch (e) { say(e.message); }
+  }
+
+  const ROWS = [
+    ['Integrated loudness', 'LUFS', (r) => r.loud.integrated_lufs],
+    ['Loudness range', 'LU', (r) => r.loud.lra_lu],
+    ['Loudest 3 s', 'LUFS', (r) => r.loud.short_term_max_lufs],
+    ['True peak', 'dBTP', (r) => r.loud.true_peak_dbtp],
+    ['Peak to loudness', 'LU', (r) => r.loud.plr_lu],
+    ['Stereo correlation', '', (r) => r.phase.correlation],
+    ['Low-end correlation', '', (r) => r.phase.low_end_correlation],
+    ['Side to mid', 'dB', (r) => r.phase.side_to_mid_db],
+    ['Worst mono fold', 'dB', (r) => { const c = (r.phase.checks || []).find((k) => k.id === 'phase.fold'); return c ? c.value : null; }],
+  ];
+
+  async function measure(file) {
+    const [loud, phase, bal] = await Promise.all(['loudness_report', 'phase_mono', 'spectral_balance']
+      .map((id) => run('plugin.analyze', { id, file }).then((r) => r.report)));
+    return { loud, phase, bal };
+  }
+
+  function change(a, b, unit) {
+    if (a == null || b == null) return el('td', '–', 'same');
+    const d = Math.round((b - a) * 100) / 100;
+    return el('td', d === 0 ? 'same' : `${d > 0 ? '+' : ''}${d}${unit ? ` ${unit}` : ''}`, d === 0 ? 'same' : d > 0 ? 'up' : 'down');
+  }
+  const val = (v) => (v == null ? '–' : String(v));
+
+  $('go').onclick = async () => {
+    const fa = $('a').value, fb = $('b').value;
+    if (!fa || !fb) { say('Pick two renders.'); return; }
+    if (fa === fb) { say('Pick two different renders.'); return; }
+    $('go').disabled = true; say('Measuring both…'); $('out').replaceChildren();
+    try {
+      const [A, B] = await Promise.all([measure(fa), measure(fb)]);
+      const t = el('table');
+      const head = t.insertRow();
+      for (const k of ['', 'Older', 'Newer', 'Change']) head.append(el('th', k));
+      for (const [name, unit, get] of ROWS) {
+        const row = t.insertRow();
+        const a = get(A), b = get(B);
+        row.append(el('td', unit ? `${name} (${unit})` : name), el('td', val(a)), el('td', val(b)), change(a, b, unit));
+      }
+      const notes = [];
+      for (const [who, R] of [['The older render', A], ['The newer render', B]]) {
+        const fails = [...(R.loud.checks || []), ...(R.phase.checks || [])].filter((c) => !c.passed && !c.advisory);
+        if (fails.length) notes.push(el('div', `${who} fails: ${fails.map((c) => c.label).join(', ')}.`, 'note bad'));
+      }
+      const bt = el('table');
+      const bh = bt.insertRow();
+      for (const k of ['Octave', 'Older (dB from the curve)', 'Newer (dB from the curve)', 'Change']) bh.append(el('th', k));
+      const byC = (R) => new Map((R.bal.bands || []).map((b) => [b.centre_hz, b]));
+      const ma = byC(A), mb = byC(B);
+      for (const c of [...new Set([...ma.keys(), ...mb.keys()])].sort((x, y) => x - y)) {
+        const a = ma.get(c), b = mb.get(c);
+        const row = bt.insertRow();
+        row.append(el('td', c < 1000 ? `${c} Hz` : `${c / 1000} kHz`), el('td', val(a && a.deviation_db)), el('td', val(b && b.deviation_db)),
+          change(a && a.deviation_db, b && b.deviation_db, 'dB'));
+      }
+      $('out').replaceChildren(...notes, t, el('h3', 'Octave balance against the reference slope'), bt);
+      say(`${label(all.find((f) => f.file === fa))}  →  ${label(all.find((f) => f.file === fb))}`);
+    } catch (e) { say(e.message); } finally { $('go').disabled = false; }
+  };
+
+  $('swap').onclick = () => {
+    const a = $('aplay'), b = $('bplay');
+    const [from, to] = !a.paused ? [a, b] : [b, a];
+    const t = from.currentTime;
+    from.pause();
+    try { to.currentTime = t; } catch { /* not loaded yet */ }
+    to.play().catch((e) => say(e.message));
+  };
+  $('a').onchange = sync; $('b').onchange = sync;
+  $('mixonly').onchange = fill;
+  load();
+</script>

@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- QC's panel: one click runs the checks on a render; each check that points at a time can be played from there.
+     It drives the mixer only through the control API's frame door (control.js): plugin.files, plugin.analyze,
+     transport.play, transport.stop, track.solo. -->
+<meta charset="utf-8">
+<title>QC</title>
+<style>
+  body { font: 13px system-ui, sans-serif; margin: 12px; color: #ddd; background: #16161c; }
+  button, select { font: inherit; padding: 3px 9px; margin-right: 6px; }
+  label { margin-right: 10px; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
+  table { border-collapse: collapse; margin-top: 8px; width: 100%; }
+  td, th { padding: 3px 8px; text-align: left; border-bottom: 1px solid #333; vertical-align: top; }
+  th { color: #999; font-weight: normal; }
+  .mark { width: 1.5em; text-align: center; font-weight: bold; }
+  .pass { color: #6c6; } .fail { color: #f66; } .adv { color: #fc6; }
+  .why { color: #aaa; font-size: 12px; }
+  #msg, .note { margin-top: 6px; color: #aaa; }
+  h3 { font-size: 13px; margin: 16px 0 4px; color: #ccc; }
+  #verdict { font-size: 15px; margin-top: 8px; }
+</style>
+<div class="bar">
+  <label>Render <select id="file"><option value="">the newest</option></select></label>
+  <label>Loudness against <select id="standard">
+    <option value="master_default">the master default</option>
+    <option value="aes_td1008">AES TD1008 (streaming)</option>
+    <option value="ebu_r128">EBU R128 (broadcast)</option>
+    <option value="atsc_a85">ATSC A/85 (US broadcast)</option>
+    <option value="spotify">Spotify</option>
+  </select></label>
+  <label><input type="checkbox" id="loop"> It is a loop</label>
+  <label><input type="checkbox" id="spectral" checked> Spectral balance</label>
+</div>
+<div class="bar">
+  <button id="run">Run QC</button>
+  <button id="mask">Check masking on the stems</button>
+  <button id="stop">Stop</button>
+</div>
+<div id="msg"></div>
+<div id="verdict"></div>
+<div id="out"></div>
+<div id="maskout"></div>
+<script>
+  // One request to the mixer: {type: 'mixer.run', id, name, args} -> {type: 'mixer.result', id, ok, result | error}.
+  let seq = 0;
+  const waiting = new Map();
+  window.addEventListener('message', (ev) => {
+    const d = ev.data;
+    if (ev.source !== window.parent || !d || d.type !== 'mixer.result' || !waiting.has(d.id)) return;
+    const { ok, no } = waiting.get(d.id);
+    waiting.delete(d.id);
+    d.ok ? ok(d.result) : no(new Error(d.error));
+  });
+  function run(name, args = {}) {
+    return new Promise((ok, no) => {
+      const id = `qc-${++seq}`;
+      waiting.set(id, { ok, no });
+      window.parent.postMessage({ type: 'mixer.run', id, name, args }, '*');
+    });
+  }
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+  const say = (t) => { $('msg').textContent = t || ''; };
+  const fmt = (v, unit) => (v == null ? '–' : `${typeof v === 'number' ? Math.round(v * 100) / 100 : v}${unit ? ` ${unit}` : ''}`);
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}.${Math.floor((s % 1) * 10)}`;
+
+  // A button that plays the mix from a check's time. The render starts where the timeline starts unless it was
+  // rendered from a range, so the panel says which render it read.
+  function playAt(s) {
+    const b = el('button', `Play ${clock(s)}`);
+    b.title = 'Play the mix from here (the timeline\'s time)';
+    b.onclick = () => run('transport.play', { time_s: Math.max(0, s - 1) }).catch((e) => say(e.message));
+    return b;
+  }
+
+  async function loadFiles() {
+    try {
+      const r = await run('plugin.files');
+      for (const f of r.files) {
+        const o = el('option', f.render ? `${f.file}${f.kind ? ` (${f.kind})` : ''}` : f.file);
+        o.value = f.file; $('file').append(o);
+      }
+      $('mask').disabled = !r.stems.length;
+      $('mask').title = r.stems.length ? `Reads ${r.stems.length} stems` : 'No stems in stems/: render the stems first';
+    } catch (e) { say(e.message); }
+  }
+
+  $('run').onclick = async () => {
+    $('run').disabled = true; say('Running the checks…'); $('verdict').textContent = ''; $('out').replaceChildren();
+    try {
+      const params = { standard: $('standard').value, loop: $('loop').checked, spectral: $('spectral').checked };
+      const r = await run('plugin.analyze', { id: 'qc', file: $('file').value || undefined, params });
+      const q = r.report;
+      say(`${r.file}: ${r.seconds} s, ${q.ran.map((a) => a.label).join(', ')}`);
+      const v = $('verdict');
+      v.className = q.passed ? 'pass' : 'fail';
+      v.textContent = `${q.passed ? '✓ Passed' : '✗ Failed'}: ${q.failed} failed, ${q.advisory} to look at, ${q.passed_checks} passed`;
+      const notes = q.skipped.map((s) => el('div', `${s.label} was left out: ${s.why}.`, 'note'));
+      const t = el('table');
+      const head = t.insertRow();
+      for (const k of ['', 'Check', 'Value', 'Limit', '']) head.append(el('th', k));
+      for (const c of q.checks) {
+        const row = t.insertRow();
+        const state = c.passed ? ['✓', 'pass'] : c.advisory ? ['!', 'adv'] : ['✗', 'fail'];
+        row.append(el('td', state[0], `mark ${state[1]}`));
+        const name = el('td', `${c.label} `); name.append(el('span', `(${c.source_label})`, 'why'));
+        if (c.why && !c.passed) { name.append(el('br')); name.append(el('span', c.why, 'why')); }
+        row.append(name, el('td', fmt(c.value, c.unit)), el('td', c.limit ?? '–'));
+        const act = el('td'); if (c.at_s != null) act.append(playAt(c.at_s)); row.append(act);
+      }
+      $('out').replaceChildren(...notes, t);
+    } catch (e) { say(e.message); } finally { $('run').disabled = false; }
+  };
+
+  $('mask').onclick = async () => {
+    $('mask').disabled = true; say('Comparing the stems…');
+    try {
+      const r = await run('plugin.analyze', { id: 'masking' });
+      const m = r.report;
+      const box = [el('h3', `Masking: ${m.pairs.length ? `${m.pairs.length} pair${m.pairs.length > 1 ? 's' : ''} to look at` : 'no pair clashes'}`)];
+      if (m.note) box.push(el('div', m.note, 'note'));
+      if (m.pairs.length) {
+        const t = el('table');
+        const head = t.insertRow();
+        for (const k of ['Parts', 'Where in the spectrum', 'How long', '']) head.append(el('th', k));
+        for (const p of m.pairs) {
+          const row = t.insertRow();
+          row.append(el('td', `${p.a} and ${p.b}`), el('td', p.bands.join(', ')),
+            el('td', `${p.clash_s} s (${Math.round(p.share * 100)}% of the time both play)`));
+          const act = el('td');
+          if (p.at_s != null) act.append(playAt(p.at_s));
+          const solo = el('button', 'Solo both');
+          solo.title = 'Solo the two parts to hear the clash (press again to unsolo)';
+          let on = false;
+          solo.onclick = async () => {
+            on = !on;
+            try { await run('track.solo', { track: p.a, on }); await run('track.solo', { track: p.b, on }); solo.textContent = on ? 'Unsolo' : 'Solo both'; }
+            catch (e) { on = !on; say(`${e.message} (a stem's name is not a part's name here)`); }
+          };
+          act.append(solo); row.append(act);
+        }
+        box.push(t);
+      }
+      $('maskout').replaceChildren(...box);
+      say(`Read ${r.stems.length} stems, ${r.seconds} s`);
+    } catch (e) { say(e.message); } finally { $('mask').disabled = false; }
+  };
+
+  $('stop').onclick = () => run('transport.stop').catch((e) => say(e.message));
+  loadFiles();
+</script>

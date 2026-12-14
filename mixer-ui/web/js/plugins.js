@@ -4,13 +4,15 @@
 //     effect `plugin:<id>` gets a builder in fx.js, so a chain hears it like any built-in effect;
 //   * a processor with only Python is badged offline (dry in the preview, applied by the render);
 //   * an analyzer runs on a deliverable in out/ and its report is shown as a table;
-//   * a plugin's panel (panel.html) opens in a frame and drives the page through the control API's frame door.
+//   * a plugin's panel (panel.html) opens in a frame and drives the page through the control API's frame door;
+//   * a plugin that is turned off in the manager (pluginmgr.js) plays dry, runs no report and opens no panel.
 import { api } from './api.js';
 import { registerEffect } from './fx.js';
 import { command } from './control.js';
 import { h } from './strip.js';
 
 let listing = null;                  // the /api/plugins answer, once
+let lastCtx = null;                  // the context loadPlugins last set up, so a change in the manager reaches it
 const wasmBytes = new Map();         // id -> ArrayBuffer of its .wasm
 const ready = new WeakSet();         // contexts with plugin-worklet.js added
 const fileUrl = (id, name) => api.url(`/api/plugins/${encodeURIComponent(id)}/file/${encodeURIComponent(name)}`);
@@ -49,8 +51,10 @@ export async function pluginList(force = false) {
 // Before a context builds its graph: fetch each live plugin's .wasm once, add the worklet to this context once, and
 // register every processor's effect. A plugin that fails to load stays offline (passed dry), never breaks the mix.
 export async function loadPlugins(ctx) {
+  if (ctx) lastCtx = ctx;
   const { plugins } = await pluginList();
-  const procs = plugins.filter((p) => p.kind === 'processor' && !p.problems.length);
+  const all = plugins.filter((p) => p.kind === 'processor');
+  const procs = all.filter((p) => p.enabled !== false && !p.problems.length);
   await Promise.all(procs.filter((p) => p.wasm && !wasmBytes.has(p.id)).map(async (p) => {
     try {
       const res = await fetch(fileUrl(p.id, p.wasm_file));
@@ -63,16 +67,25 @@ export async function loadPlugins(ctx) {
   if (ctx && ctx.audioWorklet && !ready.has(ctx) && wasmBytes.size) {
     try { await ctx.audioWorklet.addModule('./js/plugin-worklet.js'); ready.add(ctx); } catch (e) { console.warn('plugin worklet', e); }
   }
-  for (const p of procs) {
-    const live = wasmBytes.has(p.id) && (!ctx || ready.has(ctx));
+  for (const p of all) {
+    const on = procs.includes(p);
+    const live = on && wasmBytes.has(p.id) && (!ctx || ready.has(ctx));
     registerEffect(`plugin:${p.id}`, live ? 'live' : 'offline', live ? builder(p) : null);
   }
   return plugins;
 }
 
+// After the manager changed something: take its new listing (or read it again) and register the effects afresh, so
+// a plugin turned off is passed dry from the next graph on, and one turned on plays.
+export async function refreshPlugins(newListing) {
+  if (newListing && Array.isArray(newListing.plugins)) listing = newListing; else await pluginList(true);
+  return loadPlugins(lastCtx);
+}
+
 // A plugin's panel in a frame over the page. The frame is the API's origin, which the control API accepts.
 export function openPanel(plugin) {
   if (!plugin.panel) throw new Error(`plugin ${plugin.id} has no panel`);
+  if (plugin.enabled === false) throw new Error(`plugin ${plugin.id} is turned off; turn it on in the Plugins tab first`);
   const frame = h('iframe', { class: 'pl-frame', src: fileUrl(plugin.id, plugin.panel), title: `${plugin.name} panel` });
   const close = h('button', { class: 'ds-x', title: 'Close the panel' }, 'Close');
   const dlg = h('dialog', { class: 'pl-dialog' }, h('div', { class: 'pl-head' }, h('b', {}, plugin.name), ` ${plugin.version}`, close), frame);
@@ -83,7 +96,7 @@ export function openPanel(plugin) {
   return dlg;
 }
 
-function reportTable(rep) {
+export function reportTable(rep) {
   const rows = [];
   const walk = (prefix, v) => {
     if (v && typeof v === 'object' && !Array.isArray(v)) { for (const [k, w] of Object.entries(v)) walk(prefix ? `${prefix}.${k}` : k, w); return; }
@@ -96,14 +109,15 @@ function reportTable(rep) {
 // The project page's card: every installed plugin, what it is, and its actions.
 export function pluginsPanel(pid) {
   const root = h('div', { class: 'pl' });
-  const note = h('div', { class: 'note' }, 'Plugins extend the engine without changing it: plugins/<id>/ in this repository or the project, or a folder in MUSICGEN_PLUGIN_PATH. A plugin is code that runs with your permissions; install only what you trust.');
+  const note = h('div', { class: 'note' }, 'Plugins extend the engine without changing it: plugins/<id>/ in this repository or the project, a folder added in the mixer\'s Plugins tab, or one in MUSICGEN_PLUGIN_PATH. A plugin is code that runs with your permissions; turn on only what you trust. Turn plugins on or off in the mixer\'s Plugins tab.');
   const list = h('div', { class: 'pl-list' });
   const out = h('div', { class: 'pl-out' });
   async function show(force) {
     const { plugins } = await pluginList(force);
     list.replaceChildren(...(plugins.length ? plugins.map((p) => {
       const acts = [];
-      if (p.kind === 'analyzer') {
+      const on = p.enabled !== false;
+      if (p.kind === 'analyzer' && on) {
         const b = h('button', { class: 'ds-x', title: 'Run it on the newest WAV in out/' }, 'Analyze');
         b.addEventListener('click', async () => {
           b.disabled = true;
@@ -112,10 +126,10 @@ export function pluginsPanel(pid) {
         });
         acts.push(b);
       }
-      if (p.panel) { const b = h('button', { class: 'ds-x' }, 'Open panel'); b.addEventListener('click', () => openPanel(p)); acts.push(b); }
-      const how = p.kind === 'processor' ? (p.wasm ? 'live in the preview' : 'render only') : 'report';
-      return h('div', { class: `pl-row${p.problems.length ? ' warn' : ''}`, title: p.problems.join('\n') || p.description },
-        h('b', {}, p.name), ` ${p.version} · ${p.kind} · ${how}${p.problems.length ? ` · ${p.problems.length} problem(s)` : ''}`, ...acts);
+      if (p.panel && on) { const b = h('button', { class: 'ds-x' }, 'Open panel'); b.addEventListener('click', () => openPanel(p)); acts.push(b); }
+      const how = p.kind === 'processor' ? (p.wasm ? 'live in the preview' : 'render only') : p.kind === 'panel' ? 'panel' : 'report';
+      return h('div', { class: `pl-row${p.problems.length ? ' warn' : ''}${on ? '' : ' off'}`, title: p.problems.join('\n') || p.description },
+        h('b', {}, p.name), ` ${p.version} · ${p.kind} · ${how}${on ? '' : ' · off'}${p.problems.length ? ` · ${p.problems.length} problem(s)` : ''}`, ...acts);
     }) : [h('div', { class: 'note' }, 'No plugins installed.')]));
   }
   const reload = h('button', { class: 'ds-x', title: 'Read the plugin folders again' }, 'Rescan');
@@ -125,13 +139,59 @@ export function pluginsPanel(pid) {
   return root;
 }
 
-// Control commands, so a panel, a script or an agent reaches plugins by name.
-export function registerPluginCommands(projectId) {
+async function find(id) {
+  const p = (await pluginList()).plugins.find((q) => q.id === id);
+  if (!p) throw new Error(`no plugin "${id}"`);
+  return p;
+}
+
+// What a change in the manager answers a command with: the plugin's summary after it, or the folders.
+async function applied(r, id) {
+  await refreshPlugins(r);
+  return id ? (r.plugins || []).find((q) => q.id === id) : { folders: r.folders || [] };
+}
+
+// Control commands, so a panel, a script or an agent reaches plugins by name. Turning a plugin on and adding a folder
+// run code that is not the engine's, so the page asks the person first whoever sent the command (pluginmgr.js).
+export function registerPluginCommands(projectId, openManager) {
   command('plugin.list', { title: 'The installed plugins: id, kind, parameters, whether it plays live, its problems',
     run: async () => (await pluginList(true)).plugins });
   command('plugin.analyze', { title: 'Run an analyzer plugin on a WAV in out/ (the newest by default) and return its report',
     args: { id: { type: 'string', required: true }, file: { type: 'string' }, params: { type: 'object' } },
     run: async (a) => { const pid = projectId(); if (!pid) throw new Error('no project is open'); return api.pluginAnalyze(pid, a.id, { file: a.file, params: a.params }); } });
   command('plugin.panel', { title: 'Open a plugin\'s panel', args: { id: { type: 'string', required: true } },
-    run: async ({ id }) => { const p = (await pluginList()).plugins.find((q) => q.id === id); if (!p) throw new Error(`no plugin "${id}"`); openPanel(p); return { open: id }; } });
+    run: async ({ id }) => { openPanel(await find(id)); return { open: id }; } });
+  command('plugin.info', { title: 'One plugin\'s settings: version, kind, whether it is on, its parameters, latency, law, folder and problems',
+    args: { id: { type: 'string', required: true } }, run: async ({ id }) => { await pluginList(true); return find(id); } });
+  command('plugin.files', { title: 'The renders an analyzer can read (newest first, with their version) and the stems',
+    run: async () => { const pid = projectId(); if (!pid) throw new Error('no project is open'); return api.pluginFiles(pid); } });
+  command('plugin.enable', { title: 'Turn a plugin on or off (turning one on asks the person at the page first)', danger: true,
+    args: { id: { type: 'string', required: true }, on: { type: 'boolean', required: true } },
+    run: async ({ id, on }) => {
+      const p = await find(id);
+      if (on && !p.enabled) {
+        const { confirmOn } = await import('./pluginmgr.js');
+        if (!confirmOn(p)) throw new Error(`the person at the page kept ${id} off`);
+      }
+      return applied(await api.pluginEnable(id, !!on), id);
+    } });
+  command('plugin.folders', { title: 'The folders added to the plugin search path, and the plugins in each',
+    run: async () => ({ folders: (await pluginList(true)).folders || [] }) });
+  command('plugin.add_folder', { title: 'Add a folder (an absolute path) to the plugin search path; its plugins start off (asks the person first)', danger: true,
+    args: { path: { type: 'string', required: true } },
+    run: async ({ path }) => {
+      const { confirmFolder } = await import('./pluginmgr.js');
+      if (!confirmFolder(path)) throw new Error('the person at the page did not add the folder');
+      return applied(await api.pluginFolders({ add: path }));
+    } });
+  command('plugin.remove_folder', { title: 'Take a folder off the plugin search path (nothing on disk changes)',
+    args: { path: { type: 'string', required: true } }, run: async ({ path }) => applied(await api.pluginFolders({ remove: path })) });
+  command('plugin.rescan', { title: 'Read the plugin folders again; answers each plugin with whether it is on and its problems',
+    run: async () => {
+      const r = await api.pluginRescan();
+      await refreshPlugins(r);
+      return (r.plugins || []).map((p) => ({ id: p.id, enabled: p.enabled, problems: p.problems }));
+    } });
+  command('plugin.manager', { title: 'Open the plugin manager (the Plugins tab of the bottom panel)',
+    run: () => { if (!openManager) throw new Error('the plugin manager is not on this page'); openManager(); return { open: 'plugins' }; } });
 }

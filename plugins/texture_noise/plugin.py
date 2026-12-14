@@ -49,7 +49,7 @@ def _pole(hz, sr):
 def noise(n, ch, sr, params):
     """The noise for one channel before the level and the envelope (unit-ish scale)."""
     kind = params['kind']
-    h1, h2, h3 = _hashes(n, ch, int(params['seed']))
+    h1, h2, h3 = _hashes(n, ch, int(params['variation']))
     out = np.zeros(n)
     if kind in ('hiss', 'both'):
         a = _pole(float(params['tone_hz']), sr)

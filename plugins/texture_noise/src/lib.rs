@@ -105,7 +105,7 @@ pub extern "C" fn mgp_buffer() -> *mut f32 {
     buf().as_mut_ptr()
 }
 
-/// 0 kind (0 hiss, 1 crackle, 2 both), 1 level_db, 2 tone_hz, 3 crackle_per_s, 4 follow, 5 seed.
+/// 0 kind (0 hiss, 1 crackle, 2 both), 1 level_db, 2 tone_hz, 3 crackle_per_s, 4 follow, 5 variation (the seed).
 #[no_mangle]
 pub extern "C" fn mgp_set_param(index: u32, value: f32) {
     let s = state();

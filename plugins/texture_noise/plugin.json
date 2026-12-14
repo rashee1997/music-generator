@@ -7,7 +7,7 @@
   "vendor": "music-generator",
   "licence": "AGPL-3.0-or-later",
   "kind": "processor",
-  "description": "Adds tape hiss, vinyl crackle or both to a part, as a texture on that part. Use it only when the brief or the user asks for that texture: AGENTS.md adds no ambience nobody asked for. By default the noise follows the part's own level, so it rises and falls with the part and stops when the part stops; it is never a bed under the whole piece. The noise comes from a counter and a seed, so a render and the page play the same noise, and the same seed gives the same noise on every render.",
+  "description": "Adds tape hiss, vinyl crackle or both to a part, as a texture on that part. Use it only when the brief or the user asks for that texture: AGENTS.md adds no ambience nobody asked for. By default the noise follows the part's own level, so it rises and falls with the part and stops when the part stops; it is never a bed under the whole piece. The noise comes from a counter and a seed (the Variation parameter), so a render and the page play the same noise, and the same variation gives the same noise on every render.",
   "channels": "any",
   "latency_samples": 0,
   "params": [
@@ -21,8 +21,8 @@
      "text": "how many crackles a second, on average, per channel"},
     {"id": "follow", "name": "Follow", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0,
      "text": "1 scales the noise by the part's level (it stops when the part stops); 0 makes it steady"},
-    {"id": "seed", "name": "Seed", "type": "int", "default": 1, "min": 0, "max": 65535,
-     "text": "another seed gives other noise; the same seed gives the same noise every time"}
+    {"id": "variation", "name": "Variation", "type": "int", "default": 1, "min": 0, "max": 65535,
+     "text": "the noise's seed: another number gives other noise; the same number gives the same noise every time"}
   ],
   "python": "plugin.py",
   "wasm": "plugin.wasm"

@@ -44,7 +44,7 @@ impl State {
     fn update(&mut self) {
         let f = self.p[0].clamp(10.0, 0.45 * self.sr);
         self.a = (-2.0 * std::f32::consts::PI * f / self.sr).exp();
-        self.t0 = (self.p[1] * 0.5 * self.p[2]).tanh();
+        self.t0 = (0.5 * self.p[2]).tanh(); // k * bias = 0.5 * even, whatever the drive
         self.gain = 10f32.powf(self.p[3] / 20.0);
     }
 }
@@ -99,7 +99,8 @@ pub extern "C" fn mgp_process(frames: u32) -> i32 {
     if s.ch == 0 || n > s.block {
         return 1;
     }
-    let (a, k, bias, t0, gain) = (s.a, s.p[1], 0.5 * s.p[2], s.t0, s.gain);
+    let (a, k, t0, gain) = (s.a, s.p[1], s.t0, s.gain);
+    let bias = 0.5 * s.p[2] / k;
     let lin = k * (1.0 - t0 * t0);
     let b = buf();
     for c in 0..s.ch {
