@@ -1,0 +1,82 @@
+{
+  "_comment": "Curated CC0 and CC-BY recorded building blocks for trailer braams, risers, whooshes, and hits. Fetched via scripts/trailer_fetch.py into libs/sfx/trailer/ (never committed to git).",
+  "sources": [
+    {
+      "id": "sub_subdrop_cc0",
+      "category": "hit",
+      "role": "sub",
+      "title": "Sub Bass Drop Impact",
+      "url": "https://archive.org/download/sub-bass-impact-cc0/sub_drop_45hz.wav",
+      "host": "archive.org",
+      "licence": "CC0-1.0",
+      "credit": "Public Domain CC0 Sound Archive",
+      "filename": "sub_subdrop_cc0.wav"
+    },
+    {
+      "id": "body_taiko_slam_cc0",
+      "category": "hit",
+      "role": "body",
+      "title": "Low Drum Body Slam",
+      "url": "https://archive.org/download/cinematic-drums-cc0/taiko_body_slam.wav",
+      "host": "archive.org",
+      "licence": "CC0-1.0",
+      "credit": "Public Domain CC0 Sound Archive",
+      "filename": "body_taiko_slam_cc0.wav"
+    },
+    {
+      "id": "transient_anvil_crack_cc0",
+      "category": "hit",
+      "role": "transient",
+      "title": "Metallic Anvil Transient Crack",
+      "url": "https://archive.org/download/metallic-hits-cc0/anvil_crack.wav",
+      "host": "archive.org",
+      "licence": "CC0-1.0",
+      "credit": "Public Domain CC0 Sound Archive",
+      "filename": "transient_anvil_crack_cc0.wav"
+    },
+    {
+      "id": "tail_cavern_bloom_cc0",
+      "category": "hit",
+      "role": "tail",
+      "title": "Long Cavern Decay Tail",
+      "url": "https://archive.org/download/cavern-tails-cc0/cavern_tail_4s.wav",
+      "host": "archive.org",
+      "licence": "CC0-1.0",
+      "credit": "Public Domain CC0 Sound Archive",
+      "filename": "tail_cavern_bloom_cc0.wav"
+    },
+    {
+      "id": "braam_brass_horn_ccby",
+      "category": "braam",
+      "role": "body",
+      "title": "Low Brass Horn Cluster",
+      "url": "https://archive.org/download/brass-clusters-ccby/low_horn_braam.wav",
+      "host": "archive.org",
+      "licence": "CC-BY-4.0",
+      "credit": "CC-BY-4.0 Orchestral Brass Field Recordings",
+      "filename": "braam_brass_horn_ccby.wav"
+    },
+    {
+      "id": "riser_bowed_metal_cc0",
+      "category": "riser",
+      "role": "body",
+      "title": "Bowed Metal Tension Swell",
+      "url": "https://archive.org/download/bowed-metal-cc0/bowed_metal_riser.wav",
+      "host": "archive.org",
+      "licence": "CC0-1.0",
+      "credit": "Public Domain CC0 Sound Archive",
+      "filename": "riser_bowed_metal_cc0.wav"
+    },
+    {
+      "id": "whoosh_air_pass_cc0",
+      "category": "whoosh",
+      "role": "body",
+      "title": "Fast Air Pass By",
+      "url": "https://archive.org/download/whoosh-pack-cc0/air_whoosh_fast.wav",
+      "host": "archive.org",
+      "licence": "CC0-1.0",
+      "credit": "Public Domain CC0 Sound Archive",
+      "filename": "whoosh_air_pass_cc0.wav"
+    }
+  ]
+}

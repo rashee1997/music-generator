@@ -333,6 +333,7 @@ Done: out/master.wav (Xs, -X.X LUFS, -X.X dBTP), midi/<title>_score.mid + midi/s
 What it is: <feel, key, BPM, instruments, presets>.
 Gates: <N pass, 0 fail after K attempts>; listen: <readings>.
 - Sustained swells use `phase_align` (Rust `phase_align_blend_f32` for SFZ/hybrid layers, `spectral_bloom_f64` for procedural `synth:` expression curves) and are checked by `swell.phasing`.
+- Trailer SFX (`trailer_hit`, `trailer_braam`, `trailer_riser`, `trailer_whoosh`) use 4-layer CC0/CC-BY recordings fetched via `scripts/trailer_fetch.py` and are checked by `sfx.trailer_weight`.
 - Not checked: taste, real-instrument realism, fit in final video.
 Next: <one suggested change>.
 ```

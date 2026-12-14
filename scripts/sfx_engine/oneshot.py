@@ -84,6 +84,11 @@ def _make(name, seconds=2.0, sr=SR, seed=1, normalize=True, **kw):
         x, path = sfx.recorded_take(cfg, seconds, sr, seed)
         keep = bool(cfg['recorded'].get('keep_level'))
         return (x if keep or not normalize else _norm(x)), 'recorded', f'recorded {os.path.basename(path)} from {cfg.get("_source")}'
+    if cfg is not None and isinstance(cfg.get('trailer'), dict):
+        from sfx_engine import trailer_kit
+        p_roots = [os.path.dirname(os.path.abspath(r)) for r in getattr(presets, 'PROJECT_ROOTS', [])]
+        x = trailer_kit.render_trailer(cfg['trailer'], seconds=seconds, sr=sr, project_dirs=p_roots)
+        return (_norm(x) if normalize else x), 'trailer', f'trailer kit from {cfg.get("_source")}'
     if cfg is not None and isinstance(cfg.get('scene'), dict):
         sc = dict(cfg['scene'], seconds=float(seconds))
         x, report = scene_mod.render_scene(sc, sr, seed)

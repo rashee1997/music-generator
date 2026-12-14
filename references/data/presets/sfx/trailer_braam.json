@@ -1,0 +1,17 @@
+{
+  "name": "trailer_braam",
+  "kind": "sfx",
+  "character": "4-layer trailer braam (sub anchor, low brass cluster body, metallic transient, cavern tail) from CC0/CC-BY recordings",
+  "seconds": 4.0,
+  "trailer": {
+    "category": "braam",
+    "seconds": 4.0,
+    "impact_s": 0.05,
+    "layers": {
+      "sub": {"source_id": "sub_subdrop_cc0", "gain_db": 0.0, "lp_hz": 100.0, "attack_ms": 8.0, "decay_s": 2.4},
+      "body": {"source_id": "braam_brass_horn_ccby", "gain_db": -1.0, "hp_hz": 70.0, "lp_hz": 3200.0, "attack_ms": 15.0, "decay_s": 2.6},
+      "transient": {"source_id": "transient_anvil_crack_cc0", "gain_db": -5.0, "hp_hz": 1200.0, "attack_ms": 1.0, "decay_s": 0.2},
+      "tail": {"source_id": "tail_cavern_bloom_cc0", "gain_db": -6.0, "offset_ms": 40.0, "hp_hz": 120.0, "attack_ms": 40.0, "decay_s": 3.0}
+    }
+  }
+}

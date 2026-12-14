@@ -170,6 +170,10 @@ than a second room. It renders as a stem and every hit as a component, like any 
 
 The mixer UI holds the rest of the loop:
 
+- **Trailer Sound Kit** (`"trailer"` way in `presets/sfx/<name>.json`, schema `references/schemas/trailer_kit.schema.json`):
+  4-layer (`sub`, `body`, `transient`, `tail`) braams, risers, whooshes and hits built from CC0/CC-BY recordings
+  listed in `references/data/presets/sfx/trailer_sources.json` and fetched via `scripts/trailer_fetch.py`
+  (never committed to git; checked by `sfx.trailer_weight`).
 - **SFX designer** (Design → SFX, or double-click a hit on the timeline's SFX lane): recorded files dropped in from a
   library with their source and licence (uploaded to `sounds/sfx/<effect>/`, each a take, reorderable), a scene of objects (material,
   shape, modes) and a timeline of interactions on them, a model's voices, a spec's layers, or a built-in recipe;

@@ -1,0 +1,17 @@
+{
+  "name": "trailer_hit",
+  "kind": "sfx",
+  "character": "4-layer cinematic trailer hit (sub drop, taiko body, metallic transient, cavern tail) from CC0 recordings",
+  "seconds": 3.5,
+  "trailer": {
+    "category": "hit",
+    "seconds": 3.5,
+    "impact_s": 0.04,
+    "layers": {
+      "sub": {"source_id": "sub_subdrop_cc0", "gain_db": 0.0, "lp_hz": 110.0, "attack_ms": 2.0, "decay_s": 1.4},
+      "body": {"source_id": "body_taiko_slam_cc0", "gain_db": -1.5, "hp_hz": 60.0, "lp_hz": 1200.0, "attack_ms": 1.0, "decay_s": 0.9},
+      "transient": {"source_id": "transient_anvil_crack_cc0", "gain_db": -2.0, "hp_hz": 900.0, "attack_ms": 0.5, "decay_s": 0.25},
+      "tail": {"source_id": "tail_cavern_bloom_cc0", "gain_db": -6.0, "offset_ms": 25.0, "hp_hz": 140.0, "lp_hz": 5500.0, "attack_ms": 30.0, "decay_s": 2.8}
+    }
+  }
+}

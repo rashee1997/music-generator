@@ -40,12 +40,18 @@ STARTERS = {
         {'kind': 'noise', 'band': [800, 4000], 'env': {'attack': 0.05, 'decay': 0.3}, 'gain': 0.6}]}},
     'generator': {'seconds': 2.0, 'character': '', 'generator': 'whoosh', 'params': {}},
     'recorded': {'seconds': 2.0, 'character': '', 'recorded': {'files': [], 'source': '', 'licence': ''}},
+    'trailer': {'seconds': 3.5, 'character': '', 'trailer': {
+        'category': 'hit', 'seconds': 3.5, 'impact_s': 0.04, 'layers': {
+            'sub': {'source_id': 'sub_subdrop_cc0', 'gain_db': 0.0, 'lp_hz': 110.0},
+            'body': {'source_id': 'body_taiko_slam_cc0', 'gain_db': -1.5},
+            'transient': {'source_id': 'transient_anvil_crack_cc0', 'gain_db': -2.0, 'hp_hz': 900.0},
+            'tail': {'source_id': 'tail_cavern_bloom_cc0', 'gain_db': -6.0, 'offset_ms': 25.0}}}},
 }
 
 
 def way_of(p):
     """Which way a preset makes its sound: the newest one present wins, as oneshot.make reads it."""
-    for k in ('recorded', 'scene', 'model', 'spec', 'generator'):
+    for k in ('recorded', 'trailer', 'scene', 'model', 'spec', 'generator'):
         if p.get(k) is not None:
             return k
     return None
@@ -83,7 +89,9 @@ def catalog(pid):
                 families=list(mat.FAMILIES), action_keys=list(scene.ACTION_KEYS), propagation_keys=list(scene.PROPAGATION_KEYS),
                 spec_layers=['noise', 'glide', 'tone', 'click'], preset_keys=sorted(sfx.PRESET_KEYS),
                 mechanisms=mech.catalog(), motion_keys=list(motion.PASS_KEYS),
-                sounds=_sounds(pdir), sounds_dir=SOUNDS.replace(os.sep, '/'), max_upload_mb=MAX_UPLOAD // 2 ** 20)
+                sounds=_sounds(pdir), sounds_dir=SOUNDS.replace(os.sep, '/'), max_upload_mb=MAX_UPLOAD // 2 ** 20,
+                trailer_categories=['braam', 'riser', 'whoosh', 'hit'],
+                trailer_roles=['sub', 'body', 'transient', 'tail'])
 
 
 def _sounds(pdir):

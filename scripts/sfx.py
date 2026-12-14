@@ -413,7 +413,7 @@ AMBIENCE = ('rain', 'wind', 'ocean', 'fire', 'crickets', 'birdsong', 'electric_h
 MIX_KEYS = {'role', 'gain_db', 'pan', 'spatial', 'reverb', 'width', 'eq', 'comp', 'hp', 'lp', 'chain', 'saturation', 'mono_below',
             'duck_by', 'duck_db', 'widen', 'fade_in_s', 'fade_out_s', 'target_lufs', 'fx'}      # where it sits in the mix; the mixer reads them from the preset
 PRESET_KEYS = {'name', 'kind', 'character', 'description', 'note', 'generator', 'params', 'spec', 'model', 'scene',
-               'recorded', 'seconds', 'sources', 'space'} | MIX_KEYS
+               'recorded', 'trailer', 'seconds', 'sources', 'space'} | MIX_KEYS
 
 # A recorded effect: files the user brought (their own recording or a third-party library), kept in the project at
 # sounds/sfx/<effect>/. Several files are takes: hit i (seed s) plays file (s - 1) mod n, the round robin a library's
@@ -515,6 +515,9 @@ def preset_problems(cfg):
     gen, spec = cfg.get('generator'), cfg.get('spec')
     if cfg.get('recorded') is not None:
         out += recorded_problems(cfg)
+    elif cfg.get('trailer') is not None:
+        from sfx_engine import trailer_kit
+        out += [f'trailer: {p}' for p in trailer_kit.problems(cfg['trailer'])]
     elif gen is None and spec is None and cfg.get('model') is None and cfg.get('scene') is None:
         out.append('needs "recorded" (WAV files you bring, with their source and licence), '
                    '"scene" (the physical scene: materials, objects, interactions; physical.py laws), '
