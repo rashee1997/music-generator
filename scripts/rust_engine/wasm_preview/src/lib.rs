@@ -196,6 +196,9 @@ struct Stem {
     ducked: bool,
     swell_band: Band,
     swell_on: bool,
+    mod_phase: f32,
+    mod_hz: f32,
+    mod_depth: f32,
 }
 
 impl Stem {
@@ -225,6 +228,9 @@ impl Stem {
             sh: binaural::Encoder::SILENT,
             swell_band: Band::IDENT,
             swell_on: false,
+            mod_phase: 0.0,
+            mod_hz: 0.0,
+            mod_depth: 0.0,
         }
     }
 
@@ -612,6 +618,13 @@ impl PreviewEngine {
         c.atk_a = (-1.0 / (((attack_ms as f64).max(0.05) * 1e-3) * sr)).exp();
         c.rel_a = (-1.0 / (((release_ms as f64).max(1.0) * 1e-3) * sr)).exp();
         c.pre = if pre.is_finite() && pre > 0.0 { pre as f64 } else { 1.0 };
+    }
+
+    /// Per-stem LFO modulator preview (`depth` 0..1 modulates gain).
+    pub fn set_stem_mod(&mut self, idx: u32, rate_hz: f32, depth: f32) {
+        let Some(s) = self.stems.get_mut(idx as usize) else { return };
+        s.mod_hz = if rate_hz.is_finite() && rate_hz > 0.0 { rate_hz.clamp(0.05, 40.0) } else { 0.0 };
+        s.mod_depth = if depth.is_finite() { depth.clamp(0.0, 1.0) } else { 0.0 };
     }
 
     /// Smooth dynamic swell preview: expression-driven high-shelf bloom above 2.5 * f0_hz.
@@ -1030,6 +1043,11 @@ pub extern "C" fn set_stem_comp(idx: u32, thr_db: f32, ratio: f32, attack_ms: f3
 #[no_mangle]
 pub extern "C" fn set_stem_swell(idx: u32, tilt_db: f32, f0_hz: f32, expr_norm: f32) {
     with_engine!((), |e| e.set_stem_swell(idx, tilt_db, f0_hz, expr_norm))
+}
+
+#[no_mangle]
+pub extern "C" fn set_stem_mod(idx: u32, rate_hz: f32, depth: f32) {
+    with_engine!((), |e| e.set_stem_mod(idx, rate_hz, depth))
 }
 
 /// The most stems one engine holds; the host maps no more parts than this.

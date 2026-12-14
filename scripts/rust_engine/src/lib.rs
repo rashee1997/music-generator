@@ -28,6 +28,7 @@ pub mod swell;
 pub mod procedural;
 pub mod qa;
 pub mod mixcheck;
+pub mod modulators;
 
 pub const VERSION: &str = "0.1.0";
 
@@ -101,6 +102,8 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(mixcheck::interp_centres_f64, m)?)?;
     m.add_function(wrap_pyfunction!(mixcheck::masked_attacks_f64, m)?)?;
     m.add_function(wrap_pyfunction!(mixcheck::stem_sum_residual_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(modulators::eval_envelope_follower_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(modulators::multiband_split_f32, m)?)?;
     m.add_function(wrap_pyfunction!(voice::voice_subtract_gain_f64, m)?)?;
     m.add_function(wrap_pyfunction!(voice::voice_late_gain_f64, m)?)?;
     procedural::register(m)?;

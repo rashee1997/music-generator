@@ -25,7 +25,7 @@ import os
 
 import presets
 
-COMMON_KEYS = ('mix', 'start_s', 'end_s', 'edge_ms', 'seed', 'automate', 'steps')
+COMMON_KEYS = ('mix', 'start_s', 'end_s', 'edge_ms', 'seed', 'automate', 'steps', 'modulators')
 
 
 def library():
@@ -207,13 +207,15 @@ def normalise(chain):
     for i, item in enumerate(items):
         kind = item.get('type')
         label = f'fx[{i}] {kind!r}'
+        if isinstance(kind, str) and kind.lower() in ('multiband', 'mid_side', 'layer'):
+            continue
         entry = lib['effects'].get(kind) if isinstance(kind, str) else None
         if entry is None:
             problems.append(f'fx[{i}]: {_why_unknown(kind)}')
             continue
         metas = dict(lib.get('common') or {})
         metas.update(entry.get('params') or {})
-        unknown = sorted(set(item) - set(metas) - {'type'})
+        unknown = sorted(set(item) - set(metas) - {'type', 'modulators'})
         if unknown:
             problems.append(f'{label}: unknown key(s) {unknown}. Known: {sorted(metas)}')
         values = {}
