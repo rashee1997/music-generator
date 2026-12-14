@@ -86,7 +86,7 @@ def write_mpe(score, path):
                 events.append((tt, ch, mido.Message('pitchwheel', channel=ch, pitch=_bend_value(float(cents)), time=0)))
             for off, val in mpe.get('pressure') or []:
                 tt = t0 + int(round(float(off) * TICKS))
-                events.append((tt, ch, mido.Message('aftertouch', channel=ch, pressure=int(max(0, min(127, float(val) * 127))), time=0)))
+                events.append((tt, ch, mido.Message('aftertouch', channel=ch, value=int(max(0, min(127, float(val) * 127))), time=0)))
             for off, val in mpe.get('timbre') or []:
                 tt = t0 + int(round(float(off) * TICKS))
                 events.append((tt, ch, mido.Message('control_change', channel=ch, control=74, value=int(max(0, min(127, float(val) * 127))), time=0)))
@@ -133,7 +133,7 @@ def read_mpe(path):
                 if msg.type == 'pitchwheel' and abs(_cents_from_bend(msg.pitch)) > 1.0:
                     o['bend'].append([round(off, 4), round(_cents_from_bend(msg.pitch), 1)])
                 elif msg.type == 'aftertouch':
-                    o['pressure'].append([round(off, 4), round(msg.pressure / 127.0, 4)])
+                    o['pressure'].append([round(off, 4), round(msg.value / 127.0, 4)])                # channel pressure (mido's `value`)
                 elif msg.type == 'control_change' and msg.control == 74:
                     o['timbre'].append([round(off, 4), round(msg.value / 127.0, 4)])
         if notes:

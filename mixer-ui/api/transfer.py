@@ -149,8 +149,8 @@ def _read(path):
                 elif msg.type == 'aftertouch' and msg.channel in melodic:
                     for (ch, p), t0 in open_at.items():
                         if ch == msg.channel:
-                            curves.setdefault((t0, p), {}).setdefault('pressure', []).append(
-                                [round((t2 - t0) / mf.ticks_per_beat, 4), round(msg.pressure / 127.0, 4)])
+                                                            curves.setdefault((t0, p), {}).setdefault('pressure', []).append(
+                                    [round((t2 - t0) / mf.ticks_per_beat, 4), round(msg.value / 127.0, 4)])   # channel pressure
                 elif msg.type == 'control_change' and msg.control == 74 and msg.channel in melodic:
                     for (ch, p), t0 in open_at.items():
                         if ch == msg.channel:

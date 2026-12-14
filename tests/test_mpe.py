@@ -56,6 +56,23 @@ class Mpe(unittest.TestCase):
             bend = list(keys.values())[0]['bend']
             self.assertTrue(any(abs(c - 200) < 15 for _o, c in bend), bend)
 
+    def test_pressure_and_timbre_roundtrip(self):
+        # channel pressure is mido's `value` on an aftertouch message; a writer that says `pressure` raises,
+        # so a note carrying one proves both the write and the read of that curve
+        score = {'bpm': 90, 'tracks': [{'name': 'pad', 'instrument': 'synth:test', 'notes': [
+            {'t': 0, 'd': 2, 'p': 67, 'v': 0.7, 'mpe': {'pressure': [[0.25, 0.5], [1.0, 0.9]], 'timbre': [[0.25, 0.3]]}},
+        ]}]}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'p.mid')
+            self.assertEqual(mpe.write_mpe(score, path), 1)
+            note = mpe.read_mpe(path)[0]['notes'][0]
+            press = note.get('mpe', {}).get('pressure') or []
+            self.assertTrue(press, note)
+            self.assertTrue(all(0.0 <= v <= 1.0 for _o, v in press), press)
+            self.assertTrue(any(abs(v - 0.9) < 0.02 for _o, v in press), press)
+            timbre = note.get('mpe', {}).get('timbre') or []
+            self.assertTrue(timbre, note)
+
     def test_no_mpe_notes_still_write(self):
         score = {'bpm': 90, 'tracks': [{'name': 'a', 'instrument': 'synth:x', 'notes': [{'t': 0, 'd': 1, 'p': 60}]}]}
         with tempfile.TemporaryDirectory() as d:
