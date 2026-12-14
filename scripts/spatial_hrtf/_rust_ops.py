@@ -678,3 +678,39 @@ def field_power_map(field, sr, grid, edges_hz, win=1024, hop=512):
                                     np.ascontiguousarray(edges_hz, dtype=np.float64).reshape(-1), int(win), int(hop))
     except Exception as err:
         return _fell_back('field_power_map', err)
+
+
+# --- mix checks (dsp.envelope, mix_diagnostics._transients) ----------------------------------------------------
+
+def block_peak(x, blk):
+    """`np.pad(np.abs(x).max(1), ...).reshape(-1, blk).max(1)` of a `(n, c)` float32/float64 array as float64, or None."""
+    x = np.asarray(x)
+    kernel = {np.dtype(np.float32): 'block_peak_f32', np.dtype(np.float64): 'block_peak_f64'}.get(x.dtype)
+    if kernel is None or x.ndim != 2 or not have(kernel):
+        return None
+    try:
+        return getattr(_ext, kernel)(np.ascontiguousarray(x), int(blk))
+    except Exception as err:
+        return _fell_back(kernel, err)
+
+
+def interp_centres(fp, blk, length):
+    """`np.interp(np.arange(length), np.arange(len(fp)) * blk + blk / 2, fp)`, or None."""
+    if not have('interp_centres_f64'):
+        return None
+    try:
+        return _ext.interp_centres_f64(np.ascontiguousarray(fp, dtype=np.float64), int(blk), int(length))
+    except Exception as err:
+        return _fell_back('interp_centres_f64', err)
+
+
+def masked_attacks(e_lead, e_bed, attacks, win):
+    """How many `attacks` see `e_bed[a - win:a + win].max() > e_lead[a] * 1.4`, or None."""
+    if not have('masked_attacks_f64'):
+        return None
+    try:
+        return int(_ext.masked_attacks_f64(np.ascontiguousarray(e_lead, dtype=np.float64),
+                                           np.ascontiguousarray(e_bed, dtype=np.float64),
+                                           np.ascontiguousarray(attacks, dtype=np.int64), int(win)))
+    except Exception as err:
+        return _fell_back('masked_attacks_f64', err)

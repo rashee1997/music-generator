@@ -219,15 +219,22 @@ def envelope(x, sr=44100, attack_ms=8.0, release_ms=150.0, rate=CONTROL_RATE, ho
     hold_tail=True keeps the last real control value instead of letting the padded final block fall to
     zero: with lookahead applied on top, a zeroed tail released the duck instantly at the end of a file.
     """
-    mono = np.abs(to_2d(x)).max(1)
+    x2 = to_2d(x)
     blk = max(1, int(sr // rate))
-    n = len(mono) // blk + 1
-    m = np.pad(mono, (0, n * blk - len(mono))).reshape(n, blk).max(1)
+    from spatial_hrtf import _rust_ops
+    m = _rust_ops.block_peak(x2, blk)           # the same block peaks from Rust (float64, exact for float32 input)
+    if m is None:
+        mono = np.abs(x2).max(1)
+        m = np.pad(mono, (0, (len(mono) // blk + 1) * blk - len(mono))).reshape(-1, blk).max(1)
+    n = len(m)
     e = np.zeros(n)                             # the follower has always started from rest: block 0 stays 0
     e[1:] = _follow_rows(m[1:, None], rate, attack_ms, release_ms)[:, 0]
     if hold_tail and n > 1:
         e[-1] = e[-2]
-    return np.interp(np.arange(len(mono)), np.arange(n) * blk + blk / 2, e)
+    got = _rust_ops.interp_centres(e, blk, len(x2))
+    if got is not None:
+        return got
+    return np.interp(np.arange(len(x2)), np.arange(n) * blk + blk / 2, e)
 
 
 def _follow_rows(c, rate, attack_ms, release_ms):

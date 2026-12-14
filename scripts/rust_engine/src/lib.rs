@@ -25,6 +25,7 @@ pub mod room;
 pub mod svf;
 pub mod procedural;
 pub mod qa;
+pub mod mixcheck;
 
 pub const VERSION: &str = "0.1.0";
 
@@ -91,6 +92,10 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(ear::ear_hair_cell_f64, m)?)?;
     m.add_function(wrap_pyfunction!(qa::band_mean_square_f64, m)?)?;
     m.add_function(wrap_pyfunction!(dynamics::follow_rows_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(mixcheck::block_peak_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(mixcheck::block_peak_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(mixcheck::interp_centres_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(mixcheck::masked_attacks_f64, m)?)?;
     procedural::register(m)?;
     spatial::register(m)?;
     m.add_class::<stream::BinauralStream>()?;
