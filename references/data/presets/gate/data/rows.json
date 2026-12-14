@@ -2695,6 +2695,15 @@
   "plan.singing": {
    "meaning": "the score sings when the approved plan says it does: no voice in a piece planned with no singing, a voice in a piece planned with vowels",
    "hint": "take the voice out or add it, or show the person a plan that says what the piece now does"
+  },
+  "project.manifest": {
+   "meaning": "the project folder carries a project.mgproj.json in the current format that passes references/schemas/project.mgproj.schema.json (the same check the mixer's metadata editor runs)",
+   "hint": "adopt an older project (project_manifest.py adopt <dir>), upgrade an older format (project_manifest.py upgrade <dir>) or fix what the schema reports (project_manifest.py check <dir>)",
+   "protected": true
+  },
+  "license.output": {
+   "meaning": "the output licence the person chose in the plan step, and whether the licences of the sounds the render used sit with it (a non-commercial or unread source under a licence that lets the music be sold, a share-alike source under another licence)",
+   "hint": "ask the person for the output licence (output_license.py list) and record their pick; for a conflict, replace the source or choose a licence it allows (output_license.py check <dir>)"
   }
  }
 }

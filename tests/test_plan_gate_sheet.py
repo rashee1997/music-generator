@@ -235,6 +235,7 @@ class MixerPlanDoc(unittest.TestCase):
         with open(os.path.join(self.pdir, 'scores', 'main_score.json'), 'w', encoding='utf-8') as fh:
             json.dump(dict(tracks=[]), fh)                                  # a folder with a score is a project
         self.pid = projects.project_id(self.pdir)
+        projects.project_manifest.create(self.pdir, 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[self.pid] = self.pdir
         self.projects = projects
 

@@ -52,6 +52,31 @@ If the person says "just make it", "skip the questions" or answers none of them,
 guess in the plan as `assumed`, and record their words with `plan_gate.py skip`. Their taste file (`scripts/taste.py
 show`) can fill guesses for a person who has made music here before; say that you used it.
 
+## 2b. Ask under what licence the music goes out (always, as its own question)
+
+The audio's licence is the person's decision about their rights, so it is never guessed, never taken from a taste file,
+and never left to a default: the music is not AGPL just because the engine's code is. Ask it with the other questions
+(it does not count toward the five), listing every choice in plain words (`python scripts/project_manifest.py
+licenses` prints them):
+
+- **All rights reserved** (suggested): you keep every right; nobody may reuse it without asking you. Best when you may
+  sell or license it later.
+- **CC BY 4.0:** anyone may use, change and sell it, if they credit you.
+- **CC BY-SA 4.0:** the same, and what they make from it must use the same licence.
+- **CC BY-NC 4.0:** anyone may use and change it with credit, but not to make money.
+- **CC BY-NC-SA 4.0:** non-commercial, with credit, and changes shared alike.
+- **CC BY-ND 4.0:** anyone may share it as it is, with credit, even commercially, but not change it.
+- **CC BY-NC-ND 4.0:** shared as it is, with credit, not for money.
+- **CC0:** given to the public domain; no credit needed.
+
+Suggest all rights reserved and say why in one line, but record only what they choose: it goes in the plan's
+`output_license` (`plan_gate.py check` fails while it is empty), and their approval copies it into the project
+manifest (`project.mgproj.json`, `output.license`). Even when they skip the plan, ask this one question; record the
+answer with `python scripts/project_manifest.py license <project> <id> --words "<their words>"`. Until a licence is
+chosen the pipeline stops before rendering. The tags of every deliverable then carry the licence and the credit lines
+the sources ask for, and the gate row `license.output` warns when a soundfont or sample library's own licence does not
+sit with the choice (`python scripts/output_license.py check <project>`).
+
 ## 3. Offer directions when the answer is open
 
 When the request leaves the music genuinely open ("something cinematic"), offer two or three directions in one
@@ -80,6 +105,7 @@ Keep the directions in `directions_offered`. The one they pick goes into the pla
 | `avoid` | what it leaves out | "no drums, nothing sudden" |
 | `singing` | none, vowels, or lyrics for a real singer | none |
 | `experiment` | safe, balanced or bold | balanced |
+| `output_license` | the licence the person chose (section 2b) | all_rights_reserved |
 
 Every question goes into `questions` with its answer and `from: user` or `from: assumed`. The person reads the plan
 with `plan_gate.py show`, which lists the guesses under "I guessed these (say if any is wrong)".

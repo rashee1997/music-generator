@@ -57,6 +57,7 @@ import { problems as layerProblems, split as splitClipNote } from './cliplayers.
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
+import { browseFolders } from './folderbrowser.js';
 import { createHistoryMenu, createHistoryStore } from './undolist.js';
 import * as modkit from './modifiers.js';
 import * as routekit from './routing.js';
@@ -1070,19 +1071,63 @@ async function loadProjects(selectId) {
   const films = new Map();
   for (const p of st.projects) if (p.film && !films.has(p.film.path)) films.set(p.film.path, { title: p.film.title, cues: [] });
   for (const p of st.projects) if (p.film) films.get(p.film.path).cues.push(p);
+  // older folders (scores, no manifest) and broken manifests are listed apart: choosing one asks before anything opens
+  const shut = st.projects.filter((p) => !p.openable);
+  const optShut = (p) => h('option', { value: p.id, title: [p.path, ...(p.problems || [])].join('\n') },
+    `${p.title}${p.title !== p.name ? ` (${p.name})` : ''} · ${p.status === 'not_adopted' ? 'old, adopt to open' : 'broken manifest'}`);
   sel.replaceChildren(h('option', { value: '' }, st.projects.length ? 'Choose a project…' : 'No projects found: open a folder'),
-    ...[...films.values()].map((f) => h('optgroup', { label: `Film: ${f.title}` }, ...f.cues.map(opt))),
+    ...[...films.values()].map((f) => h('optgroup', { label: `Film: ${f.title}` }, ...f.cues.filter((p) => p.openable).map(opt))),
     ...Object.entries(groups).map(([k, label]) => {
-      const ps = st.projects.filter((p) => p.source === k && !p.film);
+      const ps = st.projects.filter((p) => p.source === k && !p.film && p.openable);
       return ps.length ? h('optgroup', { label }, ...ps.map(opt)) : null;
-    }));
+    }),
+    shut.filter((p) => p.status === 'not_adopted').length ? h('optgroup', { label: 'Older projects (adopt to open)' }, ...shut.filter((p) => p.status === 'not_adopted').map(optShut)) : null,
+    shut.filter((p) => p.status !== 'not_adopted').length ? h('optgroup', { label: 'Broken manifests' }, ...shut.filter((p) => p.status !== 'not_adopted').map(optShut)) : null);
   if (selectId) sel.value = selectId;
   requestAnimationFrame(fitBar);
 }
 
 let openSeq = 0;
+// Open a folder from the page (the box, the folder browser, an older entry in the list). An older project is never
+// opened silently: the server answers "Old project, adopt it?" and the person decides. A broken manifest is shown
+// with its errors. Returns the id that opened, or null.
+async function openFolder(path) {
+  let r = await api.open(path);
+  if (r.kind === 'old') {
+    const f = r.folder || {};
+    const yes = await choose(r.question || 'Old project, adopt it?', h('div', {},
+      h('p', {}, `"${f.title || f.name || path}" has scores but no project manifest (project.mgproj.json), so this DAW does not treat it as a project yet.`),
+      h('p', {}, 'Adopting writes the manifest: a new id, the title and kind, and the tags from its metadata.json (that file is folded in and removed; a copy stays in .mgproj_backups/). Nothing else in the folder changes.'),
+      h('p', { class: 'sub' }, 'The output licence is left unchosen: the plan step asks you before the next render.'),
+      h('p', { class: 'sub' }, f.path || path)),
+    [{ label: 'Not now', value: null }, { label: 'Adopt it', value: 'yes', primary: true }]);
+    if (yes !== 'yes') return null;
+    r = await api.adopt(path);
+    toast(`Adopted ${(r.adopted || []).length || 1} project(s)`);
+  }
+  if (r.kind === 'broken') {
+    await choose('This project\'s manifest is broken', h('div', {},
+      h('p', {}, 'project.mgproj.json does not match its schema, so the project does not open. Fix these, then open it again:'),
+      h('ul', { class: 'pv-checks' }, ...(r.problems || []).map((t) => h('li', { class: 'bad' }, t))),
+      h('p', { class: 'sub' }, `python scripts/project_manifest.py check "${(r.folder || {}).path || path}"`)), [{ label: 'Close', value: null }]);
+    return null;
+  }
+  const id = r.kind === 'root' ? (r.projects.find((p) => p.openable) || {}).id : r.project.id;
+  toast(r.kind === 'project' ? `Opened ${r.project.title}` : r.kind === 'film' ? `Opened the film ${r.film.title || ''}: ${r.projects.length} cue(s)`
+    : `Added ${r.projects.length} project(s) from that folder`);
+  await loadProjects(id);
+  if (r.kind !== 'root' && id) openProject(id);
+  return id || null;
+}
+
 async function openProject(pid, score) {
   if (!pid) return;
+  const entry = (st.projects || []).find((p) => p.id === pid);
+  if (entry && !entry.openable) {                    // older or broken: ask, never open silently
+    $('project').value = st.pid || '';
+    try { await openFolder(entry.path); } catch (err) { toast(err.message, true); }
+    return;
+  }
   const back = () => { $('project').value = st.pid; if (st.S) $('score').value = st.S.score_file; };
   if (changed() && !confirm('Leave this project? Unsaved changes are dropped.')) { back(); return; }
   if (studio && pid !== st.pid && !(await studio.beforeProject())) { back(); return; }
@@ -2042,14 +2087,12 @@ async function main() {
     e.preventDefault();
     const path = $('openpath').value.trim();
     if (!path) return;
-    try {
-      const r = await api.open(path);
-      const id = r.kind === 'root' ? (r.projects[0] || {}).id : r.project.id;
-      toast(r.kind === 'project' ? `Opened ${r.project.title}` : r.kind === 'film' ? `Opened the film ${r.film.title || ''}: ${r.projects.length} cue(s)`
-        : `Added ${r.projects.length} project(s) from that folder`);
-      await loadProjects(id);
-      if (r.kind !== 'root') openProject(id);
-    } catch (err) { toast(err.message, true); }
+    try { await openFolder(path); } catch (err) { toast(err.message, true); }
+  });
+  $('browsefolders').addEventListener('click', async () => {
+    $('filemenu').open = false;
+    const path = await browseFolders();
+    if (path) { try { await openFolder(path); } catch (err) { toast(err.message, true); } }
   });
   $('forget').addEventListener('click', async () => {
     if (!st.pid) return;

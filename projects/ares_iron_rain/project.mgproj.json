@@ -1,0 +1,42 @@
+{
+  "$schema": "https://github.com/rashee1997/music-generator/references/schemas/project.mgproj.schema.json",
+  "format": "music-generator.project",
+  "format_version": 1,
+  "id": "7f151df8-010a-4035-9bf2-813e9c5251b9",
+  "kind": "piece",
+  "title": "Ares: Iron Rain",
+  "description": "",
+  "created_at": "2026-12-14T06:49:26+00:00",
+  "updated_at": "2026-12-14T06:49:26+00:00",
+  "engine": {
+    "name": "music-generator",
+    "version": "1.0+a5aa77f"
+  },
+  "adopted": {
+    "at": "2026-12-14T06:49:26+00:00",
+    "from": "scores folder without a manifest",
+    "moved": [
+      "metadata.json"
+    ]
+  },
+  "metadata": {
+    "artist": "Ares Iron Rain (concept)",
+    "album": "Ares: Iron Rain",
+    "year": "2026",
+    "publisher": "Independent",
+    "language": "zxx",
+    "comment": "Original cinematic concept cue: hi-tech Mars war, 7/8 (2+2+3), D phrygian to Eb phrygian, VSCO 2 CE plus two invented machine colours. No 4/4.",
+    "derive_from_score": {
+      "title": true,
+      "genre": true,
+      "comment": true,
+      "year": true
+    }
+  },
+  "output": {
+    "license": null,
+    "chosen": null,
+    "rights_holder": "",
+    "credits": []
+  }
+}

@@ -1508,3 +1508,43 @@ body.copilot-open #studio, body.copilot-open #stagewrap.fs { right: var(--copilo
 .cp-args { max-height: 240px; overflow: auto; background: var(--well); padding: 6px; border-radius: var(--radius); font-size: var(--fs-xs); }
 .cp-plan-text { white-space: pre-wrap; max-height: 50vh; overflow: auto; background: var(--well); padding: 8px; border-radius: var(--radius); font-size: var(--fs-sm, 13px); line-height: 1.45; }
 @media (max-width: 900px) { :root { --copilot-w: 100vw; } body.copilot-open { padding-right: 0; } }
+
+/* the project manifest editor (schemaform.js), the output licence chooser (licensechooser.js) and the folder browser
+   (folderbrowser.js) */
+.pv-checks li.info { color: var(--sub); }
+.sf { display: flex; flex-direction: column; gap: 6px; }
+.sf .sf-f.bad .fk-c input, .sf .sf-f.bad .fk-c select, .sf .sf-f.bad .fk-c textarea { border-color: var(--bad); }
+.sf .sf-msg { color: var(--bad); font-size: var(--fs-xs); grid-column: 1 / -1; }
+.sf .sf-msg:empty { display: none; }
+.sf .sf-ro .sf-val { color: var(--sub); font-family: var(--mono); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.sf .sf-group { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 6px 10px; display: flex; flex-direction: column; gap: 6px; }
+.sf .sf-group > summary { cursor: pointer; font-weight: 600; }
+.sf .sf-group.bad { border-color: var(--bad); }
+.sf .sf-fixed { opacity: .85; }
+.sf .sf-problems { margin: 0; padding-left: 18px; font-size: var(--fs-sm); }
+.sf .sf-problems:empty { display: none; }
+.sf .sf-problems li.bad { color: var(--bad); }
+.sf b.warn { color: var(--warn); }
+.lc { display: flex; flex-direction: column; gap: 8px; width: min(720px, 86vw); }
+.lc-list { display: flex; flex-direction: column; gap: 4px; max-height: 52vh; overflow: auto; }
+.lc-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border: 1px solid var(--line); border-radius: var(--radius-lg); cursor: pointer; }
+.lc-row:hover { background: var(--hover); }
+.lc-row.lc-rec { border-color: var(--accent); }
+.lc-row input { margin-top: 3px; }
+.lc-text { display: flex; flex-direction: column; gap: 2px; }
+.lc-plain { color: var(--text2); font-size: var(--fs-sm); }
+.lc-badge { color: var(--accent-text); font-size: var(--fs-xs); font-weight: 400; }
+.lc-for { font-size: var(--fs-xs); }
+dialog.fb { width: min(820px, 92vw); }
+.fb-roots { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.fb-where { flex: 1; font-family: var(--mono); }
+.fb-path { display: flex; align-items: center; gap: 6px; margin: 8px 0; flex-wrap: wrap; overflow-wrap: anywhere; }
+.fb-list { display: flex; flex-direction: column; max-height: 52vh; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.fb-row { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.fb-row:last-child { border-bottom: 0; }
+.fb-name { text-align: left; background: none; border: 0; color: var(--text); cursor: pointer; padding: 2px 0; }
+.fb-name:hover { color: var(--accent-text); }
+.fb-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-badge { font-size: var(--fs-xs); padding: 1px 6px; border-radius: 9px; border: 1px solid currentColor; white-space: nowrap; }
+.fb-badge.ok { color: var(--ok); } .fb-badge.warn { color: var(--warn); } .fb-badge.bad { color: var(--bad); }
+.fb-problems { grid-column: 1 / -1; margin: 0 0 4px; padding-left: 22px; color: var(--bad); font-size: var(--fs-xs); }

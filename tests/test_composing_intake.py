@@ -30,7 +30,7 @@ def filled_plan(request='a calm piece for a temple scene at dawn'):
                                      dict(at='0:15', what='the flute enters with the tune'),
                                      dict(at='0:45', what='strings join and it opens up')],
                        tune_carried_by='bamboo flute', sound_like='quiet, outdoors, morning', avoid='drums',
-                       singing='none', experiment='balanced')
+                       singing='none', experiment='balanced', output_license='all_rights_reserved')
     return doc
 
 

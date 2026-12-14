@@ -183,15 +183,18 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                             '`' + (genre or 'melodic') + '` (fill before the first render; the project gate blocks a placeholder)')
         prof_path.write_text(json.dumps(body, indent=1), encoding='utf-8')
 
-    # Delivery metadata: the standard tags live in the skill (presets/metadata/metadata.json); this file only
-    # overrides them for this piece. scripts/helpers/ingest_metadata.py reads both at certification.
-    meta_file = proj_dir / 'metadata.json'
-    if not meta_file.exists():
-        meta_file.write_text(json.dumps({
-            'overrides': {},
-            'derive_from_score': {'title': True, 'genre': True, 'comment': True, 'year': True},
-        }, indent=2) + '\n', encoding='utf-8')
-    
+    # The project manifest (project.mgproj.json): what makes this folder a project of the DAW, its own delivery
+    # metadata and, once the person chooses it in the plan step, the output licence (null until then). The standard
+    # tags live in the skill (presets/metadata/metadata.json); scripts/helpers/ingest_metadata.py reads both.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import project_manifest
+    film_dir = project_manifest.film_of(proj_dir)
+    if film_dir:
+        film_id = (project_manifest.read(film_dir) or {}).get('id') if project_manifest.has_manifest(film_dir) else None
+        project_manifest.create(proj_dir, title, kind='cue', film=dict(id=film_id, cue=proj_dir.name))
+    else:
+        project_manifest.create(proj_dir, title, kind='game' if media == 'game' else 'piece')
+
     skill_scripts = (SKILL / 'scripts').resolve()
     skill_scripts_str = str(skill_scripts).replace('\\', '/')
     
@@ -685,7 +688,7 @@ or `dry` with a `why`. A shipped chain is a starting point to copy, rename, reti
     print("    reports/               (Research preflight & CI/CD quality reports)")
     print("      research_brief.md")
     print("      ci_report.json")
-    print("    metadata.json           (standard delivery tags: overrides only; the defaults live in the skill)")
+    print("    project.mgproj.json    (the project manifest: format, id, delivery metadata, output licence; references/schemas/)")
     print("    out/                   (Master WAV and exported MIDI)")
     print("      <project>.wav        (the certified stereo master: a copy of the newest version, named after the folder)")
     print("      <project>_vNN.wav    (every certified version; earlier ones are never overwritten; other formats are <project>_<format>.wav)")
@@ -709,6 +712,13 @@ def scaffold_film_project(proj_path, title='Untitled Film', fps=25.0, cues=None,
     cue_ids = list(cues or FILM_CUES)
     for d in ('spotting', 'analysis', 'deliver', 'cues'):
         (film_dir / d).mkdir(parents=True, exist_ok=True)
+    # the film's own manifest first, so each cue records the film's id
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import project_manifest
+    film_doc = project_manifest.blank(title, kind='film')
+    film_doc['metadata']['derive_from_score'] = {'title': False, 'genre': False, 'comment': False, 'year': True}
+    if not project_manifest.has_manifest(film_dir):
+        project_manifest.write(film_dir, film_doc, stamp=False)
     for cid in cue_ids:
         scaffold_project(film_dir / 'cues' / cid, title=f'{title} {cid}', ambience=ambience)
 
@@ -750,13 +760,6 @@ def scaffold_film_project(proj_path, title='Untitled Film', fps=25.0, cues=None,
         'which moments the director called out. Write here, then fill the sheets.\n',
         encoding='utf-8')
 
-    meta_file = film_dir / 'metadata.json'
-    if not meta_file.exists():
-        meta_file.write_text(json.dumps({
-            'overrides': {},
-            'derive_from_score': {'title': False, 'genre': False, 'comment': False, 'year': True},
-        }, indent=2) + '\n', encoding='utf-8')
-
     (film_dir / 'STATUS.md').write_text(
         f'# {title} - film status\n\n'
         '## Per cue\n' + ''.join(f'- [ ] {cid}: research, direction, presets, score, render, video gate\n' for cid in cue_ids) +
@@ -764,6 +767,7 @@ def scaffold_film_project(proj_path, title='Untitled Film', fps=25.0, cues=None,
         encoding='utf-8')
 
     print(f'\nFilm project: {film_dir}')
+    print('  project.mgproj.json    the film manifest (each cue has its own, naming the film)')
     print('  film.json              reel facts (fps, video, duration, delivery)')
     print('  spotting/              cutlist.json, cuesheet.json, notes.md')
     print('  analysis/              reel_<id>_probe.json, reel_<id>_context.json')

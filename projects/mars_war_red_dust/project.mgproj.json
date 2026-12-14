@@ -1,0 +1,36 @@
+{
+  "$schema": "https://github.com/rashee1997/music-generator/references/schemas/project.mgproj.schema.json",
+  "format": "music-generator.project",
+  "format_version": 1,
+  "id": "95f46549-a57e-4b4c-bac2-7ae17eef1663",
+  "kind": "piece",
+  "title": "sci_fi_thriller_war",
+  "description": "",
+  "created_at": "2026-12-14T06:49:26+00:00",
+  "updated_at": "2026-12-14T06:49:26+00:00",
+  "engine": {
+    "name": "music-generator",
+    "version": "1.0+a5aa77f"
+  },
+  "adopted": {
+    "at": "2026-12-14T06:49:26+00:00",
+    "from": "scores folder without a manifest",
+    "moved": [
+      "metadata.json"
+    ]
+  },
+  "metadata": {
+    "derive_from_score": {
+      "title": true,
+      "genre": true,
+      "comment": true,
+      "year": true
+    }
+  },
+  "output": {
+    "license": null,
+    "chosen": null,
+    "rights_holder": "",
+    "credits": []
+  }
+}

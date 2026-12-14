@@ -1,7 +1,7 @@
 """projectdocs.py - the project-wide settings the timeline does not show: what the render delivers and how it is placed
 (the score's `output_targets`, the mix preset's `immersive` block), the performance declaration
 (presets/performance/*.json) and the direction documents (the direction sheet, the composer brief, the notes plan, the
-emotion arc, metadata.json).
+emotion arc) and the project manifest (project.mgproj.json: title, kind, tags and the output licence).
 
 Nothing here decides a value. Every number is the engine's: the immersive defaults, ranges and enums come from
 mix_schema (references/data/mix_defaults.json), the targets from render_targets, and each document is checked after it
@@ -36,8 +36,13 @@ DOCS = {
                         hint='a refined meaningful brief distilled from the raw request (never verbatim chat wording), the research, the emotion words of each section (step 4.10)'),
     'performance': dict(label='Performance', path='presets/performance/*.json', many=True,
                         hint='round robin, key-off, legato and microphone sets the engines deliver'),
-    'metadata': dict(label='Metadata', path='metadata.json', hint='title, composer, licence and tags of the deliverables'),
+    'manifest': dict(label='Project manifest', path='project.mgproj.json', schema='project.mgproj',
+                     hint='what marks the folder as a project: title, kind and the tags and output licence of the '
+                          'deliverables (references/schemas/project.mgproj.schema.json)'),
 }
+
+# the manifest fields only the engine writes: the editor keeps them as they are on disk
+MANIFEST_KEPT = ('$schema', 'format', 'format_version', 'id', 'created_at', 'updated_at', 'engine', 'film', 'adopted')
 
 
 # ------------------------------------------------------------------------------------------------ spatial & delivery
@@ -282,7 +287,8 @@ def _files(pdir, kind):
 def docs(pid):
     pdir = project_dir(pid)
     return dict(kinds=[dict(kind=k, label=v['label'], hint=v['hint'], files=_files(pdir, k), many=bool(v.get('many')),
-                            path=v['path'], can_create=bool(v.get('template')) or k in ('performance', 'metadata', 'notes', 'composer_brief'))
+                            path=v['path'], can_create=bool(v.get('template')) or k in ('performance', 'notes', 'composer_brief'),
+                            schema=v.get('schema'))
                        for k, v in DOCS.items()])
 
 
@@ -327,6 +333,19 @@ def check(pdir, kind, data):
         elif kind == 'emotion_arc':
             import emotion_trace
             emotion_trace.load_arc(pdir)
+        elif kind == 'manifest':
+            import output_license
+            import schema_check
+            for where, msg in schema_check.validate(data, schema_check.load('project.mgproj')):
+                add('FAIL', f'{where}: {msg}' if where else msg)
+            lic = (data.get('output') or {}).get('license') if isinstance(data, dict) else None
+            if not lic:
+                add('INFO', 'no output licence chosen yet: the plan step asks the person before the next render')
+            else:
+                score_path, _ = pick_score(pdir, None)
+                score = (_load_json(score_path, {}) or {}) if score_path else {}
+                for level, text in output_license.conflicts(lic, output_license.sources(pdir, score)):
+                    add(level, text)
         elif kind == 'direction_sheet':
             import project_gate
             from pathlib import Path
@@ -393,14 +412,56 @@ def _starter(pdir, kind, name):
         d = bank_performance.doc()
         d['name'] = name
         return d
-    if kind == 'metadata':
-        return dict(title=os.path.basename(pdir).replace('_', ' ').title())
     if kind == 'composer_brief':
         return dict(idea='', hook=dict(track='', at_bar=1, shape=''), form='', orchestration='', bold_choices=[],
                     generic_version='', copy_ok=[])
     if kind == 'notes':
         return dict(sections=[], parts=[])
     raise ValueError(f'no starting point for a {spec["label"]}')
+
+
+def _manifest_save(pdir, rel, path, data):
+    """The manifest editor's save: the engine's own fields stay as they are on disk, and so does the output licence (it
+    changes only by the person's own choice: the plan approval or the licence chooser). Nothing is written when the
+    result does not match the schema, because a broken manifest would stop the project opening."""
+    import project_manifest
+    old = project_manifest.read(pdir) or {}
+    doc = {k: v for k, v in data.items() if k not in MANIFEST_KEPT}
+    doc.update({k: old[k] for k in MANIFEST_KEPT if k in old})
+    out = dict(doc.get('output') or {})
+    out['license'] = (old.get('output') or {}).get('license')
+    out['chosen'] = (old.get('output') or {}).get('chosen')
+    doc['output'] = out
+    probs = [p for p in check(pdir, 'manifest', dict(doc, updated_at=old.get('updated_at', ''))) if p['level'] == 'FAIL']
+    if probs:
+        return dict(ok=False, problems=[p['text'] for p in probs])
+    saved = backup(pdir, [path])
+    doc = project_manifest.write(pdir, doc)
+    return dict(ok=True, kind='manifest', file=rel, data=doc, problems=check(pdir, 'manifest', doc), backup=saved)
+
+
+def license_choices():
+    """The output licence choices in plain words, the recommendation and why (references/data/licenses/output_licenses.json)."""
+    import output_license
+    cat = output_license.catalog()
+    return dict(choices=[{k: v for k, v in output_license.get(i).items() if not k.startswith('_')}
+                         for i in output_license.ids()],
+                recommended=cat.get('recommended'), recommended_why=cat.get('recommended_why', ''))
+
+
+def license_set(pid, body):
+    """{license, words?}: the person's own choice from the licence chooser (a button they pressed)."""
+    import output_license
+    import project_manifest
+    pdir = project_dir(pid)
+    with ENGINE_LOCK:
+        backup(pdir, [project_manifest.path_of(pdir)])
+        doc = project_manifest.set_license(pdir, body.get('license'), body.get('words') or '', via='mixer')
+        score_path, _ = pick_score(pdir, None)
+        score = (_load_json(score_path, {}) or {}) if score_path else {}
+        srcs = output_license.sources(pdir, score)
+        rows = [dict(level=l, text=t) for l, t in output_license.conflicts(doc['output']['license'], srcs)]
+    return dict(ok=True, data=doc, problems=rows, credits=output_license.credits(srcs))
 
 
 def doc_save(pid, body):
@@ -428,6 +489,8 @@ def doc_save(pid, body):
             data = body.get('data')
             if not isinstance(data, dict):
                 raise ValueError('a document is a JSON object')
+            if kind == 'manifest':
+                return _manifest_save(pdir, rel, path, data)
             if kind == 'plan' and body.get('proposal'):
                 # a proposal (the co-pilot's) never carries an approval or a skip: those are the person's
                 data = dict(data, approved=None, skip_plan=None)

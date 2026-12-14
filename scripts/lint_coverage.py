@@ -144,6 +144,10 @@ COVERAGE['plan.approved'] = ('score', 'the person\'s record in direction/plan.js
 COVERAGE['plan.singing'] = ('score', 'the plan\'s singing against the score\'s voices; pipeline stage 1c stops a render '
                             'that sings in a piece planned with none')
 COVERAGE['plan.length'] = (A, 'the length of the rendered master against the approved plan')
+COVERAGE['project.manifest'] = ('score', 'the project folder\'s project.mgproj.json, checked by the same schema the '
+                                'mixer\'s editor uses; pipeline stage 1a stops a render without a valid one')
+COVERAGE['license.output'] = ('score', 'the output licence in the manifest and the licences of the sources the score '
+                              'plays (output_license.sources); pipeline stage 1c holds a render with none chosen')
 
 PREFLIGHT_ROWS = (
     'preflight.range', 'preflight.sfx_length', 'preflight.fx', 'preflight.section_edge', 'preflight.unison', 'preflight.figure_level', 'preflight.placement',

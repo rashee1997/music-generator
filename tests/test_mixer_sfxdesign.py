@@ -76,6 +76,7 @@ class SfxDesigner(unittest.TestCase):
         with open(os.path.join(self.pdir, 'scores', 's.json'), 'w') as fh:
             json.dump(dict(bpm=96, tracks=[dict(name='booms', instrument='sfx:boom', role='fx', notes=[])]), fh)
         self.pid = projects.project_id(self.pdir)
+        projects.project_manifest.create(self.pdir, 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[self.pid] = self.pdir
 
     def tearDown(self):
@@ -153,6 +154,7 @@ class RecordedEffect(unittest.TestCase):
         with open(os.path.join(self.pdir, 'scores', 's.json'), 'w') as fh:
             json.dump(dict(bpm=120, tracks=[]), fh)
         self.pid = projects.project_id(self.pdir)
+        projects.project_manifest.create(self.pdir, 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[self.pid] = self.pdir
         self.q = dict(effect='door_hits', source='a test pack', licence='CC0')
         self.a = _wav(os.path.join(self.tmp, 'a.wav'), 180)

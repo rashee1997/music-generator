@@ -2317,6 +2317,19 @@ def plan_rows(score, out, project_dir=None, wav_path=None):
     out.extend(plan_gate.gate_rows(project_dir, score, duration_s=_duration_s(wav_path), gp=gp))
 
 
+def project_rows(score, out, project_dir=None):
+    """The project's own record: project.manifest (the manifest checked by the schema the mixer's editor uses) and
+    license.output (the licence the person chose and how the sounds the render used sit with it; WARN at worst)."""
+    import gate_profiles
+    import output_license
+    import project_manifest
+    gp = gate_profiles.resolve(score)
+    if gp.on('project.manifest'):
+        out.extend(project_manifest.gate_rows(project_dir))
+    if gp.on(output_license.ROW):
+        out.extend(output_license.gate_rows(project_dir, score))
+
+
 def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mode='full', metrics=None,
              timings=None, analysis=None):
     """refresh=False: the caller has just rendered this score in this process, so the renderer's counters are already
@@ -2421,6 +2434,7 @@ def run_gate(score_path, wav_path=None, refresh=True, stems=None, score=None, mo
     _timed('direction', lambda: direction_rows(score, out, project_dir=project_dir, wav_path=rendered, mode=mode))
     if project_dir:          # pipeline.py passes no score path and adds these rows itself, with its project folder
         _timed('plan', lambda: plan_rows(score, out, project_dir=project_dir, wav_path=rendered))
+        _timed('project', lambda: project_rows(score, out, project_dir=project_dir))
     if timings is not None:
         timings.update(timers)
     return out, rendered

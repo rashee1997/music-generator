@@ -39,6 +39,7 @@ class PluginApi(unittest.TestCase):
         with open(os.path.join(self.pdir, 'scores', 'piece.json'), 'w') as fh:     # what makes a folder a project
             json.dump({'title': 'probe'}, fh)
         self.pid = projects.project_id(self.pdir)
+        projects.project_manifest.create(self.pdir, 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[self.pid] = self.pdir
 
     def tearDown(self):

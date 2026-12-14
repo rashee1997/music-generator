@@ -22,6 +22,7 @@ class PresetLib(unittest.TestCase):
         with open(os.path.join(self.pdir, 'scores', 's.json'), 'w') as fh:
             json.dump(dict(bpm=96, tracks=[]), fh)
         self.pid = projects.project_id(self.pdir)
+        projects.project_manifest.create(self.pdir, 'test project')  # a project is a folder with a manifest
         projects.REGISTRY[self.pid] = self.pdir
 
     def tearDown(self):

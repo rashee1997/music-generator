@@ -28,7 +28,8 @@ sketch.py) and the person's verdict on it is kept here too.
               "what_happens": [{"at": "0:00", "what": "..."}],
               "tune_carried_by": "...", "sound_like": "...", "avoid": "...",
               "singing": "none" | "vowels" | "lyrics for a real singer",
-              "experiment": "safe" | "balanced" | "bold"},
+              "experiment": "safe" | "balanced" | "bold",
+              "output_license": "all_rights_reserved" | "cc_by_4" | ... (references/data/licenses/output_licenses.json)},
      "approved": {"by_user": true, "at": "ISO time", "words": "...", "sha256": "the plan's digest"} | null,
      "skip_plan": {"by_user": true, "at": "...", "words": "..."} | null,
      "sketch": [{"verdict": "go" | "change", "words": "...", "score": "...", "at": "..."}] }
@@ -56,6 +57,12 @@ Status, and the preflight row (preflight.plan)
     changed    FAIL  the plan changed after it was approved
     skipped    PASS  the person said to skip planning (their words are shown)
     approved   WARN  no sketch verdict yet; PASS once the person heard the sketch and said go
+
+The output licence (plan.output_license)
+    The terms the finished audio goes out under, asked in the plan step with every choice in plain words
+    (output_license.readable_choices(); the recommendation is all_rights_reserved, said as a suggestion, never chosen for
+    the person). A plan without one cannot be approved. Approving the plan copies it into the project manifest
+    (project.mgproj.json output.license, with the person's words), where the exporter reads it for the tags.
 
 The plain-words check, the enums and the question limit are data: references/data/presets/composition/composition.json,
 block `plan`.
@@ -201,6 +208,15 @@ def problems(doc, cfg=None):
         out.append(('FAIL', f'plan.singing: one of {cfg.get("singing")}'))
     if plan.get('experiment') not in cfg.get('experiment', []):
         out.append(('FAIL', f'plan.experiment: one of {cfg.get("experiment")}'))
+    lic = plan.get('output_license')
+    try:
+        import output_license
+        known = output_license.ids()
+    except Exception:
+        known = []
+    if lic not in known:
+        out.append(('FAIL', 'plan.output_license: ask the person under what terms the finished audio goes out, with every '
+                            f'choice in plain words (output_license.py list), and write their pick: one of {known}'))
     for where, word in jargon(doc, cfg):
         out.append(('WARN', f'plan.{where}: "{word}" is a word a person without music training cannot check; say what it sounds like'))
     for i, r in enumerate(doc.get('references') or []):
@@ -245,7 +261,29 @@ def approve(project, words):
     doc['approved'] = dict(by_user=True, at=_now(), words=_need_words(words), sha256=digest(doc))
     doc['skip_plan'] = None
     save(project, doc)
+    sync_license(project, doc)
     return doc
+
+
+def sync_license(project, doc=None):
+    """Copy an approved plan's output licence into the project manifest, with the person's words of approval. A folder
+    without a manifest (an older project not yet adopted, or a scratch folder) is left alone. Returns the licence id
+    written, or None."""
+    doc = doc if doc is not None else load(project)
+    if status(doc) != 'approved':
+        return None
+    lic = ((doc or {}).get('plan') or {}).get('output_license')
+    try:
+        import project_manifest
+    except ImportError:
+        return None
+    if not lic or not project_manifest.has_manifest(project):
+        return None
+    if project_manifest.license_of(project) == lic:
+        return lic
+    words = str((doc.get('approved') or {}).get('words') or '')
+    project_manifest.set_license(project, lic, words, via='plan')
+    return lic
 
 
 def skip(project, words, request=''):
@@ -302,6 +340,13 @@ def readable(doc):
                      ('Singing', 'singing'), ('How adventurous', 'experiment')):
         if plan.get(k):
             lines.append(f'{label}: {plan[k]}')
+    if plan.get('output_license'):
+        try:
+            import output_license
+            lic = output_license.get(plan['output_license'])
+        except Exception:
+            lic = None
+        lines.append(f'Output licence: {lic["short"]}: {lic["plain"]}' if lic else f'Output licence: {plan["output_license"]}')
     guesses = [q for q in (doc or {}).get('questions') or [] if isinstance(q, dict) and q.get('from') == 'assumed']
     if guesses:
         lines += ['', 'I guessed these (say if any is wrong):'] + [f'  - {q.get("q")}: {q.get("answer")}' for q in guesses]
