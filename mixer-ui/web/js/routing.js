@@ -1,10 +1,13 @@
 // routing.js - buses, submix groups, VCAs, sends and sidechains: the page's copy of scripts/render_plan.py.
 //
-// The score holds `buses` ([{name, kind: aux|submix|vca, gain_db, mute, out, fx, room, vca}]) and `routing`
+// The score holds `buses` ([{name, kind: aux|submix|vca, gain_db, mute, out, fx, room, vca, sends}]) and `routing`
 // ({part: {out, vca, sends: [{bus, level_db, pre}], duck: {by, db} | false}}). The render compiles both into one plan
-// (render_plan.compile_plan); the server checks a save the same way. The preview folds the levels it can hear into
-// each part: its VCAs, and the submixes (and their mutes) between it and the master. The bus effects, the aux
-// returns and the sidechains are heard in a render.
+// (render_plan.compile_plan); the server checks a save the same way. It is a graph: a part or a bus sends to any aux
+// or group, a bus feeds another bus (before or after its level), and any bus effect can be keyed (`sidechain`) by a
+// part or a bus, as long as nothing comes back to itself.
+// The WASM preview runs that graph for the parts it plays (previewGraph: each bus's level, mute, sends, its room and
+// the effects the engine has, keyed as written), so only the VCAs fold into those parts' levels; a part on its Web
+// Audio chain still gets its VCAs and groups folded in (foldDb), and its sends are heard in a render.
 
 export const KINDS = ['aux', 'submix', 'vca'];
 export const KIND_LABEL = { aux: 'Aux', submix: 'Group', vca: 'VCA' };
@@ -23,6 +26,7 @@ export function cleanBus(b) {
   if (kind === 'vca') { if (b.vca) out.vca = b.vca; return out; }
   out.out = b.out || 'master';
   if (b.fx && b.fx.length) out.fx = b.fx;
+  if (Array.isArray(b.sends) && b.sends.length) out.sends = b.sends.map((x) => Object.assign({}, x));
   if (kind === 'aux' && b.room) out.room = b.room;
   return out;
 }
@@ -36,7 +40,7 @@ export function freshName(kind, buses, parts) {
 const byName = (buses) => Object.fromEntries(buses.map((b) => [b.name, b]));
 
 // what is wrong, in a few words each (the server's render_plan.problems has the last word)
-export function problems(buses, routing, parts, max = 8) {
+export function problems(buses, routing, parts, max = 128) {
   const out = [], B = {}, names = new Set(parts);
   if (buses.length > max) out.push(`at most ${max} buses`);
   for (const b of buses) {
@@ -53,6 +57,23 @@ export function problems(buses, routing, parts, max = 8) {
     if ((b.kind || 'submix') === 'vca') { if (b.vca && !isKind(b.vca, 'vca')) out.push(`bus "${n}": vca "${b.vca}" is not a VCA`); }
     else if ((b.out || 'master') !== 'master' && !isKind(b.out, 'submix')) out.push(`bus "${n}": out "${b.out}" is not the master or a group`);
   }
+  const sendable = (n) => isKind(n, 'aux') || isKind(n, 'submix');
+  for (const [n, b] of Object.entries(B)) {
+    if ((b.kind || 'submix') === 'vca') continue;
+    const seen = new Set();
+    for (const s of b.sends || []) {
+      if (s.bus === n) out.push(`bus "${n}": a bus cannot send to itself`);
+      else if (!sendable(s.bus)) out.push(`bus "${n}": "${s.bus}" is not an aux or a group`);
+      else if (seen.has(s.bus)) out.push(`bus "${n}": a second send to "${s.bus}"`);
+      seen.add(s.bus);
+    }
+    for (const k of fxKeys(b.fx)) {
+      if (k === n) out.push(`bus "${n}": an effect cannot key from its own bus`);
+      else if (!names.has(k) && !sendable(k)) out.push(`bus "${n}": sidechain "${k}" is not a part or a bus with sound`);
+    }
+  }
+  const loop = graphLoop(B);
+  if (loop) out.push(`a loop through ${loop.join(' -> ')} (a bus would hear itself)`);
   for (const n of Object.keys(B)) {
     const seen = new Set(); let cur = n;
     for (;;) {
@@ -67,10 +88,54 @@ export function problems(buses, routing, parts, max = 8) {
     if (!names.has(p)) { out.push(`${p}: not a part`); continue; }
     if (r.out && r.out !== 'master' && !isKind(r.out, 'submix')) out.push(`${p}: out "${r.out}" is not the master or a group`);
     if (r.vca && !isKind(r.vca, 'vca')) out.push(`${p}: "${r.vca}" is not a VCA`);
-    for (const s of r.sends || []) if (!isKind(s.bus, 'aux')) out.push(`${p}: "${s.bus}" is not an aux bus`);
+    for (const s of r.sends || []) {
+      if (!sendable(s.bus)) out.push(`${p}: "${s.bus}" is not an aux or a group`);
+      else if (s.bus === (r.out || 'master')) out.push(`${p}: sends to "${s.bus}", which is already its out (it would play twice)`);
+    }
     if (r.duck && (r.duck.by === p || !names.has(r.duck.by))) out.push(`${p}: ducked by "${r.duck.by}", which is not another part`);
   }
   return out;
+}
+
+// every sidechain an effect chain names, inside containers too
+export function fxKeys(fx) {
+  const out = [];
+  const walk = (list) => {
+    for (const st of list || []) {
+      if (!st || typeof st !== 'object') continue;
+      if (typeof st.sidechain === 'string' && st.sidechain) out.push(st.sidechain);
+      for (const k of ['chain', 'low', 'mid', 'high', 'side', 'layers', 'bands']) if (Array.isArray(st[k])) walk(st[k]);
+    }
+  };
+  walk(fx);
+  return out;
+}
+// what each bus needs to run first: whatever feeds it (outs, sends) and the buses its effects key from
+export function busEdges(B) {
+  const need = Object.fromEntries(Object.keys(B).map((n) => [n, []]));
+  const add = (to, from) => { if (need[to] && from !== to && B[from] && !need[to].includes(from)) need[to].push(from); };
+  for (const [n, b] of Object.entries(B)) {
+    if ((b.kind || 'submix') === 'vca') continue;
+    if ((b.out || 'master') !== 'master') add(b.out, n);
+    for (const s of b.sends || []) add(s.bus, n);
+    for (const k of fxKeys(b.fx)) add(n, k);
+  }
+  return need;
+}
+// the first loop found, as a path of names, or null
+export function graphLoop(B) {
+  const need = busEdges(B), state = {}, path = [];
+  const dfs = (n) => {
+    state[n] = 1; path.push(n);
+    for (const u of need[n]) {
+      if (state[u] === 1) return path.slice(path.indexOf(u)).concat([u]).reverse();
+      if (!state[u]) { const r = dfs(u); if (r) return r; }
+    }
+    state[n] = 2; path.pop();
+    return null;
+  };
+  for (const n of Object.keys(B)) if (!state[n]) { const r = dfs(n); if (r) return r; }
+  return null;
 }
 
 function chain(B, start, next) {
@@ -84,9 +149,10 @@ export function submixGain(buses, routing, part) {
   return chain(B, o && o !== 'master' ? o : null, (b) => ((b.out || 'master') === 'master' ? null : b.out));
 }
 // the level, in dB, that the preview adds to a part for its VCAs and groups (−60 for a muted one: as quiet as a lane goes)
-export function foldDb(buses, routing, part) {
+// (`inGraph`: the preview's graph plays this part, so its groups are heard there and only its VCAs fold in)
+export function foldDb(buses, routing, part, inGraph = false) {
   if (!buses.length) return 0;
-  const g = vcaGain(buses, routing, part) * submixGain(buses, routing, part);
+  const g = vcaGain(buses, routing, part) * (inGraph ? 1 : submixGain(buses, routing, part));
   return Math.max(GAIN[0], linDb(g));
 }
 
@@ -240,4 +306,75 @@ export function groupLayout(buses, routing, partNames) {
   };
   walk(null, 0);
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------- the preview's graph
+// The routing graph as the WASM preview runs it (preview-worklet 'graph', ABI 10). `idx` maps each part the engine
+// plays to its stem index. Returns {buses: [{gain, mute, out, sends, fx}], parts: [{idx, out, sends}], skipped,
+// inGraph} with buses as indices (out -1 = the master), or null when there is no bus with sound. An effect the engine
+// does not have (chorus, a pitch effect...), or one keyed by a part the engine does not play, is left out and named in
+// `skipped`; an effect's time range is not previewed. An aux room plays as the engine's room at that room's decay.
+export const ROOM_RT60 = {
+  dry: [0.25, 0], studio: [0.55, 6], room_warm: [0.85, 8], chamber: [1.2, 12], plate: [1.8, 4], hall: [2.3, 24],
+  forest_canopy: [2.8, 18], large_hall: [3.2, 34], cathedral: [5.2, 45], cave: [6.5, 60],
+};
+const n0 = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+// one bus effect as [kind, six numbers, mix scale] for the engine, or null
+export function previewFx(st) {
+  const p = st || {};
+  switch (p.type) {
+    case 'compressor':
+      return [1, [n0(p.threshold_db, -18), n0(p.ratio, 3), n0(p.attack_ms, 5), n0(p.release_ms, 120), n0(p.makeup_db, 3), 0], 1];
+    case 'parallel_comp':
+      return [1, [n0(p.threshold_db, -30), n0(p.ratio, 8), n0(p.attack_ms, 3), n0(p.release_ms, 80), n0(p.makeup_db, 6), 0], 0.5];
+    case 'gate':
+      return [2, [n0(p.threshold_db, -45), n0(p.ratio, 20), n0(p.range_db, 40), n0(p.attack_ms, 1), n0(p.release_ms, 120), n0(p.hold_ms, 40)], 1];
+    case 'delay':
+      return [3, [n0(p.time_s, 0.28), n0(p.feedback, 0.35), n0(p.damp_hz, 8000), n0(p.wet_db, -12), 0, 0], 1];
+    case 'ping_delay':
+      return [3, [n0(p.time_ms, 375) / 1000, n0(p.feedback, 0.35), n0(p.lp_hz, 5500), n0(p.wet_db, -9), n0(p.spread, 1), 0], 1];
+    case 'reverb':
+      return [4, [n0(p.decay_s, 1.8), n0(p.predelay_ms, 12), n0(p.damp_hz, 9000), n0(p.wet_db, -12), 1, 0], 1];
+    case 'stereo_width':
+      return [5, [n0(p.width, 1.4), 0, 0, 0, 0, 0], 1];
+    case 'tilt_eq':
+      return [6, [n0(p.tilt_db, 3), n0(p.pivot_hz, 1000), 0, 0, 0, 0], 1];
+    default:
+      return null;
+  }
+}
+export function previewGraph(buses, routing, idx) {
+  const real = (buses || []).filter((b) => (b.kind || 'submix') !== 'vca' && b.name);
+  if (!real.length) return null;
+  const at = new Map(real.map((b, i) => [b.name, i])), skipped = [];
+  const keyOf = (name) => (at.has(name) ? -(at.get(name) + 2) : (idx.has(name) ? idx.get(name) : null));
+  const out = real.map((b) => {
+    const fx = [];
+    if ((b.kind || 'submix') === 'aux' && b.room) {
+      const [rt, pre] = ROOM_RT60[b.room] || [1.5, 12];
+      fx.push({ kind: 4, p: [rt, pre, 9000, 0, 0, 0], mix: 1, key: -1, duck: 0 });
+    }
+    for (const st of b.fx || []) {
+      if (!st || st._bypass) continue;
+      const m = previewFx(st);
+      let key = -1;
+      if (st.sidechain) { const k = keyOf(st.sidechain); if (k == null) { skipped.push(`${b.name}: ${st.type} keyed by ${st.sidechain}`); continue; } key = k; }
+      if (!m) { skipped.push(`${b.name}: ${st.type}`); continue; }
+      fx.push({ kind: m[0], p: m[1], mix: clamp(n0(st.mix, 1), 0, 1) * m[2], key, duck: n0(st.sidechain_db, -12) });
+    }
+    return {
+      gain: dbLin(clamp(+b.gain_db || 0, GAIN[0], GAIN[1])), mute: !!b.mute,
+      out: (b.out || 'master') !== 'master' && at.has(b.out) ? at.get(b.out) : -1,
+      sends: (b.sends || []).filter((s) => at.has(s.bus)).map((s) => ({ to: at.get(s.bus), level: dbLin(n0(s.level_db, 0)), pre: !!s.pre })),
+      fx,
+    };
+  });
+  const parts = [], inGraph = new Set();
+  for (const [name, i] of idx) {
+    const r = (routing || {})[name] || {};
+    const o = r.out && r.out !== 'master' && at.has(r.out) ? at.get(r.out) : -1;
+    const sends = (r.sends || []).filter((s) => at.has(s.bus)).map((s) => ({ bus: at.get(s.bus), level: dbLin(n0(s.level_db, 0)), pre: !!s.pre }));
+    if (o >= 0 || sends.length) { parts.push({ idx: i, out: o, sends }); inGraph.add(name); }
+  }
+  return { buses: out, parts, skipped, inGraph };
 }

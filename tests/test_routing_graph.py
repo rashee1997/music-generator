@@ -1,7 +1,10 @@
 """The routing graph (phase 2, scripts/render_plan.py): sends into any bus, buses sending to buses, effects keyed by a
 part or a bus, loops refused across every edge, and an older score compiled and mixed exactly as before."""
 import importlib.util
+import json
 import os
+import shutil
+import subprocess
 import sys
 import unittest
 
@@ -156,6 +159,21 @@ class KeyedEffectsTest(unittest.TestCase):
         import fx_engine
         with self.assertRaises(ValueError):
             fx_engine.apply(np.zeros((100, 2), np.float32), 8000, [{'type': 'compressor', 'sidechain': 'kick'}])
+
+
+
+class PageGraphTest(unittest.TestCase):
+    """The page's copy of the rules and the graph the WASM preview runs (mixer-ui/web/js/routing.js)."""
+
+    @unittest.skipUnless(shutil.which('node'), 'node is not installed')
+    def test_page_rules_and_preview_graph(self):
+        res = subprocess.run(['node', 'tests/js/unit_routing_graph.mjs'], cwd=ROOT, capture_output=True, text=True,
+                             timeout=60)
+        line = [x for x in res.stdout.splitlines() if x.startswith('@@REPORT@@')]
+        self.assertTrue(line, res.stdout + res.stderr)
+        rep = json.loads(line[-1][len('@@REPORT@@'):])
+        self.assertEqual(rep['bad'], {})
+        self.assertGreaterEqual(len(rep['ok']), 18)
 
 
 if __name__ == '__main__':

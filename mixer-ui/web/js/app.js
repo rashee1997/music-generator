@@ -83,6 +83,7 @@ let clock = createClock(null), editor = null, mixerView = null, spectrum = null,
 const audio = new AudioEngine();
 audio.onNotice = (m) => toast(m, true);
 audio.lanesOf = (t) => lanesSec(t);                 // the score's automation, so the preview plays it
+audio.routingOf = () => ({ buses: busesNow(), routing: routingNow() });   // the routing graph the preview runs
 audio.clipFadeOf = (t, i) => clipFadeSec(t, i);
 audio.clipLayersOf = (t, i) => clipLayersOf(t, i);
 window.__mixer = { audio, st };          // for the browser console and the page tests
@@ -354,7 +355,7 @@ function followerEnv(m, owner) {
   return fn;
 }
 function withModifiers(t, lanes) {
-  const mods = modsOf(t.name), macros = macrosNow(), fold = routekit.foldDb(busesNow(), routingNow(), t.name);
+  const mods = modsOf(t.name), macros = macrosNow(), fold = routekit.foldDb(busesNow(), routingNow(), t.name, audio.graphOwns(t.name));
   if (!mods.length && !fold && !macros.some((mc) => (mc.targets || []).some((x) => x.track === t.name))) return lanes;
   const statics = { pan: valuesOf(t).pan || 0 };
   const srcs = mods.filter((m) => m.type === 'follower').map((m) => { const b = audio.buffers.get(m.source || t.name); return b ? b.length : 0; });
@@ -403,7 +404,7 @@ function setRouting(next, label) {
   const names = (st.S && st.S.tracks.map((t) => t.name)) || [];
   const buses = (next.buses || []).map((b) => routekit.cleanBus(b)), routing = {};
   for (const [p, r] of Object.entries(next.routing || {})) if (r && Object.keys(r).length) routing[p] = JSON.parse(JSON.stringify(r));
-  const bad = routekit.problems(buses, routing, names, (st.S && st.S.max_buses) || 8);
+  const bad = routekit.problems(buses, routing, names, (st.S && st.S.max_buses) || 128);
   const before = new Set(busesNow().map((b) => JSON.stringify(b.fx || [])));   // a chain already there (a rename too) is not checked again
   for (const b of buses) {                     // a changed bus chain must be one the render can run (render_plan, fx_engine)
     if (!b.fx || before.has(JSON.stringify(b.fx))) continue;
@@ -1994,7 +1995,7 @@ async function main() {
     meter: (n) => audio.meter(n), masterMeter: () => { const m = audio.playing ? audio.masterDb() : null; return m && m.rms != null ? m : { rms: -100, peak: -100 }; },
     volume: () => audio.volume, setVolume: (v) => audio.setVolume(v),
     openFx: (t) => { select(t); showDock('fx'); },
-    buses: busesNow, routing: routingNow, setRouting, rooms: () => (st.S && st.S.aux_rooms) || [], maxBuses: () => (st.S && st.S.max_buses) || 8,
+    buses: busesNow, routing: routingNow, setRouting, rooms: () => (st.S && st.S.aux_rooms) || [], maxBuses: () => (st.S && st.S.max_buses) || 128,
     library: () => st.lib,
     toast,
   });

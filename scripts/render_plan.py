@@ -518,3 +518,33 @@ def run(plan, parts, n, pre_of=None, process_bus=None, master=None):
             if s['bus'] in ins:
                 into(s['bus'], pre_x if s.get('pre') else x, _db(_num(s.get('level_db'), 'level_db', *GAIN_RANGE, 0.0)))
     return master, outs
+
+
+def main(argv=None):
+    """python scripts/render_plan.py <score.json> [--json]: the routing graph's problems, or one line per bus (--json:
+    the nodes, edges and run order). Exit 1 when the score's routing would be refused."""
+    import argparse
+    import json
+    ap = argparse.ArgumentParser(description=main.__doc__)
+    ap.add_argument('score')
+    ap.add_argument('--json', action='store_true')
+    a = ap.parse_args(argv)
+    with open(a.score, encoding='utf-8') as f:
+        score = json.load(f)
+    names = _names(score)
+    bad = problems(score, names)
+    if bad:
+        for m in bad:
+            print(f'routing: {m}')
+        return 1
+    plan = compile_plan(score, names)
+    if a.json:
+        print(json.dumps(plan.graph(), indent=1))
+    else:
+        for line in plan.describe() or ['no buses: every part goes to the master']:
+            print(line)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

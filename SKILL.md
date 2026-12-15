@@ -331,6 +331,7 @@ exists so the agent can decide values, not so it can be quoted.
 | A measured room, a modelled body, a spectral model | [`references/spatial/measured-rooms.md`](references/spatial/measured-rooms.md) |
 | Composing the piece | [`references/workflow/compose-first.md`](references/workflow/compose-first.md) |
 | Instrument cloning/extraction | [`references/instruments-and-vocals/instrument-cloning.md`](references/instruments-and-vocals/instrument-cloning.md), [`references/workflow/extraction.md`](references/workflow/extraction.md) |
+| Buses, groups, sends, bus-to-bus routing, sidechain keys on any effect | [`references/mixing/routing-graph.md`](references/mixing/routing-graph.md), `scripts/render_plan.py` |
 | Mixing/mastering | [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md), `scripts/mixer.py`, `scripts/mix_diagnostics.py` |
 | A part sounds dull, flat or synthetic (corrective timbre) | `scripts/treatment.py`, `references/data/presets/treatment/treatment.json`, [`knowledgebase/sound-design/corrective-dsp-policy.md`](knowledgebase/sound-design/corrective-dsp-policy.md) |
 | A library whose samples already carry the room (VSCO, a wet SFZ set, a multi-layer bank) | `scripts/part_profile.py`, the `recorded_wet` section of `references/data/mix_defaults.json`, [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md) section 5 |
