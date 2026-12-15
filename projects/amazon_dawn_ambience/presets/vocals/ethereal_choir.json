@@ -9,6 +9,17 @@
   ],
   "vowel": "o",
   "expression": "cinematic",
+  "phrasing": {
+    "formants": {
+      "_about": "Living choir: slow F1/F2 wander on the long oo/oh phrases so the pad is not a static resonant filter, plus a gentle schwa->vowel onset glide on the open Hoo/Oo attacks (not hum). F1 excursion auto-scaled ~0.4 and clamped above f0. Starting values, one lever at a time.",
+      "formant_wander_hz": 45.0,
+      "formant_wander_rate_hz": 0.42,
+      "drift_ref_s": 2.5,
+      "long_note_drift": 0.0,
+      "onset_glide": 0.05,
+      "settle_ms": 130.0
+    }
+  },
   "gain_db": -8.5,
   "reverb": 0.55,
   "spatial": {
@@ -20,7 +31,10 @@
   },
   "ensemble": {
     "voices": 12,
-    "cohesion": 0.32,
+    "cohesion": 0.28,
+    "timing_spread_ms": 55.0,
+    "onset_spread_ms": 60.0,
+    "pitch_spread_cents": 12.0,
     "layers": [
       {
         "name": "air_high",
@@ -46,7 +60,9 @@
             "rate_hz": 4.4
           },
           "tract": {
-            "formant_scale": 1.12
+            "formant_scale": 1.12,
+            "length_scale": 1.06,
+            "pharynx_scale": 1.04
           }
         }
       },
@@ -71,6 +87,10 @@
             "depth_cents": 16.0,
             "delay_s": 0.9,
             "rate_hz": 5.1
+          },
+          "tract": {
+            "length_scale": 1.0,
+            "pharynx_scale": 1.0
           }
         }
       },
@@ -90,10 +110,18 @@
         "overrides": {
           "source": {
             "register": "chest",
-            "breathiness": 0.32
+            "breathiness": 0.32,
+            "jitter_period_pct": 1.1,
+            "jitter_shimmer_corr": 0.6,
+            "subharmonic_weight": 0.35,
+            "registers": {
+              "chest": { "shimmer": 0.05 }
+            }
           },
           "tract": {
-            "formant_scale": 0.86
+            "formant_scale": 0.86,
+            "length_scale": 0.95,
+            "pharynx_scale": 0.94
           },
           "vibrato": {
             "depth_cents": 12.0,
