@@ -896,24 +896,38 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
                     if hi > a0 + ln:
                         F_track[:, a0 + ln:hi] += delta[:, None]
 
-        # Slow bidirectional formant wander: a held note is not a frozen filter. A global mask fades
-        # the walks in after drift_ref and out toward each release. F1 excursion is scaled down for
-        # low vowels/hums so +/-50 Hz does not become a "wah" wobble, and F2 stays above F1.
+        # Slow bidirectional formant wander: a held note is not a frozen filter. The walks are per-note
+        # and independent (so stacked voices do not wander in lockstep into a glassy stack) and the mask
+        # SUSTAINS through the back half instead of a sine window that peaks mid-note and dies to the
+        # release -- a decaying window is exactly the smooth pad equilibrium. F1 excursion is scaled
+        # down for low vowels/hums so +/-50 Hz does not become a "wah" wobble, and F2 stays above F1.
         if wander_hz > 0 and F_track.shape[0] >= 2:
-            w_mask = np.zeros(n)
+            w1 = smooth_noise(rng, n, sr, float(FH.get('formant_wander_rate_hz', 0.42)))
+            w2 = smooth_noise(rng, n, sr, 0.55)
+            f1_scale = (0.25 if hum else f1_scale_cfg)
             for i in range(k):
-                if dur_s[i] > drift_ref:
-                    a0 = s[i]
-                    ln = min(e_[i] - a0, n - a0)
-                    if ln > 8:
-                        fade_in = np.clip((np.arange(ln) / sr - 0.3 * drift_ref) / 0.5, 0.0, 1.0)
-                        w_mask[a0:a0 + ln] = fade_in * np.sin(np.pi * np.linspace(0.05, 0.95, ln))
-            if np.any(w_mask):
-                w1 = smooth_noise(rng, n, sr, float(FH.get('formant_wander_rate_hz', 0.42)))
-                w2 = smooth_noise(rng, n, sr, 0.55)
-                f1_scale = (0.25 if hum else f1_scale_cfg)
-                F_track[0] = np.maximum(F_track[0] + amt * f1_scale * wander_hz * w_mask * w1, 80.0)
-                F_track[1] = np.maximum(F_track[1] + amt * wander_hz * w_mask * w2, F_track[0] + 50.0)
+                if dur_s[i] <= drift_ref:
+                    continue
+                a0 = s[i]
+                ln = min(e_[i] - a0, n - a0)
+                if ln <= 8:
+                    continue
+                # fade in over 0.5 s, hold at full depth, ease out only over the final 12% -- the back
+                # half of a long hold keeps moving instead of settling to equilibrium.
+                fade = np.clip((np.arange(ln) / sr) / 0.5, 0.0, 1.0)
+                tail = max(4, int(0.12 * ln))
+                ease = np.ones(ln)
+                ease[-tail:] = 0.5 * (1.0 + np.cos(np.pi * np.arange(tail) / tail))
+                mask = fade * ease
+                # decorrelate per note: rotate the shared walks by a per-note offset in time so sections
+                # do not track each other.
+                off = (i * 173 + 7) % max(1, n - 1)
+                w1i = np.roll(w1, off)[:ln]
+                w2i = np.roll(w2, (off * 3 + 11) % max(1, n - 1))[:ln]
+                F_track[0, a0:a0 + ln] = np.maximum(
+                    F_track[0, a0:a0 + ln] + amt * f1_scale * wander_hz * mask * w1i, 80.0)
+                F_track[1, a0:a0 + ln] = np.maximum(
+                    F_track[1, a0:a0 + ln] + amt * wander_hz * mask * w2i, F_track[0, a0:a0 + ln] + 50.0)
     # ---- formant tuning and formant vibrato (a real singer moves F1 toward f0 and lets the vibrato reach the tract)
     F_track = np.asarray(F_track, dtype=float)
     if F_track.ndim == 1:                              # per-sample track: a frozen vowel is still one formant set

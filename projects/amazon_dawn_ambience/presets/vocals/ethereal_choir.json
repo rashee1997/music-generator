@@ -52,12 +52,16 @@
         "overrides": {
           "source": {
             "register": "head",
-            "breathiness": 0.58
+            "breathiness": 0.62,
+            "jitter_period_pct": 0.9,
+            "jitter_shimmer_corr": 0.55
           },
           "vibrato": {
             "depth_cents": 9.0,
             "delay_s": 1.4,
-            "rate_hz": 4.4
+            "rate_hz": 4.4,
+            "rate_var": 0.35,
+            "depth_var": 0.4
           },
           "tract": {
             "formant_scale": 1.12,
