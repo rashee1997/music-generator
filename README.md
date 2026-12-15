@@ -49,7 +49,7 @@ One ambisonic mix, judged once, delivered in every channel count. No format is a
 
 | `output_targets` | Channels | How it is made | Judged by |
 |---|---|---|---|
-| `stereo` | 2 | decoded from the bus: `immersive.stereo_decode` is `"binaural"` (headphones) or `"speakers"` (±30°, ITU-R BS.775-3) | the whole gate |
+| `stereo` | 2 | decoded from the bus: always the loudspeaker decode (±30°, ITU-R BS.775-3); the head-filtered copy is the separate `binaural` target | the whole gate |
 | `mono` | 1 | **rendered**, not folded: no pan, width or head filter | `fold.mono` |
 | `immersive_5_1`, `_5_1_2`, `_5_1_4` | 6 / 8 / 10 | VBAP (Pulkki 1997) onto ITU-R BS.2051-3 layouts, a Linkwitz-Riley low-frequency channel (Linkwitz 1976), all-pass decorrelation of the surrounds (Kendall 1995) | `imm.*`, `fold.timbre` |
 | `immersive_7_1`, `_7_1_2`, `_7_1_4` | 8 / 10 / 12 | a 7.1 ring with 0, 2 or 4 overhead loudspeakers | `imm.*`, `fold.timbre` |

@@ -70,9 +70,10 @@ def place(x, pan, sr, E, rng, n_total=1):
             far[:] = _delay(far, itd_ms * 1e-3 * sr)
         shadow_db = float(E['head_shadow_db']) * side
         cues['shadow_db'] = shadow_db
-        dark = one_pole_lp(far, float(E['head_shadow_hz']), sr)
-        far[:] = (1.0 - side) * far + side * dark
-        far *= 10.0 ** (-shadow_db / 20.0)
+        if shadow_db > 0.0:                                 # 0 dB means no head here (the mixer adds one later)
+            dark = one_pole_lp(far, float(E['head_shadow_hz']), sr)
+            far[:] = (1.0 - side) * far + side * dark
+            far *= 10.0 ** (-shadow_db / 20.0)
     room = max(0.0, 1.0 - 1.0 / max(1, int(n_total)))
     taps = int(E['reflection_taps']) if room > 0.0 else 0
     lo, hi = (float(v) for v in E['reflection_ms'])

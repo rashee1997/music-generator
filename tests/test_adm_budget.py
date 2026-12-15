@@ -43,7 +43,7 @@ class Budget(unittest.TestCase):
         names = [o[0] for o in bus.objects]
         self.assertEqual(names, ['pad L', 'pad R', 'lead'])         # the pair (10, the ADM default) and the lead (9) stay
         self.assertEqual(sorted(bus.folded), ['bass', 'counter'])
-        self.assertEqual(out.shape, (N, 5))                          # three objects and the new two-channel bed
+        self.assertEqual(out.shape, (N, 11))                         # three objects and the 8-channel room bed
         self.assertEqual(bus.meta, {2: {'importance': 9}})
 
     def test_a_pair_stays_together(self):
@@ -65,8 +65,8 @@ class Budget(unittest.TestCase):
         ret = np.full((N, 2), 0.01, np.float32)
         bus.add_reverb(ret)
         bus.result()
-        self.assertEqual(bus.bed.shape, (N, 2))
-        self.assertGreater(float(np.abs(bus.bed - ret).max()), 0.0)
+        self.assertEqual(bus.bed.shape, (N, 8))                     # the room bed: 4 ear-level + 4 height speakers
+        self.assertGreater(float(np.abs(bus.bed - adm.spread_return(ret, SR)).max()), 0.0)   # the folded objects added
 
     def test_the_file_still_validates_and_reports_the_fold(self):
         bus = _bus(3)
@@ -74,7 +74,7 @@ class Budget(unittest.TestCase):
         problems = adm.validate_adm(bus.xml(len(out), SR), bus.chna(), sr=SR, channels=out.shape[1])
         self.assertEqual(problems, [])
         self.assertEqual(sorted(bus.report(len(out), SR)['folded_into_bed']), ['bass', 'counter'])
-        self.assertEqual(bus.channel_count(), 5)
+        self.assertEqual(bus.channel_count(), 11)
 
 
 if __name__ == '__main__':

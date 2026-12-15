@@ -82,8 +82,14 @@ On the ambisonic engine the two-channel master is decoded from the field once, a
 
 | `stereo_decode` | Decoder | Use |
 |---|---|---|
-| `binaural` (default) | head-filtered (MagLS), ears disagree on purpose | a master meant for headphones |
-| `speakers` | AllRAD to the pair in `immersive.stereo_layout` (default `stereo_bs775`, +-30 deg), no head filter | a master meant for loudspeakers, and the one `fold.mono` assumes |
+| `speakers` (default) | AllRAD to the pair in `immersive.stereo_layout` (default `stereo_bs775`, +-30 deg), no head filter; rear sources mirror to the front pair and `immersive.speaker_height_cue` adds the height band | `master.wav`, and the one `fold.mono` assumes |
+| `binaural` | head-filtered (MagLS), ears disagree on purpose | used only by the headphone deliverable (`master_binaural.wav`); set on `master.wav` it is ignored with a note |
+
+On headphones each placed part is head-filtered by its own choice: `"binaural"` true or false with a one-line
+`"binaural_why"`, written by the agent beside the part's placement and checked by `preflight.spatial_3d`. A moving
+part always is. An older project with no choice falls back to `immersive.binaural_off_roles` (bass, drum, vocal,
+drone, environment) with a warning. A part that renders its own room through the head set does not also go to the
+shared reverb.
 
 A head-filtered master loses 3-5 dB when its two channels are added, in the 450-1500 Hz band where a lateral source
 reaches the ears out of phase. Moving parts toward the centre cut only part of that (measured on one piece: -5.2 to

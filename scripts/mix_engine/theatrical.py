@@ -202,6 +202,9 @@ def sympathetic_bed(score, processed, specs, mx, sr=SR):
     return widen(to_stereo(y), amount=float(cfg['width']), sr=sr)
 
 
+_BINAURAL_NOTE = []
+
+
 def _hoa_bus(score, bus, sr):
     """(the bus that places the tracks or None, the bus to sum into). With immersive on, a bus that places tracks
     itself (ambisonic, loudspeaker layout, ADM objects) is handed every track unplaced; a stereo or headphone mix
@@ -229,7 +232,15 @@ def _hoa_bus(score, bus, sr):
                   '(the primary SADIE II H11 set) or `python -m spatial_hrtf.data` from scripts/ (FABIAN). '
                   'Using the per-stem engine.')
             return None, None
-        if str(imm.get('stereo_decode', 'binaural')) == 'speakers':
+        from .placement import headphone_render
+        if not headphone_render(imm):
+            # master.wav and every other two-channel render are the loudspeaker decode; only the headphone
+            # deliverable (render.binaural_mix) decodes the field through the head set
+            if str(imm.get('stereo_decode', 'speakers')) == 'binaural' and not _BINAURAL_NOTE:
+                _BINAURAL_NOTE.append(1)
+                print('  [spatial] immersive.stereo_decode "binaural" no longer makes master.wav a headphone render: '
+                      'the stereo master is the loudspeaker decode and the headphone file is master_binaural.wav '
+                      '(outputs preset "binaural")')
             from spatial_engine import config as _cfg
             made = hoa.HoaBus(decode='speakers', speakers=_cfg.speakers(imm.get('stereo_layout', 'stereo_bs775')), **kw)
             return made, made

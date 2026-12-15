@@ -951,7 +951,7 @@ class HoaBus:
                         for m in range(self.order + 1):
                             encode(bus, sigs[:, m], g[m * m:(m + 1) * (m + 1)])
                     else:
-                        encode(bus, direct, g)
+                        encode(bus, self._height_cue(direct, el if p is None else float(np.mean(p[:, 1]))), g)
             refl_own = (track_space or {}).get('reflections') if track_space else None
             for refl, w in ([(refl_own, None)] if refl_own else states):
                 if not isinstance(refl, dict):
@@ -964,6 +964,18 @@ class HoaBus:
                 if key not in sends:
                     sends[key] = [refl, np.zeros(len(bus), np.float32)]
                 sends[key][1][:n] += feed * (0.707 if len(parts) == 2 else 1.0)   # a pair sends its mono mean
+
+    def _height_cue(self, direct, el):
+        """The stereo_cues height band on a placed source when this bus decodes to a two-loudspeaker pair: the pair
+        has no height channel, so elevation is otherwise lost (immersive.speaker_height_cue, on by default)."""
+        if (self.decode != 'speakers' or self.room_only or not self.speakers or len(self.speakers) != 2
+                or not self.imm.get('speaker_height_cue', True) or el <= 0.0):
+            return direct
+        import mix_schema
+        from mix_engine import stereo_cues
+        from mix_engine.core import _mix
+        cues = mix_schema.section(_mix(), 'stereo_cues')
+        return stereo_cues.height_cue(np.asarray(direct, np.float32)[:, None], el, self.sr, cues)[:, 0]
 
     def _reflections(self, bus, raw, refl, az, el, dist, p, dop, temp_c, rh):
         import airabs

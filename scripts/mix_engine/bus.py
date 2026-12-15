@@ -15,7 +15,7 @@ import sys
 from .core import SR, STATE, _context_for, _mix, _space, _space_owned, _space_owned_hook, release_stems
 from .dsp_utils import _validate_export, _workers_that_fit, apply_mid_side, duck_gain, fades, finalize_pcm, fit, lufs, reverb_bus, reverb_send_level, trim_tail, true_peak_db, wrap_loop
 from .chains import _cache_get, _cache_put, _chain_key, process_chain
-from .placement import _place, default_spec, guess_role
+from .placement import _place, default_spec, guess_role, owns_room
 from . import impact
 from .theatrical import _hoa_bus, sympathetic_bed, theatrical_send_gain, theatrical_tone
 from .mastering import _master_cfg, master_chain
@@ -200,6 +200,7 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
         is_stereo_stage = True
     STATE['hoa'] = own_bus is not None and not is_stereo_stage
     STATE['stereo_stage'] = is_stereo_stage
+    STATE['own_room'] = {}                         # parts _place gave their own head-filtered room (placement.owns_room)
     STATE['unplaced'] = bool(getattr(bus, 'unplaced', False)) and own_bus is None   # an immersive bus has its own hand-over
     rcfg = mix_schema.section(mx, 'render')
     import compute
@@ -423,7 +424,9 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
                 bus.add(name, y, specs[name])
         elif not routed:                                # routed parts reach the master through the plan below
             dry += y
-        send_level = reverb_send_level(specs[name], mx, _space())
+        # a part with its own head-filtered reflections and late field (the headphone route) is not sent to the
+        # shared room as well: two rooms on one source read as a smeared, doubled space
+        send_level = 0.0 if owns_room(name) else reverb_send_level(specs[name], mx, _space())
         STATE['sends'][name] = send_level
         ys = y * send_level
         lane = (specs[name].get('_lanes') or {}).get('send')

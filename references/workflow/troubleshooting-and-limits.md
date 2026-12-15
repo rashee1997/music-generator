@@ -78,7 +78,7 @@ load_when:
   Move it to beat 67.5 or later if the reveal should land after the silence.
 - The GPU path of `scripts/compute.py` is exercised by its CPU kernel and fallbacks in the tests.
 - Binaural rendering uses one measured head: SADIE II subject H11 (fetched with `python scripts/hrtf_libs.py get h11`), FABIAN when that is not installed or the piece names `"fabian"`, or a listener's own `.sofa` or `.mat` set when one is supplied.
-- The stereo master is a headphone render or a loudspeaker render, chosen by `immersive.stereo_decode`.
+- The stereo master is always a loudspeaker render; the headphone render is its own deliverable (`binaural`).
 - The 7.1, 7.1.2 and 7.1.4 layout files are stored as `itu_bs2051_system_h`, `_i`, `_j`; in ITU-R BS.2051 the letter H
   names the 22.2 system, so do not claim BS.2051 conformance for the 7.1 family until the files are compared and renamed.
 - Random sources are redrawn when a piece's length changes, so a row can pass on one render and fail on the next: fix
@@ -92,6 +92,6 @@ load_when:
 | Nearly every stem re-renders after one change | the piece's length changed, so each stem's cache key and random seed changed | change a length last; a track-only edit (a fade, a gain) leaves the others cached |
 | A random sound source fails a row once and passes on the next render | bouts of calls, bed dips and onsets are drawn per render | fix it at the track (a bounded length, a bed that does not stop); changing the track's length redraws it; never relax the row |
 | The process disappears with no error | the kernel killed it for memory (`dmesg` shows the kill) | `MUSICGEN_SFZ_WORKERS=2` for the stem stage; many-channel files are measured one channel at a time (`gate_audio.true_peak_by_channel`) |
-| `fold.mono` fails by 4-5 dB around 450-1500 Hz | the two-channel master is head-filtered and the ears disagree there | `immersive.stereo_decode: "speakers"` for a loudspeaker master |
+| `fold.mono` fails by 4-5 dB around 450-1500 Hz | the two-channel master is head-filtered and the ears disagree there | `master.wav` is the speaker decode by default; check the piece does not run an old copy of the engine |
 | `master.dc` fails with a loud bass | 1 s block means of a loud 80-120 Hz tone | `mastering.highpass_hz` with `mastering.highpass_order` in the mix preset |
 | The gate is green and the cue sounds calm | the gate measures faults, not pressure | `scripts/helpers/arc_report.py`, then `references/scoring/cinematic-commercial-grade.md` |

@@ -42,7 +42,66 @@ def _imm():
     return c if c.get('enabled') else None
 
 
+def headphone_render(imm):
+    """True only inside the headphone deliverable (spatial_engine.render.binaural_mix sets `_headphones`).
+
+    Every other two-channel render of an immersive piece is the loudspeaker decode: master.wav must never carry
+    head filters, because on speakers they colour the sound and the listener's own head adds its cues again."""
+    return bool(imm and imm.get('_headphones'))
+
+
+def head_filtered(spec, imm=None):
+    """Whether a placed part goes through the per-part head filters on this render.
+
+    Immersive on: only on the headphone render, and there the piece decides per part. The author's choice
+    (`binaural` true/"analytic"/false on the track or in its `spatial`, with a `binaural_why`; checked by
+    preflight.spatial_3d) is followed. A moving part is filtered. A part with no choice (an older project) keeps a
+    default: a `kind: bed` part and the roles in `immersive.binaural_off_roles` stay out, everything else goes in.
+    Immersive off: the author's own `binaural` flag, as before."""
+    sp = spec.get('spatial') or {}
+    traj = sp.get('trajectory')
+    want = sp.get('binaural')
+    if isinstance(want, str) and want.upper() == 'CHOOSE':   # not chosen yet: the preflight stops a new piece here
+        want = None
+    if imm:
+        if not headphone_render(imm) or want is False:
+            return False
+        if want or traj:
+            return True
+        if sp.get('kind') == 'bed':
+            return False
+        off = imm.get('binaural_off_roles')
+        if off is None:
+            off = (mix_schema.DEFAULTS.get('immersive') or {}).get('binaural_off_roles') or ()
+        return str(spec.get('role') or '').lower() not in {str(r).lower() for r in off}
+    if sp.get('kind') == 'bed' and not traj:
+        return False
+    if sp.get('kind') == 'spot' and 'binaural' not in sp and _space().get('binaural', {}).get('spot'):
+        return True
+    return bool(want) or bool(traj)
+
+
+def owns_room(name):
+    """True when this mix gave the part its own head-filtered early reflections and late field (the per-part
+    headphone route). The shared reverb send is then left out for it, so one source never gets two rooms."""
+    return bool((STATE.get('own_room') or {}).get(name))
+
+
+def _trajectory_pan(traj, az, n, spread=0.0):
+    """(n, 2) constant-power gains for a part that moves on the loudspeaker master: the start/end azimuth form of a
+    trajectory, linear over the part, through the same law as a static pan (sin of the azimuth folds the rear onto
+    the front). None when the trajectory has no azimuth move."""
+    a0 = float(traj.get('start_azimuth', az))
+    a1 = float(traj.get('end_azimuth', az))
+    if a0 == a1:
+        return None
+    a = np.linspace(a0, a1, n)
+    th = (np.clip(np.sin(np.radians(a)), -1.0, 1.0) * (1.0 - spread) + 1.0) * np.pi / 4.0
+    return (np.stack([np.cos(th), np.sin(th)], axis=1) * np.sqrt(2.0)).astype(np.float32)
+
+
 _ROUTE_CACHE = {}
+_DECODE_NOTE = []
 
 
 def _binaural_route(want, imm):
@@ -199,6 +258,9 @@ def default_spec(tr):
         if not tr.get('role'):
             d['role'] = 'vocal'
     d.update({k: tr[k] for k in ('role',) + passthrough if k in tr and tr[k] is not None})
+    if d.get('spatial') and (isinstance(tr.get('binaural'), bool) or tr.get('binaural') == 'analytic'):
+        # the track's own 3D choice (preflight.spatial_3d) wins over its preset's, without replacing the placement
+        d['spatial'] = dict(d.get('spatial') or {}, binaural=tr['binaural'])
     if d.get('fx'):
         # the chain, written out with every parameter: a named chain preset or a library default that changes then changes the
         # spec, and with it the processed-stem cache key. An invalid chain raises here, naming each problem.
@@ -239,6 +301,10 @@ def _place(name, x, spec, mx, sr):
         return _pan_inplace(x, spec.get('pan', 0.0), spec.get('pan_law', 'legacy'))
 
     imm = _imm()
+    if imm and not headphone_render(imm) and str(imm.get('stereo_decode')) == 'binaural' and not _DECODE_NOTE:
+        _DECODE_NOTE.append(1)
+        print('  [spatial] immersive.stereo_decode "binaural" no longer makes master.wav a headphone render: the '
+              'stereo master is the loudspeaker pan and the headphone file is master_binaural.wav (outputs preset "binaural")')
     az, el, dist = place_of(spec, imm)
 
     sp_cfg = _spatial_cfg(mx, _space())
@@ -254,15 +320,8 @@ def _place(name, x, spec, mx, sr):
     if mono_render:
         return _distance(x, spec, sp, dist, ref_d, damp, min_cut, falloff, sr)
     traj = sp.get('trajectory')
-    binaural = bool(sp.get('binaural')) or bool(traj)
     route = sp.get('binaural')
-    kind = sp.get('kind')
-    if imm and sp.get('binaural') is not False:
-        binaural = True                     # the route itself is resolved once per piece, just below
-    elif kind == 'bed' and not traj:
-        binaural = False
-    elif kind == 'spot' and 'binaural' not in sp and _space().get('binaural', {}).get('spot'):
-        binaural = True
+    binaural = head_filtered(spec, imm)     # the route itself is resolved once per piece, just below
     refl = resolve_space(sp['space']).get('reflections') if sp.get('space') else None
     space_arg = refl or sp.get('space') or (_space().get('reflections') if _space_owned_hook(_space()) else None) or 'outdoor_open'
     hrtf_ok = False
@@ -317,6 +376,8 @@ def _place(name, x, spec, mx, sr):
             refl_cfg = space_arg if isinstance(space_arg, dict) else (resolve_space(space_arg).get('reflections')
                                                                       or spatial.ACOUSTIC_SPACES.get(space_arg))
             path_physics = bool((refl_cfg or {}).get('path_physics', True))
+            if refl_cfg:            # this part's room is its own: the shared return leaves it out (bus.py)
+                STATE.setdefault('own_room', {})[name] = True
             x = direct + (_hrtf.reflections(mono, az, dist, refl_cfg, sr=sr, path_physics=path_physics,
                                             temp_c=float(sp.get('temp_c', 20.0)), rh=float(sp.get('rh', 50.0)),
                                             elevation_deg=el)
@@ -363,6 +424,10 @@ def _place(name, x, spec, mx, sr):
             more, diffuse = stereo_cues.object_size(sp.get('object'))
             spread, widen_amt = max(spread, more), max(widen_amt, diffuse)
         x = stereo_cues.height_cue(x, el, sr, cues)
+    elif (cues and imm and not headphone_render(imm)
+          and imm.get('speaker_height_cue', True)):     # two speakers have no height channel: the one cue they can carry
+        from . import stereo_cues
+        x = stereo_cues.height_cue(x, el, sr, cues)
     w = float(sp.get('width', spec.get('width', 1.0))) * (1.0 + spread)
     if w != 1.0:
         x = _width_inplace(x, w)
@@ -371,7 +436,12 @@ def _place(name, x, spec, mx, sr):
     # D. pan (no comb delays)
     pan_val = float(sp.get('pan', np.clip(np.sin(np.radians(az)), -1.0, 1.0))) * (1.0 - spread)
     if not binaural:
-        x = _pan_inplace(x, pan_val, sp.get('pan_law', spec.get('pan_law', 'legacy')))
+        moving = (_trajectory_pan(traj, az, len(x), spread)
+                  if (imm and traj and traj.get('mode') != 'line_cartesian' and 'pan' not in sp) else None)
+        if moving is not None:       # a moving part on the loudspeaker master keeps its move
+            x = x * moving
+        else:
+            x = _pan_inplace(x, pan_val, sp.get('pan_law', spec.get('pan_law', 'legacy')))
         if room:
             x = _stereo_room(x, dry_mono, pan_val, az, el, dist, ref_d, room, space_arg, sr, wet=wet, wet_cfg=wet_cfg)
     return x

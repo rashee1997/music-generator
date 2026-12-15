@@ -347,8 +347,9 @@ def adm_rows(score, wav_path, out):
              f'{name}: worst channel true peak {worst:+.1f} dBTP (ceiling {ceiling:+.1f} dBTP; '
              f'per channel {", ".join(f"{p:+.1f}" for p in peaks)})')
     _row(out, 'PASS', 'adm.loudness',
-         f'{name} loudness is levelled at render time on a constant-power stereo fold of the objects '
-         '(engine-internal reference, BS.1770 loudness of the fold; an object file has no loudness of itself)')
+         f'{name} loudness is levelled at render time on a VBAP render of the objects and the room bed onto '
+         'BS.2051 System D (4+5+0) with its BS.1770 channel weights (this engine\'s renderer, not BS.2127; '
+         'an object file has no loudness of itself)')
     delivery_sidecar_rows(wav_path, name, out)
     return
 

@@ -451,6 +451,8 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
         # how the piece is miked (scripts/mics_gate.py): pick a mic_rigs preset and say why, or "mics": false with a
         # "mics_reason". CHOOSE stops the preflight until the choice is made (references/spatial/mic-rigs.md)
         "mics": {"rig": "CHOOSE", "why": ""},
+        # each placed track says whether it is 3D on headphones (scripts/spatial_choice_gate.py): "binaural" true or
+        # false with a one-line "binaural_why". CHOOSE stops the preflight until every part has chosen
         "piece_type": slug,          # the project's own gate profile (presets/gate/<slug>.json): a project is judged by it, never by a shipped one
         "dynamics": [[0.0, 0.4], [8.0, 0.5], [16.0, 0.7], [24.0, 0.9], [28.0, 0.75], [32.0, 0.4]],
         "ritard": 0.35,
@@ -461,6 +463,7 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                 "name": "flute_melody",
                 "instrument": "lead_flute",
                 "role": "melody",
+                "binaural": "CHOOSE", "binaural_why": "",
                 "notes": [
                     {"t": 0.0, "d": 1.5, "p": 69, "v": 78},
                     {"t": 1.5, "d": 0.5, "p": 71, "v": 74},
@@ -474,6 +477,7 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                 "name": "piano_chords",
                 "instrument": "warm_piano",
                 "role": "chord",
+                "binaural": "CHOOSE", "binaural_why": "",
                 "notes": [
                     {"t": 0.0, "d": 3.8, "p": 50, "v": 62},
                     {"t": 0.5, "d": 3.2, "p": 57, "v": 58},
@@ -487,6 +491,7 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                 "name": "bass_foundation",
                 "instrument": "acoustic_bass",
                 "role": "bass",
+                "binaural": "CHOOSE", "binaural_why": "",
                 "notes": [
                     {"t": 0.0, "d": 3.9, "p": 26, "v": 72},
                     {"t": 4.0, "d": 3.9, "p": 29, "v": 74}
@@ -496,6 +501,7 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
                 "name": "vocal_pad",
                 "instrument": "vocal_hum",
                 "role": "pad",
+                "binaural": "CHOOSE", "binaural_why": "",
                 "gain_db": -7.0,          # a bed sits under the lead; unshaped it read +9 dB against the flute
                 "notes": [
                     {"t": 0.0, "d": 7.8, "p": 50, "v": 65},
@@ -587,14 +593,14 @@ score_data = {{
     "dynamics": [[0.0, 0.45], [8.0, 0.60], [16.0, 0.85], [24.0, 0.95], [28.0, 0.70], [total_beats, 0.40]],
     "master": {{"lufs": -16.0, "true_peak": -1.5, "tone": "warm"}},
     "tracks": [
-        {{"name": "flute_lead", "instrument": "lead_flute", "role": "melody", "notes": theme}},
-        {{"name": "piano_arps", "instrument": "warm_piano", "role": "chord", "notes": piano_notes}},
-        {{"name": "acoustic_bass", "instrument": "acoustic_bass", "role": "bass", "notes": bass_notes}},
-        {{"name": "vocal_pad", "instrument": "vocal_hum", "role": "pad", "notes": pad_notes}}
+        {{"name": "flute_lead", "instrument": "lead_flute", "role": "melody", "binaural": "CHOOSE", "binaural_why": "", "notes": theme}},
+        {{"name": "piano_arps", "instrument": "warm_piano", "role": "chord", "binaural": "CHOOSE", "binaural_why": "", "notes": piano_notes}},
+        {{"name": "acoustic_bass", "instrument": "acoustic_bass", "role": "bass", "binaural": "CHOOSE", "binaural_why": "", "notes": bass_notes}},
+        {{"name": "vocal_pad", "instrument": "vocal_hum", "role": "pad", "binaural": "CHOOSE", "binaural_why": "", "notes": pad_notes}}
     ]
 }}
 if {ambience!r}:      # ambience only when the user asked for it
-    score_data["tracks"].append({{"name": "forest_env", "instrument": "env:forest_canopy_3d", "role": "environment", "notes": []}})
+    score_data["tracks"].append({{"name": "forest_env", "instrument": "env:forest_canopy_3d", "role": "environment", "binaural": "CHOOSE", "binaural_why": "", "notes": []}})
 
 with open(SCORE_JSON, 'w', encoding='utf-8') as f:
     json.dump(score_data, f, indent=2)
