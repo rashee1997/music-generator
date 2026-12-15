@@ -181,6 +181,23 @@ class GateRules(Base):
         _write(note, '## Real-world references: rain_roof\n- https://a.example/paper\n- https://b.example/rec\nLicence: analysed only\n')
         self.assertEqual(project_gate.reference_problems(score, self.proj), [])
 
+    def _own_synth(self, **kw):
+        _write(self.proj / 'presets' / 'instruments' / 'glass_lead.json',
+               dict(dict(kind='instrument', name='glass_lead', engine='instrument/2', range=[48, 84], character='A glass lead.',
+                         voices=[dict(excite=dict(kind='impact', tau=0.001), resonators=[dict(kind='modal', law='bar', n=6, t60=1.0)])]), **kw))
+
+    def test_own_synth_instrument_needs_a_research_slug_unless_it_is_an_invention(self):
+        score = self._score('synth:glass_lead')
+        self._own_synth(sources=['Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments'])
+        self.assertTrue(any('no research slug' in p for p in project_gate.reference_problems(score, self.proj)))
+        self._own_synth(sources=['Fletcher and Rossing (1998)', 'glass_bar'])
+        self.assertTrue(any('Real-world references: glass_bar' in p for p in project_gate.reference_problems(score, self.proj)))
+        _write(self.proj / 'reports' / 'research_glass.md',
+               '## Real-world references: glass_bar\n- https://a.example/paper\n- https://b.example/rec\nLicence: analysed only\n')
+        self.assertEqual(project_gate.reference_problems(score, self.proj), [])
+        self._own_synth(sources=['an invented sound'], invention=True)
+        self.assertEqual(project_gate.reference_problems(score, self.proj), [])
+
     def test_estimate_with_reason_is_accepted_and_missing_licence_is_not(self):
         score = self._score('env:roof')
         self._rain_preset(['rain_roof'])
