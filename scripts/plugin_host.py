@@ -57,6 +57,7 @@ PARAM_TYPES = ('float', 'int', 'bool', 'choice')
 ID_RE = re.compile(r'^[a-z][a-z0-9_-]{1,47}$')
 RESERVED = ('mix', 'start_s', 'end_s', 'edge_ms', 'seed', 'automate', 'steps', 'type')    # fx_engine's common keys
 MAX_BLOCK = 1024
+AUTO_BLOCK = 64                                                         # samples between parameter updates of a moving WASM plugin
 SERVED = ('.wasm', '.html', '.js', '.css', '.json', '.svg', '.png')     # what the API may serve from a plugin folder
 
 _cache = {}                       # manifest path -> (mtime, Plugin)
@@ -150,6 +151,10 @@ def _manifest_problems(m, folder):
         out.append(f'input: only an analyzer has one, and it is one of {list(INPUTS)}')
     if m.get('corrective_law') is not None and (m.get('kind') != 'processor' or m.get('corrective_law') not in LAWS):
         out.append(f'corrective_law: only a processor declares one, and it is one of {list(LAWS)} (treatment.py)')
+    cl = m.get('changelog')
+    if cl is not None and (not isinstance(cl, list) or not all(isinstance(e, dict) and isinstance(e.get('version'), str)
+                                                                and isinstance(e.get('text'), str) for e in cl)):
+        out.append('changelog: a list of {"version": "x.y.z", "text": "what changed"}, newest first')
     lat = m.get('latency_samples')
     if lat is not None and (isinstance(lat, bool) or not isinstance(lat, int) or lat < 0):
         out.append('latency_samples: a whole number of samples, 0 or more')
@@ -186,6 +191,8 @@ def _manifest_problems(m, folder):
                 out.append(f'{lab}: an int has whole-number min, max and default')
         elif t == 'bool' and not isinstance(d, bool):
             out.append(f'{lab}: a bool default is true or false')
+        if p.get('automatable') is not None and (not isinstance(p.get('automatable'), bool) or (p.get('automatable') and t not in ('float', 'int'))):
+            out.append(f'{lab}: automatable is true or false, and only a float or int parameter can move')
         elif t == 'choice':
             ch = p.get('choices')
             if not isinstance(ch, list) or not ch or not all(isinstance(c, str) for c in ch) or d not in ch:
@@ -231,7 +238,12 @@ class Plugin:
                     params=self.params, python=bool(self.m.get('python')), wasm=bool(w and os.path.isfile(w)), wasm_file=self.m.get('wasm'),
                     panel=self.m.get('panel'), problems=self.problems(), enabled=self.enabled, source=self.source,
                     folder=self.dir, input=self.m.get('input', 'mix') if self.kind == 'analyzer' else None,
-                    corrective_law=self.m.get('corrective_law'), latency_samples=int(self.m.get('latency_samples') or 0))
+                    corrective_law=self.m.get('corrective_law'), latency_samples=int(self.m.get('latency_samples') or 0),
+                    automatable=self.automatable(), changelog=list(self.m.get('changelog') or []))
+
+    def automatable(self):
+        """The ids of the parameters a lane or an `automate` block may move (float or int marked "automatable")."""
+        return [p['id'] for p in self.params if p.get('automatable') and p.get('type') in ('float', 'int')]
 
     def effect_entry(self):
         """The plugin as an entry of fx_engine's effect library (spec.library), so a chain checks and edits it like a
@@ -248,9 +260,14 @@ class Plugin:
             else:
                 meta['choices'] = list(p['choices'])
             params[p['id']] = meta
-        return dict(character=f"{self.m.get('name')} (plugin {self.id} {self.m.get('version')}): {self.m.get('description')}",
+        moving = self.automatable()
+        entry = dict(character=f"{self.m.get('name')} (plugin {self.id} {self.m.get('version')}): {self.m.get('description')}",
                     params=params, plugin=dict(id=self.id, wasm=bool(self.wasm_path() and os.path.isfile(self.wasm_path())),
                                                python=bool(self.m.get('python'))))
+        if moving:
+            entry['automatable'] = True
+            entry['automatable_params'] = moving
+        return entry
 
     def values(self, given=None):
         """Every parameter's value: `given` over the defaults, as numbers the code reads."""
@@ -298,6 +315,38 @@ class Plugin:
             raise ValueError(f'plugin {self.id} produced non-finite samples')
         return y
 
+    def process_automated(self, x, sr, values, curves):
+        """`x` through the plugin with parameters that move: `curves` is {param id: per-sample values (n,)}. Sample
+        accurate where the plugin can be: a Python twin with `process_automated(x, sr, params, curves)` takes the
+        curves whole; a WebAssembly build gets mgp_set_param every AUTO_BLOCK samples. Returns None when the plugin
+        can do neither, so the caller falls back to fx_engine's slices."""
+        if self.kind != 'processor':
+            raise ValueError(f'plugin {self.id} is an {self.kind}, not a processor')
+        self.require_on()
+        bad = [k for k in curves if k not in self.automatable()]
+        if bad:
+            raise ValueError(f'plugin {self.id}: {", ".join(bad)} cannot move (automatable: {self.automatable() or "none"})')
+        x = np.ascontiguousarray(x, dtype=np.float32)
+        vals = self.values(values)
+        lo_hi = {p['id']: (float(p['min']), float(p['max'])) for p in self.params if p['id'] in curves}
+        curves = {k: np.clip(np.asarray(v, dtype=np.float64), *lo_hi[k]) for k, v in curves.items()}
+        if self.m.get('python') and hasattr(self._module(), 'process_automated'):
+            y = self._module().process_automated(x.copy(), int(sr), dict(vals), curves)
+        elif self.m.get('wasm') and self.wasm_path() and os.path.isfile(self.wasm_path()):
+            lat = int(self.m.get('latency_samples') or 0)
+            xp = np.concatenate([x, np.zeros((lat, x.shape[1]), np.float32)]) if lat else x
+            idx = {p['id']: i for i, p in enumerate(self.params)}
+            moving = {idx[k]: np.concatenate([v, np.full(lat, v[-1])]) if lat else v for k, v in curves.items()}
+            y = _wasm_process(self, xp, sr, self.numeric(vals), moving)[lat:]
+        else:
+            return None
+        y = np.asarray(y, dtype=np.float32)
+        if y.shape != x.shape:
+            raise ValueError(f'plugin {self.id} returned shape {y.shape} for input {x.shape}')
+        if not np.isfinite(y).all():
+            raise ValueError(f'plugin {self.id} produced non-finite samples')
+        return y
+
     def analyze(self, x, sr, values=None):
         """A report on `x`: (n, ch) audio, or for an analyzer with "input": "stems" a {stem name: (n, ch)} dict."""
         if self.kind != 'analyzer':
@@ -314,8 +363,9 @@ class Plugin:
         return rep
 
 
-def _wasm_process(plugin, x, sr, params):
-    """Run the MGP WebAssembly ABI (docs/PLUGINS.md) on the whole signal, block by block, with no imports."""
+def _wasm_process(plugin, x, sr, params, moving=None):
+    """Run the MGP WebAssembly ABI (docs/PLUGINS.md) on the whole signal, block by block, with no imports. `moving`
+    ({param index: per-sample values}) is set again every AUTO_BLOCK samples, at the block's first sample."""
     try:
         import wasmtime
     except ImportError as exc:
@@ -341,8 +391,11 @@ def _wasm_process(plugin, x, sr, params):
         view = np.frombuffer(mem.get_buffer_ptr(store, mem.data_len(store)), dtype=np.uint8)
         return view[ptr:ptr + 4 * ch * MAX_BLOCK].view(np.float32).reshape(ch, MAX_BLOCK)
 
-    for a in range(0, n, MAX_BLOCK):
-        b = min(n, a + MAX_BLOCK)
+    step = AUTO_BLOCK if moving else MAX_BLOCK
+    for a in range(0, n, step):
+        b = min(n, a + step)
+        for i, curve in (moving or {}).items():
+            ex['mgp_set_param'](store, int(i), float(curve[a]))
         buffer()[:, :b - a] = x[a:b].T
         if ex['mgp_process'](store, b - a) != 0:
             raise ValueError(f'plugin {plugin.id}: mgp_process failed')
@@ -472,6 +525,38 @@ def fx(y, sr, p, rng, kind):
     """fx_engine's call for a chain entry {"type": "plugin:<id>", ...}: the plugin over the whole stem."""
     plug = get(kind.split(':', 1)[1])
     return plug.process(y, sr, {k: v for k, v in p.items() if k not in RESERVED})
+
+
+def automation_curves(auto, n, i0, i1):
+    """{param: (n,) values} from an fx `automate` block ({param: {"from", "to", "curve"} | [[frac, v], ...]}): the
+    keyframes are fractions of the effect's range [i0, i1); before it the first value holds, after it the last."""
+    from fx_engine import spec as fxspec
+    out = {}
+    u = (np.arange(n, dtype=np.float64) - i0) / float(max(1, i1 - i0))
+    u = np.clip(u, 0.0, 1.0)
+    for key, spec_ in (auto or {}).items():
+        pts = fxspec.automation_points(spec_)
+        if not pts:
+            raise ValueError(f'automate "{key}": not understood')
+        ts = np.array([t for t, _v in pts], dtype=np.float64)
+        vs = np.array([v for _t, v in pts], dtype=np.float64)
+        curve = spec_.get('curve', 'linear') if isinstance(spec_, dict) else 'linear'
+        if curve == 'exp' and len(vs) == 2 and vs.min() > 0:
+            out[key] = vs[0] * (vs[1] / vs[0]) ** u
+        else:
+            out[key] = np.interp(u, ts, vs)
+    return out
+
+
+def fx_automated(y, sr, p, rng, kind):
+    """A plugin entry with an `automate` block, sample accurate where the plugin can be (Plugin.process_automated);
+    None when it cannot, so fx_engine slices it like a built-in effect."""
+    from fx_engine import core
+    plug = get(kind.split(':', 1)[1])
+    n = len(y)
+    i0, i1 = core.span(p, n, sr)
+    curves = automation_curves(p.get('automate'), n, i0, i1)
+    return plug.process_automated(y, sr, {k: v for k, v in p.items() if k not in RESERVED}, curves)
 
 
 def rescan():

@@ -357,6 +357,8 @@ exists so the agent can decide values, not so it can be quoted.
 | Microphone patterns and placement for recorded parts and mic arrays | [`references/instruments-and-vocals/microphones-for-recorded-parts.md`](references/instruments-and-vocals/microphones-for-recorded-parts.md) |
 | Notation, MIDI, DAW handoff | [`references/workflow/notation-and-midi.md`](references/workflow/notation-and-midi.md), `scripts/notation_export.py` |
 | DAW session export | [`references/workflow/daw-project-export.md`](references/workflow/daw-project-export.md), `scripts/daw_export.py` (map: `references/data/presets/daw/export.json`) |
+| DAWproject import (round trip from Cubase) | [`references/workflow/daw-project-export.md`](references/workflow/daw-project-export.md#importing-it-back), `scripts/daw_import.py`, mixer Master > Import DAWproject… |
+| Hear a VST3 or render-only effect while mixing; plugin updates; automatable plugin params; recorded UI actions | [`docs/LIVE-PLUGINS.md`](docs/LIVE-PLUGINS.md), [`docs/PLUGINS.md`](docs/PLUGINS.md#automation), `scripts/live_fx.py`, `scripts/plugin_updates.py`, `scripts/actions.py` |
 | Game/adaptive delivery | [`references/workflow/delivery-adaptive.md`](references/workflow/delivery-adaptive.md), `scripts/adaptive_export.py` |
 | Reference-track matching | [`references/mixing/reference-matching.md`](references/mixing/reference-matching.md), `scripts/reference_match.py` |
 

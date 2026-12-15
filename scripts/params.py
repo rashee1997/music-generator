@@ -148,6 +148,8 @@ def fx_info(chain, index, name, nested=False):
     meta = (entry.get('params') or {}).get(name)
     if not isinstance(meta, dict) or 'min' not in meta:
         return None, f'"{name}" is not a numeric value of {kind}'
+    if entry.get('automatable_params') is not None and name not in entry['automatable_params']:
+        return None, f'"{name}" of {kind} cannot move (it moves {", ".join(entry["automatable_params"]) or "nothing"})'
     cur = item.get(name, meta.get('default'))
     return dict(low=float(meta['min']), high=float(meta['max']), neutral=cur if isinstance(cur, (int, float)) else None,
                 unit=str(meta.get('unit') or ''), smooth=smooth, effect=kind, note=note), None

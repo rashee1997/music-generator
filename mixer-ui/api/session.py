@@ -553,6 +553,11 @@ def _session(pid, pdir, score):
                 fx_mix_raw=named_fx,
                 duck_by=pre.get('duck_by'), duck_db=pre.get('duck_db'),
                 notes=notes, stem=stem, audio=audio, components=track_comps, component=comp_id))
+            if stem:                                   # can the page play this chain, or is a print needed/current
+                t_ = tracks[-1]
+                import livefx
+                t_['fx_print'] = livefx.state(pid, pdir, tname, list(t_['fx_preset']) + [
+                    fx for s_ in (shared_fx or []) for fx in (s_.get('chain') or [])] + list(t_['fx_mix']))
         dyn = []
         dyn_beats = []
         for pt in score.get('dynamics') or []:

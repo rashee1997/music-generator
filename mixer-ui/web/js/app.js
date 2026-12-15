@@ -17,7 +17,7 @@ import { createProjectView } from './projectview.js';
 import { createHeadMonitor } from './headmonitor.js';
 import { createPresetsView } from './presetsview.js';
 import { createComposeView } from './composeview.js';
-import { openVersionManager } from './wiring/exporter.js';
+import { dawImport, openVersionManager } from './wiring/exporter.js';
 import { createVocalDesigner } from './vocaldesigner.js';
 import { createSfxDesigner } from './sfxdesigner.js';
 import { installScrollHints } from './scrollhint.js';
@@ -41,6 +41,7 @@ import { install as installControl } from './control.js';
 import { installCommands } from './wiring/commands.js';
 import { installFilmCommands } from './wiring/filmcommands.js';
 import { installStudioCommands } from './wiring/studiocmds.js';
+import { installActionCommands } from './wiring/actions.js';
 import { installParamCommands } from './wiring/paramcmds.js';
 import { createCopilot } from './copilot.js';
 
@@ -1055,6 +1056,7 @@ function renderPanel() {
       },
       onMasterChain: (c) => { remember('Master effects'); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
       onDawExport: () => dawExport(),
+      onDawImport: () => dawImport(st.pid, st.S && st.S.version, () => openProjectQuiet(false)),
       onVersions: () => openVersionManager(st.pid) });
     if (rigLayout()) el.prepend(rigSection());
     return;
@@ -1069,6 +1071,7 @@ function renderPanel() {
     onPreviewBypass: () => audio.buildTrack(t),
     onKey: (i, patch) => editKey(t, i, patch),
     onGo: (x) => { audio.seek(x); timeline.setTime(x); refreshMotion(); renderPanel(); },
+    onPrint: (tr, act) => printChain(tr, act),
   });
   const tools = h('details', { open: true }, h('summary', {}, t.audio ? 'Recorded file' : 'Notes'),
     t.audio ? h('div', { class: 'note' }, h('div', {}, `${t.audio.file}${t.audio.exists ? '' : ' (missing)'}`), h('div', {}, `source: ${t.audio.source || '?'} · licence: ${t.audio.licence || '?'}`),
@@ -1079,6 +1082,24 @@ function renderPanel() {
         onclick: () => { remember(`${t.name}: remove`); commit(); st.removeTracks = st.removeTracks.includes(t.name) ? st.removeTracks.filter((x) => x !== t.name) : [...st.removeTracks, t.name]; updateBar(); renderPanel(); } },
       st.removeTracks.includes(t.name) ? 'Will be removed on Save (undo)' : 'Remove from the score') : ''));
   el.insertBefore(tools, el.children[1] || null);
+}
+
+// Print a part's chain for the preview (POST /live/print): the engine plays what the page cannot, once, into a file.
+async function printChain(t, act) {
+  const v = valuesOf(t);
+  const chain = [...(t.fx_preset || []), ...(t.fx_shared || []).flatMap((s) => s.chain), ...(v.fx_mix || [])];
+  try {
+    if (act === 'toggle') t.fx_print.off = !t.fx_print.off;
+    else {
+      setBusy(true);
+      const r = act === 'clear' ? await api.liveClear(st.pid, t.name) : await api.livePrint(st.pid, t.name, chain);
+      t.fx_print = r.state;
+      if (act === 'print') toast(`${t.name}: printed ${r.effects} effect(s) in ${r.seconds} s`);
+    }
+    audio.buffers.delete(t.name);
+    await audio.reloadStems([t.name]);
+    audio.buildTrack(t);
+  } catch (e) { toast(`${t.name}: ${e.message || e}`, true); } finally { setBusy(false); renderPanel(); }
 }
 
 // ------------------------------------------------------------------------------------------------ projects
@@ -2297,6 +2318,8 @@ async function main() {
   }).catch((e) => console.warn('param commands', e));
   installControl({ base: api.base || '' });
   installStudioCommands(() => studio);   // the designers' designs as JSON, for the co-pilot and the control API
+  // action lists: record what you do and play it back; fx.print prints a part's chain for the preview
+  installActionCommands({ menu: $('actionsmenu'), printChain, tracks: () => (st.S ? st.S.tracks : []), toast });
   createCopilot({ studio: () => studio });   // the AI co-pilot panel (Alt+I): drives the page through the commands above
   requestAnimationFrame(tick);
   try {

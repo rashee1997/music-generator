@@ -178,6 +178,9 @@ def _automation_problems(label, entry, metas, auto):
         if meta is None or key in COMMON_KEYS or 'min' not in meta:
             out.append(f'{label} automate "{key}": not a numeric parameter of this effect')
             continue
+        if entry.get('automatable_params') is not None and key not in entry['automatable_params']:
+            out.append(f'{label} automate "{key}": this plugin moves only {", ".join(entry["automatable_params"])}')
+            continue
         pts = automation_points(spec_)
         if pts is None:
             out.append(f'{label} automate "{key}": write {{"from": a, "to": b, "curve": "linear|exp"}} or keyframes [[0, a], [1, b]]')
