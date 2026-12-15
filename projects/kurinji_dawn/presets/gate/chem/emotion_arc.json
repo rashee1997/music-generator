@@ -1,0 +1,18 @@
+{
+  "name": "emotion_arc",
+  "character": "A dawn that begins held and misty, opens into wonder as the forest answers, and ends tender and awake; the piece never becomes tense or epic.",
+  "provenance": "The words come from the refined brief (a calm ethereal dawn in the southern Western Ghats, quiet listening, wordless hum, real birds, three places), the direction sheet's sections and feel, and the research notes listed under research. Valence and arousal are read from references/data/presets/intent/valence_arousal.json, never typed.",
+  "brief": "Three minutes at first light in the southern Western Ghats of Tamil Nadu: a misty hillside, a forest clearing and a stream bank; one invented ethereal breath-voice and one wordless hum over moving breath winds and real dawn birds; stereo only, fully immersive; no drums, no sudden hits, nothing seamless.",
+  "research": [
+    "reports/research_dawn_birds.md",
+    "reports/research_western_ghats_dawn.md",
+    "knowledgebase/sound-design/valence-arousal.md",
+    "knowledgebase/genre-and-feel/emotion-cues.md"
+  ],
+  "sections": [
+    {"section": "misty hillside", "emotions": ["calm", "mysterious"], "why": "the sheet's first section is a held place at pp, with a far bird and a breath-voice entering slowly; the research says a low-arousal dawn is carried by slow tempo, low register and no pulse"},
+    {"section": "forest clearing", "emotions": ["wonder", "hopeful"], "why": "the room opens and the birds crowd in; the sheet asks for the hook to sequence upward and the hum to answer, which is the wonder cue (wide ascending register, more layers at the peak)"},
+    {"section": "stream bank", "emotions": ["hopeful", "tender"], "why": "the brightest moment, the lead's peak over the fullest winds, the hum in octaves; the sheet calls it tender and awake, not triumphant"},
+    {"section": "last light", "emotions": ["calm", "tender"], "why": "the air settles and the birds step back; the sheet's ending is a last long D and a last cuckoo, so the arousal falls and the valence stays warm"}
+  ]
+}

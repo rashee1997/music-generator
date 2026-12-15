@@ -87,11 +87,36 @@ def _is_vocal(track):
 
 
 def _clock(score, problems=None):
-    """What turns a beat into seconds for this score: its own tempo map when it declares `tempo_points` (the renderer
-    plays that map, so a gate that counted at a flat BPM looked at the wrong place by up to a second), else the flat
-    BPM (gate_clock.DEFAULT_BPM when the score names none). A tempo map that cannot be built is reported through
-    `problems` (see gate_clock.tempo_map), never swallowed."""
-    return gate_clock.seconds_fn(score, problems)
+    """What turns a beat into seconds for this score: the renderer's own tempo map.
+
+    The renderer always humanizes (render_natural builds tempo_map_for with the score's rubato, wander and
+    ritard), so a gate that counted at the flat bpm measured notes where they were never played: a bed that
+    entered exactly on the map read 90 ms late against the flat clock (measured on an env bed: beat 15 plays
+    at 15.086 s on a 60 BPM rubato map, the flat clock said 15.000 s, and stem.edge failed a correct stem).
+    The map is therefore built whenever the score does not declare `tempo_points` at the flat bpm... the
+    humanized map always applies; the flat bpm is only the fallback when the map cannot be built, which is
+    reported through `problems`, never swallowed. A score that declares `tempo_points` was already counted
+    on its map; that path is unchanged.
+    """
+    if score.get('tempo_points'):
+        return gate_clock.seconds_fn(score, problems)
+    try:
+        import humanize as hz
+        tm = hz.tempo_map_for(score, seed=score.get('seed', 7))
+
+        def _to_sec(b):
+            if np.ndim(b):
+                return np.asarray(tm.sec(np.asarray(b, dtype=float)), dtype=float)
+            return float(tm.sec(float(b)))
+
+        return _to_sec
+    except Exception as exc:
+        msg = (f'the tempo map could not be built ({type(exc).__name__}: {exc}); beats were counted at the flat '
+               f'{gate_clock.flat_bpm(score):g} BPM, which is not the tempo the renderer plays')
+        if problems is None:
+            raise ValueError(msg) from exc
+        problems.append(msg)
+        return gate_clock.seconds_fn(score)
 
 
 def _secs(clock, beats):
@@ -119,6 +144,37 @@ def _note_intervals(track, bpm):
 
 
 MELODIC_ROLES = {'melody', 'lead', 'counter', 'vocal'}
+
+
+def _active_signal(sig, floor_db=60.0):
+    """The stem cropped to its audible span, so a short stem padded with silence is not judged on its zero tail.
+
+    A stem rendered in memory is full length; a padded silence tail makes the onset envelope mostly zeros, and its
+    autocorrelation peaks on the analysis frame grid (92.9 ms at 44.1 kHz, hop 512) for any short stem. The tick row
+    asks whether a sounding stem pulses, not whether its file has silence, so measure the sounding part only.
+    """
+    try:
+        db, times = gc.frame_db(sig, 20.0, 5.0)
+    except Exception:
+        return sig
+    if db.size == 0 or not np.isfinite(db).any():
+        return sig
+    peak = float(np.max(db[np.isfinite(db)]))
+    ok = np.isfinite(db) & (db >= peak - floor_db)
+    if not ok.any():
+        return sig
+    first = int(np.argmax(ok))
+    last = db.size - 1 - int(np.argmax(ok[::-1]))
+    if last <= first:
+        return sig
+    a = int(max(0.0, (float(times[first]) - 0.05) * sig.sr))
+    b = int(min(len(sig.audio), (float(times[last]) + 0.05) * sig.sr))
+    if b - a < int(0.1 * sig.sr):
+        return sig
+    try:
+        return Signal(np.ascontiguousarray(sig.audio[a:b]), sig.sr)
+    except Exception:
+        return sig
 
 
 def _tick_is_written(track, bpm, period_ms, share_min, tol_ms):
@@ -380,7 +436,7 @@ def _stem_rows(name, audio, track, score, secs, dur, gp):
               why='a one-shot effect stem is a sequence of triggers, not a pulse to hold still')
     elif track is not None and _beatless(track, bpm):
         if gp.on('stem.tick'):
-            res = gc.check_tick(sig, rho_min=gp.param('stem.tick', 'rho'),
+            res = gc.check_tick(_active_signal(sig), rho_min=gp.param('stem.tick', 'rho'),
                                 min_events=int(gp.param('stem.tick', 'min_events')),
                                 cv_max=gp.param('stem.tick', 'cv_max'),
                                 min_rise_db=gp.param('stem.tick', 'rise_db'))

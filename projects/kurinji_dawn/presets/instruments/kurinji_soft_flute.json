@@ -1,0 +1,184 @@
+{
+  "kind": "instrument",
+  "name": "kurinji_soft_flute",
+  "engine": "instrument/2",
+  "family": "blown_reed",
+  "summary": "INVENTED (user: make flute soft, long reverb, no abrupt cuts, no piercing): a modelled breath-jet flute retuned soft and dark so it blends into the Kurinji dawn place. Slow attacks, a breath swell and release inside each note, low dark formants, late shallow vibrato. Not a recording of any real flute.",
+  "character": "Soft ethereal breath line: one long breath at a time, no tongued starts, no high bright top. The note rises slowly, holds, and fades inside its own written length, so no cut is heard. Placed far and high to one side so it sits inside the place, not in front of it.",
+  "range": [
+    60,
+    76
+  ],
+  "sustain": true,
+  "articulation": "legato",
+  "velocity": {
+    "level_exp": 1.1
+  },
+  "voices": [
+    {
+      "name": "jet",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 8,
+        "noise_mix": 0.38,
+        "attack": 0.5
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 8,
+          "t60": 0.14,
+          "damp_exp": 0.18,
+          "gain_exp": 0.3
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              1800,
+              700,
+              0.4
+            ],
+            [
+              2800,
+              1100,
+              0.25
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 4.3,
+        "cents": 8,
+        "delay_s": 1.2,
+        "ease_s": 1.0
+      },
+      "velocity": {
+        "brightness": 0.14
+      },
+      "control": {
+        "gain_db": [
+          {
+            "kind": "curve",
+            "points": [
+              [
+                0.0,
+                -18.0
+              ],
+              [
+                1.2,
+                -12.0
+              ],
+              [
+                2.6,
+                -3.0
+              ],
+              [
+                3.4,
+                0.0
+              ],
+              [
+                10.4,
+                0.0
+              ],
+              [
+                12.0,
+                -55.0
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "breath",
+      "gain_db": -20.0,
+      "excite": {
+        "kind": "noise",
+        "color": "white",
+        "band": [
+          1200,
+          7000
+        ],
+        "attack": 0.4
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            1200,
+            6500
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "velocity": {
+        "soft_gain_db": 12.0
+      },
+      "control": {
+        "gain_db": [
+          {
+            "kind": "curve",
+            "points": [
+              [
+                0.0,
+                -18.0
+              ],
+              [
+                1.2,
+                -12.0
+              ],
+              [
+                2.6,
+                -3.0
+              ],
+              [
+                3.4,
+                0.0
+              ],
+              [
+                10.4,
+                0.0
+              ],
+              [
+                12.0,
+                -55.0
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "notes": "INVENTED voicing. Numbers copied from the shipped flute physics (Wolfe UNSW jet and pipe laws) and retuned for this piece: jet attack 0.5 s and breath attack 0.4 s so a note blooms slowly; formants lowered (1800/2800 Hz) and brightness 0.14 so the top stays dark, no piercing edge; the control curve swells over ~3 s and releases over the last ~1 s INSIDE the written note, so the engine can only cut near-silence at a note end. Written durations 8-13 s match the 12 s curve span (last phrase 8 s sits inside the master fade). Long right tail comes from the project chain kurinji_soft_flute_air (3.4 s dark reverb) plus the shared room.",
+  "sources": [
+    "references/data/presets/instruments/flute.json (shipped jet physics: Wolfe UNSW flute acoustics, de la Cuadra CCRMA jet deflection, Verge et al. JASA recorder-like jet model) - copied and retuned soft/dark for this piece",
+    "projects/amazon_dawn_ambience/presets/instruments/dawn_breath_flute.json - read for the in-buffer swell/release lesson only; voicing, gains and place are this piece's own",
+    "User 2026-12-15: make flute soft and long reverbs, no abrupt cuts, no piercing"
+  ],
+  "spatial": {
+    "azimuth": 30.0,
+    "elevation": 18.0,
+    "distance": 9.0,
+    "binaural": true,
+    "trajectory": {
+      "start_azimuth": 45.0,
+      "end_azimuth": -20.0,
+      "start_elevation": 22.0,
+      "end_elevation": 12.0,
+      "start_distance": 11.0,
+      "end_distance": 7.0,
+      "doppler": false,
+      "note": "Gentle slow drift only, far under the mover limit. Doppler off: pitch wobble on a sustained soft line reads electronic. STARTING VALUE design choice."
+    }
+  }
+}

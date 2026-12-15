@@ -172,7 +172,8 @@ def resolve(call, layer_keys):
 
 def synth_animal_call(sec, sr=SR, rng=None, call=None, elements=None, sequence=None, gap_ms=(60.0, 140.0),
                       bouts_per_min=4.0, first_s=None, individuals=1, individual_spread=0.06, tract_cm=0.0,
-                      formants_hz=(), formant_q=6.0, formant_mix=0.7, temp_c=20.0, temp_ref_c=20.0, rate_per_c=0.0):
+                      formants_hz=(), formant_q=6.0, formant_mix=0.7, temp_c=20.0, temp_ref_c=20.0, rate_per_c=0.0,
+                      pitch_jitter=0.0, level_jitter_db=0.0, gap_jitter=0.3, rest_every=0):
     """Any animal call as data: named elements (pitch contour + source quality), a sequence, a tube, a number of callers.
 
     call names a `calls` preset; any key written beside it replaces the preset's. elements: {name: {f0_hz, ms,
@@ -186,7 +187,8 @@ def synth_animal_call(sec, sr=SR, rng=None, call=None, elements=None, sequence=N
     """
     kw = dict(elements=elements, sequence=sequence, gap_ms=gap_ms, bouts_per_min=bouts_per_min, first_s=first_s,
               individuals=individuals, individual_spread=individual_spread, tract_cm=tract_cm, formants_hz=formants_hz,
-              formant_q=formant_q, formant_mix=formant_mix, temp_c=temp_c, temp_ref_c=temp_ref_c, rate_per_c=rate_per_c)
+              formant_q=formant_q, formant_mix=formant_mix, temp_c=temp_c, temp_ref_c=temp_ref_c, rate_per_c=rate_per_c,
+              pitch_jitter=pitch_jitter, level_jitter_db=level_jitter_db, gap_jitter=gap_jitter, rest_every=rest_every)
     if call:
         sig = inspect.signature(synth_animal_call).parameters
         for k, v in resolve(call, {}).items():
@@ -205,14 +207,25 @@ def synth_animal_call(sec, sr=SR, rng=None, call=None, elements=None, sequence=N
     mean_gap = 60.0 / max(0.05, float(kw['bouts_per_min']) * rate)
     count = max(1, int(kw['individuals']))
     for who in range(count):
-        scale = float(np.exp(rng.normal(0.0, float(kw['individual_spread'])))) if count > 1 else 1.0
+        # per-individual pitch always; per-bout pitch and level jitter keep ONE bird
+        # from repeating one template (the looped-sample sound a field recording never has)
+        base_scale = float(np.exp(rng.normal(0.0, float(kw['individual_spread'])))) if count > 1 else 1.0
         level = 10.0 ** (-rng.uniform(0.0, 9.0) / 20.0) if count > 1 else 1.0     # some are further away
+        bout_i = 0
         t = float(kw['first_s']) if kw['first_s'] is not None and who == 0 else float(rng.uniform(0.1, 1.0) * mean_gap)
         while t < sec - 0.05:
+            bout_i += 1
+            if int(kw['rest_every'] or 0) > 0 and bout_i % int(kw['rest_every']) == 0:
+                t += mean_gap * float(rng.uniform(1.5, 3.0)); continue   # a pause: the bird stops calling for a while
+            pj = float(kw['pitch_jitter'] or 0.0)
+            scale = base_scale * float(np.exp(rng.normal(0.0, pj))) if pj > 0 else base_scale
+            lj = float(kw['level_jitter_db'] or 0.0)
+            bout_level = level * (10.0 ** (-rng.uniform(0.0, lj) / 20.0)) if lj > 0 else level
             y = one_call(els, seq, kw['gap_ms'], sr, rng, scale, rate, formants, kw['formant_q'], kw['formant_mix'])
             i0 = int(t * sr)
             seg = y[:max(0, n - i0)]
-            out[i0:i0 + len(seg)] += seg * level
-            t += max(len(y) / sr + 0.2, mean_gap * float(rng.uniform(0.7, 1.3)))
+            out[i0:i0 + len(seg)] += seg * bout_level
+            gj = float(kw['gap_jitter'] if kw['gap_jitter'] is not None else 0.3)
+            t += max(len(y) / sr + 0.2, mean_gap * float(rng.uniform(max(0.05, 1.0 - gj), 1.0 + gj)))
     peak = float(np.abs(out).max())
     return (out * 0.5 / peak).astype(np.float32) if peak > 0 else out.astype(np.float32)

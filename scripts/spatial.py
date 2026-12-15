@@ -664,9 +664,23 @@ def render_trajectory(audio, trajectory, acoustic_space='outdoor_open', sr=SR):
 
     n_samples = len(x)
     g = lambda k, d: float(trajectory.get(k, d))
-    start_az, end_az = g('start_azimuth', -45.0), g('end_azimuth', 45.0)
-    start_dist, end_dist = g('start_distance', 3.0), g('end_distance', 1.5)
-    start_el, end_el = g('start_elevation', 0.0), g('end_elevation', 0.0)
+    if trajectory.get('mode') == 'line_cartesian':
+        a = np.array(trajectory.get('from_xyz') or [0.0, 3.0, 0.0], dtype=float)
+        b = np.array(trajectory.get('to_xyz') or a, dtype=float)
+        frac_c = np.arange(n_samples) / max(1, n_samples)
+        line = a[None, :] + frac_c[:, None] * (b - a)[None, :]
+        r_c = np.maximum(np.linalg.norm(line, axis=1), 0.2)
+        start_az = float(np.degrees(np.arctan2(a[0], a[1]))); end_az = float(np.degrees(np.arctan2(b[0], b[1])))
+        start_el = float(np.degrees(np.arcsin(np.clip(a[2] / max(r_c[0], 1e-9), -1.0, 1.0))))
+        end_el = float(np.degrees(np.arcsin(np.clip(b[2] / max(r_c[-1], 1e-9), -1.0, 1.0))))
+        start_dist, end_dist = float(r_c[0]), float(r_c[-1])
+        if trajectory.get('doppler', True) and n_samples > 8:
+            delay = (r_c - r_c.min()) / SPEED_OF_SOUND * sr
+            x = CubicSpline(np.arange(n_samples), x)(np.clip(np.arange(n_samples) - delay, 0, n_samples - 1)).astype(np.float32)
+    else:
+        start_az, end_az = g('start_azimuth', -45.0), g('end_azimuth', 45.0)
+        start_dist, end_dist = g('start_distance', 3.0), g('end_distance', 1.5)
+        start_el, end_el = g('start_elevation', 0.0), g('end_elevation', 0.0)
 
     frac_n = np.arange(n_samples) / max(1, n_samples)
     if trajectory.get('doppler', True) and n_samples > 8:

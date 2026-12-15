@@ -1,0 +1,68 @@
+{
+  "name": "scimitar_babbler",
+  "character": "The Indian scimitar babbler's low, rich two-note call in the 800-1050 Hz band, near the ground.",
+  "elements": {
+    "hoo": {
+      "f0_hz": [
+        [
+          0,
+          980
+        ],
+        [
+          0.5,
+          920
+        ],
+        [
+          1,
+          880
+        ]
+      ],
+      "ms": [
+        170,
+        360
+      ],
+      "harmonics": 4,
+      "rolloff": 2.0,
+      "attack": 0.12,
+      "release": 0.25
+    },
+    "tu": {
+      "f0_hz": [
+        [
+          0,
+          950
+        ],
+        [
+          1,
+          860
+        ]
+      ],
+      "ms": [
+        130,
+        270
+      ],
+      "harmonics": 4,
+      "rolloff": 2.0,
+      "attack": 0.1,
+      "release": 0.2
+    }
+  },
+  "sequence": [
+    "hoo",
+    "tu"
+  ],
+  "gap_ms": [
+    150,
+    400
+  ],
+  "bouts_per_min": 3.0,
+  "individuals": 1,
+  "tract_cm": 10,
+  "sources": [
+    "bulbul"
+  ],
+  "pitch_jitter": 0.05,
+  "level_jitter_db": 5.0,
+  "gap_jitter": 0.7,
+  "rest_every": 5
+}

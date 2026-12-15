@@ -1,0 +1,653 @@
+{
+  "title": "Kurinji Dawn",
+  "project": "Kurinji Dawn, a standalone mindfulness piece",
+  "version": 1,
+  "medium": "album",
+  "brief": "Three minutes at first light in the southern Western Ghats of Tamil Nadu. The place is the subject: misty hillside, forest clearing and stream bank with real dawn birds. A soft invented breath flute plays only long, slow tonic notes inside the place, with long dark tails and no abrupt cuts; a wordless hum grounds it. A stream flows along the walk and light rain falls on leaves near the end.",
+  "audience": "a quiet listener with headphones, at home or in a mindfulness session; no narration, no picture",
+  "purpose": "hold a listener inside one dawn for three minutes, so the breath slows and the place feels real",
+  "point_of_view": "the listener's own ears, standing still in the open: the music may move around them but never walks for them",
+  "job": [
+    "make the place believable before the tune is noticed",
+    "carry one memorable breath-line that returns changed",
+    "move through three rooms without a cut",
+    "end by handing the last moment back to the birds"
+  ],
+  "story": "Mist and one far call; a breath-voice enters and states its arch; the hum answers; a stream is heard far off and comes closer; the clearing opens and the birds crowd in; a peacock glides past; the stream arrives with the widest breath of the piece; the air settles, light rain begins on leaves and ground, and a last cuckoo closes it.",
+  "duration_s": 180.0,
+  "in_point_s": 0.0,
+  "out_point_s": 180.0,
+  "ending": "tail_out",
+  "feel": [
+    "calm",
+    "ethereal",
+    "alive",
+    "tender"
+  ],
+  "avoid_feel": [
+    "synthetic",
+    "busy",
+    "epic",
+    "tense",
+    "seamless loop"
+  ],
+  "sections": [
+    {
+      "name": "misty hillside",
+      "start_s": 0.0,
+      "end_s": 65.0,
+      "energy": 0.28,
+      "action": "mist over a hillside; the first birds are far and few; a stream is heard far off",
+      "music": "breath winds and a far bird bed; the invented lead enters at 0:05 and states the hook at 0:10; the hum enters at 0:20 and answers low; a far stream enters under the winds",
+      "role": "place"
+    },
+    {
+      "name": "forest clearing",
+      "start_s": 65.0,
+      "end_s": 135.0,
+      "energy": 0.52,
+      "action": "the trees open; birds call close on both sides and above; the stream comes closer through the trees",
+      "music": "the room widens; the lead sequences the hook up a step and inverts it; the hum becomes a counter-line; parakeets cross at 1:10; a peacock glides past at 1:40 and the line climbs",
+      "role": "build"
+    },
+    {
+      "name": "stream bank",
+      "start_s": 135.0,
+      "end_s": 165.0,
+      "energy": 0.68,
+      "action": "a hill stream; the brightest light of the piece",
+      "music": "the stream is close and changes shape; the hook returns high; the hum joins in octaves; the lead reaches its peak at 2:30",
+      "role": "peak"
+    },
+    {
+      "name": "last light",
+      "start_s": 165.0,
+      "end_s": 180.0,
+      "energy": 0.3,
+      "action": "the air settles; the birds step back one by one; a light rain begins on leaves, trees and ground",
+      "music": "the lead thins to a last long D; the hum holds one low D; a last cuckoo answers the room; the rain drops on leaf and ground, the stream recedes",
+      "role": "button"
+    }
+  ],
+  "motifs": [
+    {
+      "name": "soft tonic breath",
+      "first_at_s": 6.0,
+      "shape": "one long slow arch: D E F# A B A F# E D D over the whole dawn, phrases of 13 s with quiet rests between, soft and low throughout",
+      "returns": "the same slow tonic line at each place, softer and farther, never a tune"
+    }
+  ],
+  "instruments": [
+    "dawn_lead",
+    "dawn_hum",
+    "breath_winds",
+    "stream_path",
+    "hillside_dawn",
+    "clearing_dawn",
+    "stream_dawn",
+    "rain_leaves",
+    "parakeet_flyby",
+    "peacock_glide"
+  ],
+  "avoid_sounds": [
+    "drums",
+    "bass",
+    "piano",
+    "synth pad",
+    "sudden hit",
+    "seamless loop",
+    "repeated synthetic bubbles"
+  ],
+  "pulse": "none",
+  "tempo_bpm": [
+    60,
+    60
+  ],
+  "meter": {
+    "plan": "5/4",
+    "why": "a dawn breathes in five: three beats to rise and two to settle, so each bar is five seconds and the phrases cross the barline instead of locking to a grid",
+    "considered": [
+      {
+        "meter": "4/4",
+        "rejected_because": "it would turn the breath into a walk and make the tune feel like a loop"
+      },
+      {
+        "meter": "3/4",
+        "rejected_because": "it sways too evenly; the piece needs an uneven breath, not a waltz"
+      }
+    ]
+  },
+  "key": "D",
+  "mode": "lydian",
+  "energy": 0.42,
+  "space": "kurinji_dawn_room",
+  "hits_at": [
+    65.0,
+    100.0,
+    135.0,
+    150.0
+  ],
+  "hits": [
+    {
+      "t": 65.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the clearing opens: the room widens and the lead begins its sequence",
+      "why": "the first place change; a soft sync, because the listener walks into it"
+    },
+    {
+      "t": 100.0,
+      "kind": "motion",
+      "sync": "soft",
+      "sound": "a peacock glides past with a Doppler call",
+      "why": "a movement inside the field, not an edit"
+    },
+    {
+      "t": 135.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the stream arrives and the hook returns high",
+      "why": "the third place, the brightest moment"
+    },
+    {
+      "t": 150.0,
+      "kind": "musical",
+      "sync": "soft",
+      "sound": "the lead reaches its peak note over the fullest winds",
+      "why": "the one peak, past the middle"
+    }
+  ],
+  "mix_intent": {
+    "hero": "breath_winds",
+    "support": [
+      "dawn_hum"
+    ],
+    "sits_under": [
+      "dawn_lead",
+      "dawn_hum"
+    ],
+    "must_hear": [
+      "the place from 0 s: hillside air and far birds",
+      "stream coming closer from 0:20",
+      "the soft flute as a quiet breath line inside the place, never in front",
+      "the peacock pass at 1:40 and the parakeet crossing",
+      "rain on leaves near the end, then a long fade"
+    ],
+    "leave_free_hz": []
+  },
+  "loudness_lufs": -16.0,
+  "true_peak_max": -1.5,
+  "delivery": {
+    "format": "wav",
+    "sample_rate": 48000,
+    "bit_depth": 24,
+    "stage": "web",
+    "output_targets": [
+      "stereo"
+    ]
+  },
+  "references": [
+    {
+      "track": "a dawn field recording of the southern Western Ghats",
+      "borrow": "the density and spacing of the birds, and the way the air sits under everything",
+      "not_copy": "no recording is used; every bird is modelled from published call data"
+    }
+  ],
+  "spatial_staging": {
+    "dawn_lead": {
+      "azimuth": 30.0,
+      "elevation": 18.0,
+      "distance": 9.0,
+      "space": "kurinji_dawn_room"
+    },
+    "dawn_hum": {
+      "azimuth": 22.0,
+      "elevation": 10.0,
+      "distance": 8.5,
+      "space": "kurinji_dawn_room"
+    },
+    "breath_winds": {
+      "azimuth": 0.0,
+      "elevation": 10.0,
+      "distance": 2.0,
+      "space": "kurinji_dawn_room",
+      "kind": "bed",
+      "binaural": false
+    },
+    "hillside_dawn": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 2.0,
+      "space": "kurinji_dawn_room",
+      "kind": "bed",
+      "binaural": false
+    },
+    "clearing_dawn": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 2.0,
+      "space": "kurinji_dawn_room",
+      "kind": "bed",
+      "binaural": false
+    },
+    "stream_dawn": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 2.0,
+      "space": "kurinji_dawn_room",
+      "kind": "bed",
+      "binaural": false
+    },
+    "parakeet_flyby": {
+      "azimuth": 0.0,
+      "elevation": 15.0,
+      "distance": 10.0,
+      "space": "kurinji_dawn_room"
+    },
+    "peacock_glide": {
+      "azimuth": 0.0,
+      "elevation": 8.0,
+      "distance": 12.0,
+      "space": "kurinji_dawn_room"
+    },
+    "stream_path": {
+      "azimuth": 20.0,
+      "elevation": 2.0,
+      "distance": 14.0,
+      "space": "kurinji_dawn_room"
+    },
+    "rain_leaves": {
+      "azimuth": 0.0,
+      "elevation": 25.0,
+      "distance": 8.0,
+      "space": "kurinji_dawn_room",
+      "kind": "bed",
+      "binaural": false
+    }
+  },
+  "immersive": {
+    "enabled": true,
+    "why": "fully immersive stereo, as the person asked: every part, bed and spot, goes through the binaural head route, so the field sits around the listener's head; the deliverable is stereo only, no multichannel file",
+    "engine": "per_stem",
+    "anchors": [
+      "breath_winds",
+      "hillside_dawn",
+      "clearing_dawn",
+      "stream_dawn"
+    ],
+    "movers": [
+      {
+        "part": "parakeet_flyby",
+        "why": "a flock crosses the clearing overhead",
+        "path": "enters 85 degrees left, crosses the centre, leaves 80 degrees right"
+      },
+      {
+        "part": "peacock_glide",
+        "why": "a peacock glides down from its roost and passes the listener",
+        "path": "enters 70 degrees left and low, passes close, leaves 60 degrees right"
+      }
+    ],
+    "height": {
+      "dawn_lead": 18,
+      "dawn_hum": 10,
+      "breath_winds": 10,
+      "parakeet_flyby": 15,
+      "peacock_glide": 8
+    },
+    "room_changes": [
+      {
+        "at_section": "forest clearing",
+        "why": "the trees open: the tail grows from 2.6 s to 3.4 s",
+        "transition_s": 5.0
+      },
+      {
+        "at_section": "stream bank",
+        "why": "the stream closes the space: the tail shortens to 1.6 s",
+        "transition_s": 5.0
+      }
+    ],
+    "objects": [],
+    "make_way_for": [
+      "the peacock pass at 1:40: the winds step back for two seconds"
+    ],
+    "must_hear": [
+      "the lead crossing the centre at 2:30",
+      "the room opening at 1:05"
+    ],
+    "deliverables": [
+      "stereo"
+    ],
+    "notes": "the sheet records intent; the mix, space and instrument presets execute it. The score's output_targets names stereo only."
+  },
+  "focus": "melody",
+  "intent": {
+    "emotions": [
+      "calm",
+      "wonder",
+      "hopeful"
+    ],
+    "registers": [
+      "natural"
+    ],
+    "scenes": [
+      "establish"
+    ],
+    "tensions": [
+      "pedal"
+    ],
+    "avoid": [
+      "tense",
+      "sad",
+      "epic"
+    ]
+  },
+  "piece_type": "kurinji_dawn",
+  "gate_reason": "the piece is a slow ambient dawn with a written line, so it is judged by the project's own profile, which extends ambient and keeps the melodic rows that the tune needs",
+  "video": {
+    "enabled": false,
+    "source": null,
+    "in_s": 0.0,
+    "out_s": null,
+    "fps": null,
+    "duration_s": null,
+    "cuts": [],
+    "cut_source": null,
+    "motion_hits": 0,
+    "cut_sync": {
+      "early_ms": 45,
+      "late_ms": 125
+    },
+    "dialogue": {
+      "present": false,
+      "duck_db": -9.0,
+      "snr_min_db": 15.0
+    },
+    "master_profile": null,
+    "deliverable": null,
+    "preset": "default",
+    "notes": "music-only sheet"
+  },
+  "notes": "Every field is a target someone can check. The three places are the three rooms; the two flybys are the only moving sources.",
+  "harmony_plan": [
+    {
+      "section": "misty hillside",
+      "root": "D pedal under the whole section",
+      "pedal": true,
+      "why": "the place holds still; the harmony is the air, not a progression"
+    },
+    {
+      "section": "forest clearing",
+      "move": "the hum moves D to F# to A under the lead; the lead's sequence implies E and Bm without a chord instrument",
+      "counter_hook": "the hum answers a fifth below the lead"
+    },
+    {
+      "section": "stream bank",
+      "move": "the bass note of the hum rises D to A and back; the lead's peak lands on B over an A hum",
+      "counter_hook": "the hum doubles the lead at the octave only at the peak"
+    },
+    {
+      "section": "last light",
+      "root": "D pedal returns",
+      "pedal": true,
+      "why": "the ending is the place again, with the birds taking over"
+    }
+  ],
+  "expression": {
+    "sonic_picture": "Standing in the open at first light: air moves around the head, birds sit at different distances and heights, and one breath-voice sings from just in front. The stream arrives as a floor, not as an event.",
+    "performer": "The invented lead breathes in the phrase gaps and swells into the long notes; the hum is a small group with closed mouths, never louder than the lead; the winds are not played, they move.",
+    "producer_moves": "Three timed rooms on the lead and hum, a slow chorus and tape wobble for a recorded feel, a shimmer that opens only at the peak, and two Doppler passes that are written, not sampled.",
+    "anti_generic": "The generic version is a pad, a pentatonic loop and a generic chirp bed with one long reverb. What stops it is a written hook in 5/4, a hum that answers instead of doubling, three different rooms, and flybys that really pass the listener.",
+    "cues": [
+      {
+        "section": "misty hillside",
+        "arousal": "low",
+        "mode_register": "lydian, mid",
+        "tempo_trend": "steady and slow",
+        "dynamics": "pp to p",
+        "articulation": "legato, breathy",
+        "timbre": "soft, airy"
+      },
+      {
+        "section": "forest clearing",
+        "arousal": "low to middle",
+        "mode_register": "lydian, mid to high",
+        "tempo_trend": "steady",
+        "dynamics": "p to mp",
+        "articulation": "legato with one lift",
+        "timbre": "warmer, wider"
+      },
+      {
+        "section": "stream bank",
+        "arousal": "middle",
+        "mode_register": "lydian, high",
+        "tempo_trend": "steady",
+        "dynamics": "mp",
+        "articulation": "legato, open",
+        "timbre": "bright but soft"
+      },
+      {
+        "section": "last light",
+        "arousal": "low",
+        "mode_register": "lydian, mid",
+        "tempo_trend": "settling",
+        "dynamics": "p to pp",
+        "articulation": "morendo",
+        "timbre": "distant, airy"
+      }
+    ],
+    "theme": {
+      "contour": "arch: a held note, two steps up, a leap of a fourth, then a fall back through the same steps",
+      "interval_character": "mostly steps with one leap of a fourth and one of a fifth",
+      "rhythm_cell": "long, short, short, long",
+      "why_memorable": "the leap lands on the weak part of a five-beat bar and is never moved",
+      "variation_plan": "answered lower, sequenced up a step, inverted, augmented under the peacock, returned high, thinned to the tonic"
+    }
+  },
+  "idiom": {
+    "tradition": "southern Western Ghats dawn field recording with a Carnatic-flavoured breath line",
+    "why": "the place is the subject, so the idiom is the field itself: a written line that behaves like a human breath over a real dawn chorus",
+    "conventions": [
+      "one line at a time",
+      "the birds answer in the gaps",
+      "no pulse and no chord instrument",
+      "the room changes with the place"
+    ],
+    "avoid_conventions": [
+      "a new-age pad wash",
+      "a generic bird-chirp bed",
+      "a four-on-the-floor pulse as shorthand for dawn",
+      "a choir that doubles the lead"
+    ],
+    "cues": {
+      "mode": "D lydian: the raised fourth is the light, not a modulation",
+      "tempo": "60 bpm in 5/4",
+      "articulation": "legato and breathy",
+      "density": "two played parts at most",
+      "ornamentation": "one glide into a phrase, never two"
+    },
+    "sources": [
+      "knowledgebase/cultures/tamil-mixing.md",
+      "references/scoring/cultural-soul.md",
+      "reports/research_dawn_birds.md"
+    ]
+  },
+  "instrumentation": {
+    "why": "two played instruments, as the person asked, and a place that does the rest, with the stream along the way and rain on leaves at the end",
+    "parts": [
+      {
+        "part": "dawn_lead",
+        "preset": "kurinji_breath",
+        "family": "blown_reed",
+        "role": "melody",
+        "why": "the one human breath in the piece: it carries the hook and stops where a player would breathe",
+        "backend": "hybrid:kurinji_breath (a modelled bansuri under a sampled vowel body)",
+        "rejected": [
+          {
+            "instrument": "bansuri model alone",
+            "because": "it is a flute, not the blended ethereal instrument the person asked for"
+          },
+          {
+            "instrument": "GM pan flute",
+            "because": "one dry sample per key repeats and never blooms"
+          }
+        ],
+        "articulations": [
+          "legato",
+          "tenuto"
+        ],
+        "range": "D4-B5: the phrase sits where the model has body and the vowel layer stays soft"
+      },
+      {
+        "part": "dawn_hum",
+        "preset": "dawn_hum",
+        "family": "voice",
+        "role": "vocal",
+        "why": "the wordless hum the person asked for: it answers the lead and never doubles it except at the peak",
+        "backend": "the vocal engine (formant synthesis, closed-mouth hum)",
+        "rejected": [
+          {
+            "instrument": "choir_formant",
+            "because": "an open vowel choir would read as a pad and cover the birds"
+          },
+          {
+            "instrument": "GM choir aahs",
+            "because": "a sampled choir is a fixed colour and cannot move with the phrase"
+          }
+        ],
+        "articulations": [
+          "legato"
+        ],
+        "range": "D3-A4: below the lead, out of the birds' main bands"
+      },
+      {
+        "part": "breath_winds",
+        "preset": "breath_winds",
+        "family": "synth",
+        "role": "environment",
+        "why": "the moving air the person asked for: uneven swells, not a seamless bed",
+        "backend": "environment engine (noise beds, resonant gusts, a D drone and a granular halo)",
+        "rejected": [
+          {
+            "instrument": "recorded wind",
+            "because": "no recording was made or licensed for this piece"
+          },
+          {
+            "instrument": "a single noise bed",
+            "because": "one steady bed is the seamless loop the person did not want"
+          }
+        ],
+        "articulations": [],
+        "range": "no pitch"
+      },
+      {
+        "part": "hillside_dawn, clearing_dawn, stream_dawn",
+        "preset": "ghats_hillside, ghats_clearing, ghats_stream",
+        "family": "synth",
+        "role": "environment",
+        "why": "the three places and their birds, each with its own room and its own species mix",
+        "backend": "environment engine (animal_call layers from project calls presets)",
+        "rejected": [
+          {
+            "instrument": "one generic bird bed",
+            "because": "it would not say which place the listener is in"
+          },
+          {
+            "instrument": "recorded field recordings",
+            "because": "none were licensed; every call is modelled from published data"
+          }
+        ],
+        "articulations": [],
+        "range": "no pitch"
+      },
+      {
+        "part": "parakeet_flyby, peacock_glide",
+        "preset": "flyby_parakeets, flyby_peacock",
+        "family": "synth",
+        "role": "environment",
+        "why": "the two moving sources that make the field feel inhabited",
+        "backend": "environment engine plus the project's doppler fx chain",
+        "rejected": [
+          {
+            "instrument": "a static pan",
+            "because": "it would not pass the listener"
+          },
+          {
+            "instrument": "a recorded pass-by",
+            "because": "none was licensed"
+          }
+        ],
+        "articulations": [],
+        "range": "no pitch"
+      },
+      {
+        "part": "stream_path",
+        "preset": "stream_along_way",
+        "family": "synth",
+        "role": "environment",
+        "why": "the water the person asked to flow along the way: far at first, closer at the stream bank, with changing flow and few bubbles",
+        "backend": "environment engine (water_flow with flow_variation and low bubble level)",
+        "rejected": [
+          {
+            "instrument": "a repeated bubble loop",
+            "because": "the person asked for natural flow, not synthetic bubbles"
+          },
+          {
+            "instrument": "a recorded stream",
+            "because": "none was licensed"
+          }
+        ],
+        "articulations": [],
+        "range": "no pitch"
+      },
+      {
+        "part": "rain_leaves",
+        "preset": "rain_leaves_end",
+        "family": "synth",
+        "role": "environment",
+        "why": "the closing rain the person asked for: physical drops on leaf, canopy and ground, with separate drips, not bubbles",
+        "backend": "environment engine (rain_physical on leaf and solid surfaces, impulse_cluster drips, air bed)",
+        "rejected": [
+          {
+            "instrument": "a bubble-based rain bed",
+            "because": "it sounds like a repeated synthetic gurgle, which the person rejected"
+          },
+          {
+            "instrument": "a recorded rain",
+            "because": "none was licensed"
+          }
+        ],
+        "articulations": [],
+        "range": "no pitch"
+      }
+    ],
+    "vocabulary": [
+      "legato",
+      "tenuto",
+      "morendo",
+      "breathy",
+      "closed-mouth hum"
+    ]
+  },
+  "acoustics": {
+    "why": "the listener stands in the open: a short, damp forest-edge room for the instruments, and three longer or shorter place tails that change with the walk",
+    "space": "kurinji_dawn_room",
+    "room": {
+      "geometry": "open forest edge: earth floor, foliage above, no nearby walls",
+      "rt60_s": [
+        1.2,
+        1.8
+      ],
+      "materials": "earth and foliage: the high band is absorbed before the low"
+    },
+    "sources": [
+      "knowledgebase/sound-design/room-and-reverb.md",
+      "references/spatial/acoustic-laws.md",
+      "reports/research_dawn_birds.md",
+      "reports/research_dawn_birds.md (rain on leaves and ground)"
+    ],
+    "measurements": [
+      "No measurement found: ESTIMATE the 1.6 s forest-edge tail from the open geometry and the foliage absorption table; the place tails are design values, not field measurements"
+    ]
+  },
+  "predicted_gate_conflicts": []
+}

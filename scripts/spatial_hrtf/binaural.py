@@ -530,6 +530,22 @@ def spatialize(audio, azimuth_deg=0.0, elevation_deg=0.0, distance_m=1.5, sr=SR,
         x = x.mean(axis=1)
     n = len(x)
     tj = trajectory or {}
+    if tj.get('mode') == 'line_cartesian':
+        a = np.array(tj.get('from_xyz') or [0.0, distance_m, 0.0], dtype=float)
+        b = np.array(tj.get('to_xyz') or a, dtype=float)
+        f = np.linspace(0.0, 1.0, n)
+        line = a[None, :] + f[:, None] * (b - a)[None, :]
+        r_t = np.maximum(np.linalg.norm(line, axis=1), 0.05)
+        az_t = np.degrees(np.arctan2(line[:, 0], line[:, 1]))
+        el_t = np.degrees(np.arcsin(np.clip(line[:, 2] / r_t, -1.0, 1.0)))
+        if tj.get('doppler', True) and n > 8:
+            x = _doppler(x, r_t, sr)
+        out = _stft_place(x, az_t, el_t, order, sr)
+        out *= (1.0 / np.maximum(r_t, 1.0))[:, None]
+        out = _air_moving(out, r_t, temp_c, rh, sr)
+        if near_field:
+            out = apply_near_field(out, az_t, el_t, r_t, sr)
+        return out.astype(np.float32)
     a0, a1 = float(tj.get('start_azimuth', azimuth_deg)), float(tj.get('end_azimuth', azimuth_deg))
     e0, e1 = float(tj.get('start_elevation', elevation_deg)), float(tj.get('end_elevation', elevation_deg))
     d0, d1 = (max(0.05, float(tj.get(k, distance_m))) for k in ('start_distance', 'end_distance'))

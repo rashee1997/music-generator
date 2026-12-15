@@ -1,0 +1,74 @@
+{
+  "name": "peacock_call",
+  "character": "The loud two-part dawn call of an Indian peafowl: a rising 'pia' into a long falling 'ow', with a fundamental near 512 Hz and harmonics that reach the high band.",
+  "elements": {
+    "pia": {
+      "f0_hz": [
+        [
+          0,
+          380
+        ],
+        [
+          0.35,
+          700
+        ],
+        [
+          1,
+          640
+        ]
+      ],
+      "ms": [
+        300,
+        520
+      ],
+      "harmonics": 8,
+      "rolloff": 1.6,
+      "noise": 0.04,
+      "attack": 0.12,
+      "release": 0.2
+    },
+    "ow": {
+      "f0_hz": [
+        [
+          0,
+          700
+        ],
+        [
+          0.25,
+          620
+        ],
+        [
+          1,
+          430
+        ]
+      ],
+      "ms": [
+        650,
+        1250
+      ],
+      "harmonics": 10,
+      "rolloff": 1.4,
+      "noise": 0.03,
+      "attack": 0.1,
+      "release": 0.4
+    }
+  },
+  "sequence": [
+    "pia",
+    "ow"
+  ],
+  "gap_ms": [
+    80,
+    240
+  ],
+  "bouts_per_min": 0.7,
+  "individuals": 1,
+  "tract_cm": 24,
+  "sources": [
+    "peacock"
+  ],
+  "pitch_jitter": 0.05,
+  "level_jitter_db": 6.0,
+  "gap_jitter": 0.6,
+  "rest_every": 4
+}

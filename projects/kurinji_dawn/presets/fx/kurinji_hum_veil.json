@@ -1,0 +1,50 @@
+{
+  "name": "kurinji_hum_veil",
+  "character": "The wordless hum inside the same long dark air as the flute: slow chorus, human tape drift, one 3.4 s room damped at 3200 Hz so the voice breathes with the place instead of standing in front of it.",
+  "chain": [
+    {
+      "type": "chorus",
+      "rate_hz": 0.15,
+      "depth_ms": 8.0,
+      "base_ms": 18.0,
+      "wet_db": -19.0,
+      "mix": 0.28,
+      "start_s": 0.0,
+      "end_s": 180.0
+    },
+    {
+      "type": "tape_wobble",
+      "wow_hz": 0.25,
+      "wow_cents": 5.0,
+      "flutter_hz": 4.8,
+      "flutter_cents": 2.0,
+      "mix": 0.45,
+      "start_s": 0.0,
+      "end_s": 180.0
+    },
+    {
+      "type": "reverb",
+      "decay_s": 3.4,
+      "predelay_ms": 45.0,
+      "damp_hz": 3200.0,
+      "wet_db": -20.0,
+      "mix": 0.42,
+      "start_s": 0.0,
+      "end_s": 180.0,
+      "edge_ms": 2000.0
+    },
+    {
+      "type": "shimmer",
+      "room_size": 0.8,
+      "damping": 0.7,
+      "shift_semitones": 12.0,
+      "feedback": 0.3,
+      "iterations": 2,
+      "wet_db": -30.0,
+      "mix": 0.18,
+      "start_s": 120.0,
+      "end_s": 180.0,
+      "edge_ms": 2000.0
+    }
+  ]
+}

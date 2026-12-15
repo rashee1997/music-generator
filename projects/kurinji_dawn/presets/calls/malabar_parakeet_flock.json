@@ -1,0 +1,79 @@
+{
+  "name": "malabar_parakeet_flock",
+  "character": "A small flock of Malabar parakeets crossing: harsh screeches and quick chatter, three birds with slightly different pitches.",
+  "elements": {
+    "screech": {
+      "f0_hz": [
+        [
+          0,
+          2900
+        ],
+        [
+          0.4,
+          3300
+        ],
+        [
+          1,
+          2400
+        ]
+      ],
+      "ms": [
+        150,
+        340
+      ],
+      "harmonics": 3,
+      "rolloff": 2.2,
+      "noise": 0.18,
+      "attack": 0.08,
+      "release": 0.2
+    },
+    "chatter": {
+      "f0_hz": [
+        [
+          0,
+          2600
+        ],
+        [
+          1,
+          2200
+        ]
+      ],
+      "ms": [
+        80,
+        180
+      ],
+      "harmonics": 3,
+      "rolloff": 2.2,
+      "noise": 0.15,
+      "pulse_hz": 18,
+      "pulse_duty": 0.45,
+      "attack": 0.06,
+      "release": 0.12
+    }
+  },
+  "sequence": [
+    [
+      "screech",
+      1,
+      2
+    ],
+    [
+      "chatter",
+      3,
+      6
+    ]
+  ],
+  "gap_ms": [
+    70,
+    220
+  ],
+  "bouts_per_min": 2.5,
+  "individuals": 3,
+  "individual_spread": 0.08,
+  "sources": [
+    "parakeet"
+  ],
+  "pitch_jitter": 0.06,
+  "level_jitter_db": 6.0,
+  "gap_jitter": 0.5
+}

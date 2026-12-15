@@ -6,7 +6,15 @@
 # (at your option) any later version.
 """trajectory.py - where a source is at every moment, read from a preset's `spatial.trajectory`.
 
-Three forms, all data:
+Four forms, all data:
+  * mode "line_cartesian": the form a real pass-by needs. `from_xyz` / `to_xyz` are [x, y, z] in metres
+    (x right, y forward, z up, listener at the origin). The engine interpolates the straight line in
+    Cartesian space and converts each point to azimuth / elevation / distance, so the closest point of
+    approach (CPA) and any descent appear on their own: a line from (-20, 15, 10) to (20, 15, 2) starts
+    about 27 m out, passes about 15 m away at the middle, and drops in elevation as it crosses. A
+    spherical start_/end_ line cannot do this: with a fixed distance it flies in a circle around the
+    listener (no radial motion, no Doppler), and with a changing distance it can only approach or only
+    recede, never pass.
   * start_/end_ azimuth, elevation, distance: a straight move over the whole stem (the form the engine always had).
   * keyframes: [{"bar": 9, "azimuth": 40, "elevation": 20, "distance": 1.6}, ...]. A key is placed by "t_s"
     (seconds), "bar" (1-based, through the score's tempo map) or "section" (+ "bar" inside it). Between keys the
@@ -98,6 +106,15 @@ def path(traj, azimuth, elevation, distance, n, sr, score=None):
         out[:, 0] += 0.5 * float(traj.get('azimuth_span_deg', 0.0)) * np.sin(w)
         out[:, 1] += 0.5 * float(traj.get('elevation_span_deg', 0.0)) * np.sin(w + 0.5 * np.pi)
         out[:, 2] += 0.5 * float(traj.get('distance_span_m', 0.0)) * np.sin(w)
+    elif mode == 'line_cartesian':
+        a = np.array(traj.get('from_xyz') or [0.0, float(distance), 0.0], dtype=float)
+        b = np.array(traj.get('to_xyz') or a, dtype=float)
+        f = np.clip(t / max(n / float(sr), 1e-9), 0.0, 1.0)
+        line = a[None, :] + f[:, None] * (b - a)[None, :]          # (m, 3) in metres
+        r = np.maximum(np.linalg.norm(line, axis=1), MIN_DISTANCE_M)
+        out[:, 0] = np.degrees(np.arctan2(line[:, 0], line[:, 1]))
+        out[:, 1] = np.degrees(np.arcsin(np.clip(line[:, 2] / r, -1.0, 1.0)))
+        out[:, 2] = r
     elif mode == 'line':
         f = np.clip(t / max(n / float(sr), 1e-9), 0.0, 1.0)
         for name, col in AXES:

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://github.com/rashee1997/music-generator/references/schemas/project.mgproj.schema.json",
+  "format": "music-generator.project",
+  "format_version": 1,
+  "id": "6972413e-044e-4dd2-b473-082c54415dab",
+  "kind": "piece",
+  "title": "Kurinji Dawn",
+  "description": "",
+  "created_at": "2026-12-15T03:27:47+00:00",
+  "updated_at": "2026-12-15T03:34:19+00:00",
+  "engine": {
+    "name": "music-generator",
+    "version": "1.0+3a8b3097"
+  },
+  "metadata": {
+    "derive_from_score": {
+      "title": true,
+      "genre": true,
+      "comment": true,
+      "year": true
+    }
+  },
+  "output": {
+    "license": "cc_by_nc_4",
+    "chosen": {
+      "at": "2026-12-15T03:34:19+00:00",
+      "via": "plan",
+      "words": "all instruments should blend with nature and ethereal, yes plan approved"
+    },
+    "rights_holder": "",
+    "credits": []
+  }
+}

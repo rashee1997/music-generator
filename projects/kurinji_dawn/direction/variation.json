@@ -1,0 +1,87 @@
+{
+  "_what": "How the tune comes back (scripts/variation.py, references/scoring/theme-variation.md). keep_exact lists the parts that repeat on purpose.",
+  "title": "Kurinji Dawn",
+  "purpose": "The hook returns three times: lower and answered on the hillside, sequenced and inverted in the clearing, high at the stream. Each return must be developed, not pasted.",
+  "concept": "A dawn call heard across three places, with a stream flowing along the walk and a light rain on leaves and ground near the end.",
+  "duration_s": 180.0,
+  "tempo_bpm": 60.0,
+  "key": "D",
+  "mode": "lydian",
+  "feel": "calm, wondering, tender, awake",
+  "avoid_feel": "sad, tense, epic",
+  "spatial_staging": {
+    "dawn_lead": {
+      "azimuth": 0.0,
+      "distance": 1.6
+    },
+    "dawn_hum": {
+      "azimuth": 12.0,
+      "distance": 3.2
+    },
+    "breath_winds": {
+      "azimuth": 0.0,
+      "distance": 2.0
+    },
+    "hillside_dawn": {
+      "azimuth": 0.0,
+      "distance": 2.0
+    },
+    "clearing_dawn": {
+      "azimuth": 0.0,
+      "distance": 2.0
+    },
+    "stream_dawn": {
+      "azimuth": 0.0,
+      "distance": 2.0
+    },
+    "parakeet_flyby": {
+      "azimuth": 0.0,
+      "distance": 10.0
+    },
+    "peacock_glide": {
+      "azimuth": 0.0,
+      "distance": 12.0
+    },
+    "stream_path": {
+      "azimuth": 20.0,
+      "distance": 14.0
+    },
+    "rain_leaves": {
+      "azimuth": 0.0,
+      "distance": 8.0
+    }
+  },
+  "loudness_lufs": -16.0,
+  "true_peak_max": -1.5,
+  "piece_type": "kurinji_dawn",
+  "hits_at": [
+    65.0,
+    100.0,
+    135.0,
+    150.0
+  ],
+  "gate_reason": "A slow ambient dawn with a written breath-line: the place and the birds carry the piece, the tune is the subject, and no pulse or hit is expected.",
+  "keep_exact": [
+    "breath_winds",
+    "hillside_dawn",
+    "clearing_dawn",
+    "stream_dawn",
+    "dawn_hum",
+    "stream_along_way",
+    "rain_leaves_end"
+  ],
+  "parts": {
+    "dawn_lead": {
+      "level": "develop",
+      "why": "the hook returns lower, then sequenced, then high; each return changes register, rhythm or ending"
+    }
+  },
+  "protect_bars": [
+    3,
+    4,
+    21,
+    30
+  ],
+  "seed": 7,
+  "why": "The lead is the only part that must be developed; the beds and the hum repeat by design and are listed in keep_exact."
+}

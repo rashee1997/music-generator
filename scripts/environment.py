@@ -95,7 +95,9 @@ def _slow_mod(n, sr, rate_hz, turbulence, rng):
         return s
     seed = zlib.crc32(repr(rng.bit_generator.state).encode())
     z = _turbulence(n, sr, np.random.default_rng(seed), rate_hz)
-    return np.clip((1.0 - turbulence) * s + turbulence * 0.7071 * z, -1.0, 1.0)
+    # Soft clip, never a hard one: clipping at +-1 made flat swell tops with abrupt corners where the
+    # sine and the gust series crossed the clip bound - the ear hears that as a digital level jump.
+    return np.tanh((1.0 - turbulence) * s + turbulence * 0.7071 * z)
 
 
 def synth_noise_bed(sec, sr=SR, rng=None, color='pink', low_hz=80.0, high_hz=2400.0,
@@ -141,6 +143,7 @@ def synth_resonant_gust(sec, sr=SR, rng=None, center_hz=450.0, q=7.0, mod_rate_h
     else:
         lfo = center_hz * (1.0 + mod_depth * np.sin(2 * np.pi * mod_rate_hz * t))
     lfo = np.clip(lfo, 50.0, sr * 0.45)
+    lfo = _smooth_boxcar(lfo, max(1, int(0.05 * sr)))   # the swept centre moves in 10 ms steps below; smooth it first so no step is audible
     
     block_size = max(64, int(0.01 * sr))   # 10 ms not 50 ms: a held cutoff at q=7 was audible as a 20 Hz wobble
     n_blocks = int(np.ceil(n / block_size))
@@ -160,7 +163,7 @@ def synth_resonant_gust(sec, sr=SR, rng=None, center_hz=450.0, q=7.0, mod_rate_h
         out[i0:i1], zi = signal.sosfilt(sos, white[i0:i1], zi=zi)
 
     if turbulence:
-        out *= np.clip(1.0 + 0.45 * z, 0.15, 2.2)
+        out *= np.clip(1.0 + 0.45 * np.tanh(z), 0.35, 1.7)   # soft peaks: a hard clip here stamped flat gust tops on the sound
     return out.astype(np.float32)
 
 
@@ -486,9 +489,44 @@ def synth_doppler_sweep(sec, sr=SR, rng=None, f_start=350.0, f_end=170.0, pass_t
 # ---------------------------------------------------------------------------------------------
 
 def _turbulence(n, sr, rng, corner_hz):
-    """Unit-variance gust series: PSD ~ (1+(f/fc)^2)^(-5/6), the -5/3 turbulence slope above fc (von Karman/Kaimal)."""
+    """Unit-variance gust series: PSD ~ (1+(f/fc)^2)^(-5/6), the -5/3 turbulence slope above fc (von Karman/Kaimal).
+    The series is then low-passed above about eight times the corner: the raw -5/3 tail still carries
+    modulation sidebands near a hertz that read as abrupt digital moves on a quiet bed, and a real gust
+    envelope does not change that fast. The shape below the corner - the slow breathing - is untouched."""
     z = excite.gust_series(n, sr, rng, corner_hz)
+    try:
+        cut = float(min(sr * 0.45, max(corner_hz * 8.0, corner_hz + 0.3)))
+        sos = signal.butter(2, cut, btype='lowpass', fs=sr, output='sos')
+        z = signal.sosfilt(sos, z)
+        z = z - z.mean()
+    except Exception:
+        pass
     return (z / max(1e-9, z.std())).astype(np.float32)
+
+
+def _curve_db(gc, times):
+    """Gain curve in dB at `times` seconds: a PCHIP curve through the points, so the level bends smoothly at
+    every point. Linear interpolation made each point a kink - a slope step the ear hears as a digital
+    move, worst where two points are seconds apart and several dB apart."""
+    t = np.asarray([p[0] for p in gc], dtype=float)
+    v = np.asarray([p[1] for p in gc], dtype=float)
+    if len(t) < 2:
+        return np.full(np.shape(times), float(v[0]) if len(v) else 0.0, dtype=np.float32)
+    try:
+        from scipy.interpolate import PchipInterpolator
+        return PchipInterpolator(t, v)(np.clip(times, t[0], t[-1])).astype(np.float32)
+    except Exception:
+        return np.interp(times, t, v).astype(np.float32)
+
+
+def _smooth_boxcar(y, w):
+    """Moving-average smoothing with an edge pad (a stepped control signal made gradual, butter-smooth)."""
+    if w <= 1 or len(y) <= w:
+        return y
+    pad = w // 2
+    yp = np.pad(y.astype(np.float64), (pad, pad), mode='edge')
+    cs = np.concatenate([[0.0], np.cumsum(yp)])
+    return ((cs[w:w + len(y)] - cs[0:len(y)]) / float(w)).astype(y.dtype)
 
 
 def synth_rain(sec, sr=SR, rng=None, rate_mm_h=5.0, surface='water', bubble_prob=0.35, drops_per_s=None):
@@ -743,7 +781,7 @@ ALIASES = {   # older names that still work
 }
 # keys the renderer itself reads from a layer (the rest must be the primitive's own parameters)
 LAYER_KEYS = {'name', 'primitive', 'type', 'kind', 'gain_db', 'gain_curve', 'spatial', 'decorrelate', 'decorrelate_radius',
-              'trajectory', 'pan', 'normalize', 'diffuse', 'atmosphere', 'physical', 'species', 'space', 'width'}
+              'trajectory', 'pan', 'normalize', 'diffuse', 'atmosphere', 'physical', 'species', 'space', 'width', 'follow'}
 BLENDING_KEYS = {'high_pass_hz', 'vocal_pocket_notch_hz', 'vocal_pocket_notch_db', 'target_lufs', 'overall_gain_db', 'space'}
 KINDS = ('bed', 'spot')         # bed: steady, wide, nothing recognisable in it. spot: an event with a place of its own
 EVENT_PRIMITIVES = {'animal_call', 'fm_chirp_cluster', 'impulse_cluster', 'cricket_chorus', 'bird_chorus', 'voice_bouts', 'syllable_bouts',
@@ -1062,7 +1100,7 @@ def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
     mono *= gain_lin
     gc = lyr.get('gain_curve')             # [[seconds, dB], ...]: the layer's level over time, on top of gain_db
     if gc:
-        mono *= (10.0 ** (np.interp(np.arange(len(mono)) / sr, [p[0] for p in gc], [p[1] for p in gc]) / 20.0)).astype(mono.dtype)
+        mono *= (10.0 ** (_curve_db(gc, np.arange(len(mono)) / sr) / 20.0)).astype(mono.dtype)
     
     # Distance air absorption (physics-based high frequency attenuation)
     sp = lyr.get('spatial', {})
@@ -1075,8 +1113,9 @@ def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
         sos_air = signal.butter(1, cutoff, btype='lowpass', fs=sr, output='sos')
         mono = signal.sosfilt(sos_air, mono).astype(np.float32)
 
-    # 3D Spatial Pan & Distribution
+    # 3D Spatial Pan & Distribution (a path's distance also rides the level: the pass swells at its closest point)
     traj = lyr.get('trajectory')
+    follow = lyr.get('follow')          # a layer name: this layer rides that layer's path (the wing air rides its bird)
     dec = float(np.clip(float(lyr.get('decorrelate', 0.0)), 0.0, 1.0))
     if dec > 0 and not traj:
         p = np.sin(np.radians(float(sp['azimuth']))) if 'azimuth' in sp else float(lyr.get('pan', 0.0))
@@ -1086,11 +1125,34 @@ def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
         wide = decorrelate(mono, sr, seed=int(rng.integers(1 << 20)), r_hi=r_hi) * np.array([np.cos(ang), np.sin(ang)], np.float32)
         stereo_layer = dec * wide + (1.0 - dec) * _pan_stereo(mono, p)
     elif traj:
-        az0 = float(traj.get('start_azimuth', -60.0))
-        az1 = float(traj.get('end_azimuth', 60.0))
-        pan_curve = np.linspace(np.sin(np.radians(az0)), np.sin(np.radians(az1)), n)
-        angle = (pan_curve + 1.0) * (np.pi / 4.0)
-        stereo_layer = np.stack([mono * np.cos(angle), mono * np.sin(angle)], axis=1)
+        # A pass-by is one straight line in Cartesian metres: azimuth, elevation and the r(t) level (loudest at the
+        # closest point) all come from that same line, so pan, height and swell agree. The pitch bend is NOT done
+        # here: one master only. The mixer or the ambisonic bus bends pitch from the same path (trajectory.py /
+        # binaural.py); a second doppler effect on top would bend it twice.
+        if traj.get('mode') == 'line_cartesian':
+            _a = np.array(traj.get('from_xyz') or [0.0, float(sp.get('distance', 2.0)), 0.0], dtype=float)
+            _b = np.array(traj.get('to_xyz') or _a, dtype=float)
+            _m = min(len(mono), n)
+            _f = np.clip(np.arange(_m) / max(1.0, n - 1.0), 0.0, 1.0)
+            _line = _a[None, :] + _f[:, None] * (_b - _a)[None, :]
+            _r = np.maximum(np.linalg.norm(_line, axis=1), 0.2)
+            _az = np.degrees(np.arctan2(_line[:, 0], _line[:, 1]))
+            _el = np.degrees(np.arcsin(np.clip(_line[:, 2] / _r, -1.0, 1.0)))
+            _gain = (np.maximum(_r.min(), 1.0) / np.maximum(_r, 1.0)).astype(np.float32)
+            _pan = np.clip(np.sin(np.radians(_az)), -1.0, 1.0)
+            _ang = (_pan + 1.0) * (np.pi / 4.0)
+            _st = np.zeros((n, 2), np.float32)
+            _st[:_m, 0] = mono[:_m] * np.cos(_ang) * _gain
+            _st[:_m, 1] = mono[:_m] * np.sin(_ang) * _gain
+            if traj.get('elevation_pan') and _m:
+                _st *= (0.85 + 0.15 * np.clip(np.sin(np.radians(_el)), 0.0, 1.0))[:, None].astype(np.float32)
+            stereo_layer = _st
+        else:
+            az0 = float(traj.get('start_azimuth', -60.0))
+            az1 = float(traj.get('end_azimuth', 60.0))
+            pan_curve = np.linspace(np.sin(np.radians(az0)), np.sin(np.radians(az1)), n)
+            angle = (pan_curve + 1.0) * (np.pi / 4.0)
+            stereo_layer = np.stack([mono * np.cos(angle), mono * np.sin(angle)], axis=1)
     elif lyr.get('diffuse', False) or prim in ('rain_drops', 'rain'):
         # Ambient diffuse scatter across stereo field
         pan_r = rng.uniform(-0.85, 0.85, n)
@@ -1121,7 +1183,7 @@ def _stereo_layer(x, lyr, cfg, canon, sr, n, gain_lin):
     x = x * gain_lin
     gc = lyr.get('gain_curve')
     if gc:
-        x *= (10.0 ** (np.interp(np.arange(n) / sr, [p[0] for p in gc], [p[1] for p in gc]) / 20.0)).astype(np.float32)[:, None]
+        x *= (10.0 ** (_curve_db(gc, np.arange(n) / sr) / 20.0)).astype(np.float32)[:, None]
     sp = lyr.get('spatial', {}) or {}
     dist = max(0.5, float(sp.get('distance', 1.0)))
     atm = lyr.get('atmosphere') or cfg.get('atmosphere')
@@ -1148,14 +1210,30 @@ def _layer_parts(cfg, duration_s=30.0, sr=SR, seed=42, n=None):
     """
     n = int(duration_s * sr) if n is None else int(n)
     rng = np.random.default_rng(seed)
+    layers = cfg.get('layers') or []
+    by_name = post = {}
+    for lyr in layers:                     # a layer that `follow`s another rides its path; resolve it before rendering
+        if lyr.get('follow'):
+            post.setdefault('follow', []).append(lyr)
+        else:
+            by_name[str(lyr.get('name') or lyr.get('primitive') or '')] = lyr
     out = {}
-    for i, lyr in enumerate(cfg.get('layers') or []):
+    for i, lyr in enumerate(layers):
         base = str(lyr.get('name') or lyr.get('primitive') or lyr.get('type') or f'layer{i + 1}')
-        name, k = base, 1
-        while name in out:
+        seen, k = base, 1
+        while seen in out:
             k += 1
-            name = f'{base}_{k}'
-        out[name] = _layer_stereo(lyr, cfg, sr, rng, n, duration_s)
+            seen = f'{base}_{k}'
+        if lyr.get('follow'):
+            target = by_name.get(str(lyr['follow']))
+            if target is None:
+                raise ValueError(f'layer "{base}" follows "{lyr["follow"]}", which is not a layer of this preset')
+            lyr = dict(lyr)                # the wing air takes its bird's spatial place and path
+            lyr['spatial'] = dict(target.get('spatial') or {})
+            if target.get('trajectory'):
+                lyr['trajectory'] = target['trajectory']
+            lyr['follow'] = None           # resolved: the child never re-resolves against its own name
+        out[seen] = _layer_stereo(lyr, cfg, sr, rng, n, duration_s)
     return out
 
 

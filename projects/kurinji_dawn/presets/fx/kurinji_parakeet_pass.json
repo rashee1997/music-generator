@@ -1,0 +1,7 @@
+{
+  "name": "kurinji_parakeet_pass",
+  "character": "A flock of Malabar parakeets crossing the clearing at 1:10-1:24: a true pass-by, closest at 7 m and 15 m/s, so the pitch and level change with the path rather than a fader.",
+  "chain": [
+    {"type": "doppler", "closest_m": 7.0, "speed_m_s": 15.0, "start_s": 70.0, "end_s": 84.0, "pass_s": 77.0, "mix": 1.0, "edge_ms": 200.0}
+  ]
+}

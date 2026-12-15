@@ -259,7 +259,22 @@ def _place(name, x, spec, mx, sr):
     if on_bus:                 # no width or widen either: in a 3-D field a stem's width is its pair angle
         x /= np.float32(max(dist, 1.0))
         return np.asarray(x, dtype=np.float32)
-    if traj and (traj.get('keyframes') or traj.get('mode')):
+    if traj and traj.get('mode') == 'line_cartesian':
+        # One master for the pitch bend. The place renderer already pans and levels this part from the same
+        # Cartesian line in the stem; the mixer adds pitch only, from that same line, so pan and pitch agree
+        # and nothing is bent twice. The bend is applied per channel with the same delay, so the stem's own
+        # pan and width ride through intact. A project doppler fx chain must not also be on this track.
+        _a = np.array(traj.get('from_xyz') or [0.0, dist, 0.0], dtype=float)
+        _b = np.array(traj.get('to_xyz') or _a, dtype=float)
+        _m = len(x)
+        _f = np.clip(np.arange(_m) / max(1.0, _m - 1.0), 0.0, 1.0)
+        _line = _a[None, :] + _f[:, None] * (_b - _a)[None, :]
+        _r = np.maximum(np.linalg.norm(_line, axis=1), 0.2)
+        _delay = (_r - np.min(_r)) / 343.0 * sr
+        _pos = np.clip(np.arange(_m, dtype=float) - _delay, 0.0, _m - 1.0)
+        _grid = np.arange(_m, dtype=float)
+        x = np.stack([np.interp(_pos, _grid, x[:, ch]) for ch in range(x.shape[1])], axis=1).astype(np.float32)
+    elif traj and (traj.get('keyframes') or (traj.get('mode') and traj.get('mode') != 'line_cartesian')):
         raise ValueError(f'track "{name}": trajectory keyframes and modes need the ambisonic bus; set '
                          f'"immersive": {{"enabled": true, "engine": "hoa_bus"}} in the mix preset')
     elif binaural:

@@ -1,0 +1,265 @@
+{
+  "name": "ghats_stream",
+  "character": "A hill stream at 2:15: continuous flow with a boiling foam band and clustered bubbles, a peacock close on the left, koels and bulbuls above, a whistling-thrush singing from the rocks by the water, and a shorter 1.6 s room.",
+  "description": "The third place of Kurinji Dawn: water as the floor, birds above it.",
+  "atmosphere": {
+    "temp_c": 21,
+    "rh": 84
+  },
+  "layers": [
+    {
+      "name": "air",
+      "primitive": "noise_bed",
+      "kind": "bed",
+      "gain_db": -25.0,
+      "color": "pink",
+      "low_hz": 140.0,
+      "high_hz": 1400.0,
+      "mod_rate_hz": 0.05,
+      "mod_depth": 0.12,
+      "mod_turbulence": 0.4,
+      "decorrelate": 0.85,
+      "spatial": {
+        "azimuth": 0.0,
+        "elevation": 15.0,
+        "distance": 22.0,
+        "spread": 1.0
+      },
+      "gain_curve": [
+        [
+          0,
+          -5.0
+        ],
+        [
+          12,
+          -2.5
+        ],
+        [
+          28,
+          -6.0
+        ],
+        [
+          44,
+          -3.0
+        ],
+        [
+          60,
+          -5.5
+        ],
+        [
+          76,
+          -3.5
+        ],
+        [
+          92,
+          -5.0
+        ]
+      ]
+    },
+    {
+      "name": "stream",
+      "primitive": "water_flow",
+      "kind": "bed",
+      "gain_db": -23.0,
+      "swell_period_s": 7.0,
+      "low_cutoff_hz": 480.0,
+      "foam_cutoff_hz": 1700.0,
+      "hf_damp": 0.65,
+      "bubble_rate": 4.0,
+      "swell_turbulence": 0.54,
+      "foam_color": "pink",
+      "distance_m": 8.0,
+      "flow_variation": 0.85,
+      "fast_turbulence": 0.6,
+      "foam_swell_couple": 0.55,
+      "swell_depth": 0.45,
+      "upper_mid_hz": 2800.0,
+      "upper_mid_db": -3.5,
+      "bubble_attack_ms": 3.0,
+      "bubble_rise": 0.8,
+      "bubble_level": 0.03,
+      "bubble_cluster": 0.25,
+      "bubble_low_hz": 250.0,
+      "bubble_high_hz": 1200.0,
+      "decorrelate": 0.7,
+      "spatial": {
+        "azimuth": 0.0,
+        "elevation": 0.0,
+        "distance": 8.0
+      },
+      "gain_curve": [
+        [
+          0,
+          -5.0
+        ],
+        [
+          8,
+          -3.0
+        ],
+        [
+          16,
+          -6.0
+        ],
+        [
+          24,
+          -4.0
+        ],
+        [
+          32,
+          -7.0
+        ],
+        [
+          40,
+          -4.0
+        ],
+        [
+          49,
+          -7.0
+        ]
+      ]
+    },
+    {
+      "name": "peacock_near",
+      "primitive": "animal_call",
+      "call": "peacock_call",
+      "kind": "spot",
+      "gain_db": -14.0,
+      "bouts_per_min": 1.0,
+      "spatial": {
+        "azimuth": -40.0,
+        "elevation": 5.0,
+        "distance": 22.0
+      }
+    },
+    {
+      "name": "koel",
+      "primitive": "animal_call",
+      "call": "koel_call",
+      "kind": "spot",
+      "gain_db": -16.0,
+      "bouts_per_min": 5.0,
+      "spatial": {
+        "azimuth": 50.0,
+        "elevation": 18.0,
+        "distance": 20.0
+      }
+    },
+    {
+      "name": "barbet",
+      "primitive": "animal_call",
+      "call": "barbet_call",
+      "kind": "spot",
+      "gain_db": -16.0,
+      "bouts_per_min": 6.0,
+      "spatial": {
+        "azimuth": 20.0,
+        "elevation": 16.0,
+        "distance": 9.0
+      }
+    },
+    {
+      "name": "bulbul",
+      "primitive": "animal_call",
+      "call": "redwhiskered_bulbul",
+      "kind": "spot",
+      "gain_db": -18.0,
+      "bouts_per_min": 7.5,
+      "spatial": {
+        "azimuth": -15.0,
+        "elevation": 22.0,
+        "distance": 7.0
+      }
+    },
+    {
+      "name": "plaintive",
+      "primitive": "animal_call",
+      "call": "plaintive_cuckoo",
+      "kind": "spot",
+      "gain_db": -22.0,
+      "bouts_per_min": 2.0,
+      "spatial": {
+        "azimuth": 80.0,
+        "elevation": 12.0,
+        "distance": 35.0
+      }
+    },
+    {
+      "name": "insects",
+      "primitive": "stridulation_bed",
+      "kind": "bed",
+      "gain_db": -32.0,
+      "low_hz": 5200.0,
+      "high_hz": 8500.0,
+      "pulse_rate_hz": 9.3,
+      "pulse_depth": 0.15,
+      "decorrelate": 0.8,
+      "spatial": {
+        "azimuth": 0.0,
+        "elevation": 30.0,
+        "distance": 20.0
+      }
+    },
+    {
+      "name": "thrush_stream",
+      "primitive": "animal_call",
+      "call": "malabar_whistling_thrush",
+      "kind": "spot",
+      "gain_db": -16.0,
+      "bouts_per_min": 1.6,
+      "spatial": {
+        "azimuth": -35.0,
+        "elevation": 3.0,
+        "distance": 15.0
+      }
+    },
+    {
+      "name": "barbet_far",
+      "primitive": "animal_call",
+      "call": "barbet_call",
+      "kind": "spot",
+      "gain_db": -20.0,
+      "bouts_per_min": 6.0,
+      "spatial": {
+        "azimuth": -110.0,
+        "elevation": 24.0,
+        "distance": 40.0
+      }
+    },
+    {
+      "name": "bulbul_far",
+      "primitive": "animal_call",
+      "call": "redwhiskered_bulbul",
+      "kind": "spot",
+      "gain_db": -23.0,
+      "bouts_per_min": 7.5,
+      "spatial": {
+        "azimuth": 105.0,
+        "elevation": 28.0,
+        "distance": 30.0
+      }
+    }
+  ],
+  "blending": {
+    "high_pass_hz": 120.0,
+    "overall_gain_db": 0.0,
+    "space": {
+      "rt60_s": 1.6,
+      "hf_ratio": 0.6,
+      "predelay_ms": 20.0,
+      "size": 0.9,
+      "diffusion": 0.55,
+      "mix": 0.0,
+      "low_cut_hz": 120.0
+    }
+  },
+  "sources": [
+    "stream",
+    "forest_birds",
+    "peacock",
+    "koel",
+    "barbet",
+    "bulbul",
+    "cuckoo",
+    "insects"
+  ]
+}

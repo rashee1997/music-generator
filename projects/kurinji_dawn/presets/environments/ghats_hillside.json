@@ -1,0 +1,228 @@
+{
+  "name": "ghats_hillside",
+  "character": "A misty hillside at first light: a soft air bed with insects under it, a far peacock, koels in the trees, a barbet and bulbuls close, a babbler near the ground, a malabar whistling-thrush far by the stream, a drongo in the canopy, and a distant chorus, all in a 2.6 s open-air tail. Every bird varies: pitch, level and gaps jitter every bout, and birds pause for stretches.",
+  "description": "The first place of Kurinji Dawn: open hillside, few close birds, everything at a distance.",
+  "atmosphere": {
+    "temp_c": 18,
+    "rh": 90
+  },
+  "layers": [
+    {
+      "name": "air",
+      "primitive": "noise_bed",
+      "kind": "bed",
+      "gain_db": -24.0,
+      "color": "pink",
+      "low_hz": 140.0,
+      "high_hz": 1400.0,
+      "mod_rate_hz": 0.05,
+      "mod_depth": 0.12,
+      "mod_turbulence": 0.4,
+      "decorrelate": 0.85,
+      "spatial": {
+        "azimuth": 0.0,
+        "elevation": 18.0,
+        "distance": 25.0,
+        "spread": 1.0
+      },
+      "gain_curve": [
+        [
+          0,
+          -5.0
+        ],
+        [
+          12,
+          -2.5
+        ],
+        [
+          28,
+          -6.0
+        ],
+        [
+          44,
+          -3.0
+        ],
+        [
+          60,
+          -5.5
+        ],
+        [
+          76,
+          -3.5
+        ],
+        [
+          92,
+          -5.0
+        ]
+      ]
+    },
+    {
+      "name": "peacock_far",
+      "primitive": "animal_call",
+      "call": "peacock_call",
+      "kind": "spot",
+      "gain_db": -22.0,
+      "bouts_per_min": 0.5,
+      "spatial": {
+        "azimuth": -55.0,
+        "elevation": 8.0,
+        "distance": 70.0
+      }
+    },
+    {
+      "name": "koel_far",
+      "primitive": "animal_call",
+      "call": "koel_call",
+      "kind": "spot",
+      "gain_db": -20.0,
+      "bouts_per_min": 2.8,
+      "spatial": {
+        "azimuth": 65.0,
+        "elevation": 20.0,
+        "distance": 55.0
+      }
+    },
+    {
+      "name": "barbet_near",
+      "primitive": "animal_call",
+      "call": "barbet_call",
+      "kind": "spot",
+      "gain_db": -18.0,
+      "bouts_per_min": 4.2,
+      "spatial": {
+        "azimuth": 30.0,
+        "elevation": 18.0,
+        "distance": 12.0
+      }
+    },
+    {
+      "name": "bulbul_near",
+      "primitive": "animal_call",
+      "call": "redwhiskered_bulbul",
+      "kind": "spot",
+      "gain_db": -20.0,
+      "bouts_per_min": 5.6,
+      "spatial": {
+        "azimuth": -25.0,
+        "elevation": 25.0,
+        "distance": 9.0
+      }
+    },
+    {
+      "name": "babbler_low",
+      "primitive": "animal_call",
+      "call": "scimitar_babbler",
+      "kind": "spot",
+      "gain_db": -22.0,
+      "bouts_per_min": 3.0,
+      "spatial": {
+        "azimuth": -70.0,
+        "elevation": 2.0,
+        "distance": 18.0
+      }
+    },
+    {
+      "name": "chorus_far",
+      "primitive": "bird_chorus",
+      "kind": "spot",
+      "gain_db": -26.0,
+      "species": 5,
+      "f_lo": 1800.0,
+      "f_hi": 6000.0,
+      "event_rate": 0.35,
+      "spatial": {
+        "azimuth": 0.0,
+        "elevation": 30.0,
+        "distance": 45.0
+      }
+    },
+    {
+      "name": "thrush_far",
+      "primitive": "animal_call",
+      "call": "malabar_whistling_thrush",
+      "kind": "spot",
+      "gain_db": -20.0,
+      "bouts_per_min": 1.6,
+      "spatial": {
+        "azimuth": -30.0,
+        "elevation": 4.0,
+        "distance": 40.0
+      }
+    },
+    {
+      "name": "drongo_mid",
+      "primitive": "animal_call",
+      "call": "greater_racket_tailed_drongo",
+      "kind": "spot",
+      "gain_db": -22.0,
+      "bouts_per_min": 2.2,
+      "spatial": {
+        "azimuth": 45.0,
+        "elevation": 22.0,
+        "distance": 32.0
+      }
+    },
+    {
+      "name": "insects",
+      "primitive": "stridulation_bed",
+      "kind": "bed",
+      "gain_db": -32.0,
+      "low_hz": 4800.0,
+      "high_hz": 8000.0,
+      "pulse_rate_hz": 8.1,
+      "pulse_depth": 0.25,
+      "decorrelate": 0.8,
+      "spatial": {
+        "azimuth": 0.0,
+        "elevation": 8.0,
+        "distance": 22.0
+      }
+    },
+    {
+      "name": "barbet_far",
+      "primitive": "animal_call",
+      "call": "barbet_call",
+      "kind": "spot",
+      "gain_db": -22.0,
+      "bouts_per_min": 4.2,
+      "spatial": {
+        "azimuth": -120.0,
+        "elevation": 28.0,
+        "distance": 48.0
+      }
+    },
+    {
+      "name": "bulbul_far",
+      "primitive": "animal_call",
+      "call": "redwhiskered_bulbul",
+      "kind": "spot",
+      "gain_db": -25.0,
+      "bouts_per_min": 5.6,
+      "spatial": {
+        "azimuth": 130.0,
+        "elevation": 8.0,
+        "distance": 38.0
+      }
+    }
+  ],
+  "blending": {
+    "high_pass_hz": 120.0,
+    "overall_gain_db": 0.0,
+    "space": {
+      "rt60_s": 2.6,
+      "hf_ratio": 0.55,
+      "predelay_ms": 35.0,
+      "size": 1.3,
+      "diffusion": 0.6,
+      "mix": 0.0,
+      "low_cut_hz": 120.0
+    }
+  },
+  "sources": [
+    "forest_birds",
+    "peacock",
+    "koel",
+    "barbet",
+    "bulbul"
+  ]
+}

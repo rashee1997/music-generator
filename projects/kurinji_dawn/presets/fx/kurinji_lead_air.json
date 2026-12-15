@@ -1,0 +1,13 @@
+{
+  "name": "kurinji_lead_air",
+  "character": "The invented breath-voice in three rooms: a short misty hillside tail, a wide clearing tail, a close stream tail, with a slow chorus and tape wobble for a recorded feel and a shimmer that opens only at the peak.",
+  "chain": [
+    {"type": "chorus", "rate_hz": 0.18, "depth_ms": 8.0, "base_ms": 12.0, "wet_db": -20.0, "mix": 0.25, "start_s": 0.0, "end_s": 180.0},
+    {"type": "tape_wobble", "wow_hz": 0.25, "wow_cents": 4.0, "flutter_hz": 5.5, "flutter_cents": 1.5, "mix": 0.35, "start_s": 0.0, "end_s": 180.0},
+    {"type": "reverb", "decay_s": 1.8, "predelay_ms": 30.0, "damp_hz": 5500.0, "wet_db": -22.0, "mix": 0.35, "start_s": 0.0, "end_s": 70.0, "edge_ms": 2000.0},
+    {"type": "reverb", "decay_s": 3.2, "predelay_ms": 45.0, "damp_hz": 4800.0, "wet_db": -20.0, "mix": 0.4, "start_s": 60.0, "end_s": 140.0, "edge_ms": 2000.0},
+    {"type": "reverb", "decay_s": 1.4, "predelay_ms": 18.0, "damp_hz": 6000.0, "wet_db": -24.0, "mix": 0.3, "start_s": 130.0, "end_s": 180.0, "edge_ms": 2000.0},
+    {"type": "shimmer", "room_size": 0.9, "damping": 0.55, "shift_semitones": 12.0, "feedback": 0.35, "iterations": 2, "wet_db": -30.0, "mix": 0.25, "start_s": 95.0, "end_s": 180.0, "edge_ms": 2000.0},
+    {"type": "air", "corner_hz": 6000.0, "drive": 2.0, "amount_db": -30.0, "mix": 0.5, "start_s": 60.0, "end_s": 180.0, "edge_ms": 2000.0}
+  ]
+}

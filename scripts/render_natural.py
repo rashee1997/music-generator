@@ -2001,8 +2001,10 @@ def _align_onset(name, stem, tr, tm, bpm=None, limit_ms=25.0, max_ms=200.0):
         # the gate reads a written time as straight bpm arithmetic, not through the tempo map (beat 148 is 88.800 s,
         # while the map's rubato puts it at 88.896 s): measuring the lead against the other clock reported -26 ms and
         # left a real 75 ms pre-roll in place
-        bpm = float(bpm or getattr(tm, 'base_bpm', 100.0) or 100.0)
-        start = min(a for a, _ in sg._note_intervals(tr, bpm))
+        # the gate now measures on the renderer's own tempo map (stem_gate._clock builds the same
+        # humanized map), so the lead is measured against that map, not the flat bpm: the two
+        # clocks could differ by the rubato drift (measured 86 ms at beat 15 on a 60 BPM piece)
+        start = min(a for a, _ in sg._note_intervals(tr, tm))
     except Exception as e:      # recorded, not swallowed: a changed gate API must not look like "the lead was fine"
         _record(name, onset_align_error=f'{type(e).__name__}: {e}')
         return stem

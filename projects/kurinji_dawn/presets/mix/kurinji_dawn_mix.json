@@ -1,0 +1,72 @@
+{
+  "name": "kurinji_dawn_mix",
+  "character": "A dawn field recording FIRST: the place beds and birds are in the FOREGROUND and carry the piece. The soft flute sits UNDER the places as a quiet breath line; the wordless hum sits under them too, as warm ground, never as a separate front bed. Nothing pierces. User order 2026-12-15: ambience foreground, flute and vocals under it - this reverses the shipped staging refs (melody/vocal loud, environment quiet), which made the flute overpower the place.",
+  "carve_db": -4.0,
+  "max_boost_db": 12.0,
+  "gain_staging": {
+    "strategy": "adaptive",
+    "ref_by_role": {
+      "environment": -19.0,
+      "sfx": -20.0,
+      "texture": -30.0,
+      "drone": -30.0,
+      "pad": -32.0,
+      "counter": -34.0,
+      "melody": -38.0,
+      "lead": -38.0,
+      "vocal": -26.0
+    },
+    "max_cut_db": 24.0,
+    "max_boost_db": 18.0
+  },
+  "fx": {
+    "kurinji_soft_flute": "kurinji_soft_flute_air",
+    "dawn_hum": "kurinji_hum_veil"
+  },
+  "immersive": {
+    "enabled": true,
+    "engine": "per_stem",
+    "height_by_role": {
+      "melody": 6.0,
+      "lead": 6.0,
+      "vocal": 6.0,
+      "pad": 15.0,
+      "texture": 15.0,
+      "environment": 40.0,
+      "chord": 0.0,
+      "bass": 0.0,
+      "drum": 0.0,
+      "percussion": 0.0,
+      "drone": 0.0,
+      "ostinato": 0.0
+    },
+    "max_elevation": 60.0,
+    "hrtf": {
+      "dataset": "sadie_h11",
+      "fallback": "analytic",
+      "symmetrise": true
+    }
+  },
+  "space": {
+    "send_by_role": {
+      "melody": 0.14,
+      "vocal": 0.2,
+      "environment": 0.2,
+      "default": 0.12
+    }
+  },
+  "note": "Only what this piece changes; the rest is references/data/mix_defaults.json.",
+  "mastering": {
+    "profile": "default",
+    "true_peak_write_guard_db": 0.15,
+    "glue": {
+      "threshold_db": -18.0,
+      "ratio": 1.0,
+      "attack_ms": 40.0,
+      "release_ms": 250.0
+    }
+  },
+  "automation": {
+    "curve": "cosine"
+  }
+}

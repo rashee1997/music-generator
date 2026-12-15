@@ -89,14 +89,19 @@ SR = 44100
 STEM_FLOOR = 3e-4            # about -70 dBFS: below this a stem is treated as silence
 
 
-def trim_stem(x, sr=SR, pre_s=0.05):
-    """(active part of a stem, start in seconds). A stem that enters in the middle is cut to where it sounds."""
+def trim_stem(x, sr=SR, pre_s=0.1):
+    """(active part of a stem, start in seconds). A stem that enters in the middle is cut to where it sounds.
+
+    The pre-roll is taken off the tail instead of adding silence at the start: a bed that crosses the floor a few
+    milliseconds after its note must keep that head in its file, or the gate reads it as a late start (`stem.edge`).
+    """
     a = np.abs(np.asarray(x)).max(axis=1) if np.ndim(x) == 2 else np.abs(x)
     idx = np.flatnonzero(a > STEM_FLOOR)
     if len(idx) == 0:
         return np.zeros((1,) + np.shape(x)[1:], np.float32), 0.0
     i0 = max(0, int(idx[0]) - int(pre_s * sr))
-    return x[i0:int(idx[-1]) + 1], i0 / sr
+    i1 = min(len(x), int(idx[-1]) + 1 + int(pre_s * sr))
+    return x[i0:i1], i0 / sr
 
 
 def write_stems(stems, stems_dir, full=False, sr=SR, merge=False):
