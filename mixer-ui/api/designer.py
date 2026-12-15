@@ -22,7 +22,7 @@ import re
 import shutil
 import tempfile
 
-from common import ENGINE_LOCK, ROOT, _load_json, _show, load_json_strict, write_all
+from common import ENGINE_LOCK, ROOT, _load_json, _show, load_json_strict, preset_root, write_all
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
@@ -48,8 +48,9 @@ def _with_project(pdir, fn, extra_root=None):
 
 
 def _origin(p, pdir):
-    src = os.path.abspath(str(p.get('_source') or ''))
-    return 'project' if src.startswith(os.path.abspath(pdir) + os.sep) else 'shipped'
+    """'shipped', 'library' (the user's preset library) or 'project'."""
+    import presets
+    return presets.origin((p or {}).get('_source'), pdir)
 
 
 _WORLD_CACHE = None
@@ -460,22 +461,19 @@ def save(pid, body):
     res = check(pid, dict(kind=kind, preset=p))
     if res['problems'] or res['rules']:
         return dict(ok=False, problems=res['problems'] + res['rules'])
-    path = os.path.join(pdir, 'presets', KINDS[kind], name + '.json')
-
-    def shipped():                       # the skill's presets alone: is the name taken there?
-        import presets
-        with ENGINE_LOCK:
-            presets.reset_projects()
-            return isinstance(presets.exact(KINDS[kind], name), dict)
-    if shipped():
+    root, where = preset_root(pdir, body)
+    path = os.path.join(root, KINDS[kind], name + '.json')
+    import presets
+    if presets.is_shipped(KINDS[kind], name):        # the skill's presets alone: is the name taken there?
         return dict(ok=False, problems=[f'"{name}" is a shipped {kind} preset: save your design under a new name '
                                         '(a project file of the same name would change every piece that plays it here)'])
     if os.path.exists(path) and not body.get('overwrite'):
-        return dict(ok=False, exists=True, problems=[f'presets/{KINDS[kind]}/{name}.json exists in this project'])
+        return dict(ok=False, exists=True, problems=[f'presets/{KINDS[kind]}/{name}.json exists in {where}'])
     written = []
     score_path = None
     score = None
-    assign, add = body.get('assign'), body.get('add_track')
+    lib = body.get('to') == 'library'                # a library save writes the preset alone, never a score
+    assign, add = (None, None) if lib else (body.get('assign'), body.get('add_track'))
     if assign or add:
         score_path, _ = pick_score(pdir, body.get('score'))
         if not score_path:

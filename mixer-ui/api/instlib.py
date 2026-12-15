@@ -145,7 +145,6 @@ def catalog(pid):
         presets.reset_projects()
         presets.add_project(pdir)
         try:
-            src = os.path.abspath(pdir) + os.sep
             items = []
             for kind, prefix, label in (('instruments', '', 'Modelled'), ('hybrids', 'hybrid:', 'Hybrid')):
                 for name, p in sorted(presets.load(kind).items()):
@@ -154,7 +153,7 @@ def catalog(pid):
                     sampled = kind == 'instruments' and not p.get('engine') and not p.get('voices')
                     items.append(dict(kind=kind, group=label if not sampled else 'Sampled', name=name,
                                       value=prefix + name, summary=_summary(p),
-                                      origin='project' if os.path.abspath(str(p.get('_source') or '')).startswith(src) else 'shipped'))
+                                      origin=presets.origin(p.get('_source'), pdir)))
             libs_installed = []
             for name, e in sorted(sfz_libs.registry().items()):
                 if e.get('type') != 'library':

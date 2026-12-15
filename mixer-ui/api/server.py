@@ -130,6 +130,8 @@ Routes
   GET  /api/project/<p>/preset?kind=&name= one preset merged, its origin and its check
   POST /api/project/<p>/preset/check       {kind, name, preset}: presets.preset_problems as the project would merge it
   POST /api/project/<p>/preset/save        {kind, name, preset, from?}: presets/<kind>/<name>.json (gate and chem read-only)
+      Every save above takes "to": "library" to write the preset to the user's preset library (presets.user_dir(),
+      ~/.config/music-generator/presets/, read by every project) instead of the project; the score is then left alone.
   POST /api/project/<p>/preset/preview     {kind, name, preset, phrase?, room?, send?}: a WAV (header X-Expressive)
   GET  /api/project/<p>/picture            the film picture for the Film workspace (film.py): source, timecode, cuts and
                                               their scdet scores, shots, scenes, motion, speech, hits with class windows,

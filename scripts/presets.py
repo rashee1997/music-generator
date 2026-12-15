@@ -18,7 +18,9 @@
 
 Layers (later wins, merged key by key, so a project only writes what it changes):
   1. the skill's presets:    references/data/presets/<kind>/*.json
-  2. each project's presets: <project>/presets/<kind>/*.json   (added with use_project)
+  2. the user's library:     ~/.config/music-generator/presets/<kind>/*.json   (MUSICGEN_USER_PRESETS moves it;
+                             presets saved once and read by every project; it never overrides a shipped name)
+  3. each project's presets: <project>/presets/<kind>/*.json   (added with use_project)
 
 Kinds (each file is one named preset; the file's "name" or its filename is the key):
   cultures     scales, bpm, meter, pattern, roles, avoid_scales, avoid_instruments, soul, note
@@ -30,7 +32,9 @@ Kinds (each file is one named preset; the file's "name" or its filename is the k
   gate         piece type for the quality gate: character, extends, flags, detect, rows {row: mode/reason/params}
   chem         the inferred-chemistry gate presets (read from gate/chem/, not chem/)
 
-    python3 scripts/presets.py list                      # every preset and where it comes from
+    python3 scripts/presets.py list                      # every preset, its origin (shipped / library / project) and file
+    python3 scripts/presets.py to-project fx warm_tape --project <project>   # copy a library preset into the project
+    python3 scripts/presets.py to-library fx warm_tape --project <project>   # copy a project preset into the library
     python3 scripts/presets.py show cultures tamil       # the merged values
     python3 scripts/presets.py validate                  # check the required keys
     python3 scripts/presets.py scaffold cultures mine --project <project>   # a template with every key, documented
@@ -38,6 +42,8 @@ Kinds (each file is one named preset; the file's "name" or its filename is the k
 """
 import argparse
 import copy
+import datetime
+import shutil
 import glob
 import json
 import os
@@ -48,7 +54,33 @@ import deep_merge
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL_PRESETS = os.path.abspath(os.path.join(HERE, '..', 'references', 'data', 'presets'))
 KIND_DIRS = {'chem': os.path.join('gate', 'chem')}   # the chem presets are gate presets: presets/gate/chem/
-PROJECT_ROOTS = []                       # the latest project added wins, over the skill
+PROJECT_ROOTS = []                       # the latest project added wins, over the library and the skill
+
+
+def user_dir():
+    """The user's preset library: presets saved once and read by every project, between the shipped ones and a
+    project's own. MUSICGEN_USER_PRESETS moves it (the same style as MUSICGEN_PLUGIN_STATE in plugin_host.py)."""
+    return os.path.abspath(os.environ.get('MUSICGEN_USER_PRESETS') or
+                           os.path.join(os.path.expanduser('~'), '.config', 'music-generator', 'presets'))
+
+
+def roots():
+    """Every presets root in merge order: shipped, the user's library (when it exists), then the projects."""
+    lib = user_dir()
+    return [SKILL_PRESETS] + ([lib] if os.path.isdir(lib) and lib not in PROJECT_ROOTS else []) + PROJECT_ROOTS
+
+
+def origin(path, pdir=None):
+    """Where a preset file comes from: 'library' (the user's library), 'project' (inside `pdir`, or any project when
+    `pdir` is not given) or 'shipped'."""
+    a = os.path.abspath(str(path or ''))
+    if a.startswith(user_dir() + os.sep):
+        return 'library'
+    if a.startswith(SKILL_PRESETS + os.sep):
+        return 'shipped'
+    if pdir is None or a.startswith(os.path.abspath(pdir) + os.sep):
+        return 'project'
+    return 'shipped'
 
 KINDS = {
     'cultures': dict(required=['scales', 'bpm', 'meter', 'roles']),
@@ -97,10 +129,10 @@ def reset_projects():
     PROJECT_ROOTS[:] = []
 
 
-def _files(kind):
-    """(name, path, root) for every preset file of a kind, skill first, then projects."""
+def _files(kind, only=None):
+    """(name, path, root) for every preset file of a kind, skill first, then the library, then projects."""
     out = []
-    for root in [SKILL_PRESETS] + PROJECT_ROOTS:
+    for root in (only if only is not None else roots()):
         d = os.path.join(root, KIND_DIRS.get(kind, kind))
         if os.path.isdir(d):
             for fn in sorted(os.listdir(d)):
@@ -125,10 +157,11 @@ def signature(kind):
     return tuple(out)
 
 
-def load(kind):
-    """All presets of a kind, merged across the layers. Returns {name: dict}; the source of each is in '_source'."""
+def load(kind, only=None):
+    """All presets of a kind, merged across the layers. Returns {name: dict}; the source of each is in '_source'.
+    `only`: read just these roots (is_shipped reads the skill's alone)."""
     out = {}
-    for fname, path, root in _files(kind):
+    for fname, path, root in _files(kind, only):
         with open(path, encoding='utf-8') as fh:
             data = json.load(fh)
         name = data.get('name', fname)
@@ -136,6 +169,49 @@ def load(kind):
         merged['_source'] = path
         out[name] = merged
     return out
+
+
+def is_shipped(kind, name):
+    """Is `name` a shipped preset of this kind? A library or a UI save never takes a shipped name."""
+    return _norm(name) in load(kind, only=[SKILL_PRESETS])
+
+
+def _backup(path):
+    """Copy a file about to be replaced into <its root>/.backups/<time>/... and return the copy's path."""
+    if not os.path.exists(path):
+        return None
+    kind_dir = os.path.dirname(path)
+    root = os.path.dirname(kind_dir)
+    dst = os.path.join(root, '.backups', datetime.datetime.now().strftime('%Y%m%d-%H%M%S'),
+                       os.path.basename(kind_dir), os.path.basename(path))
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copy2(path, dst)
+    return dst
+
+
+def copy_preset(kind, name, to, project_dir, force=False):
+    """Copy one preset's own file between the user's library and a project. `to`: 'project' (a render then needs
+    nothing outside the project folder and the skill) or 'library' (every project can play it).
+    Returns (written path, backup path or None)."""
+    if kind not in KINDS:
+        raise ValueError(f'no preset kind {kind!r}: one of {sorted(KINDS)}')
+    if to not in ('project', 'library'):
+        raise ValueError('to: "project" or "library"')
+    proj = os.path.abspath(os.path.join(project_dir, 'presets'))
+    src_root, dst_root = (user_dir(), proj) if to == 'project' else (proj, user_dir())
+    if to == 'library' and is_shipped(kind, name):
+        raise ValueError(f'"{name}" is a shipped {kind} preset: the library never overrides a shipped name; copy it under a new name')
+    hits = [p for n, p, _r in _files(kind, only=[src_root]) if _norm(n) == _norm(name)]
+    if not hits:
+        where = 'the library' if to == 'project' else 'the project'
+        raise KeyError(f'no {kind} preset "{name}" in {where} ({os.path.join(src_root, KIND_DIRS.get(kind, kind))})')
+    dst = os.path.join(dst_root, KIND_DIRS.get(kind, kind), os.path.basename(hits[-1]))
+    if os.path.exists(dst) and not force:
+        raise FileExistsError(f'{dst} exists: add --force to replace it (the old file is backed up)')
+    bak = _backup(dst)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copy2(hits[-1], dst)
+    return dst, bak
 
 
 def get(kind, name):
@@ -618,11 +694,12 @@ def ingest(src, project_dir):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['list', 'show', 'validate', 'scaffold', 'ingest'])
+    ap.add_argument('cmd', choices=['list', 'show', 'validate', 'scaffold', 'ingest', 'to-project', 'to-library'])
     ap.add_argument('kind', nargs='?')
     ap.add_argument('name', nargs='?')
     ap.add_argument('--project', default=None)
     ap.add_argument('--from', dest='from_name', default=None, help='scaffold: start from this existing preset of the same kind')
+    ap.add_argument('--force', action='store_true', help='to-project / to-library: replace a file of that name (backed up first)')
     ap.add_argument('--full', action='store_true', help='scaffold mix: write every role chain and spectral profile out (default: only what the project changes; the rest is references/data/mix_defaults.json)')
     a = ap.parse_args()
     if a.project:
@@ -638,7 +715,7 @@ def main():
     if a.cmd == 'list':
         for kind in KINDS:
             for name, p in load(kind).items():
-                print(f'{kind:12s} {name:18s} {p.get("_source")}')
+                print(f'{kind:12s} {name:18s} {origin(p.get("_source")):8s} {p.get("_source")}')
     elif a.cmd == 'show':
         p = get(a.kind, a.name)
         if a.kind == 'mix':               # every key with its shipped value, role chains and spectral profiles included
@@ -653,6 +730,14 @@ def main():
         print('wrote', scaffold(a.kind, a.name, a.project or '.', a.from_name, full=a.full))
     elif a.cmd == 'ingest':
         print('ingested', ingest(a.kind, a.project or '.'))
+    elif a.cmd in ('to-project', 'to-library'):
+        if not (a.kind and a.name and a.project):
+            sys.exit(f'{a.cmd} needs <kind> <name> --project <project>')
+        try:
+            dst, bak = copy_preset(a.kind, a.name, a.cmd[3:], a.project, force=a.force)
+        except (KeyError, ValueError, FileExistsError) as exc:
+            sys.exit(exc.args[0] if exc.args else str(exc))
+        print('copied to', dst + (f' (old file backed up to {bak})' if bak else ''))
 
 
 if __name__ == '__main__':
