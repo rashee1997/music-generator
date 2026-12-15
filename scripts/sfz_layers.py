@@ -266,7 +266,8 @@ def report_for_score(score, project=None, humanized=True):
     cfg = score.get('humanize', 'natural')
     ts = score.get('ts', [4, 4])
     swing = score.get('swing', 0.5)
-    tm = hz.tempo_map_for(score, seed=score.get('seed', 1))
+    import gate_clock
+    tm = gate_clock.render_tempo_map(score)
     rows = []
     for i, tr in enumerate(score.get('tracks', []) or []):
         name = tr.get('name', f'track{i}')

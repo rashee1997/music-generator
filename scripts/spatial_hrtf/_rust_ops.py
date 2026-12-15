@@ -581,6 +581,37 @@ def band_mean_square_f64(x, sos_bank, win):
         return _fell_back('band_mean_square_f64', err)
 
 
+def filtfilt_mean_square_f64(x, sos_bank):
+    """Mean square of `scipy.signal.sosfiltfilt(sos, x)` for each SOS table, or None (the caller keeps scipy).
+
+    The odd extension and `sosfilt_zi` are scipy's own, built here once per table, so the kernel only runs the two
+    recursions; bands are filtered in parallel. A signal no longer than scipy's pad raises in scipy too: None here."""
+    if not have('filtfilt_mean_square_f64'):
+        return None
+    try:
+        from scipy.signal import sosfilt_zi
+        from scipy.signal._arraytools import odd_ext
+        x = np.ascontiguousarray(x, dtype=np.float64).reshape(-1)
+        groups = {}
+        for i, sos in enumerate(sos_bank):
+            sos = np.asarray(sos, dtype=np.float64)
+            ntaps = 2 * sos.shape[0] + 1 - min(int((sos[:, 2] == 0).sum()), int((sos[:, 5] == 0).sum()))
+            groups.setdefault((3 * ntaps, sos.shape[0]), []).append((i, sos))
+        out = np.empty(len(sos_bank), dtype=np.float64)
+        for (padlen, _sections), items in groups.items():
+            if x.size <= padlen:
+                return None
+            ext = np.ascontiguousarray(odd_ext(x, padlen))
+            bank = np.ascontiguousarray([s.reshape(-1) for _, s in items])
+            zi = np.ascontiguousarray([sosfilt_zi(s).reshape(-1) for _, s in items])
+            ms = _ext.filtfilt_mean_square_f64(ext, bank, zi, int(padlen))
+            for (i, _), v in zip(items, ms):
+                out[i] = v
+        return out
+    except Exception as err:
+        return _fell_back('filtfilt_mean_square_f64', err)
+
+
 # --- dynamics (dsp._follow_rows) -------------------------------------------------------------------------------
 
 def follow_rows_f64(c, attack, release):

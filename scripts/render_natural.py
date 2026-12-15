@@ -2082,7 +2082,7 @@ def resolve_sample_rate(score, project_dir=None):
         for cand in (os.path.join(os.path.abspath(project_dir), 'film.json'), film_json):
             if os.path.isfile(cand):
                 try:
-                    fj = json.loads(Path(cand).read_text(encoding='utf-8'))
+                    fj = json.loads(open(cand, encoding='utf-8').read())
                     sr = ((fj.get('delivery') or {}).get('sample_rate')) or 48000
                     return int(sr)
                 except Exception:

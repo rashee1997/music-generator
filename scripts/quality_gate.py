@@ -2073,7 +2073,7 @@ def _stinger_rows(score, sheet, out):
         return
     try:
         import humanize as hz
-        tm = hz.tempo_map_for(score, seed=0)
+        tm = gate_clock.render_tempo_map(score)
         starts = sorted(float(tm.sec(float(n['t']))) for t in score.get('tracks') or [] if t.get('role') not in ('environment', 'fx')
                         for n in t.get('notes') or [])
     except Exception as exc:
@@ -2098,6 +2098,7 @@ def film_stem_delivery_rows(score, wav_path, gp, out):
     sr = 48000
     if wav_path and os.path.isfile(wav_path):
         try:
+            import soundfile as sf     # was never imported here: the NameError was swallowed and every file read as 48 kHz
             sr = int(sf.info(wav_path).samplerate)
         except Exception:
             pass
@@ -2209,7 +2210,10 @@ def modular_and_comp_rows(score, stems, gp, out, sr=44100):
         max_step = float(gp.param('comp.seam', 'max_step'))
         bad = []
         checked = 0
-        bpm = float(score.get('bpm', 120.0))
+        # the comp picks notes by beat and the renderer plays them on its humanized map, so the seam is there, not at a
+        # flat 120 BPM (the old default, which was not even the renderer's 90): a +-2 sample window off by tens of ms
+        # measured the middle of a note and could neither find a real step nor clear a clean seam
+        tm = gate_clock.render_tempo_map(score)
         for name, audio in stems.items():
             tr = tracks.get(name) or {}
             regs = tr.get('comp_regions')
@@ -2219,7 +2223,7 @@ def modular_and_comp_rows(score, stems, gp, out, sr=44100):
             arr = np.asarray(audio, dtype=np.float64)
             mono = arr.mean(axis=1) if arr.ndim == 2 else arr
             for reg in regs[1:]:
-                i_b = int(round(float(reg[0]) * 60.0 / bpm * sr))
+                i_b = int(round(float(tm.sec(float(reg[0]))) * sr))
                 if 1 <= i_b < len(mono):
                     jump = float(np.max(np.abs(np.diff(mono[max(0, i_b - 2):min(len(mono), i_b + 3)]))))
                     if jump > max_step:

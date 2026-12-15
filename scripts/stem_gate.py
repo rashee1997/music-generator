@@ -102,7 +102,7 @@ def _clock(score, problems=None):
         return gate_clock.seconds_fn(score, problems)
     try:
         import humanize as hz
-        tm = hz.tempo_map_for(score, seed=score.get('seed', 7))
+        tm = gate_clock.render_tempo_map(score)
 
         def _to_sec(b):
             if np.ndim(b):

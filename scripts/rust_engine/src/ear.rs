@@ -20,21 +20,39 @@ use rayon::prelude::*;
 
 /// The CAR cascade over one chunk. `y` is the middle-ear output, `b`/`a` are `(n, 3)` stage coefficients (`a0 = 1`),
 /// `z` is the `(n, 2)` lfilter state, updated in place. `tap[k]` is stage k's input minus its output, as float32.
+/// The time-major tile of `cascade_into`: samples per tile. Writing `tap[k * T + t]` straight from the sample loop put
+/// every one of the n stores of a sample on its own cache line (stride T); a tile keeps the n stores of a sample
+/// contiguous and is copied out channel by channel. The arithmetic is unchanged, only where the result is kept.
+const CASCADE_TILE: usize = 1024;
+
 pub fn cascade_into(y: &[f64], b: &[f64], a: &[f64], z: &mut [f64], n: usize, tap: &mut [f32]) {
     let t_len = y.len();
-    for (t, &x0) in y.iter().enumerate() {
-        let mut v = x0;
-        for k in 0..n {
-            let (b0, b1, b2) = (b[k * 3], b[k * 3 + 1], b[k * 3 + 2]);
-            let (a1, a2) = (a[k * 3 + 1], a[k * 3 + 2]);
-            let z0 = z[k * 2];
-            let z1 = z[k * 2 + 1];
-            let out = z0 + b0 * v;
-            z[k * 2] = (z1 + v * b1) - out * a1;
-            z[k * 2 + 1] = v * b2 - out * a2;
-            tap[k * t_len + t] = (v - out) as f32;
-            v = out;
+    let mut tile = vec![0.0f32; CASCADE_TILE * n];
+    let mut t0 = 0usize;
+    while t0 < t_len {
+        let m = CASCADE_TILE.min(t_len - t0);
+        for (i, &x0) in y[t0..t0 + m].iter().enumerate() {
+            let mut v = x0;
+            let row = &mut tile[i * n..i * n + n];
+            for k in 0..n {
+                let (b0, b1, b2) = (b[k * 3], b[k * 3 + 1], b[k * 3 + 2]);
+                let (a1, a2) = (a[k * 3 + 1], a[k * 3 + 2]);
+                let z0 = z[k * 2];
+                let z1 = z[k * 2 + 1];
+                let out = z0 + b0 * v;
+                z[k * 2] = (z1 + v * b1) - out * a1;
+                z[k * 2 + 1] = v * b2 - out * a2;
+                row[k] = (v - out) as f32;
+                v = out;
+            }
         }
+        for k in 0..n {
+            let dst = &mut tap[k * t_len + t0..k * t_len + t0 + m];
+            for (i, d) in dst.iter_mut().enumerate() {
+                *d = tile[i * n + k];
+            }
+        }
+        t0 += m;
     }
 }
 

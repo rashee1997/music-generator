@@ -197,7 +197,8 @@ class Ctx:
     def tempo(self):
         if self._tm is None:
             import humanize as hz
-            self._tm = hz.tempo_map_for(self.score, seed=self.score.get('seed', 1))
+            import gate_clock
+            self._tm = gate_clock.render_tempo_map(self.score)
         return self._tm
 
     def sec(self, beat):

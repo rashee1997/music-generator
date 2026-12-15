@@ -65,6 +65,10 @@ def score(dur=DUR):
     bars = dur / 2.0
     return dict(
         title='gate fixture', bpm=BPM, ts=[4, 4], key='A', mode='minor',
+        # The fixture is synthesized on a flat clock, so its score says so: no rubato, wander or ritard. Without this the
+        # gates read it on the renderer's humanized map (a final ritard stretches 8 s to 8.34 s) and stem.edge failed the
+        # clean baseline, which made the defect matrix report false positives that are not in any real render.
+        rubato=0.0, wander=0.0, ritard=0.0,
         master={'lufs': -16.0, 'true_peak': -1.5},
         tracks=[
             dict(name='lead', instrument='flute', role='melody',

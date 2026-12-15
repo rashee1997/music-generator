@@ -102,6 +102,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(ear::ear_cascade_f64, m)?)?;
     m.add_function(wrap_pyfunction!(ear::ear_hair_cell_f64, m)?)?;
     m.add_function(wrap_pyfunction!(qa::band_mean_square_f64, m)?)?;
+    m.add_function(wrap_pyfunction!(qa::filtfilt_mean_square_f64, m)?)?;
     m.add_function(wrap_pyfunction!(dynamics::follow_rows_f64, m)?)?;
     m.add_function(wrap_pyfunction!(mixcheck::block_peak_f32, m)?)?;
     m.add_function(wrap_pyfunction!(mixcheck::block_peak_f64, m)?)?;
