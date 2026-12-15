@@ -1,0 +1,31 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "rhythm_gate",
+  "name": "Rhythm gate",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "A tempo-synced step gate (a trance gate): a 16-step pattern turns the part down on the steps that are off. The pattern is a number whose bits are the steps (bit 0 is step 1), so an agent writes it in JSON; depth and smoothing can move sample by sample from a lane. Only when the brief or the person asks for a gated texture, never as a default.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {"id": "pattern", "name": "Pattern", "type": "int", "default": 47031, "min": 1, "max": 65535,
+     "text": "16 steps as bits, step 1 is bit 0 (47031 = x.xx x.xx .x.x xx.x)"},
+    {"id": "length", "name": "Length", "type": "int", "default": 16, "min": 1, "max": 16,
+     "text": "how many steps of the pattern loop"},
+    {"id": "division", "name": "Step length", "type": "choice", "choices": ["1/4", "1/8", "1/16", "1/32"], "default": "1/16",
+     "text": "how long one step is, as a note value at bpm"},
+    {"id": "bpm", "name": "Tempo", "type": "float", "default": 120.0, "min": 20.0, "max": 300.0, "unit": "bpm",
+     "text": "the tempo the steps are counted in"},
+    {"id": "offset_s", "name": "Offset", "type": "float", "default": 0.0, "min": 0.0, "max": 600.0, "unit": "s",
+     "text": "where step 1 falls, from the start of the audio the chain gets (a trimmed stem starts at its start_s)"},
+    {"id": "depth", "name": "Depth", "type": "float", "default": 1.0, "min": 0.0, "max": 1.0, "automatable": true,
+     "text": "how far an off step turns the part down (1 = silent)"},
+    {"id": "smooth_ms", "name": "Smoothing", "type": "float", "default": 4.0, "min": 0.5, "max": 50.0, "unit": "ms", "automatable": true,
+     "text": "how fast the gate opens and closes; under 2 ms clicks"}
+  ],
+  "changelog": [{"version": "1.0.0", "text": "First version: 16-step tempo-synced gate with sample-accurate depth and smoothing."}],
+  "python": "plugin.py"
+}

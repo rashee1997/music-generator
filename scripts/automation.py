@@ -28,9 +28,13 @@ What each parameter means (the render and the browser preview read it the same w
     pan         the balance of a part with no `spatial` block, -1 (left) .. +1 (right); replaces its `pan` while the
                 lane runs. A placed part moves through `spatial.trajectory` instead (preflight says so).
     send        a factor on the part's reverb send, 0..2 (1 = as mixed): open the room at a phrase end, dry a line.
-    fx.<i>.<p>  parameter <p> of effect <i> of the part's `fx` chain, inside that parameter's own range. The effect must
-                be marked automatable in the library (shimmer, chorus, tremolo, tilt_eq, ...); `mix` and the timing keys are
-                not lanes. The lane becomes that effect's `automate` keyframes.
+    fx.<i>.<p>  parameter <p> of effect <i> of the part's `fx` chain, inside that parameter's own range. Every effect of
+                the library can be automated (`mix` and the timing keys are not lanes); effects marked automatable run
+                the move smoothly, the rest in cross-faded slices. The lane becomes that effect's `automate` keyframes.
+
+More owners and settings (params.py is the registry): a key "bus:<name>" automates a bus (gain_db, mute, its fx),
+"master" the master (gain_db, its mastering.fx), and a part also takes mute, send.<bus> (dB on its send to an aux
+bus), fx.<i>.params.<name> (a pedalboard / VST3 value) and inst.<key> (its synth: preset, read per note).
 
 This module only reads and evaluates the block. The mix applies it (mix_engine/chains.py, bus.py, placement.py) and
 the page edits it (mixer-ui). Nothing here decides anything musical.
@@ -141,12 +145,16 @@ def lane_points(lane):
 
 def param_range(param, track=None):
     """(low, high, neutral) of a lane, or None when `param` is not one this module knows. For fx.<i>.<name> the range
-    comes from the effect library when the track's chain is known; otherwise (None, None, None)."""
+    comes from the effect library when the track's chain is known; otherwise (None, None, None). `track` is the owner
+    key of the automation block (a part, "bus:<name>" or "master"); a part when left out."""
     if param in PARAMS:
         return PARAMS[param]
-    if FX_PARAM.match(param):
-        return (None, None, None)
-    return None
+    import params as reg
+    try:
+        got = reg.info(track if track is not None else '_part', param)
+    except ValueError:
+        return None
+    return (got['low'], got['high'], got['neutral'])
 
 
 def lanes(score):
@@ -163,27 +171,46 @@ def lanes(score):
 def problems(score, fx_of=None):
     """Everything wrong with the score's `automation` block, as sentences (empty = good).
 
-    `fx_of(track_name)` may return the track's effect chain (the preset's `fx` list) so fx lanes are checked against the
-    effect and its parameter range; without it only their form is checked."""
+    `fx_of(owner)` may return an owner's effect chain (a part's preset `fx` list; "bus:<name>" and "master" too) so fx
+    lanes are checked against the effect and its parameter range; without it only their form is checked (a bus's own
+    `fx` in the score is always read)."""
+    import params as reg
     block = score.get('automation')
     if block is None:
         return []
     if not isinstance(block, dict):
-        return ['automation: an object {track: {param: [points]}}']
+        return ['automation: an object {owner: {param: [points]}} (owner: a part, "bus:<name>" or "master")']
     names = {str(t.get('name') or t.get('instrument')) for t in score.get('tracks') or [] if isinstance(t, dict)}
+    buses = {str(b.get('name')): b for b in score.get('buses') or [] if isinstance(b, dict)}
+    aux = {n for n, b in buses.items() if b.get('kind') == 'aux'}
     out = []
     for tname, params in block.items():
-        if names and str(tname) not in names:
-            out.append(f'automation.{tname}: not a track of the score ({", ".join(sorted(names))})')
+        kind, oname = reg.owner(tname)
+        if kind == 'part' and names and str(tname) not in names:
+            out.append(f'automation.{tname}: not a part of the score ({", ".join(sorted(names))}), "bus:<name>" or "master"')
+            continue
+        if kind == 'bus' and oname not in buses:
+            out.append(f'automation.{tname}: no bus "{oname}" in the score\'s buses')
             continue
         if not isinstance(params, dict):
             out.append(f'automation.{tname}: an object {{param: [points]}}')
             continue
+        chain = None
+        if kind == 'bus':
+            chain = buses[oname].get('fx') or []
+        if fx_of is not None:
+            try:
+                got = fx_of(tname)
+            except Exception:
+                got = None
+            if got is not None:
+                chain = got
         for param, lane in params.items():
             where = f'automation.{tname}.{param}'
-            rng = param_range(str(param))
-            if rng is None:
-                out.append(f'{where}: not a parameter (gain_db, pan, send or fx.<index>.<name>)')
+            try:
+                rng = reg.info(tname, str(param), chain=chain, buses=aux if kind == 'part' else None)
+            except ValueError as exc:
+                out.append(f'{where}: {exc}')
                 continue
             try:
                 pts = [point(score, p) for p in lane_points(lane)]
@@ -193,13 +220,7 @@ def problems(score, fx_of=None):
             if not pts:
                 out.append(f'{where}: no points')
                 continue
-            m = FX_PARAM.match(str(param))
-            lo, hi = rng[0], rng[1]
-            if m and fx_of is not None:
-                lo, hi, msg = _fx_range(fx_of(tname), int(m.group(1)), m.group(2))
-                if msg:
-                    out.append(f'{where}: {msg}')
-                    continue
+            lo, hi = rng['low'], rng['high']
             if lo is not None:
                 bad = [v for _b, v, _s in pts if not lo <= v <= hi]
                 if bad:
@@ -211,29 +232,12 @@ def problems(score, fx_of=None):
 
 
 def _fx_range(chain, index, name):
-    """(low, high, problem) of parameter `name` of effect `index` of a chain."""
-    chain = list(chain or [])
-    if name == 'mix':
-        return None, None, '"mix" is not a lane: an effect\'s dry/wet is part of its sound, set it in the chain'
-    if not 0 <= index < len(chain):
-        return None, None, f'the part\'s fx chain has {len(chain)} effect(s); there is no fx[{index}]'
-    item = chain[index]
-    if not isinstance(item, dict) or 'type' not in item:
-        return None, None, f'fx[{index}] is a named chain or recipe; automate one effect written as {{"type": ...}}'
-    try:
-        from fx_engine import spec as fxspec
-        lib = fxspec.library()
-        entry = lib['effects'].get(item['type'])
-    except Exception:                       # no library to check against: the render will say if it is wrong
-        return None, None, None
-    if entry is None:
-        return None, None, f'fx[{index}] "{item["type"]}" is not in the effect library'
-    if not entry.get('automatable'):
-        return None, None, f'fx[{index}] "{item["type"]}" is not marked automatable in the effect library'
-    meta = (entry.get('params') or {}).get(name)
-    if not isinstance(meta, dict) or 'min' not in meta:
-        return None, None, f'"{name}" is not a numeric parameter of {item["type"]}'
-    return float(meta['min']), float(meta['max']), None
+    """(low, high, problem) of parameter `name` of effect `index` of a chain (params.fx_info)."""
+    import params as reg
+    got, msg = reg.fx_info(chain, index, name)
+    if msg:
+        return None, None, msg
+    return got['low'], got['high'], None
 
 
 # ------------------------------------------------------------------------------------------------ evaluating
@@ -320,11 +324,14 @@ def fx_chain_with_lanes(chain, lanes_s, dur_s):
     (chain, problems): a lane on an effect that cannot take it is reported, never silently dropped."""
     chain = [dict(x) if isinstance(x, dict) else x for x in (chain or [])]
     probs = []
+    import params as reg
     for param, pts in (lanes_s or {}).items():
-        m = FX_PARAM.match(param)
+        m = FX_PARAM.match(param) or reg.FX_NESTED_RE.match(param)
         if not m:
             continue
         i, name = int(m.group(1)), m.group(2)
+        if reg.FX_NESTED_RE.match(param):
+            name = 'params.' + name
         if not 0 <= i < len(chain) or not isinstance(chain[i], dict) or 'type' not in chain[i]:
             probs.append(f'{param}: no effect object at fx[{i}]')
             continue
@@ -334,7 +341,7 @@ def fx_chain_with_lanes(chain, lanes_s, dur_s):
         auto = dict(item.get('automate') or {})
         auto[name] = fx_keyframes(pts, a, b)
         item['automate'] = auto
-        item['steps'] = max(int(item.get('steps') or 8), min(48, 4 * len(pts)))
+        item['steps'] = max(int(item.get('steps') or 8), min(96, 4 * len(pts)))
     return chain, probs
 
 

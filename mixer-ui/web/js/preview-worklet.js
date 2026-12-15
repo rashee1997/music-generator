@@ -12,11 +12,12 @@
 // Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
 // context time (and the time the speakers are playing) to a song position exactly.
 
-const ABI = 8;            // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
+const ABI = 10;           // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
                           // 5: the film program bus (program-worklet.js, its own instance of the same module);
                           // 6: the stereo height cue ('cues', mix preset stereo_cues);
                           // 7: the headphone monitor ('monitor', 'binaural-filters', 'rotation');
                           // 8: the music ducked under a recorded voice ('duck')
+                          // 10: the routing graph ('graph': buses with their effects, sends and sidechain keys)
 const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
 
 class MusicgenPreviewWorklet extends AudioWorkletProcessor {
@@ -181,6 +182,31 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         if (typeof this.wasm.live_note_off === 'function') {
           this.wasm.live_note_off(msg.midi | 0);
         }
+        break;
+      }
+      case 'graph': {
+        // the whole routing graph, replaced between two render quanta: buses (index order; out -1 = the master), their
+        // sends and effects, then each part's out and sends. A loop (the page refuses one first) leaves every part on
+        // the master, and the page hears so.
+        const w = this.wasm;
+        w.graph_clear();
+        const buses = msg.buses || [], parts = msg.parts || [];
+        for (const b of buses) w.graph_bus(+b.gain || 0, b.mute ? 1 : 0, b.out | 0);
+        buses.forEach((b, i) => {
+          for (const sd of b.sends || []) w.graph_bus_send(i, sd.to >>> 0, +sd.level || 0, sd.pre ? 1 : 0);
+          for (const f of b.fx || []) {
+            const q = f.p || [];
+            w.graph_fx(i, f.kind >>> 0, +q[0] || 0, +q[1] || 0, +q[2] || 0, +q[3] || 0, +q[4] || 0, +q[5] || 0,
+              f.mix ?? 1, f.key ?? -1, f.duck ?? -12);
+          }
+        });
+        for (const pt of parts) {
+          w.graph_stem_out(pt.idx >>> 0, pt.out | 0);
+          for (const sd of pt.sends || []) w.graph_stem_send(pt.idx >>> 0, sd.bus >>> 0, +sd.level || 0, sd.pre ? 1 : 0);
+        }
+        const rc = buses.length ? w.graph_commit() : 0;
+        if (rc < 0) w.graph_clear();
+        this.port.postMessage({ type: 'graph-status', ok: rc >= 0, buses: rc });
         break;
       }
       case 'duck': {

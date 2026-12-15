@@ -38,7 +38,7 @@ export function createModView(root, c) {
     const name = current();
     if (!name) return;
     const mods = list(name);
-    if (mods.length >= M.MAX_MODS) return c.toast && c.toast(`A part takes ${M.MAX_MODS} modifiers at most`, true);
+    if (mods.length >= M.MAX_MODS && c.toast) c.toast(`More than ${M.MAX_MODS} modifiers on one part: allowed, the render takes longer`);
     mods.push(M.fresh(type, nextId(mods, type)));
     c.setMods(name, mods, `add ${M.TYPE_LABEL[type]}`);   // the page repaints this tab after every change (app.js)
   }

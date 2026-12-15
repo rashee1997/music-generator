@@ -12,11 +12,15 @@ runs every command through the same functions its own buttons use.
           POST /api/ui/command {name, args, client?, wait?}   queue a command; with wait (seconds, up to 60) the
                                                               answer comes back in the same response
           GET  /api/ui/result/<id>[?wait=]                    the answer of a command queued without waiting
+          GET  /api/ui/schema                                 the command schema (web/js/wiring/command-schema.json):
+                                                              envelope, parameter paths and the param/automation/fx commands
 
 The server only listens on loopback names and refuses cross-origin requests, so only programs on this machine
 reach the bridge, the same as every other route of the API.
 """
 import itertools
+import json
+import os
 import threading
 import time
 
@@ -28,6 +32,13 @@ _lock = threading.Condition()
 _clients = {}           # client -> {title, commands, seen, queue: [job]}
 _results = {}           # id -> {ok, result|error, client, name, at}
 _ids = itertools.count(1)
+SCHEMA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'js', 'wiring', 'command-schema.json')
+
+
+def schema():
+    """The command schema file, read fresh (it is small) so an edit shows without a restart."""
+    with open(SCHEMA, encoding='utf-8') as f:
+        return json.load(f)
 
 
 def _now():
@@ -183,6 +194,8 @@ def get(parts, q):
         return clients()
     if parts == ['commands']:
         return commands(first('client'))
+    if parts == ['schema']:
+        return schema()
     if parts == ['next']:
         return next_job(first('client'), first('wait'))
     if len(parts) == 2 and parts[0] == 'result':

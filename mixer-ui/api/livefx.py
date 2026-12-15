@@ -1,0 +1,55 @@
+"""livefx.py - "print for preview": a part's whole effect chain run once by the engine, so the page can play a VST3, an
+offline effect or a Python-only plugin live (scripts/live_fx.py, docs/LIVE-PLUGINS.md).
+
+  POST /api/project/<p>/live/print  {track, chain}  -> {file, key, seconds, effects, state}
+  POST /api/project/<p>/live/clear  {track}         -> {cleared, state}
+  GET  /api/project/<p>/live/<track>.wav            the print the page plays in place of the stem
+"""
+import os
+
+import live_fx
+from common import ENGINE_LOCK
+from projects import project_dir
+
+
+def url(pid, track):
+    return f'/api/project/{pid}/live/{track}.wav'
+
+
+def state(pid, pdir, track, chain):
+    try:
+        return live_fx.state(pdir, track, chain, url(pid, track))
+    except Exception as exc:                            # never break the session over a preview helper
+        return dict(needed=False, offline=[], printed=False, current=False, url=url(pid, track), error=str(exc))
+
+
+def _track_chain(body):
+    track = str(body.get('track') or '')
+    if not track or '/' in track or '\\' in track or track.startswith('.'):
+        raise ValueError('track: the name of a part')
+    chain = body.get('chain') or []
+    if not isinstance(chain, list):
+        raise ValueError('chain: the list of effects the part plays (fx_preset, shared, fx_mix)')
+    return track, chain
+
+
+def print_part(pid, body):
+    track, chain = _track_chain(body)
+    pdir = project_dir(pid)
+    with ENGINE_LOCK:
+        res = live_fx.print_part(pdir, track, chain)
+    res['file'] = os.path.relpath(res['file'], pdir)
+    return dict(res, state=state(pid, pdir, track, chain))
+
+
+def clear(pid, body):
+    track, chain = _track_chain(body)
+    pdir = project_dir(pid)
+    return dict(live_fx.clear(pdir, track), state=state(pid, pdir, track, chain))
+
+
+def file_path(pid, name):
+    d = os.path.join(project_dir(pid), 'stems', 'live')
+    if name not in (os.listdir(d) if os.path.isdir(d) else []) or not name.endswith('.wav'):
+        raise KeyError('no such print')
+    return os.path.join(d, name)

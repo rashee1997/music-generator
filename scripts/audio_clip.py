@@ -111,7 +111,15 @@ def render(tr, tm, sr):
         kw = n.get('kw') or {}
         off = int(max(0.0, float(kw.get('offset_s', 0.0))) * sr)
         frames = max(0, int((t1 - t0) * sr))
-        if kw.get('layers'):
+        if kw.get('warp'):                       # warp markers: the file stretched to land on them, pitch kept (warp.py)
+            import json as _json
+            import warp
+            w, t_clip = kw['warp'], float(n['t'])
+            seg = clip_layers.render(x, off, frames, kw.get('layers') or [], key=(resolve(p), os.path.getmtime(resolve(p)), sr),
+                                     read=(_json.dumps([w, t_clip, [round(float(tm.sec(t_clip + i * float(n.get('d', 1.0)) / 16.0)), 6)
+                                                             for i in range(17)]], sort_keys=True),
+                                           lambda: warp.render(x, off, frames, w, t_clip, tm, sr)))
+        elif kw.get('layers'):
             seg = clip_layers.render(x, off, frames, kw['layers'], key=(resolve(p), os.path.getmtime(resolve(p)), sr))
         else:
             seg = x[off:off + frames]

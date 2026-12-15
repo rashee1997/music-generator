@@ -446,7 +446,7 @@ def _session(pid, pdir, score):
                     s0, s1 = float(s0), float(s1)
                     v = float(n.get('v', 80))
                     kw = dict(n.get('kw') or {}) if isinstance(n.get('kw'), dict) else {}
-                    expr = {k: kw[k] for k in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape', 'pattern', 'layers') if k in kw}
+                    expr = {k: kw[k] for k in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape', 'pattern', 'layers', 'warp') if k in kw}
                     row = [round(s0, 4), round(max(0.01, s1 - s0), 4), int(n.get('p', 60)),
                            int(round(v * 127)) if v <= 1.0 else int(round(v)), n.get('art'),
                            round(float(n['t']), 4), round(float(n.get('d', 0.0)), 4), i,
@@ -491,6 +491,13 @@ def _session(pid, pdir, score):
                 + list((sfz_blk.get('keyswitches') or {}).keys())
                 + ['normal', 'legato', 'staccato', 'spiccato', 'pizz', 'tremolo', 'tenuto', 'marcato']
             ))
+            if raw_tr.get('articulation_map'):
+                # a part with an articulation map writes the map's names on its notes (articulation_map.py)
+                try:
+                    import articulation_map
+                    arts = articulation_map.names(raw_tr['articulation_map'])
+                except Exception as exc:
+                    warnings.append(f'{tname}.articulation_map: {exc}')
             hum_cfg = {k: raw_tr[k] for k in ('humanize', 'swing', 'pocket', 'ensemble', 'coupling') if k in raw_tr}
             traj_raw = ((pre.get('spatial') or {}).get('trajectory') or raw_tr.get('trajectory'))
             track_comps = sorted(comp_by_track.get(tname, []), key=lambda c: (c['start_s'], c['part']))
@@ -534,6 +541,8 @@ def _session(pid, pdir, score):
                 trajectory=copy.deepcopy(traj_raw) if isinstance(traj_raw, dict) else None,
                 humanize_cfg=hum_cfg,
                 articulations=arts,
+                articulation_map=copy.deepcopy(raw_tr.get('articulation_map')),
+                takes=copy.deepcopy(raw_tr.get('takes')), comp_regions=copy.deepcopy(raw_tr.get('comp_regions')),
                 eq_preset=[dict(b) for b in (pre.get('eq') or []) if isinstance(b, dict)],
                 eq_mix=[dict(b) for b in (inst_eq.get(inst_key) or inst_eq.get(inst) or [])],
                 role_chain=dict(eq=role_chain.get('eq') or [], comp=role_chain.get('comp')),
@@ -544,6 +553,11 @@ def _session(pid, pdir, score):
                 fx_mix_raw=named_fx,
                 duck_by=pre.get('duck_by'), duck_db=pre.get('duck_db'),
                 notes=notes, stem=stem, audio=audio, components=track_comps, component=comp_id))
+            if stem:                                   # can the page play this chain, or is a print needed/current
+                t_ = tracks[-1]
+                import livefx
+                t_['fx_print'] = livefx.state(pid, pdir, tname, list(t_['fx_preset']) + [
+                    fx for s_ in (shared_fx or []) for fx in (s_.get('chain') or [])] + list(t_['fx_mix']))
         dyn = []
         dyn_beats = []
         for pt in score.get('dynamics') or []:

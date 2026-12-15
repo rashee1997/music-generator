@@ -615,6 +615,8 @@ def automation_rows(score, lookup):
     tracks = {str(t.get('name') or t.get('instrument')): t for t in score.get('tracks') or [] if isinstance(t, dict)}
 
     def fx_of(tname):
+        if str(tname) == 'master' or str(tname).startswith('bus:'):
+            return None                     # a bus's chain is in the score (automation.problems reads it); the master's in the mix preset
         t = tracks.get(str(tname)) or {}
         kind, name = _kind_name(t)
         over = ((score.get('mix') or {}).get('tracks') or {}).get(str(tname)) or {}
@@ -639,6 +641,13 @@ def automation_rows(score, lookup):
     n = sum(len(p) for p in lanes.values())
     out.append(('PASS', 'preflight.automation', f'{n} lane(s) on {len(lanes)} part(s) are valid'))
     return out
+
+
+def budget_rows(score):
+    """`preflight.budget`: what the score asks of the CPU beyond the page's first rows (render_budget.py). Never a FAIL:
+    more buses, modifiers, patterns or layers are allowed, they only cost render time."""
+    import render_budget
+    return render_budget.rows(score)
 
 
 def modifier_rows(score):
@@ -713,9 +722,18 @@ def clip_rows(score, root=None):
     import clip_layers
     import freeze
     out, layered = [], 0
+    import warp
     for t in score.get('tracks') or []:
         for i, n in enumerate(t.get('notes') or []):
-            layers = (n.get('kw') or {}).get('layers') if isinstance(n, dict) else None
+            kw_ = (n.get('kw') or {}) if isinstance(n, dict) else {}
+            if kw_.get('warp') is not None:
+                layered += 1
+                for msg in warp.problems(kw_['warp'], n.get('d'), f'{t.get("name")} clip {i + 1}: warp'):
+                    out.append(('FAIL', 'preflight.clips', msg))
+                if any(ly.get('type') == 'varispeed' for ly in kw_.get('layers') or [] if isinstance(ly, dict)):
+                    out.append(('FAIL', 'preflight.clips', f'{t.get("name")} clip {i + 1}: warp markers and a varispeed '
+                                'layer both set the speed; keep one'))
+            layers = kw_.get('layers')
             if layers is None:
                 continue
             layered += 1
@@ -728,6 +746,31 @@ def clip_rows(score, root=None):
         out.append(('INFO', 'preflight.clips', f'frozen, played from their kept stems: {", ".join(fz)}'))
     if (layered or fz) and not any(r[0] == 'FAIL' for r in out):
         out.append(('PASS', 'preflight.clips', f'{layered} clip(s) with layers and {len(fz)} frozen part(s) are valid'))
+    return out
+
+
+def editing_rows(score):
+    """`preflight.editing`: articulation maps (articulation_map.py) and take lanes with their comp (comping.py). A note
+    whose articulation the part's map does not know, or a comp region pointing at a take that is not there, would play
+    the wrong thing, so each fails here with what to write instead."""
+    import articulation_map
+    import comping
+    out, maps, comps = [], 0, 0
+    for t in score.get('tracks') or []:
+        if not isinstance(t, dict):
+            continue
+        name = str(t.get('name') or t.get('instrument'))
+        if t.get('articulation_map'):
+            maps += 1
+            bad = articulation_map.problems(t['articulation_map'], f'{name}.articulation_map')
+            out += [('FAIL', 'preflight.editing', m) for m in bad]
+            if not bad:
+                out += [('FAIL', 'preflight.editing', m) for m in articulation_map.note_problems(t)]
+        if t.get('takes') is not None or t.get('comp_regions') is not None:
+            comps += 1
+            out += [('FAIL', 'preflight.editing', m) for m in comping.problems(t, name)]
+    if (maps or comps) and not out:
+        out.append(('PASS', 'preflight.editing', f'{maps} articulation map(s) and {comps} part(s) with takes are valid'))
     return out
 
 
@@ -918,9 +961,11 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += clock_rows(score)
     rows += automation_rows(score, lookup)
     rows += modifier_rows(score)
+    rows += budget_rows(score)
     rows += routing_rows(score)
     rows += pattern_rows(score)
     rows += clip_rows(score, project_dir)
+    rows += editing_rows(score)
     rows += marker_rows(score)
     rows += inst_eq_rows(score)
     rows += master_highpass_rows(score)

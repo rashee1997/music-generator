@@ -105,7 +105,13 @@ def _accent(y, t, sr):
 
 
 def apply(y, articulation, sr, rng, f0=None):
-    """One note's audio (mono or (n, 2)) after its technique. A pluck is done at the exciter, so it returns y unchanged."""
+    """One note's audio (mono or (n, 2)) after its technique. A pluck is done at the exciter, so it returns y unchanged.
+
+    "a+b" (two groups of an articulation map, articulation_map.py) applies each technique in turn."""
+    if '+' in str(articulation or ''):
+        for one in str(articulation).split('+'):
+            y = apply(y, one, sr, rng, f0=f0)
+        return np.asarray(y, dtype=float)
     t = spec(articulation)
     y = np.asarray(y, dtype=float)
     if t is None or len(y) < 16:
@@ -123,6 +129,8 @@ def apply(y, articulation, sr, rng, f0=None):
 
 
 def plucks(articulation):
+    if '+' in str(articulation or ''):
+        return next((t for t in (plucks(a) for a in str(articulation).split('+')) if t), None)
     t = spec(articulation)
     return t if t and t['model'] == 'pluck' else None
 

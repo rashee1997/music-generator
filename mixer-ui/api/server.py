@@ -64,6 +64,13 @@ Routes
   GET  /api/project/<p>/fx/chains          chain presets: shipped (copy only) and the project's own (fxpanel.py)
   POST /api/project/<p>/fx/check           {chain}: the engine's problems
   POST /api/project/<p>/fx/preview         {track, chain, start_s, end_s}: WAV of the stem segment through the chain
+  POST /api/project/<p>/live/print         {track, chain}: the whole stem through the chain, for the page to play live
+  POST /api/project/<p>/live/clear         {track}: drop that print; the page plays the stem and its own effects again
+  GET  /api/project/<p>/live/<track>.wav   the print (docs/LIVE-PLUGINS.md)
+  GET  /api/actions                        recorded action lists (scripts/actions.py); GET /api/actions/<name> one
+  POST /api/project/<p>/dawproject/import?filename=  a .dawproject from a DAW as the raw body: kept, planned, not applied
+  POST /api/project/<p>/dawproject/apply   {file, replace_lanes?, base_version?}: that plan through Save's checks
+  POST /api/actions/save                   {name, title?, steps: [{name, args}], overwrite?};  /api/actions/delete {name}
   POST /api/project/<p>/fx/save            {name, character, chain, assign?}: presets/fx/<name>.json (+ mix fx[<inst>])
   GET  /api/project/<p>/fx/mics?track=     the track's SIMULATED microphone array (modelled instruments only)
   POST /api/project/<p>/fx/mics-preview    {track, mic_array, start_s, end_s}: WAV of the model through those mics
@@ -196,6 +203,8 @@ import barfit  # noqa: E402
 import program  # noqa: E402
 import spotting  # noqa: E402
 import fxpanel  # noqa: E402
+import livefx  # noqa: E402
+import dawimport  # noqa: E402
 import gatepanel  # noqa: E402
 import undohistory  # noqa: E402
 import jobs  # noqa: E402
@@ -223,6 +232,16 @@ HOSTS = {'127.0.0.1', 'localhost', '[::1]', '::1'}
 READ_ACTIONS = {'forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
                 'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'fit'}
 
+
+
+def _actions_post(path, body):
+    """POST /api/actions/save {name, title?, steps, overwrite?} | /api/actions/delete {name}."""
+    import actions
+    if path == ['save']:
+        return actions.save({k: body[k] for k in ('name', 'title', 'steps') if k in body}, overwrite=body.get('overwrite') is True)
+    if path == ['delete']:
+        return actions.delete(body.get('name'))
+    raise KeyError(f'no action route /api/actions/{"/".join(path)}')
 
 
 def byte_range(header, size):
@@ -453,6 +472,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._locked(parts[2], self._upload))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['midi', 'inspect']:
             return self._guard(lambda: self._midi_in(parts[2]))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['dawproject', 'import']:
+            return self._guard(lambda: self._locked(parts[2], self._daw_in))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sfx', 'upload']:
             return self._guard(lambda: self._locked(parts[2], self._sfx_upload))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['ambience', 'upload']:
@@ -467,6 +488,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._send(200, copilot.post(parts[2:], self._body())))
         if parts[:2] == ['api', 'plugins']:              # the plugin manager (plugins.py): its state file, never a project
             return self._guard(lambda: self._send(200, plugins.post(parts[2:], self._body())))
+        if parts[:2] == ['api', 'actions']:              # recorded action lists (scripts/actions.py): never a project
+            return self._guard(lambda: self._send(200, _actions_post(parts[2:], self._body())))
         self._guard(lambda: self._post_locked(parts))
 
     def _post_locked(self, parts):
@@ -523,6 +546,13 @@ class Handler(BaseHTTPRequestHandler):
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, transfer.midi_inspect(pid, data, q.get('filename', '')))
 
+    def _daw_in(self, pid):
+        """A .dawproject as the raw request body (dawimport.receive); its file name in ?filename=."""
+        n = self._length(dawimport.MAX_BYTES)
+        data = self.rfile.read(n) if n else b''
+        q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+        return self._send(200, dawimport.receive(pid, data, q.get('filename', '')))
+
     def _download(self, data, filename, ctype):
         return self._send(200, data, ctype, {'Content-Disposition': f'attachment; filename="{filename}"'})
 
@@ -554,6 +584,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, session._fx_library())
             if parts[1:] == ['plugins']:
                 return self._send(200, plugins.listing())
+            if parts[1:] == ['actions']:
+                import actions
+                return self._send(200, {'actions': actions.listing(), 'folder': actions.folder()})
+            if len(parts) == 3 and parts[1] == 'actions':
+                import actions
+                return self._send(200, actions.load(parts[2]))
             if len(parts) == 5 and parts[1] == 'plugins' and parts[3] == 'file':
                 return self._file(plugins.file_path(parts[2], parts[4]))
             if len(parts) == 5 and parts[1] == 'project' and parts[3:] == ['plugins', 'files']:
@@ -627,6 +663,11 @@ class Handler(BaseHTTPRequestHandler):
                 if parts[4] not in (os.listdir(sd) if os.path.isdir(sd) else []):
                     return self._send(404, {'error': 'no such stem'})
                 return self._file(os.path.join(sd, parts[4]))
+            if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'live':
+                try:
+                    return self._file(livefx.file_path(parts[2], parts[4]))
+                except KeyError:
+                    return self._send(404, {'error': 'no such print'})
             if len(parts) == 5 and parts[1] == 'project' and parts[3] == 'component':
                 cd = os.path.join(projects.project_dir(parts[2]), 'stems', 'components')
                 if parts[4] not in (os.listdir(cd) if os.path.isdir(cd) else []):
@@ -715,6 +756,16 @@ class Handler(BaseHTTPRequestHandler):
             if act == 'save':
                 res = mod.save(pid, body)
                 return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['dawproject', 'apply']:
+            res = dawimport.apply(parts[2], body)
+            code = 409 if res.get('conflict') else 200 if res['ok'] else 400
+            return self._send(code, res if code == 200 else dict(res, error='; '.join(res['problems'])))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'live':
+            pid, act = parts[2], parts[4]
+            if act == 'print':
+                return self._send(200, livefx.print_part(pid, body))
+            if act == 'clear':
+                return self._send(200, livefx.clear(pid, body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'fx':
             pid, act = parts[2], parts[4]
             if act == 'check':

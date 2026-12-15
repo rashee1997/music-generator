@@ -97,6 +97,12 @@ export const api = {
   pluginEnable: (plugin, on) => call('POST', `/api/plugins/${encodeURIComponent(plugin)}/enable`, { on }),  // the manager
   pluginFolders: (body) => call('POST', '/api/plugins/folders', body),                // {add | remove}: a search folder
   pluginRescan: () => call('POST', '/api/plugins/rescan', {}),
+  actions: () => call('GET', '/api/actions'),                                         // recorded action lists (actions.js)
+  actionGet: (name) => call('GET', `/api/actions/${encodeURIComponent(name)}`),
+  actionSave: (doc) => call('POST', '/api/actions/save', doc),
+  actionDelete: (name) => call('POST', '/api/actions/delete', { name }),
+  pluginUpdates: () => call('POST', '/api/plugins/updates', {}),                      // what changed (plugin_updates.py)
+  pluginAccept: (ids) => call('POST', '/api/plugins/updates/accept', ids ? { ids } : {}),
   telemetry: (id) => call('GET', `/api/project/${id}/telemetry`),
   computeTelemetry: (id) => call('POST', `/api/project/${id}/telemetry`, {}),
   save: (id, payload) => call('POST', `/api/project/${id}/save`, payload),
@@ -110,6 +116,8 @@ export const api = {
     fileUrl: (id, folder, name) => `${base}/api/project/${id}/renders/file?folder=${encodeURIComponent(folder)}&name=${encodeURIComponent(name)}`,
   },
   dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
+  livePrint: (id, track, chain) => call('POST', `/api/project/${id}/live/print`, { track, chain }),
+  liveClear: (id, track) => call('POST', `/api/project/${id}/live/clear`, { track }),
   newProject: (body) => call('POST', '/api/projects/new', body),
   newFilm: (body) => call('POST', '/api/films/new', body),
   exportFiles: (id) => call('GET', `/api/project/${id}/export/files`),
@@ -170,6 +178,13 @@ export const api = {
   docSave: (id, body) => call('POST', `/api/project/${id}/doc`, body),
   planAct: (id, body) => call('POST', `/api/project/${id}/plan`, body),
   midiApply: (id, body) => call('POST', `/api/project/${id}/midi/apply`, body),
+  async dawImport(id, file) {                      // a .dawproject from a DAW as the raw body (dawimport.py): a plan only
+    const res = await fetch(base + `/api/project/${id}/dawproject/import?filename=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': 'application/zip' }, body: file });
+    let data = null; try { data = await res.json(); } catch { /* */ }
+    if (!res.ok) throw new Error((data && data.error) || `${res.status} ${res.statusText}`);
+    return data;
+  },
+  dawApply: (id, body) => call('POST', `/api/project/${id}/dawproject/apply`, body),
   async midiInspect(id, file) {                    // a MIDI file as the raw body (transfer.py)
     const res = await fetch(base + `/api/project/${id}/midi/inspect?filename=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': 'audio/midi' }, body: file });
     const j = await res.json().catch(() => ({}));

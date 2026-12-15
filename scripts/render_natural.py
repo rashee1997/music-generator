@@ -899,6 +899,23 @@ def _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead):
     return hybrid.mix(parts) if parts else np.zeros((SR // 10, 2), np.float32)
 
 
+def _prepare_editing(tr, tm):
+    """The part as its engine plays it: its comp of its takes (comping.py), then its articulation map's names turned
+    into what the engine plays (articulation_map.py). A part with neither is returned as it is, so it renders exactly
+    as before. Key-switch notes stay only on an SFZ part, the one kind of engine that reads them."""
+    if tr.get('_editing_prepared') or not (tr.get('articulation_map') or (tr.get('takes') and tr.get('comp_regions'))):
+        return tr
+    import articulation_map
+    import comping
+    if comping.plays_comp(tr):
+        tr = dict(tr, notes=comping.compile_track(tr, tm))
+    if tr.get('articulation_map'):
+        tr = articulation_map.resolve(tr)
+        if not _is_sfz_track(tr):
+            tr['notes'] = articulation_map.drop_keyswitch_notes(tr['notes'])
+    return dict(tr, _editing_prepared=True)
+
+
 def render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None):
     """Return stereo float32 stem for one track (list of notes -> audio).
 
@@ -907,6 +924,7 @@ def render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None
     run and a parallel stage would wait on that slot forever instead of reporting the failure.
     """
     try:
+        tr = _prepare_editing(tr, tm)
         if hybrid.is_hybrid(tr.get('instrument')):
             return _apply_variety(tr, _apply_timbre(tr, _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead)), tm, seed)
         split = _register_split(tr)
@@ -1071,6 +1089,11 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
             b = float(b) if np.ndim(b) == 0 else b
             return curve_at(_g_pts, b) * (curve_at(_t_pts, b) if _t_pts is not None else 1.0)
 
+        if tr.get('_inst_lanes'):                    # instrument settings moving over the piece: each note reads them at its start
+            import automation as _auto
+            for e in ev:
+                b = float(tm.beat(float(e['t'])))
+                e['inst'] = {k[len('inst.'):]: float(_auto.curve(v, np.asarray([b]))[0]) for k, v in tr['_inst_lanes'].items()}
         return isyn.render_events(p, ev, sr=SR, pan=float(tr.get('pan', 0.0)), performance=perf, dyn_level=_synth_dyn)
     if raw_inst.startswith('clone:'):                      # user-cloned instrument (clone_instrument.py)
         import clone_instrument as ci
@@ -2139,6 +2162,9 @@ def _build_stems_impl(score, sfpath=None, seed=None, verbose=True, tracks=None):
         REPORT.clear()                 # per-track entries of an earlier score must not leak into this one
     stems = {}
     marked = [(i, tr.get('name', f'track{i}'), _mark_accompanied(tr, score['tracks'])) for i, tr in enumerate(score['tracks'])]
+    if score.get('automation'):                   # inst.* lanes (params.py) ride on the part, read per note by its synth
+        import params as _params
+        marked = [(i, name, _params.with_inst_lanes(tr, score, name)) for i, name, tr in marked]
     _coupling_prepass(score, tm, marked, cfg, seed, ts, score.get('swing', 0.5))
     sfz_jobs = [(i, name, tr) for i, name, tr in marked if _is_sfz_track(tr) and (want is None or name in want) and name not in frozen]
     other_jobs = [(i, name, tr) for i, name, tr in marked if not _is_sfz_track(tr) and (want is None or name in want)

@@ -1,0 +1,33 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "auto_filter",
+  "name": "Auto filter",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "A resonant state-variable filter (low-pass, band-pass or high-pass) whose cutoff can sweep: by an automation lane, by its own LFO, or by the part's own loudness (an envelope follower, the classic auto-wah). Every number parameter can move sample by sample from a score lane (fx.<i>.cutoff_hz) or an automate block, so a fast sweep does not step. The filter is the topology-preserving SVF (Zavalishin, The Art of VA Filter Design, 2012), stable at any cutoff change rate.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {"id": "mode", "name": "Mode", "type": "choice", "choices": ["lowpass", "bandpass", "highpass"], "default": "lowpass",
+     "text": "which band passes"},
+    {"id": "cutoff_hz", "name": "Cutoff", "type": "float", "default": 1200.0, "min": 20.0, "max": 20000.0, "unit": "Hz", "automatable": true,
+     "text": "the corner (low-pass, high-pass) or the centre (band-pass) before the LFO and the envelope move it"},
+    {"id": "resonance", "name": "Resonance", "type": "float", "default": 0.9, "min": 0.5, "max": 12.0, "automatable": true,
+     "text": "the filter's Q: 0.707 is flat, higher rings at the cutoff"},
+    {"id": "lfo_rate_hz", "name": "LFO rate", "type": "float", "default": 0.0, "min": 0.0, "max": 20.0, "unit": "Hz", "automatable": true,
+     "text": "how fast the built-in LFO sweeps the cutoff (0 = no LFO)"},
+    {"id": "lfo_depth_oct", "name": "LFO depth", "type": "float", "default": 0.0, "min": 0.0, "max": 4.0, "unit": "oct", "automatable": true,
+     "text": "how far the LFO moves the cutoff up and down, in octaves"},
+    {"id": "env_amount_oct", "name": "Envelope amount", "type": "float", "default": 0.0, "min": -4.0, "max": 4.0, "unit": "oct", "automatable": true,
+     "text": "how far the part's loudness moves the cutoff (positive opens on loud notes: auto-wah)"},
+    {"id": "env_release_ms", "name": "Envelope release", "type": "float", "default": 120.0, "min": 5.0, "max": 1000.0, "unit": "ms",
+     "text": "how slowly the envelope falls back after a note"},
+    {"id": "drive_db", "name": "Drive", "type": "float", "default": 0.0, "min": 0.0, "max": 18.0, "unit": "dB", "automatable": true,
+     "text": "level into the filter's soft clip, for a growl at high resonance (0 = clean)"}
+  ],
+  "changelog": [{"version": "1.0.0", "text": "First version: SVF with LFO, envelope follower and sample-accurate automation."}],
+  "python": "plugin.py"
+}

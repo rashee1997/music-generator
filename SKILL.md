@@ -326,11 +326,14 @@ exists so the agent can decide values, not so it can be quoted.
 | A place by its physics (biome) | [`references/spatial/biomes.md`](references/spatial/biomes.md) |
 | Effects on a part (riser, downlifter, tape stop, reverse swell, freeze, pass-by, Pedalboard plugins, a VST3) — **mandatory creative decision for every stem/section, always as a project-authored chain in `presets/fx/`, never a shipped default verbatim** | [`references/sound-design/fx-engine.md`](references/sound-design/fx-engine.md), `scripts/fx_engine/`; an installed plugin's effect is `plugin:<id>` ([`docs/PLUGINS.md`](docs/PLUGINS.md)) |
 | A part that moves with the form (swell, ride under the lead, send throw, build, drop, clip fade) | [`references/mixing/automation.md`](references/mixing/automation.md), `scripts/automation.py` |
+| Any setting by its path (part, bus, master, any effect, sends, mute, synth macros), its range, and the page's JSON commands | `scripts/params.py`, `mixer-ui/web/js/wiring/command-schema.json`, `docs/MIXER-UI.md` |
+| Why a big score renders slowly (buses, modifiers, layers, lanes beyond the first page) | `scripts/render_budget.py`, `preflight.budget` (warnings only) |
 | Cut, repeat or reorder sections; markers and the loop | [`references/scoring/form-edits.md`](references/scoring/form-edits.md), `scripts/score_ops.py` |
 | SFX/ambience/foley | [`references/sound-design/sound-effects.md`](references/sound-design/sound-effects.md), [`references/spatial/physical-scene.md`](references/spatial/physical-scene.md), [`references/spatial/environments-as-presets.md`](references/spatial/environments-as-presets.md) |
 | A measured room, a modelled body, a spectral model | [`references/spatial/measured-rooms.md`](references/spatial/measured-rooms.md) |
 | Composing the piece | [`references/workflow/compose-first.md`](references/workflow/compose-first.md) |
 | Instrument cloning/extraction | [`references/instruments-and-vocals/instrument-cloning.md`](references/instruments-and-vocals/instrument-cloning.md), [`references/workflow/extraction.md`](references/workflow/extraction.md) |
+| Buses, groups, sends, bus-to-bus routing, sidechain keys on any effect | [`references/mixing/routing-graph.md`](references/mixing/routing-graph.md), `scripts/render_plan.py` |
 | Mixing/mastering | [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md), `scripts/mixer.py`, `scripts/mix_diagnostics.py` |
 | A part sounds dull, flat or synthetic (corrective timbre) | `scripts/treatment.py`, `references/data/presets/treatment/treatment.json`, [`knowledgebase/sound-design/corrective-dsp-policy.md`](knowledgebase/sound-design/corrective-dsp-policy.md) |
 | A library whose samples already carry the room (VSCO, a wet SFZ set, a multi-layer bank) | `scripts/part_profile.py`, the `recorded_wet` section of `references/data/mix_defaults.json`, [`references/mixing/mixing-and-mastering.md`](references/mixing/mixing-and-mastering.md) section 5 |
@@ -354,6 +357,8 @@ exists so the agent can decide values, not so it can be quoted.
 | Microphone patterns and placement for recorded parts and mic arrays | [`references/instruments-and-vocals/microphones-for-recorded-parts.md`](references/instruments-and-vocals/microphones-for-recorded-parts.md) |
 | Notation, MIDI, DAW handoff | [`references/workflow/notation-and-midi.md`](references/workflow/notation-and-midi.md), `scripts/notation_export.py` |
 | DAW session export | [`references/workflow/daw-project-export.md`](references/workflow/daw-project-export.md), `scripts/daw_export.py` (map: `references/data/presets/daw/export.json`) |
+| DAWproject import (round trip from Cubase) | [`references/workflow/daw-project-export.md`](references/workflow/daw-project-export.md#importing-it-back), `scripts/daw_import.py`, mixer Master > Import DAWproject… |
+| Hear a VST3 or render-only effect while mixing; plugin updates; automatable plugin params; recorded UI actions | [`docs/LIVE-PLUGINS.md`](docs/LIVE-PLUGINS.md), [`docs/PLUGINS.md`](docs/PLUGINS.md#automation), `scripts/live_fx.py`, `scripts/plugin_updates.py`, `scripts/actions.py` |
 | Game/adaptive delivery | [`references/workflow/delivery-adaptive.md`](references/workflow/delivery-adaptive.md), `scripts/adaptive_export.py` |
 | Reference-track matching | [`references/mixing/reference-matching.md`](references/mixing/reference-matching.md), `scripts/reference_match.py` |
 
@@ -366,6 +371,7 @@ Gates: <N pass, 0 fail after K attempts>; listen: <readings>.
 - Sustained swells use `phase_align` (Rust `phase_align_blend_f32` for SFZ/hybrid layers, `spectral_bloom_f64` for procedural `synth:` expression curves) and are checked by `swell.phasing`.
 - Trailer SFX (`trailer_hit`, `trailer_braam`, `trailer_riser`, `trailer_whoosh`) use 4-layer CC0/CC-BY recordings fetched via `scripts/trailer_fetch.py` and are checked by `sfx.trailer_weight`.
 - Device chains support per-device modulators (`lfo`, `follower`, `step`, `random_sh`, `curve`, `math`), signal-splitting containers (`multiband`, `mid_side`, `layer`, `spectral_split` checked by `fx.container_balance`), `clip_layers` `stretch`, declarative `note_fx` + per-note MPE curves, `grid_engine` (`grid.stability`), and `session_launcher` / `comping` (`comp.seam`).
+- Editing like a DAW, all as score JSON: **articulation maps** (`articulation_map`, names per note, keyswitch/CC/program/technique per name), **warp markers** on recorded clips (`kw.warp`, pitch-kept stretch, musical mode via `source_bpm`) and **take lanes** (`takes` + `comp_regions` with crossfades). `preflight.editing` checks them; [`references/workflow/articulations-warp-takes.md`](references/workflow/articulations-warp-takes.md).
 - Not checked: taste, real-instrument realism, fit in final video.
 Next: <one suggested change>.
 ```

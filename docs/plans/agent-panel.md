@@ -19,6 +19,11 @@ Patterns For Control, Consent, And Accountability", Feb 2026).
 
 ## What to wire up when the phase-1 command layer merges
 
+Part of it is in: `wiring/paramcmds.js` serves `param.list/get/set`, `automation.lanes/get/set` and
+`fx.list/insert/set/remove/move/bypass`, and the panel already uses them (they were taken off `PENDING`, and their read
+names match `agentbridge.READS`). Still pending: `track.add/remove/duplicate/rename/move/color`, `send.add/remove` and
+`automation.add_lane`.
+
 Phase 1 of the Cubase-level freedom plan (item 1d, UI and JSON parity) adds a JSON command for every UI action. The
 panel needs no change for that, because new commands register in `control.js` like every other command and the bridge
 finds them. Two small edits finish the switch:

@@ -21,9 +21,8 @@
     "comp_regions": {
       "type": "array",
       "items": {
-        "type": "array",
-        "minItems": 3,
-        "maxItems": 3
+        "type": ["array", "object"],
+        "description": "[from, to, take] or {from, to, take, xfade_s} (comping.py)"
       }
     }
   }

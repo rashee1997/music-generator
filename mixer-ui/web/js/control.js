@@ -95,7 +95,7 @@ function labelOf(el) {
     || (el.labels && el.labels[0] && el.labels[0].textContent) || el.getAttribute('name') || el.localName;
   return String(t).replace(/\s+/g, ' ').slice(0, 80);
 }
-function keyOf(el) {
+export function keyOf(el) {
   if (el.id) return '#' + el.id;
   if (el.dataset && el.dataset.cmd) return 'cmd:' + el.dataset.cmd;
   let scope = el.parentNode;

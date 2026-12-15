@@ -17,7 +17,7 @@ import { createProjectView } from './projectview.js';
 import { createHeadMonitor } from './headmonitor.js';
 import { createPresetsView } from './presetsview.js';
 import { createComposeView } from './composeview.js';
-import { openVersionManager } from './wiring/exporter.js';
+import { dawImport, openVersionManager } from './wiring/exporter.js';
 import { createVocalDesigner } from './vocaldesigner.js';
 import { createSfxDesigner } from './sfxdesigner.js';
 import { installScrollHints } from './scrollhint.js';
@@ -41,6 +41,8 @@ import { install as installControl } from './control.js';
 import { installCommands } from './wiring/commands.js';
 import { installFilmCommands } from './wiring/filmcommands.js';
 import { installStudioCommands } from './wiring/studiocmds.js';
+import { installActionCommands } from './wiring/actions.js';
+import { installParamCommands } from './wiring/paramcmds.js';
 import { createCopilot } from './copilot.js';
 
 window.__apiBase = api.base;
@@ -55,6 +57,9 @@ import { createModView } from './modview.js';
 import { createPatternView } from './patternview.js';
 import { createClipEditor } from './clipview.js';
 import { problems as layerProblems, split as splitClipNote } from './cliplayers.js';
+import { problems as warpProblems } from './warpmarkers.js';
+import { createLanesDialog } from './lanesview.js';
+import { installEditingCommands } from './wiring/editcmds.js';
 import { addRecording as addRecordingTo } from './recording.js';
 import { exportMenu, importMidi, newFilm, newProject } from './transfer.js';
 import { $, choose, fmt, modal, setBusy, short, toast } from './ui.js';
@@ -68,7 +73,8 @@ const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', count
 const colorOf = (t) => (t.role === 'environment' || t.component)
   ? stemColor(t.component || t.name)                                     // ambience: generated per stem, any stem count
   : (ROLE_COLOR[t.role] || '#c8cbd2');
-const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg', 'library_profile', 'input_dryness'];
+const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg', 'library_profile', 'input_dryness',
+  'articulation_map', 'takes', 'comp_regions'];   // the last three: articulation_map.py and comping.py, written to the score
 
 const st = {
   projects: [], pid: null, S: null, lib: null, tel: null,
@@ -83,6 +89,7 @@ let clock = createClock(null), editor = null, mixerView = null, spectrum = null,
 const audio = new AudioEngine();
 audio.onNotice = (m) => toast(m, true);
 audio.lanesOf = (t) => lanesSec(t);                 // the score's automation, so the preview plays it
+audio.routingOf = () => ({ buses: busesNow(), routing: routingNow() });   // the routing graph the preview runs
 audio.clipFadeOf = (t, i) => clipFadeSec(t, i);
 audio.clipLayersOf = (t, i) => clipLayersOf(t, i);
 window.__mixer = { audio, st };          // for the browser console and the page tests
@@ -94,7 +101,8 @@ function original(t) {
   const stel = st.tel && st.tel.stems && st.tel.stems[t.name];
   return { gain_db: t.gain_db ?? 0, send: t.send ?? 0, widen: t.widen ?? 0, spatial: t.spatial || {}, eq_mix: t.eq_mix || [],
     fx_mix: t.fx_mix || [], keys: {}, pan: t.pan, library_profile: t.library_profile_override || 'auto',
-    input_dryness: t.input_dryness ?? 0, stage_gain_db: stel ? stel.stage_gain_db : 0 };
+    input_dryness: t.input_dryness ?? 0, stage_gain_db: stel ? stel.stage_gain_db : 0,
+    articulation_map: t.articulation_map ?? null, takes: t.takes ?? null, comp_regions: t.comp_regions ?? null };
 }
 function valuesOf(t) {
   const o = original(t);
@@ -354,7 +362,7 @@ function followerEnv(m, owner) {
   return fn;
 }
 function withModifiers(t, lanes) {
-  const mods = modsOf(t.name), macros = macrosNow(), fold = routekit.foldDb(busesNow(), routingNow(), t.name);
+  const mods = modsOf(t.name), macros = macrosNow(), fold = routekit.foldDb(busesNow(), routingNow(), t.name, audio.graphOwns(t.name));
   if (!mods.length && !fold && !macros.some((mc) => (mc.targets || []).some((x) => x.track === t.name))) return lanes;
   const statics = { pan: valuesOf(t).pan || 0 };
   const srcs = mods.filter((m) => m.type === 'follower').map((m) => { const b = audio.buffers.get(m.source || t.name); return b ? b.length : 0; });
@@ -403,7 +411,7 @@ function setRouting(next, label) {
   const names = (st.S && st.S.tracks.map((t) => t.name)) || [];
   const buses = (next.buses || []).map((b) => routekit.cleanBus(b)), routing = {};
   for (const [p, r] of Object.entries(next.routing || {})) if (r && Object.keys(r).length) routing[p] = JSON.parse(JSON.stringify(r));
-  const bad = routekit.problems(buses, routing, names, (st.S && st.S.max_buses) || 8);
+  const bad = routekit.problems(buses, routing, names, (st.S && st.S.max_buses) || 128);
   const before = new Set(busesNow().map((b) => JSON.stringify(b.fx || [])));   // a chain already there (a rename too) is not checked again
   for (const b of buses) {                     // a changed bus chain must be one the render can run (render_plan, fx_engine)
     if (!b.fx || before.has(JSON.stringify(b.fx))) continue;
@@ -500,7 +508,6 @@ async function makePattern(name, pattern, label) {
   const fresh = !!p._fresh; delete p._fresh;
   if (!p.id) throw new Error('a pattern needs an id');
   const list = patternsOf(name), old = list.find((x) => x.id === p.id) || null;
-  if (!old && list.length >= ((st.S.pattern_meta && st.S.pattern_meta.max_patterns) || 16)) throw new Error(`${name} has the most patterns a part takes`);
   const k = keyNow();
   const r = await api.compose.pattern(st.pid, { score: st.S.score_file, key: k.key, mode: k.mode, ts: st.S.ts, chords: chordsNow(),
     pattern: p, old: fresh ? null : old, current: fresh || !old ? [] : patternNotes(name, p.id) });
@@ -629,6 +636,21 @@ function setClipLayers(tname, idx, layers, label) {
   n.kw = Object.keys(kw).length ? kw : null;
   setNotes(t, arr, label ? `clip ${label}` : 'clip layers');
   return clipLayersOf(t, idx) || [];
+}
+// a recorded clip's warp markers (scripts/warp.py): {markers: [[file_s, beat]], source_bpm}, or null to take them off
+function setClipWarp(tname, idx, w, label) {
+  const t = st.S && st.S.tracks.find((x) => x.name === tname);
+  if (!t || !t.audio) throw new Error(`${tname} is not a recorded part`);
+  const arr = notesBeats(t).map((n) => Object.assign({}, n)), n = arr[idx];
+  if (!n) throw new Error(`${tname} has no clip ${idx + 1}`);
+  const bad = warpProblems(w, n.d);
+  if (bad.length) throw new Error(bad.join('; '));
+  if (w && ((n.kw && n.kw.layers) || []).some((x) => x.type === 'varispeed')) throw new Error('a clip has warp or a varispeed layer, not both');
+  const kw = Object.assign({}, n.kw || {});
+  if (w) kw.warp = JSON.parse(JSON.stringify(w)); else delete kw.warp;
+  n.kw = Object.keys(kw).length ? kw : null;
+  setNotes(t, arr, label ? `clip ${label}` : 'clip warp');
+  return (n.kw && n.kw.warp) || null;
 }
 // one recorded clip cut in two at a beat inside it, its sound left where it was (cliplayers.split)
 function splitClip(tname, idx, atBeat) {
@@ -1034,6 +1056,7 @@ function renderPanel() {
       },
       onMasterChain: (c) => { remember('Master effects'); st.masterChain = c; audio.setMasterChain(c); updateBar(); },
       onDawExport: () => dawExport(),
+      onDawImport: () => dawImport(st.pid, st.S && st.S.version, () => openProjectQuiet(false)),
       onVersions: () => openVersionManager(st.pid) });
     if (rigLayout()) el.prepend(rigSection());
     return;
@@ -1048,6 +1071,7 @@ function renderPanel() {
     onPreviewBypass: () => audio.buildTrack(t),
     onKey: (i, patch) => editKey(t, i, patch),
     onGo: (x) => { audio.seek(x); timeline.setTime(x); refreshMotion(); renderPanel(); },
+    onPrint: (tr, act) => printChain(tr, act),
   });
   const tools = h('details', { open: true }, h('summary', {}, t.audio ? 'Recorded file' : 'Notes'),
     t.audio ? h('div', { class: 'note' }, h('div', {}, `${t.audio.file}${t.audio.exists ? '' : ' (missing)'}`), h('div', {}, `source: ${t.audio.source || '?'} · licence: ${t.audio.licence || '?'}`),
@@ -1058,6 +1082,24 @@ function renderPanel() {
         onclick: () => { remember(`${t.name}: remove`); commit(); st.removeTracks = st.removeTracks.includes(t.name) ? st.removeTracks.filter((x) => x !== t.name) : [...st.removeTracks, t.name]; updateBar(); renderPanel(); } },
       st.removeTracks.includes(t.name) ? 'Will be removed on Save (undo)' : 'Remove from the score') : ''));
   el.insertBefore(tools, el.children[1] || null);
+}
+
+// Print a part's chain for the preview (POST /live/print): the engine plays what the page cannot, once, into a file.
+async function printChain(t, act) {
+  const v = valuesOf(t);
+  const chain = [...(t.fx_preset || []), ...(t.fx_shared || []).flatMap((s) => s.chain), ...(v.fx_mix || [])];
+  try {
+    if (act === 'toggle') t.fx_print.off = !t.fx_print.off;
+    else {
+      setBusy(true);
+      const r = act === 'clear' ? await api.liveClear(st.pid, t.name) : await api.livePrint(st.pid, t.name, chain);
+      t.fx_print = r.state;
+      if (act === 'print') toast(`${t.name}: printed ${r.effects} effect(s) in ${r.seconds} s`);
+    }
+    audio.buffers.delete(t.name);
+    await audio.reloadStems([t.name]);
+    audio.buildTrack(t);
+  } catch (e) { toast(`${t.name}: ${e.message || e}`, true); } finally { setBusy(false); renderPanel(); }
 }
 
 // ------------------------------------------------------------------------------------------------ projects
@@ -1245,7 +1287,7 @@ function clearSent(sent) {
   st.removeTracks = st.removeTracks.filter((n) => !sent.removeTracks.includes(n));
 }
 // a score-level edit (notes, humanize, library profile, dryness) changes what the engine renders for that part
-const SCORE_KEYS = ['humanize_cfg', 'library_profile', 'input_dryness'];
+const SCORE_KEYS = ['humanize_cfg', 'library_profile', 'input_dryness', 'articulation_map', 'takes', 'comp_regions'];
 
 let saving = false;
 async function save(force = false) {
@@ -1517,7 +1559,7 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null, browser = null, instBrowser = null, renderView = null, renderDlg = null, pluginMgr = null, modView = null, patternView = null, clipEditor = null;
+let panels = null, browser = null, instBrowser = null, renderView = null, renderDlg = null, pluginMgr = null, modView = null, patternView = null, clipEditor = null, lanesDialog = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1919,6 +1961,11 @@ async function main() {
     playheadBeat: () => (clock ? clock.beat(audio.position()) : 0),
     clock: () => clock, frozen: (name) => isFrozen(name),
     moveLane: (t, lane) => moveLane(t, lane),
+    setWarp: (name, idx, w, label) => { try { setClipWarp(name, idx, w, label); return true; } catch (e) { toast(e.message, true); return false; } },
+  });
+  lanesDialog = createLanesDialog({
+    valuesOf, notesBeats, clock: () => clock, playheadBeat: () => (clock ? clock.beat(audio.position()) : 0),
+    edit: (t, patch, label) => { edit(t, patch, { rerender: false }); commit(); },
   });
   timeline = createTimeline($('timeline'), {
     // groups (submix buses) as headers that fold over their parts; the fold is a view setting kept per project
@@ -1954,6 +2001,7 @@ async function main() {
     onSfxOpen: (t) => studio && studio.open('sfx', { from: t.instrument.slice(4) }),
     onSfxAdd: (sec) => sfxAddDialog(sec),
     automationOf: (t, param) => lanesSec(t)[param] || [],
+    rangeOf: (t, param) => auto.rangeOf(param, valuesOf(t).fx_mix, st.lib),
     onAutomationChange: (tname, param, pts, preview) => setLane(tname, param, pts, preview),
     clipFadeOf: (t, clipIdx) => clipFadeSec(t, clipIdx),
     onClipFadeChange: (tname, clipIdx, patch, preview) => setClipFade(tname, clipIdx, patch, preview),
@@ -1987,6 +2035,7 @@ async function main() {
     setLoop: (a, b) => timeline && timeline.setLoop({ a, b }),
     // the other parts' notes, for the editor's ghost view (recorded parts and the one being edited left out)
     ghosts: () => { const t = editor.track(); return st.S ? st.S.tracks.filter((p) => p !== t && !p.audio && !p.component).map((p) => ({ name: p.name, color: colorOf(p), notes: notesBeatsCached(p) })) : []; },
+    openLanes: () => { const t = editor.track(); if (t) lanesDialog.open(t); },
   });
   mixerView = createMixerView($('dock-mixer'), {
     session: () => st.S, valuesOf, colorOf, selected: () => st.selected, select: (t) => select(t),
@@ -1994,7 +2043,7 @@ async function main() {
     meter: (n) => audio.meter(n), masterMeter: () => { const m = audio.playing ? audio.masterDb() : null; return m && m.rms != null ? m : { rms: -100, peak: -100 }; },
     volume: () => audio.volume, setVolume: (v) => audio.setVolume(v),
     openFx: (t) => { select(t); showDock('fx'); },
-    buses: busesNow, routing: routingNow, setRouting, rooms: () => (st.S && st.S.aux_rooms) || [], maxBuses: () => (st.S && st.S.max_buses) || 8,
+    buses: busesNow, routing: routingNow, setRouting, rooms: () => (st.S && st.S.aux_rooms) || [], maxBuses: () => (st.S && st.S.max_buses) || 128,
     library: () => st.lib,
     toast,
   });
@@ -2257,13 +2306,20 @@ async function main() {
     st, audio, metro, ws, get view() { return view; }, clock: () => clock, timeline: () => timeline, studio: () => studio, browser: () => browser, instruments: () => instBrowser, assignInstrument: (t, v, sfz) => assignInstrument(t, v, sfz), editor: () => editor, console: () => mixerView, renderView: () => renderView,
     click: (id) => $(id).click(), changed, valuesOf, edit, commit, select, toggleMute, toggleSolo, openEditor, showDock,
     togglePlay, scrubTo, save, render, undo, redo, jumpHistory, historySteps, forgetHistory, modsOf, setMods, macrosNow, setMacros, freshMod: modkit.fresh, lanesSec, busesNow, routingNow, setRouting, chordsNow, setChords, patternsNow, patternsOf, makePattern, removePattern, guessChords, refreshKey, keyInfo: () => keyInfo, barBeats,
-    clipLayersOf, setClipLayers, splitClip, frozenNow, isFrozen, freezePart, unfreezePart, bouncePart, openClip: (t, idx) => clipEditor.open(t, idx),
+    clipLayersOf, setClipLayers, setClipWarp, splitClip, frozenNow, isFrozen, freezePart, unfreezePart, bouncePart, openClip: (t, idx) => clipEditor.open(t, idx),
     savePlan: () => api.save(st.pid, payload(true)), openProject, placeSfx, notesBeats, setNotes, lanesBeats,
     setLane, markersSec, setMarkers, loopSec,
   });
+  installEditingCommands({ st, valuesOf, edit, commit, notesBeats, setNotes, setClipWarp, clock: () => clock, openLanes: (t) => lanesDialog.open(t) });
   installFilmCommands({ st, film: () => film, lanes: () => lanes, spotting: () => spotting, fitBarAt, changed });
+  // param.*, automation.*, fx.*: every setting by one path (wiring/command-schema.json)
+  installParamCommands({ st, valuesOf, edit, commit, setLane, lanesBeats, busesNow, clock: () => clock, timeline: () => timeline,
+    setMasterChain: (c, label) => { leaveB(); remember(label || 'Master effects'); st.masterChain = c; audio.setMasterChain(c); updateBar(); renderPanel(); },
+  }).catch((e) => console.warn('param commands', e));
   installControl({ base: api.base || '' });
   installStudioCommands(() => studio);   // the designers' designs as JSON, for the co-pilot and the control API
+  // action lists: record what you do and play it back; fx.print prints a part's chain for the preview
+  installActionCommands({ menu: $('actionsmenu'), printChain, tracks: () => (st.S ? st.S.tracks : []), toast });
   createCopilot({ studio: () => studio });   // the AI co-pilot panel (Alt+I): drives the page through the commands above
   requestAnimationFrame(tick);
   try {

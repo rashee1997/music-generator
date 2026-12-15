@@ -193,8 +193,8 @@ def problems(model):
     if not isinstance(model, dict):
         return ['a model is an object {"seconds": ..., "voices": [...]}']
     for k in model:
-        if k not in ('seconds', 'voices', 'note', 'free'):
-            out.append(f'model: unknown key "{k}" (known: seconds, voices, note, free)')
+        if k not in ('seconds', 'voices', 'note', 'free', 'allow_heavy'):
+            out.append(f'model: unknown key "{k}" (known: seconds, voices, note, free, allow_heavy)')
     voices = model.get('voices')
     if not isinstance(voices, list) or not voices:
         return out + ['model: "voices" must be a non-empty list']
@@ -274,8 +274,8 @@ def problems(model):
             out.append(f'model.free "{path}": value {val} is outside its range {rng_}')
     if not out:
         work = work_estimate(model)
-        if work > MAX_WORK:
-            out.append(f'model: estimated work {work:.2e} is above the limit {MAX_WORK:.0e}; lower rate, n, t60 or seconds, or use fewer voices')
+        if work > MAX_WORK and not model.get('allow_heavy'):
+            out.append(f'model: estimated work {work:.2e} is above the limit {MAX_WORK:.0e}; lower rate, n, t60 or seconds, use fewer voices, or set "allow_heavy": true to render it anyway')
     return out
 
 

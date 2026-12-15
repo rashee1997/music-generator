@@ -48,13 +48,63 @@ def pedalboard(x, sr, p, rng):
     return _run(build_pedalboard(p['plugin'], p['params']), core.stereo(x), sr)
 
 
-def external(x, sr, p, rng):
-    """A VST3 or Audio Unit plugin loaded from `path`, its parameters set by name. Needs the plugin file on this machine."""
+_LOADED = {}                                  # (path, mtime, size) -> loaded plugin: a VST3 is slow to load, quick to reuse
+EXTERNAL_BLOCK = 256                          # samples between parameter moves in `automate_params`
+
+
+def _load(path):
+    import os
     import pedalboard as pb
-    plugin = pb.load_plugin(str(p['path']))
+    path = str(path)
+    st = os.stat(path) if os.path.exists(path) else None
+    key = (os.path.realpath(path), st.st_mtime if st else 0, st.st_size if st else 0)
+    plugin = _LOADED.get(key)
+    if plugin is None:
+        plugin = pb.load_plugin(path)
+        _LOADED.clear() if len(_LOADED) > 32 else None
+        _LOADED[key] = plugin
+    elif hasattr(plugin, 'reset'):
+        plugin.reset()                        # a reused instance must not ring on from the last stem
+    return plugin
+
+
+def _external_curves(auto, n):
+    """{name: (n,) values} from `automate_params` ({name: {"from", "to"} | [[fraction, value], ...]}), in the
+    plugin's own units, over the whole stem."""
+    out = {}
+    u = np.arange(n, dtype=np.float64) / float(max(1, n - 1))
+    for key, spec_ in (auto or {}).items():
+        if isinstance(spec_, dict) and 'from' in spec_ and 'to' in spec_:
+            pts = [(0.0, float(spec_['from'])), (1.0, float(spec_['to']))]
+        elif isinstance(spec_, list) and spec_ and all(isinstance(q, (list, tuple)) and len(q) == 2 for q in spec_):
+            pts = sorted((float(t), float(v)) for t, v in spec_)
+        else:
+            raise ValueError(f'automate_params "{key}": give {{"from", "to"}} or [[fraction, value], ...]')
+        out[key] = np.interp(u, [t for t, _v in pts], [v for _t, v in pts])
+    return out
+
+
+def external(x, sr, p, rng):
+    """A VST3 or Audio Unit plugin loaded from `path`, its parameters set by name. Needs the plugin file on this machine.
+    `automate_params` moves parameters while it plays: the stem goes through in blocks of EXTERNAL_BLOCK samples with
+    `reset=False` (Pedalboard keeps the plugin's state between calls), each block with its parameters set first."""
+    plugin = _load(p['path'])
     known = list(getattr(plugin, 'parameters', {}) or {})
-    for key, value in (p['params'] or {}).items():
+    moving = p.get('automate_params') or {}
+    for key in list(p['params'] or {}) + list(moving):
         if key not in known:
             raise ValueError(f'{p["path"]}: no parameter {key!r}. It has: {known}')
+    for key, value in (p['params'] or {}).items():
         setattr(plugin, key, value)
-    return _run(plugin, core.stereo(x), sr)
+    y = core.stereo(x)
+    if not moving:
+        return _run(plugin, y, sr)
+    curves = _external_curves(moving, len(y))
+    out = np.zeros_like(y)
+    for i in range(0, len(y), EXTERNAL_BLOCK):
+        for key, c in curves.items():
+            setattr(plugin, key, float(c[i]))
+        blk = np.ascontiguousarray(y[i:i + EXTERNAL_BLOCK].T)
+        z = plugin.process(blk, sr, reset=False).T
+        out[i:i + len(z)] = z[:len(out) - i]
+    return out

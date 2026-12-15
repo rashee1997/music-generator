@@ -464,7 +464,8 @@ def _save(pid, payload):
                     m[target_sec] = cur_sec
         # the score itself: a part's notes (in beats, as a score holds them), the tempo, the key (with or without moving
         # the pitched notes), and a recorded part taken out again. A change here is composition: it is heard after a render.
-        has_hum_edits = any(('humanize_cfg' in (ed or {}) or 'library_profile' in (ed or {}) or 'input_dryness' in (ed or {}))
+        has_hum_edits = any(('humanize_cfg' in (ed or {}) or 'library_profile' in (ed or {}) or 'input_dryness' in (ed or {})
+                             or any(k in (ed or {}) for k in _EDITING_KEYS))
                             for ed in (payload.get('tracks') or {}).values())
         if score_path and (payload.get('notes') or payload.get('score_meta') or payload.get('remove_tracks') or has_hum_edits):
             sd = doc(score_path, {})
@@ -511,7 +512,7 @@ def _save(pid, payload):
                             # leaves out was removed there (a fade taken off, a clip's last layer deleted)
                             kw = dict(base.get('kw') or {})
                             sent_kw = n[7] or {}
-                            for ek in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape', 'pattern', 'layers'):
+                            for ek in ('cc11', 'bend_cents', 'gl', 'fade_in', 'fade_out', 'fade_shape', 'pattern', 'layers', 'warp'):
                                 if ek not in sent_kw:
                                     kw.pop(ek, None)
                                     continue
@@ -529,6 +530,12 @@ def _save(pid, payload):
                                         if bad:
                                             raise ValueError('; '.join(bad))
                                         kw[ek] = clip_layers.clean(n[7][ek])
+                                    elif ek == 'warp':
+                                        import warp as warplib
+                                        bad = warplib.problems(n[7][ek], d_b, f'clip at beat {t_b:g}: warp')
+                                        if bad:
+                                            raise ValueError('; '.join(bad))
+                                        kw[ek] = warplib.clean(n[7][ek])
                                     elif ek == 'fade_shape':
                                         if n[7][ek] not in ('linear', 'exp', 'log', 's'):
                                             raise ValueError(f'fade_shape {n[7][ek]!r} is not linear, exp, log or s')
@@ -865,6 +872,8 @@ def _save(pid, payload):
                             old_d = tr.get('input_dryness')
                             tr['input_dryness'] = dv
                             changes.append(dict(file=sshow, key=f'tracks[{tname}].input_dryness', track=tname, old=old_d, new=dv))
+                if any(k in ed for k in _EDITING_KEYS):
+                    _apply_editing(tr, ed, tname, sd, sshow, changes, problems)
                 if 'humanize_cfg' not in ed:
                     continue
                 hc = ed['humanize_cfg'] or {}
@@ -948,3 +957,56 @@ def _save(pid, payload):
         written = [_show(path, pdir) for path in out]
     return dict(ok=not problems, dry_run=dry, changes=changes, problems=problems, warnings=warnings, written=written,
                 backup=bshown, version=project_version(pdir))
+
+
+# Articulation maps, take lanes and their comp: track-level keys of the score (articulation_map.py, comping.py).
+_EDITING_KEYS = ('articulation_map', 'takes', 'comp_regions')
+
+
+def _apply_editing(tr, ed, tname, sd, sshow, changes, problems):
+    """Write a part's articulation map, takes and comp from the page or the control API. A comp edit also writes the
+    part's notes as the comp plays them, so a reader of `notes` sees what is heard. None removes the key."""
+    import articulation_map
+    import comping
+    trial = copy.deepcopy(tr)
+    for k in _EDITING_KEYS:
+        if k in ed:
+            if ed[k] in (None, '', []):
+                trial.pop(k, None)
+            else:
+                trial[k] = copy.deepcopy(ed[k])
+    bad = []
+    if trial.get('articulation_map'):
+        bad += articulation_map.problems(trial['articulation_map'], f'{tname}.articulation_map')
+        if not bad:
+            bad += articulation_map.note_problems(trial)
+    bad += comping.problems(trial, tname)
+    if bad:
+        problems.extend(bad)
+        return
+    for k in _EDITING_KEYS:
+        if trial.get(k) != tr.get(k):
+            old = tr.get(k)
+            short = (lambda v: f'{len(v)} items' if isinstance(v, list) else v)
+            changes.append(dict(file=sshow, key=f'tracks[{tname}].{k}', track=tname, old=short(old), new=short(trial.get(k))))
+            if k in trial:
+                tr[k] = trial[k]
+            else:
+                tr.pop(k, None)
+    if ('comp_regions' in ed or 'takes' in ed) and comping.plays_comp(tr):
+        tm = None
+        try:
+            import gate_clock
+            import humanize as hz
+            tm = hz.tempo_map_for(sd, seed=gate_clock.render_seed(sd))
+        except Exception:
+            tm = None
+        try:
+            notes = comping.compile_track(tr, tm)
+        except Exception as exc:
+            problems.append(f'{tname}.comp_regions: {exc}')
+            return
+        if notes != tr.get('notes'):
+            changes.append(dict(file=sshow, key=f'tracks[{tname}].notes', track=tname,
+                                old=f'{len(tr.get("notes") or [])} notes', new=f'{len(notes)} notes (the comp)'))
+            tr['notes'] = notes

@@ -26,6 +26,23 @@ import os
 import presets
 
 COMMON_KEYS = ('mix', 'start_s', 'end_s', 'edge_ms', 'seed', 'automate', 'steps', 'modulators')
+# A key input on any effect (routing graph, render_plan.py): `sidechain` names a part or a bus, `sidechain_db` is how far
+# a non-dynamics effect's wet ducks under it. The names are checked by the routing (render_plan.key_problems).
+SIDECHAIN_KEYS = ('sidechain', 'sidechain_db')
+
+
+def _sidechain_problems(label, item):
+    out = []
+    k = item.get('sidechain')
+    if k is not None and (not isinstance(k, str) or not k.strip()):
+        out.append(f'{label}: sidechain is the name of a part or a bus')
+    d = item.get('sidechain_db')
+    if d is not None:
+        if not _is_number(d) or not (-40.0 <= float(d) <= 0.0):
+            out.append(f'{label}: sidechain_db is -40..0')
+        elif k is None:
+            out.append(f'{label}: sidechain_db needs a sidechain')
+    return out
 
 
 def library():
@@ -144,16 +161,25 @@ def _flatten(chain, depth=0):
 
 
 def _automation_problems(label, entry, metas, auto):
-    """Problems of an `automate` block: only on an automatable effect, only numeric parameters, every value inside the parameter's range."""
+    """Problems of an `automate` block: numeric parameters only, every value inside the parameter's range. Any effect
+    takes one: an effect marked automatable in the library moves smoothly, the rest run in cross-faded slices.
+    `params.<name>` moves a value of a pedalboard or external (VST3, AU) plugin; its range is the plugin's own."""
     if auto is None:
         return []
-    if not entry.get('automatable'):
-        return [f'{label}: "automate" is not allowed on this effect (it is not marked automatable in the library)']
+    if not isinstance(auto, dict):
+        return [f'{label}: "automate" is an object {{param: keyframes}}']
     out = []
     for key, spec_ in auto.items():
+        if isinstance(key, str) and key.startswith('params.') and isinstance(metas.get('params'), dict):
+            if automation_points(spec_) is None:
+                out.append(f'{label} automate "{key}": write {{"from": a, "to": b, "curve": "linear|exp"}} or keyframes [[0, a], [1, b]]')
+            continue
         meta = metas.get(key)
         if meta is None or key in COMMON_KEYS or 'min' not in meta:
             out.append(f'{label} automate "{key}": not a numeric parameter of this effect')
+            continue
+        if entry.get('automatable_params') is not None and key not in entry['automatable_params']:
+            out.append(f'{label} automate "{key}": this plugin moves only {", ".join(entry["automatable_params"])}')
             continue
         pts = automation_points(spec_)
         if pts is None:
@@ -215,9 +241,10 @@ def normalise(chain):
             continue
         metas = dict(lib.get('common') or {})
         metas.update(entry.get('params') or {})
-        unknown = sorted(set(item) - set(metas) - {'type', 'modulators'})
+        unknown = sorted(set(item) - set(metas) - {'type', 'modulators'} - set(SIDECHAIN_KEYS))
         if unknown:
             problems.append(f'{label}: unknown key(s) {unknown}. Known: {sorted(metas)}')
+        problems += _sidechain_problems(label, item)
         values = {}
         for key, meta in metas.items():
             v = item.get(key, meta.get('default'))

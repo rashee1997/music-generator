@@ -18,10 +18,11 @@ export const READS = /\.(list|get|state|values|history|names|queue|jobs|where|la
 export const UI_ACTIONS = new Set(['ui.click', 'ui.set']);
 // commands the phase-1 command layer adds (the Cubase-level freedom plan, 1d; docs/plans/agent-panel.md); until it is merged they are
 // reached through ui.elements + ui.click / ui.set
+// (param.*, automation.lanes/get/set and fx.list/insert/set/remove/move/bypass landed in wiring/paramcmds.js and are
+// served like every other command)
 export const PENDING = new Set([
   'track.add', 'track.remove', 'track.duplicate', 'track.rename', 'track.move', 'track.color',
-  'fx.insert', 'fx.remove', 'fx.move', 'fx.bypass', 'fx.set',
-  'send.add', 'send.remove', 'param.list', 'param.get', 'param.set', 'automation.add_lane',
+  'send.add', 'send.remove', 'automation.add_lane',
 ]);
 const HIDDEN_GROUPS = new Set(['copilot']);     // the panel does not drive itself
 

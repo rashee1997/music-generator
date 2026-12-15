@@ -160,6 +160,27 @@ project has already had a broken build backend upstream once). It needs `lxml` o
 looks for `Project.xsd` beside `site-packages`, which pip never installs, so the exporter validates with this
 repository's copy (`references/data/presets/daw/schema/`) instead of patching the package or the venv.
 
+## Importing it back
+
+`scripts/daw_import.py` reads a `.dawproject` (the same zip of `project.xml` and `metadata.xml`, read with the standard
+library, so the import does not need `dawproject-py`) and turns it into one Save payload. Nothing is written until the
+person accepts the report; the mixer's Master > **Import DAWproject…** shows it, and the CLI only prints it.
+
+| Comes back | How |
+|---|---|
+| a part's level | the track's volume less the staging gain this exporter wrote in its comment, so an untouched round trip changes nothing |
+| the room send | the send's level |
+| notes | a `<part> (notes)` track's notes, in beats; a note at the same start and pitch keeps its old articulation and keywords |
+| markers | the person's markers; the section and hit markers the exporter wrote are recognised and left alone |
+| volume, pan and send automation | score lanes, seconds turned into beats at the score's tempo; pan as a held lane, never on a spatial part |
+| dropped, and listed | tempo and meter changes, mutes, plugin states, tracks the project does not have |
+
+**Replace lanes** swaps existing lanes for the imported ones; left off, only lanes the score lacks are added.
+
+```
+python scripts/daw_import.py <project> <file.dawproject> [--replace-lanes]
+```
+
 ## What not to do
 
 - Do not read the mix preset a second time in the exporter to get a number; call the resolver.

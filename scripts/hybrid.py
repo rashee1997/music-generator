@@ -49,7 +49,7 @@ LAYER_HELP = {
     'attack_ms': ('Attack window', 'ms', 'Env mode "attack": how long this layer is heard after the onset'),
     'sustain_delay_ms': ('Sustain fade', 'ms', 'Env mode "sustain": how long this layer takes to fade in after the onset'),
 }
-MAX_LAYERS = 4
+MAX_LAYERS = 4                    # the designer's first page; more layers are allowed (each one is another model render)
 
 
 def is_hybrid(raw):
@@ -97,8 +97,8 @@ def problems(p):
         if k not in p:
             out.append(f'missing "{k}"')
     layers = p.get('layers')
-    if not isinstance(layers, list) or not 2 <= len(layers) <= MAX_LAYERS:
-        return out + [f'layers must be a list of 2 to {MAX_LAYERS} layers']
+    if not isinstance(layers, list) or len(layers) < 2:
+        return out + ['layers must be a list of 2 or more layers']
     if not isinstance(p.get('sources'), list) or not p.get('sources') or not all(isinstance(s, str) and s.strip() for s in p['sources']):
         out.append('sources must name the physics each model layer rests on (a hybrid with no source is a guess)')
     if p.get('invention') not in (True, False, None):

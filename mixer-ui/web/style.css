@@ -1429,6 +1429,15 @@ dialog::backdrop { background: rgba(0, 0, 0, .55); }
 .clip-pts { display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px 6px; align-items: center; max-width: 320px; }
 .clip-pts input { width: 100%; }
 @media (max-width: 560px) { .clip-field input { width: 78px; } .clip-ed { min-width: 0; } }
+/* clipview.js warp markers; lanesview.js: articulation map, takes and comp */
+.clip-warp { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.lanes-ed { display: flex; flex-direction: column; gap: 12px; min-width: min(480px, 86vw); max-height: 64vh; overflow: auto; }
+.lanes-sec { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.lanes-sec textarea { width: 100%; }
+.lanes-list { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.lanes-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lanes-row input[type=number] { width: 78px; }
+@media (max-width: 560px) { .lanes-ed { min-width: 0; } }
 
 /* headmonitor.js: the Head menu */
 #headmenu .menubody { min-width: 290px; }

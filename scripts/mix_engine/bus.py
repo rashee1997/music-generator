@@ -46,6 +46,7 @@ def _attach_automation(score, specs, stems=None, sr=SR):
     reads gain and fx lanes (and they enter the processed-stem cache key with the spec), placement reads pan, the
     send loop reads send. A lane on a part with no stem is reported once and skipped. The score's `modifiers` and
     `macros` (modifiers.py) are added to the lanes here, so everything after reads one curve per setting."""
+    STATE['owner_lanes'] = {}
     if not (score.get('automation') or score.get('modifiers') or score.get('macros')):
         return
     bad = automation.problems(score)
@@ -59,12 +60,17 @@ def _attach_automation(score, specs, stems=None, sr=SR):
     tm = hz.tempo_map_for(score, seed=score.get('seed', 7))     # the clock render_natural played the notes on
     lanes_s = automation.to_seconds(score, tm)
     if score.get('modifiers') or score.get('macros'):
-        statics = {nm: {'pan': float(sp.get('pan') or 0.0)} for nm, sp in specs.items()}
+        statics = {nm: {'pan': float(sp.get('pan') or 0.0), '_chain': sp.get('fx') or []} for nm, sp in specs.items()}
         dur = max([len(v) for v in (stems or {}).values()] + [0]) / float(sr)
         lanes_s, notes = modifiers.apply(score, tm, lanes_s, statics, dur, stems=stems, sr=sr)
         for line in notes:
             print(f'  [mix] {line}')
+    import params as reg
+    owners = {}
     for nm, lanes in lanes_s.items():
+        if reg.owner(nm)[0] != 'part':                  # a bus's or the master's lanes: the bus stage and master read them
+            owners[nm] = lanes
+            continue
         if nm not in specs:
             print(f'  [mix] automation: "{nm}" has lanes but no stem in this mix; skipped')
             continue
@@ -73,6 +79,7 @@ def _attach_automation(score, specs, stems=None, sr=SR):
             print(f'  [mix] automation: "{nm}" is placed by its spatial block; its pan lane is not played '
                   f'(move a placed part with spatial.trajectory)')
     STATE['automation'] = {nm: sorted(l) for nm, l in lanes_s.items()}
+    STATE['owner_lanes'] = owners
 
 
 def _dialogue_safe_enabled(score, mx):
@@ -213,6 +220,15 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
         except Exception as exc:                  # a cache that cannot be keyed is no cache, never a failed render
             print(f'  [mix] processed-stem cache off for this run ({exc})')
             keys = {}
+
+    # a part's effect that takes a key (`sidechain`, routing graph) hears the named part's stem as written; such a part
+    # skips the processed-stem cache, whose key does not cover another part's audio
+    import render_plan as _rp
+    for nm, sp in specs.items():
+        names = [k for k in _rp.fx_keys(sp.get('fx')) if k in stems and k != nm]
+        if names:
+            sp['_sc_keys'] = {k: stems[k] for k in names}
+            keys.pop(nm, None)
 
     def _work(item):
         """One stem: its chain (reused when nothing it reads changed), then its place on this mix's bus.
@@ -388,6 +404,10 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
             g = plan.vca_gain(name)
             if g != 1.0:
                 processed[name] = processed[name] * np.float32(g)
+            for v in plan.tracks.get(name, {}).get('vcas', ()):   # a VCA's level and mute lanes move every member
+                vg = render_plan.lane_gain((STATE.get('owner_lanes') or {}).get('bus:' + v), len(processed[name]), sr)
+                if vg is not None:
+                    processed[name] = processed[name] * vg[:, None]
     law = _space().get('distance', {}).get('pre_delay_law') if _space_owned_hook(_space()) else None
     STATE['sends'] = {}
     for name, y in processed.items():
@@ -426,18 +446,29 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
                 ys = np.pad(ys, ((k, 0), (0, 0)))[:len(ys)]
         send += ys
     if routed:
-        def _process_bus(b, x):
+        owner_lanes = STATE.get('owner_lanes') or {}
+
+        def _process_bus(b, x, key_of=None):
             if b['kind'] == 'aux' and b.get('room'):
                 x = reverb_bus(x, b['room'], sr)[:len(x)]
             if b.get('fx') and (bus is None or b['kind'] == 'aux'):
                 import fx_engine, zlib
-                x = fx_engine.apply(x, sr, b['fx'], seed=zlib.crc32(('bus:' + b['name']).encode('utf-8')))
+                fxc = b['fx']
+                bl = owner_lanes.get('bus:' + b['name']) or {}
+                if any(k.startswith('fx.') for k in bl):       # the score moves a bus effect over the piece
+                    fxc, bad = automation.fx_chain_with_lanes(fxc, bl, len(x) / float(sr))
+                    if bad:
+                        raise ValueError(f'bus "{b["name"]}" automation: ' + '; '.join(bad))
+                x = fx_engine.apply(x, sr, fxc, seed=zlib.crc32(('bus:' + b['name']).encode('utf-8')), keys=key_of)
             return x
+        run_lanes = dict(bus={k[len('bus:'):]: v for k, v in owner_lanes.items() if k.startswith('bus:')},
+                         send={nm: {k[len('send.'):]: v for k, v in (specs[nm].get('_lanes') or {}).items()
+                                    if k.startswith('send.')} for nm in specs})
         # stereo: every part through its submix and sends into the master. Immersive: the parts are already placed,
         # so only the aux returns are added, as the shared room's return is, at the level of the groups after them;
         # a submix's effects need its parts in one stereo signal, which an immersive bus never has, so they are skipped
         _master, outs = render_plan.run(plan, processed, n, pre_of=pre_fader.get, process_bus=_process_bus,
-                                        master=dry if bus is None else None)
+                                        master=dry if bus is None else None, lanes=run_lanes, sr=sr)
         if bus is None:
             dry = _master
         else:
@@ -538,6 +569,9 @@ def mix_and_master(score, stems, out_path, master=True, sr=None, report=True, ct
     m['_sections'] = (score.get('plan') or {}).get('sections')       # master_chain reads it for section_levels and drops it
     if master:
         print(f'  [mix] phase 3/4: master_chain (tone, glue, limiter, loudness)...', flush=True)
+    ml = (STATE.get('owner_lanes') or {}).get('master') or {}
+    if ml.get('gain_db'):                       # the master level lane: a fader before the mastering chain
+        mix = mix * automation.gain_curve(ml['gain_db'], len(mix), sr)[:, None]
     out = master_chain(mix, m, sr, ctx) if master else mix
     if not loop:
         out = fades(out, sr, fout=float(_master_cfg(m, _mix()).get('fade_out', 0.6)))
