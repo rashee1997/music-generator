@@ -25,6 +25,14 @@ def hf_share(y):
 
 
 class Effective(unittest.TestCase):
+    def test_a_track_with_no_preset_takes_its_listed_family(self):
+        # 'strings', 'french_horn', 'oboe' have no preset (inst_cfg None), so the family laws reach them by name
+        self.assertEqual(families.declared(None, {'instrument': 'strings'}), 'bowed')
+        self.assertEqual(families.declared(None, {'instrument': 'french_horn'}), 'blown_brass')
+        self.assertEqual(families.declared(None, {'instrument': 'oboe'}), 'blown_reed')
+        self.assertIn('velocity_brightness', families.effective(None, {'instrument': 'strings'}))
+        self.assertIsNone(families.declared(None, {'instrument': 'mystery_lute'}))
+
     def test_nothing_declared_nothing_applied(self):
         stem = tone(220, 1, 0.3)
         self.assertIs(family_dsp.apply(stem, {'instrument': 'cello'}, {}, SR), stem)          # a legacy name is not a declaration

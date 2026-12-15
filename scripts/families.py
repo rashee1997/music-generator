@@ -2,8 +2,8 @@
 
 A preset says `"family": "bowed"`; the behaviour (bloom, noise layer, flare, snap, the programs an audit plays) is the
 data in references/data/presets/families/families.json. The engine never branches on an instrument's name for these
-behaviours. A preset with no `family` falls back to the legacy name lists in that same file, so nothing renders
-differently until a preset declares one.
+behaviours. A preset with no `family` keeps its own sound until it declares one; a track whose instrument has no preset
+at all takes the family its name is listed under in that same file's legacy_names.
 """
 import json
 import os
@@ -49,8 +49,15 @@ def behaviour(family):
 
 
 def declared(inst_cfg=None, tr=None):
-    """The family a preset or track DECLARES (never the legacy name guess), or None. Behaviour that changes a render only follows a declaration."""
-    return ((tr or {}).get('family') or (inst_cfg or {}).get('family')) and family_of(inst_cfg, tr)
+    """The family a preset or track DECLARES, or None. Behaviour that changes a render only follows a declaration.
+    A preset without one keeps its own sound (no legacy guess). A track whose instrument has NO preset at all
+    (inst_cfg is None: 'strings', 'french_horn', 'oboe' ...) takes the family its name is listed under in
+    legacy_names, so the family laws reach the General MIDI names too."""
+    if (tr or {}).get('family') or (inst_cfg or {}).get('family'):
+        return family_of(inst_cfg, tr)
+    if inst_cfg is None and (tr or {}).get('instrument'):
+        return family_of(None, {'instrument': tr['instrument']})
+    return None
 
 
 def effective(inst_cfg=None, tr=None):
