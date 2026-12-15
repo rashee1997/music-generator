@@ -262,7 +262,7 @@ export function createMixerView(el, cb) {
       hiddenHere.length ? h('button', { title: hiddenHere.join(', '), onclick: () => showAll() }, `Show ${hiddenHere.length} hidden`) : '',
       hasRouting() ? h('span', { class: 'seg mx-add' }, ...['aux', 'submix', 'vca'].map((k) => h('button', {
         title: { aux: 'An effect return that parts send to', submix: 'A group that parts play through', vca: 'A level that moves its members together' }[k],
-        disabled: buses().length >= (cb.maxBuses ? cb.maxBuses() : 8), onclick: () => addBus(k) }, `+ ${R.KIND_LABEL[k]}`))) : '',
+        onclick: () => addBus(k) }, `+ ${R.KIND_LABEL[k]}`))) : '',
       h('span', { class: 'grow' }),
       h('button', { title: 'Reset every held peak', onclick: () => resetPeaks() }, 'Reset peaks'));
   }

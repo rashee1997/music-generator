@@ -135,7 +135,10 @@ def _automated(fn, y, sr, p, rng):
         for key, spec_ in auto.items():
             pts = spec_mod.automation_points(spec_)
             curve = spec_.get('curve', 'linear') if isinstance(spec_, dict) else 'linear'
-            q[key] = _value_at(pts, frac, curve)
+            if key.startswith('params.'):               # a plugin's own value (pedalboard / external)
+                q['params'] = dict(q.get('params') or {}, **{key[len('params.'):]: _value_at(pts, frac, curve)})
+            else:
+                q[key] = _value_at(pts, frac, curve)
         lo, hi = max(i0, a - xf), min(i1, b + xf)
         seg = fn(y, sr, dict(q, start_s=lo / sr, end_s=hi / sr), rng)
         w = core.range_mask(n, lo, hi, xf)

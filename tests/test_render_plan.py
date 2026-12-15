@@ -48,7 +48,7 @@ class ProblemsTest(unittest.TestCase):
         bad = rp.problems(score([{'name': 'A'}, {'name': 'A'}]))
         self.assertTrue(any('used twice' in b for b in bad))
         bad = rp.problems(score([{'name': f'B{i}'} for i in range(9)]))
-        self.assertTrue(any('at most 8' in b for b in bad))
+        self.assertFalse(bad, 'more than 8 buses is allowed: it only costs render time (render_budget.py)')
 
     def test_outs_and_cycles(self):
         bad = rp.problems(score([{'name': 'A', 'out': 'B'}, {'name': 'B', 'out': 'A'}]))

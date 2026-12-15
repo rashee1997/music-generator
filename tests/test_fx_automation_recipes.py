@@ -37,7 +37,9 @@ def test_automation_is_refused_where_it_cannot_work():
                               {'type': 'pedalboard', 'plugin': 'Chorus', 'automate': {'a': {'from': 1, 'to': 2}}},
                               {'type': 'tremolo', 'automate': {'rate_hz': {'from': 0.5, 'to': 900}}},
                               {'type': 'tremolo', 'automate': {'rate_hz': [[0.5, 2.0]]}}])
-    assert len(bad) == 4 and any('not allowed' in b for b in bad) and any('above the maximum' in b for b in bad)
+    assert len(bad) == 4 and any('above the maximum' in b for b in bad)
+    # any effect takes an automate block now: one the library does not mark automatable runs in cross-faded slices
+    assert not any('not allowed' in b for b in bad)
 
 
 def test_every_recipe_places_validates_and_changes_the_stem():

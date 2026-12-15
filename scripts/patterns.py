@@ -42,7 +42,7 @@ STYLES = {
     'steps': ('grid',),
 }
 RATES = (0.125, 0.25, 1 / 3, 0.5, 2 / 3, 1.0, 2.0, 4.0)
-MAX_PATTERNS = 16
+MAX_PATTERNS = 16                 # the page's first row; more are allowed and counted by render_budget.py
 MAX_NOTES = 4000
 DEFAULTS = dict(rate=0.5, octave=4, span=1, gate=0.8, velocity=0.6, seed=1, density=0.7)
 DEFAULT_OCTAVE = {'bass': 2, 'chords': 3, 'arp': 4, 'melody': 5, 'steps': 3}
@@ -257,8 +257,6 @@ def problems(score, track_names=None):
             if not isinstance(pats, list):
                 out.append(f'patterns.{tname}: a list of patterns')
                 continue
-            if len(pats) > MAX_PATTERNS:
-                out.append(f'patterns.{tname}: at most {MAX_PATTERNS}')
             seen = set()
             for p in pats:
                 try:

@@ -34,7 +34,10 @@ repeatable: the same seed is the same sequence in the render and in the page.
 Each target adds `w * depth * amount` to its setting, with `amount` in the setting's own unit (dB for gain_db,
 -1..1 balance for pan, a factor for send), on top of the automation lane (or the part's own setting when it has no
 lane), and the sum is kept inside the setting's range. A macro adds `value * amount` (value 0..1) to each target.
-Targets are gain_db, pan and send; effect settings are automated with lanes (automation.py).
+Targets are any setting of the part that the registry knows (params.py): gain_db, pan, send, mute, send.<bus> and
+fx.<i>.<value> (fx.<i>.params.<name> for a plugin), in that setting's own unit; an effect value without a lane moves
+from the value set in the chain. inst.* settings are read per note from lanes only. There is no limit on how many
+modifiers a part carries: each one is one more curve to evaluate, which the render-budget rows count.
 
 The page evaluates the same rules (mixer-ui/web/js/modifiers.js); test_mixer_modifiers.py holds the two together.
 """
@@ -49,7 +52,7 @@ WAVES = ('sine', 'triangle', 'saw', 'ramp', 'square')
 SYNCS = ('transport', 'note', 'free')
 TARGETS = ('gain_db', 'pan', 'send')
 UNIPOLAR_TYPES = ('follower',)
-MAX_MODS = 8
+MAX_MODS = 8                      # the page's first row; more are allowed and counted by render_budget.py
 HOP_S = 0.02                      # the resolution of the curve a modifier adds to a lane (50 per second, as the page)
 
 
@@ -161,15 +164,30 @@ def clean(mod, track_names=None):
         raise ValueError('targets is a list of {param, amount}')
     out = []
     for x in tg:
-        if not isinstance(x, dict) or x.get('param') not in TARGETS:
-            raise ValueError(f'target {x!r}: param is one of {", ".join(TARGETS)}')
-        a = float(x.get('amount', 0.0))
-        lo, hi, _n = automation.PARAMS[x['param']]
-        if not (math.isfinite(a) and abs(a) <= hi - lo):
-            raise ValueError(f'target {x["param"]}: amount is at most {hi - lo:g} either way')
-        out.append(dict(param=x['param'], amount=a))
+        param, a = _target(x)
+        out.append(dict(param=param, amount=a))
     m['targets'] = out
     return m
+
+
+def _target(x):
+    """(param, amount) of one target, checked against the registry (params.py). Raises ValueError."""
+    import params as reg
+    if not isinstance(x, dict) or not isinstance(x.get('param'), str):
+        raise ValueError(f'target {x!r}: {{param, amount}}')
+    param = x['param']
+    if param.startswith('inst.'):
+        raise ValueError(f'target {param}: an instrument setting is read per note; draw it as an automation lane')
+    try:
+        rng = reg.info('_part', param)
+    except ValueError as exc:
+        raise ValueError(f'target {param}: {exc}') from None
+    a = float(x.get('amount', 0.0))
+    if not math.isfinite(a):
+        raise ValueError(f'target {param}: amount is a number')
+    if rng['low'] is not None and abs(a) > rng['high'] - rng['low']:
+        raise ValueError(f'target {param}: amount is at most {rng["high"] - rng["low"]:g} either way')
+    return param, a
 
 
 def problems(score):
@@ -188,8 +206,6 @@ def problems(score):
                 if not isinstance(mods, list):
                     out.append(f'modifiers.{tname}: a list of modifiers')
                     continue
-                if len(mods) > MAX_MODS:
-                    out.append(f'modifiers.{tname}: at most {MAX_MODS} per part')
                 ids = set()
                 for i, m in enumerate(mods):
                     try:
@@ -227,15 +243,10 @@ def _clean_macro(mc, names=None):
         raise ValueError('value is 0..1')
     out = []
     for x in mc.get('targets') or []:
-        if not isinstance(x, dict) or x.get('param') not in TARGETS:
-            raise ValueError(f'target {x!r}: param is one of {", ".join(TARGETS)}')
+        param, a = _target(x)
         if names and str(x.get('track')) not in names:
             raise ValueError(f'target {x!r}: track is a part of the score')
-        lo, hi, _n = automation.PARAMS[x['param']]
-        a = float(x.get('amount', 0.0))
-        if not (math.isfinite(a) and abs(a) <= hi - lo):
-            raise ValueError(f'target {x["param"]}: amount is at most {hi - lo:g} either way')
-        out.append(dict(track=str(x['track']), param=x['param'], amount=a))
+        out.append(dict(track=str(x['track']), param=param, amount=a))
     return dict(name=str(mc['name']), value=v, targets=out)
 
 
@@ -357,6 +368,23 @@ def _beats_of(tm, t_s, end_beat):
     return out
 
 
+def _range(tname, param, statics):
+    """(low, high, neutral) of a target on a part. An effect value takes its range and its set value from the part's
+    chain (statics[tname]['_chain']); without a known range it is left unclipped."""
+    if param in automation.PARAMS:
+        return automation.PARAMS[param]
+    import params as reg
+    chain = ((statics or {}).get(tname) or {}).get('_chain')
+    try:
+        got = reg.info(tname, param, chain=chain)
+    except ValueError as exc:
+        raise ValueError(f'modifier on {tname}: {exc}') from None
+    lo = -np.inf if got['low'] is None else got['low']
+    hi = np.inf if got['high'] is None else got['high']
+    neutral = got['neutral'] if got.get('neutral') is not None else (0.0 if got['low'] is None else got['low'])
+    return lo, hi, float(neutral)
+
+
 def apply(score, tm, lanes_s, statics, duration_s, stems=None, sr=48000):
     """The lanes in seconds ({track: {param: [[t, v, shape], ...]}}) with every modifier and macro added. `statics`
     is {track: {param: value}} of each part's own setting where it has no lane (its pan, say). `stems` ({name:
@@ -408,7 +436,7 @@ def apply(score, tm, lanes_s, statics, duration_s, stems=None, sr=48000):
     out = {k: dict(v) for k, v in (lanes_s or {}).items()}
     for tname in set(add) | set(offsets):
         for param in set(add.get(tname, {})) | set(offsets.get(tname, {})):
-            lo, hi, neutral = automation.PARAMS[param]
+            lo, hi, neutral = _range(tname, param, statics)
             lane = (lanes_s.get(tname) or {}).get(param)
             if lane:
                 base = automation.curve(lane, t_s)
