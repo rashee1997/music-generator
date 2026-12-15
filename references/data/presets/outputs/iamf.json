@@ -24,6 +24,7 @@
   "sources": [
     "AOMedia, Immersive Audio Model and Formats (IAMF) v2.0.0, approved as an AOM Final Deliverable on 2026-08-24: scalable channel audio, demixing, per-layout loudness and true peak in the mix presentation",
     "AOMedia iamf-tools, encoder_main with --user_metadata_filename and --input_wav_directory (the WAV + textproto path); probe_main for the stored per-layout loudness; decoder_main for the decode check",
-    "The ADM input path of encoder_main expects a RIFF header and refuses the BW64 file this engine writes, so the IAMF stream is made from the WAV bed, not from the ADM file"
+    "The ADM input path of encoder_main expects a RIFF header and refuses the BW64 file this engine writes, so the IAMF stream is made from the WAV bed, not from the ADM file",
+    "AOMedia IAMF v2.0.0 rendering_config.headphones_rendering_mode: BINAURAL tells a player to render the channel bed binaurally on headphones, so the height and rear layers are heard; STEREO (the previous setting) folds them into a plain stereo downmix"
   ]
 }

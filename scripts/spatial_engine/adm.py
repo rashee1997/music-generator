@@ -19,17 +19,22 @@ Every placed track becomes one or two mono objects with its position over time: 
 object, a stereo placed track is two objects (left at azimuth minus half the pair width, right at azimuth plus
 half the pair width), so neither channel is folded away. A track the piece keeps out of the 3-D field
 (``binaural: false``) is two objects at +-30 degrees; a track with no ``spatial`` block at all follows the
-mixer's stereo placement outcome and is split the same way, or is one centred object when mono. The shared
-reverb return, when the mix has one, is a stereo bed (the common definition 0+2+0); when the mix has no
-reverb return there are no bed channels at all. A renderer on the playback side (the EBU ADM Renderer, a DAW's
-object panner) places the objects on whatever loudspeakers are there, which is the point of the format.
+mixer's stereo placement outcome and is split the same way, or is one centred object when mono. The room is a
+3-D bed: eight DirectSpeakers channels in a custom pack (``ROOM``: the BS.2051 System D ring and its four
+overhead loudspeakers, no centre or LFE), so a 7.1.4 room plays the room around and above the listener, not from
+the front pair. The bed holds the shared reverb return, spread front / surround / height with short decorrelating
+delays, and, on the ambisonic engine, the scene's own reflections and late field decoded onto those eight
+directions (``attach_room``). With no room at all there are no bed channels. A renderer on the playback side (the
+EBU ADM Renderer, a DAW's object panner) places the objects on whatever loudspeakers are there, which is the point
+of the format.
 
 Coordinate conventions (BS.2076): azimuth is measured from straight ahead, positive to the *left*; elevation
 is positive *up*; distance is normalised, with 1.0 the default sphere radius. This engine measures azimuth
 positive to the *right*, so ADM azimuth is the negated engine azimuth (wrapped to [-180, 180)); elevation
-passes through unchanged. Engine distance is in metres and is written as the ADM distance directly (1.0
-corresponds to a 1 m default sphere radius; relative distances are preserved, the absolute scaling is the
-renderer's). See ``references/spatial/immersive-spatial.md`` for the full conversion table.
+passes through unchanged. Engine distance is in metres: every object pack carries ``absoluteDistance`` (BS.2076-2,
+metres), the farthest distance in the scene, and each block's distance is the engine distance divided by it, so
+it lies in 0..1 and a renderer that reads absoluteDistance gets metres back. See
+``references/spatial/immersive-spatial.md`` for the full conversion table.
 
 The container is strict BW64 (BS.2088-2 section 2 and 3): the file starts with ``BW64`` + 0xFFFFFFFF +
 ``WAVE``, the first chunk is ``ds64`` carrying the 64-bit file size and data size, then ``fmt ``, ``chna``,
@@ -61,8 +66,21 @@ MIN_BLOCK_S = 0.005                    # ... and at most this often (bounds the 
 MAX_STEP_DEG = 2.0                     # the largest angular step one block may carry (BS.2076 dynamic metadata)
 MAX_BLOCKS = 5000                      # a longer stride is used instead of more blocks
 BITS = 24
-BED = (('FrontLeft', 'AT_00010001_01'), ('FrontRight', 'AT_00010002_01'))
-BED_PACK = 'AP_00010002'
+BED = (('FrontLeft', 'AT_00010001_01'), ('FrontRight', 'AT_00010002_01'))   # the 0+2+0 bed of files written before
+BED_PACK = 'AP_00010002'                                                       # 2026-12-16 (read by fold_to_stereo)
+# The room bed: BS.2051 System D (4+5+0) without its centre and LFE. Engine azimuth (+right); labels are BS.2051's
+# (+left). A custom DirectSpeakers pack, typeLabel 0001, IDs from 1001 hex like SpeakerBed's.
+ROOM = (('FL', -30.0, 0.0, 'M+030'), ('FR', 30.0, 0.0, 'M-030'), ('SL', -110.0, 0.0, 'M+110'),
+        ('SR', 110.0, 0.0, 'M-110'), ('TFL', -30.0, 30.0, 'U+030'), ('TFR', 30.0, 30.0, 'U-030'),
+        ('TBL', -110.0, 30.0, 'U+110'), ('TBR', 110.0, 30.0, 'U-110'))
+ROOM_PACK = 'AP_00011001'
+# The shared return on the room bed: (gain dB, decorrelating delay ms) per channel, front / surround / height.
+# Starting values: the front pair carries the stereo return as it was, the rest is quieter and a little later so
+# the eight channels do not sum to one phantom. The bed's total power equals the stereo return's.
+ROOM_SPREAD = {'FL': (0.0, 0.0), 'FR': (0.0, 0.0), 'SL': (-3.0, 11.0), 'SR': (-3.0, 13.0),
+               'TFL': (-6.0, 7.0), 'TFR': (-6.0, 9.0), 'TBL': (-6.0, 17.0), 'TBR': (-6.0, 19.0)}
+LOUDNESS_LAYOUT = 'itu_bs2051_system_d'      # the loudspeakers the file's loudness is measured on (render_layout)
+LOUDNESS_URI = 'urn:rashee1997:music-generator:adm-vbap-bs2051-d'
 DW = struct.Struct('<I')
 U32MAX = 0xFFFFFFFF
 # A chunk whose bytes reach this size gets the saturated 0xFFFFFFFF 32-bit field and its true size in ds64.
@@ -128,6 +146,42 @@ def _fold_add(out, channel, az_deg):
     out[:, 1] += channel * np.sin(th)
 
 
+def room_speakers():
+    """The ROOM loudspeakers as spatial_engine.config.speakers gives a layout's: dicts with a unit vector."""
+    from . import pan
+    return [dict(name=nm, azimuth=az, elevation=el, vector=pan.vector(az, el)) for nm, az, el, _lab in ROOM]
+
+
+def _gains(az, el, spk):
+    from . import pan
+    return pan.gains(float(az), float(el), spk)
+
+
+def _pan_add(out, channel, az, el, spk):
+    """Add one mono signal to a bed in ``spk`` order with VBAP gains at (az, el)."""
+    col = {s['name']: j for j, s in enumerate(spk)}
+    for nm, g in _gains(az, el, spk).items():
+        out[:, col[nm]] += channel * g
+
+
+def spread_return(ret, sr):
+    """(n, 8) room bed from a (n, 2) stereo reverb return: each channel takes its own side (left channels the left
+    return, right the right), at ROOM_SPREAD's gain and short delay, the whole scaled so its power is the return's."""
+    ret = np.asarray(ret, np.float64)
+    n = len(ret)
+    out = np.zeros((n, len(ROOM)), np.float64)
+    power = 0.0
+    for j, (nm, az, _el, _lab) in enumerate(ROOM):
+        g_db, ms = ROOM_SPREAD[nm]
+        src = ret[:, 0] if az < 0 else ret[:, 1]
+        d = int(round(ms * 1e-3 * sr))
+        if d < n:
+            out[d:, j] = src[:n - d] * 10.0 ** (g_db / 20.0)
+        power += 10.0 ** (g_db / 10.0)
+    out *= np.sqrt(2.0 / power)                 # two channels at 0 dB in, the same total power out
+    return out.astype(np.float32)
+
+
 class AdmBus:
     """A mixer bus that keeps every track apart and remembers where it is: add(name, signal, spec),
     add_reverb(signal), result().
@@ -143,8 +197,26 @@ class AdmBus:
         self.sr, self.imm, self.score = int(sr), imm or {}, score or {}
         self.max_objects = int(max_objects) if max_objects else None    # the output target's object slots
         self.folded = []
-        self.objects, self.bed = [], None      # objects: (name, mono, az, el, dist, path|None, role)
+        self.objects, self.bed = [], None      # objects: (name, mono, az, el, dist, path|None, role); bed: (n, 8)
         self.meta = {}                          # object index -> declared spatial.object keys (objects.of)
+        self.room = None                        # an ambisonic room decoded onto the ROOM directions (attach_room)
+        self.speakers = room_speakers()
+
+    def attach_room(self, room_bus):
+        """Give the file the scene's own room: an ambisonic bus (hoa.HoaBus, room_only, decoded onto
+        ``self.speakers``) that hears every track and returns its reflections and late field on the room bed."""
+        self.room = room_bus
+
+    def _bed_add(self, part):
+        part = np.asarray(part, np.float32)
+        if self.bed is None:
+            self.bed = part.copy()
+            return
+        n = max(len(self.bed), len(part))
+        out = np.zeros((n, len(ROOM)), np.float32)
+        out[:len(self.bed)] += self.bed
+        out[:len(part)] += part
+        self.bed = out
 
     def add(self, name, y, spec):
         import mixer
@@ -153,6 +225,8 @@ class AdmBus:
             return
         y = y if y.ndim == 2 else y[:, None]
         spec = dict(spec or {})
+        if self.room is not None:
+            self.room.add(name, y, spec)
         sp = spec.get('spatial')
         role = str(spec.get('role') or '')
         if not sp or sp.get('binaural') is False:
@@ -197,15 +271,16 @@ class AdmBus:
     def add_reverb(self, ret):
         if ret is not None and len(ret):
             ret = np.asarray(ret, np.float32)
-            self.bed = ret if ret.ndim == 2 else np.repeat(ret[:, None], 2, axis=1)
-            if self.bed.shape[1] < 2:
-                raise ValueError('the reverb return must have two channels to be a stereo bed')
+            ret = ret if ret.ndim == 2 else np.repeat(ret[:, None], 2, axis=1)
+            if ret.shape[1] < 2:
+                raise ValueError('the reverb return must have two channels to spread onto the room bed')
+            self._bed_add(spread_return(ret[:, :2], self.sr))
 
     def channel_count(self):
-        return len(self.objects) + (2 if self.bed is not None else 0)
+        return len(self.objects) + (len(ROOM) if self.bed is not None or self.room is not None else 0)
 
     def fit(self, max_objects):
-        """Keep at most `max_objects` objects and fold the rest into the stereo bed. Returns the folded names.
+        """Keep at most `max_objects` objects and fold the rest into the room bed. Returns the folded names.
 
         A playback chain has a fixed number of object slots, so when a piece has more placed sounds than the target
         allows, the least important go into the bed instead of being dropped. Objects are ranked by their declared
@@ -234,16 +309,15 @@ class AdmBus:
                 room -= len(idx)
         folded = [i for i in range(len(self.objects)) if i not in keep]
         n = max([len(o[1]) for o in self.objects] + [len(self.bed) if self.bed is not None else 0])
-        bed = np.zeros((n, 2), np.float64)
+        bed = np.zeros((n, len(ROOM)), np.float64)
         if self.bed is not None:
-            bed[:len(self.bed)] += self.bed[:, :2]
+            bed[:len(self.bed)] += self.bed
         for i in folded:
-            _, y, az, _el, dist, p, _role = self.objects[i]
+            _, y, az, el, dist, p, _role = self.objects[i]
             a = _mean_azimuth(p[:, 0]) if p is not None else float(az)
+            e = float(np.mean(p[:, 1])) if p is not None else float(el)
             d = float(np.mean(p[:, 2])) if p is not None else float(dist)
-            part = np.zeros((n, 2), np.float64)
-            _fold_add(part[:len(y)], np.asarray(y, np.float64) / max(d, 1.0), a)
-            bed += part
+            _pan_add(bed[:len(y)], np.asarray(y, np.float64) / max(d, 1.0), a, e, self.speakers)
         names = [self.objects[i][0] for i in folded]
         kept = [i for i in range(len(self.objects)) if i in keep]
         self.meta = {j: self.meta[i] for j, i in enumerate(kept) if i in self.meta}
@@ -253,35 +327,62 @@ class AdmBus:
         return names
 
     def result(self):
-        """(n, objects [+ 2 bed channels]): one channel per object, then the bed's left and right (bed only
-        when the mix has a reverb return, or when objects past the target's `max_objects` were folded into it)."""
+        """(n, objects [+ 8 room channels]): one channel per object, then the room bed in ``ROOM`` order (bed only
+        when the mix has a room, or when objects past the target's `max_objects` were folded into it)."""
+        if self.room is not None:
+            self._bed_add(self.room.result()[:, :len(ROOM)])
+            self.room = None
         self.fit(self.max_objects)
         n = max([len(o[1]) for o in self.objects] + [len(self.bed) if self.bed is not None else 0] + [0])
-        extra = 2 if self.bed is not None else 0
+        extra = len(ROOM) if self.bed is not None else 0
         out = np.zeros((n, len(self.objects) + extra), np.float32)
         for i, o in enumerate(self.objects):
             out[:len(o[1]), i] = o[1]
         if self.bed is not None:
-            out[:len(self.bed), len(self.objects):] = self.bed[:, :2]
+            out[:len(self.bed), len(self.objects):] = self.bed
         return out
 
     def stereo_fold(self, audio, roles=None):
-        """A plain two-speaker fold of the objects (constant-power pan by azimuth) plus the bed: what the
-        loudness of the file is measured on, since an object file has no loudness until something renders
-        it. This fold is this engine's internal levelling reference, not a standard-required measurement --
-        see the delivery docs.
+        """A plain two-speaker fold of the objects (constant-power pan by azimuth) plus the room bed (each bed
+        channel at its own azimuth): what the stereo-shaped gate rows read. The file's loudness is measured on
+        `render_layout` (BS.2051 System D, BS.1770 layout weights), not on this fold.
 
-        With `roles` (canonical role names), only the objects of those roles and no bed: the anchor the
-        programme's loudness is compared with (render._scene_loudness)."""
+        With `roles` (canonical role names), only the objects of those roles and no bed."""
         n_obj = len(self.objects)
         out = np.zeros((len(audio), 2), np.float64)
         if self.bed is not None and roles is None:
-            out[:] += audio[:, n_obj:n_obj + 2]
+            for j, (_nm, az, _el, _lab) in enumerate(ROOM):
+                if n_obj + j < audio.shape[1]:
+                    _fold_add(out, audio[:, n_obj + j], az)
         for i, (_, _, az, _el, _d, p, role) in enumerate(self.objects):
             if roles is not None and _canonical(role) not in roles:
                 continue
             a = _mean_azimuth(p[:, 0]) if p is not None else float(az)
             _fold_add(out, audio[:, i], a)
+        return out.astype(np.float32)
+
+    def render_layout(self, audio, roles=None):
+        """The file rendered onto ``LOUDNESS_LAYOUT`` (BS.2051 System D, 4+5+0, in its channel order): every object
+        panned by VBAP at its mean position, the room bed on the loudspeakers of the same names. This is what the
+        file's loudness is measured on, with the layout's BS.1770 channel weights. It is this engine's VBAP, not the
+        BS.2127 renderer. With `roles`, only the objects of those roles and no bed (the anchor)."""
+        from . import config
+        names = config.channel_names(LOUDNESS_LAYOUT)
+        col = {nm: j for j, nm in enumerate(names)}
+        spk = config.speakers(LOUDNESS_LAYOUT)
+        out = np.zeros((len(audio), len(names)), np.float64)
+        n_obj = len(self.objects)
+        if self.bed is not None and roles is None:
+            for j, (nm, _az, _el, _lab) in enumerate(ROOM):
+                if n_obj + j < audio.shape[1]:
+                    out[:, col[nm]] += audio[:, n_obj + j]
+        for i, (_, _, az, el, _d, p, role) in enumerate(self.objects):
+            if roles is not None and _canonical(role) not in roles:
+                continue
+            a = _mean_azimuth(p[:, 0]) if p is not None else float(az)
+            e = float(np.mean(p[:, 1])) if p is not None else float(el)
+            for nm, g in _gains(a, e, spk).items():
+                out[:, col[nm]] += audio[:, i] * g
         return out.astype(np.float32)
 
     def roles(self):
@@ -295,7 +396,8 @@ class AdmBus:
                 for i in range(len(self.objects))]
         k = len(self.objects)
         if self.bed is not None:
-            rows = rows + [(k + 1 + j, f'ATU_{k + 1 + j:08X}', BED[j][1], BED_PACK) for j in (0, 1)]
+            rows = rows + [(k + 1 + j, f'ATU_{k + 1 + j:08X}', f'AT_{0x00011001 + j:08X}_01', ROOM_PACK)
+                           for j in range(len(ROOM))]
         return rows
 
     def report(self, n_samples=None, sr=None):
@@ -318,10 +420,18 @@ class AdmBus:
         return dict(renderer='adm', container='BW64 (ITU-R BS.2088, strict form)',
                     sample_rate=sr, bit_depth=BITS, channels=self.channel_count(),
                     objects=[o[0] for o in self.objects], bed=self.bed is not None,
+                    bed_layout=[lab for _nm, _a, _e, lab in ROOM] if self.bed is not None else [],
+                    absolute_distance_m=self.absolute_distance(),
                     folded_into_bed=list(self.folded),
                     trajectory=blocks,
-                    loudness_method='BS.1770 loudness of a constant-power stereo fold of the objects '
-                                    '(engine-internal levelling reference; an object file has no loudness)')
+                    loudness_method='BS.1770 with the layout weights of a VBAP render of the objects and the room bed '
+                                    'onto BS.2051 System D (4+5+0); this engine\'s renderer, not BS.2127')
+
+    def absolute_distance(self):
+        """The scene's farthest distance in metres (at least 1): every pack's absoluteDistance, and the divisor that
+        turns an engine distance into the normalised ADM distance."""
+        far = [float(np.max(o[5][:, 2])) if o[5] is not None else float(o[4]) for o in self.objects]
+        return float(max(far + [1.0]))
     
     def xml(self, n, sr=None, loudness=None):
         """The axml chunk: ADM (BS.2076-3) in the canonical element order (programme, content, objects, packs,
@@ -348,8 +458,8 @@ class AdmBus:
         ET.SubElement(prog, 'audioContentIDRef').text = 'ACO_1001'
         lm = ET.SubElement(prog, 'loudnessMetadata')
         _loudness_elements(lm, loudness)
-        ET.SubElement(lm, 'renderer', uri='urn:rashee1997:music-generator:adm-stereo-fold',
-                      name='constant-power stereo fold of the objects (engine levelling reference)', version='3.1')
+        ET.SubElement(lm, 'renderer', uri=LOUDNESS_URI,
+                      name='VBAP render onto BS.2051 System D (4+5+0), BS.1770 layout weights', version='3.2')
         content = ET.SubElement(afx, 'audioContent', audioContentID='ACO_1001', audioContentName=title)
         for i in range(len(self.objects)):
             ET.SubElement(content, 'audioObjectIDRef').text = f'AO_{0x1001 + i:04X}'
@@ -366,16 +476,19 @@ class AdmBus:
             ET.SubElement(obj, 'audioPackFormatIDRef').text = 'AP_' + hexid
             ET.SubElement(obj, 'audioTrackUIDRef').text = chna[i][1]
         # pack + channel formats (channel formats carry the position blocks)
+        ref_m = self.absolute_distance()
         for i, o in enumerate(self.objects):
             hexid = f'{0x00031001 + i:08X}'
             pack = ET.SubElement(afx, 'audioPackFormat', audioPackFormatID='AP_' + hexid,
-                                 audioPackFormatName=str(o[0]), typeLabel='0003', typeDefinition='Objects')
+                                 audioPackFormatName=str(o[0]), typeLabel='0003', typeDefinition='Objects',
+                                 absoluteDistance=f'{ref_m:.3f}')
             ET.SubElement(pack, 'audioChannelFormatIDRef').text = 'AC_' + hexid
             chan = ET.SubElement(afx, 'audioChannelFormat', audioChannelFormatID='AC_' + hexid,
                                  audioChannelFormatName=str(o[0]), typeLabel='0003', typeDefinition='Objects')
             blocks = _blocks(o[5], n, sr, name=o[0]) if o[5] is not None else [(0.0, n / float(sr), o[2], o[3], o[4])]
             for b, (rt, d, a, e, dist) in enumerate(blocks):
                 adm_az, adm_el, adm_d = _adm_position(a, e, dist, name=o[0])
+                adm_d = adm_d / ref_m                      # normalised: 1.0 is absoluteDistance metres
                 blk = ET.SubElement(chan, 'audioBlockFormat', audioBlockFormatID=f'AB_{hexid}_{b + 1:08X}',
                                     rtime=_time(rt), duration=_time(d))
                 for coord, val in (('azimuth', adm_az), ('elevation', adm_el), ('distance', adm_d)):
@@ -393,14 +506,38 @@ class AdmBus:
                                   audioTrackFormatName='PCM_' + str(o[0]), formatLabel='0001',
                                   formatDefinition='PCM')
             ET.SubElement(track, 'audioStreamFormatIDRef').text = 'AS_' + hexid
-        # bed object: its pack is the 0+2+0 common definition (BS.2094), referenced, not redefined
+        # the room bed: a DirectSpeakers pack of its own (custom IDs), one channel format per ROOM loudspeaker
         if self.bed is not None:
             bed_id = f'AO_{0x1001 + len(self.objects):04X}'
-            bed = ET.SubElement(afx, 'audioObject', audioObjectID=bed_id, audioObjectName='room return',
+            bed = ET.SubElement(afx, 'audioObject', audioObjectID=bed_id, audioObjectName='room',
                                 start=_time(0), duration=dur)
-            ET.SubElement(bed, 'audioPackFormatIDRef').text = BED_PACK
-            for row in chna[-2:]:
+            ET.SubElement(bed, 'audioPackFormatIDRef').text = ROOM_PACK
+            for row in chna[-len(ROOM):]:
                 ET.SubElement(bed, 'audioTrackUIDRef').text = row[1]
+            pack = ET.SubElement(afx, 'audioPackFormat', audioPackFormatID=ROOM_PACK, audioPackFormatName='room 4+4',
+                                 typeLabel='0001', typeDefinition='DirectSpeakers')
+            for j in range(len(ROOM)):
+                ET.SubElement(pack, 'audioChannelFormatIDRef').text = f'AC_{0x00011001 + j:08X}'
+            for j, (nm, az, el, label) in enumerate(ROOM):
+                hexid = f'{0x00011001 + j:08X}'
+                chan = ET.SubElement(afx, 'audioChannelFormat', audioChannelFormatID='AC_' + hexid,
+                                     audioChannelFormatName='room ' + nm, typeLabel='0001',
+                                     typeDefinition='DirectSpeakers')
+                blk = ET.SubElement(chan, 'audioBlockFormat', audioBlockFormatID=f'AB_{hexid}_00000001',
+                                    rtime=_time(0), duration=dur)
+                ET.SubElement(blk, 'speakerLabel').text = label
+                adm_az, adm_el, adm_d = _adm_position(az, el, 1.0, name=nm)
+                for coord, val in (('azimuth', adm_az), ('elevation', adm_el), ('distance', adm_d)):
+                    ET.SubElement(blk, 'position', coordinate=coord).text = f'{val:.3f}'
+                stream = ET.SubElement(afx, 'audioStreamFormat', audioStreamFormatID='AS_' + hexid,
+                                       audioStreamFormatName='PCM_room_' + nm, formatLabel='0001',
+                                       formatDefinition='PCM')
+                ET.SubElement(stream, 'audioChannelFormatIDRef').text = 'AC_' + hexid
+                ET.SubElement(stream, 'audioTrackFormatIDRef').text = f'AT_{hexid}_01'
+                track = ET.SubElement(afx, 'audioTrackFormat', audioTrackFormatID=f'AT_{hexid}_01',
+                                      audioTrackFormatName='PCM_room_' + nm, formatLabel='0001',
+                                      formatDefinition='PCM')
+                ET.SubElement(track, 'audioStreamFormatIDRef').text = 'AS_' + hexid
         # track UIDs tie every chna row to the audio tracks in the file
         for _, uid, track_format, pack_format in chna:
             u = ET.SubElement(afx, 'audioTrackUID', UID=uid, sampleRate=str(sr), bitDepth=str(BITS))

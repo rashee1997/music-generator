@@ -37,6 +37,8 @@ def _horizontal(spk):
 def _pair_gains(p, spk):
     """Two-speaker equal-power pan by azimuth, for a direction on the ring the speakers share."""
     az = np.degrees(np.arctan2(p[0], p[1]))
+    if len(spk) == 2:
+        return _stereo_gains(az, spk)
     ring = sorted((float(s['azimuth']), s['name']) for s in spk)
     names = [n for _, n in ring]
     azs = [a for a, _ in ring]
@@ -54,6 +56,18 @@ def _pair_gains(p, spk):
             norm = np.sqrt(sum(v * v for v in g.values())) or 1.0
             return {k: v / norm for k, v in g.items()}
     return {names[0]: 1.0}
+
+
+def _stereo_gains(az, spk):
+    """A pair of front loudspeakers: a direction behind the listener is mirrored onto the front (180 - az), and a
+    direction outside the pair is the nearer loudspeaker. Treating the pair as a ring sent a source at 150 deg half
+    way round the back to the opposite speaker, so the rear and the sides collapsed toward the centre."""
+    if abs(az) > 90.0:
+        az = float(np.sign(az)) * (180.0 - abs(az))
+    (lo, lo_name), (hi, hi_name) = sorted((float(s['azimuth']), s['name']) for s in spk)
+    frac = 0.0 if hi == lo else float(np.clip((az - lo) / (hi - lo), 0.0, 1.0))
+    theta = frac * (np.pi / 2.0)
+    return {lo_name: float(np.cos(theta)), hi_name: float(np.sin(theta))}
 
 
 @lru_cache(maxsize=None)

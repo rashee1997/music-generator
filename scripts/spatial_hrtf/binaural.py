@@ -517,14 +517,36 @@ def _air(x, dist, temp_c, rh, sr):
     return x
 
 
+def _at_set_rate(fn):
+    """Run `fn` at the measured set's rate. A mix at another rate (48 kHz film delivery) is resampled to SR, placed,
+    and resampled back to its own rate and length, instead of being refused."""
+    import functools
+
+    @functools.wraps(fn)
+    def run(audio, *a, sr=SR, **kw):
+        if int(sr) == SR:
+            return fn(audio, *a, sr=SR, **kw)
+        from fractions import Fraction
+        from scipy.signal import resample_poly
+        x = np.asarray(audio, float)
+        r = Fraction(SR, int(sr)).limit_denominator(1000)
+        y = fn(resample_poly(x, r.numerator, r.denominator, axis=0), *a, sr=SR, **kw)
+        if y is None:
+            return None
+        y = resample_poly(np.asarray(y, float), r.denominator, r.numerator, axis=0)
+        n = len(x)
+        y = y[:n] if len(y) >= n else np.pad(y, ((0, n - len(y)),) + ((0, 0),) * (y.ndim - 1))
+        return y.astype(np.float32)
+    return run
+
+
+@_at_set_rate
 def spatialize(audio, azimuth_deg=0.0, elevation_deg=0.0, distance_m=1.5, sr=SR, order=ORDER, trajectory=None,
                temp_c=20.0, rh=50.0, near_field=None):
     """Mono (stereo is folded to mono) -> (N, 2) float32 binaural, with 1/r level and ISO 9613-1 air loss beyond 1 m.
     trajectory: start_/end_ azimuth, elevation, distance move the source over the signal (missing key = fixed value);
     `doppler` (default true) resamples for the radial velocity. `near_field` is the space preset's
     `distance.near_field` block; without it there is no near-field cue below one metre."""
-    if sr != SR:
-        raise ValueError(f'the measured set is {SR} Hz, got {sr}')
     x = np.asarray(audio, float)
     if x.ndim == 2:
         x = x.mean(axis=1)
@@ -727,6 +749,7 @@ def _place_tap(x, delay_ms, coeffs, dec, order, direction, sr):
                      compute.conv(s, g @ dec[1])[:len(x)]], axis=1)
 
 
+@_at_set_rate
 def reflections(audio, azimuth_deg, distance_m, refl, sr=SR, order=ORDER, path_physics=True, ref_m=1.0,
                 temp_c=20.0, rh=50.0, elevation_deg=0.0):
     """Early reflections of a space preset, each arriving from its own direction through the same measured filters.
@@ -828,6 +851,7 @@ def fixed_plan(az):
 # late field
 # ---------------------------------------------------------------------------------------------
 
+@_at_set_rate
 def late(audio, azimuth_deg, distance_m, refl, sr=SR, order=ORDER, ref_m=1.0):
     """The directional late field: `late.count` decorrelated tails, each arriving from its own direction, all sharing
     the preset's RT60 and high-frequency damping. Returns (N, 2) or None when the preset does not ask for it.

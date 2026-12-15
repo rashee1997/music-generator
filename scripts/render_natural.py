@@ -1190,6 +1190,13 @@ def _render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=Non
                 merged_vocal[k] = tr[k]
         if isinstance(tr.get('vocal'), dict):          # a track's own `vocal` block: any key or section of the vocal config
             merged_vocal.update(tr['vocal'])
+        if isinstance(tr.get('spatial'), dict):         # the mixer places this stem in 3D: its own head cues would
+            own = (tr.get('vocal') or {}).get('ensemble') if isinstance(tr.get('vocal'), dict) else None
+            ens = dict(merged_vocal.get('ensemble') or {})   # be heard twice, so the singers keep only their pan
+            for k in ('itd_ms', 'head_shadow_db'):
+                if not (isinstance(own, dict) and k in own):
+                    ens[k] = 0.0
+            merged_vocal['ensemble'] = ens
         ph = dict(merged_vocal.get('phrasing') or {})   # copy: never mutate a preset that is shared between tracks
         if not ph.get('tempo_bpm'):                     # the score's tempo is the grid the singer phrases against
             bpm = np.atleast_1d(getattr(tm, 'base_bpm', 0.0)).ravel()

@@ -85,9 +85,16 @@ def check_target(bed_target, layers=None):
                          f'"{", ".join(layers)}" is not supported')
 
 
-def textproto(n, rate, wav='bed.wav', prefix='master'):
+HEADPHONES = {'binaural': 'HEADPHONES_RENDERING_MODE_BINAURAL', 'stereo': 'HEADPHONES_RENDERING_MODE_STEREO'}
+
+
+def textproto(n, rate, wav='bed.wav', prefix='master', headphones='binaural'):
     """The encoder's user metadata for an `n`-sample, 12-channel bed at `rate`. The encoder needs whole frames, so
-    the end is padded to the next frame and the padding is marked to be trimmed."""
+    the end is padded to the next frame and the padding is marked to be trimmed. `headphones` sets how a player
+    renders the channel bed on headphones: 'binaural' (the default, so the height and rear layers survive on
+    headphones) or 'stereo' (a plain downmix)."""
+    if headphones not in HEADPHONES:
+        raise ValueError(f'IAMF headphones rendering is binaural or stereo, not {headphones!r}')
     if int(rate) not in LPCM_RATES:
         raise ValueError(f'IAMF LPCM takes {", ".join(map(str, LPCM_RATES))} Hz; the bed is {rate} Hz')
     rate = int(rate)
@@ -141,7 +148,7 @@ mix_presentation_metadata {{
     audio_elements {{
       audio_element_id: 300
       localized_element_annotations: ["bed"]
-      rendering_config {{ headphones_rendering_mode: HEADPHONES_RENDERING_MODE_STEREO }}
+      rendering_config {{ headphones_rendering_mode: {HEADPHONES[headphones]} }}
       element_mix_gain {{ param_definition {{ parameter_id: 997 parameter_rate: {rate} param_definition_mode: 1 }} default_mix_gain: 0 }}
     }}
     output_mix_gain {{ param_definition {{ parameter_id: 996 parameter_rate: {rate} param_definition_mode: 1 }} default_mix_gain: 0 }}

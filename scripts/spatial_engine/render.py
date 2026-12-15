@@ -385,9 +385,13 @@ def spatial_mix(score, stems, target_name, sr=44100, ctx=None):
 
 
 @contextlib.contextmanager
-def _immersive(score, ctx=None):
+def _immersive(score, ctx=None, headphones=False):
     """The piece's mix context with the immersive block switched on, current for the length of the block. The
-    switch belongs to the deliverable, not to the score's stereo mix preset."""
+    switch belongs to the deliverable, not to the score's stereo mix preset.
+
+    `headphones` marks the headphone deliverable: only that render may put head filters on the two channels
+    (`immersive._headphones`, read by mix_engine.placement.headphone_render and the ambisonic bus's stereo decode).
+    Every other two-channel render is the loudspeaker decode, whatever `stereo_decode` says."""
     import mix_context
     import mix_schema
     import mixer
@@ -397,6 +401,11 @@ def _immersive(score, ctx=None):
     immersive = dict(mix_schema.DEFAULTS.get('immersive') or {})
     immersive.update(ctx.mix.get('immersive') or {})
     immersive['enabled'] = True
+    if headphones:
+        immersive['stereo_decode'] = 'binaural'
+        immersive['_headphones'] = True
+    else:
+        immersive.pop('_headphones', None)
     bctx.mix['immersive'] = immersive
     mix_context.make_current(bctx)
     try:
@@ -419,7 +428,7 @@ def binaural_mix(score, stems, sr=44100, ctx=None, target=None):
     """
     import mixer
     from . import bass_head, master
-    with _immersive(score, ctx) as bctx:
+    with _immersive(score, ctx, headphones=True) as bctx:
         mix = mixer.mix_stems(score, stems, sr, bctx)
         mix = mixer.trim_tail(mix, sr)
         imm = bctx.mix.get('immersive') or {}
@@ -438,7 +447,7 @@ def binaural_mix(score, stems, sr=44100, ctx=None, target=None):
     return out
 
 
-def _level(audio, ref, score, target, sr):
+def _level(audio, ref, score, target, sr, measured_lufs=None):
     """One gain for a programme that has no loudspeaker layout to measure: `ref`, a two-channel fold of it,
     is brought to the loudness target, then the gain is cut until every channel's true peak is under the
     ceiling. A single gain, because separate ones would move the sound field.
@@ -449,7 +458,7 @@ def _level(audio, ref, score, target, sr):
     import mixer
     from . import master
     rs = master.resolved(score)
-    gain_db = rs['lufs'] - float(mixer.lufs(ref, sr))
+    gain_db = rs['lufs'] - float(mixer.lufs(ref, sr) if measured_lufs is None else measured_lufs)
     if not np.isfinite(gain_db):
         gain_db = 0.0
     ceiling = float(target.get('true_peak_dbtp', -1.5))
@@ -484,8 +493,17 @@ def adm_mix(score, stems, target, sr=44100, ctx=None):
     with _immersive(score, ctx) as bctx:
         bus = adm.AdmBus(sr, bctx.mix['immersive'], score, max_objects=target.get('max_objects'))
         audio = mixer.trim_tail(mixer.mix_stems(score, stems, sr, bctx, bus=bus), sr)
-        audio = _level(audio, bus.stereo_fold(audio), score, target, sr)
+        audio = _level(audio, None, score, target, sr, measured_lufs=_adm_lufs(bus, audio, sr))
     return audio, bus
+
+
+def _adm_lufs(bus, audio, sr, roles=None):
+    """BS.1770 loudness of an object file, measured on its VBAP render onto BS.2051 System D with that layout's
+    channel weights (adm.AdmBus.render_layout). An object file has no loudness until something renders it; a
+    reference layout render is the BS.1770-5 approach, done here with this engine's VBAP, not BS.2127."""
+    import loudness
+    from . import adm
+    return float(loudness.layout_lufs(bus.render_layout(audio, roles=roles), adm.LOUDNESS_LAYOUT, sr))
 
 
 def to_rate(audio, sr, rate, ceiling=None):
@@ -525,23 +543,24 @@ def conform_length(audio, n):
 
 
 def _scene_loudness(bus, audio, sr, score):
-    """What an object render measures on itself, all on the bus's stereo fold (adm.AdmBus.stereo_fold): integrated
+    """What an object render measures on itself, all on the bus's 4+5+0 render (adm.AdmBus.render_layout): integrated
     loudness and loudness range of the programme, the sample peak of every channel, and the lead figure's own
     loudness. The anchor is the objects in this type of music's focus roles (gate_profiles focus_roles); the gap
     between the programme and the anchor is EBU R 128 s4's loudness-to-dialogue ratio with the lead as the
     reference. None when the piece has no anchor object or it is silent under the gates."""
     import gate_profiles
     import loudness
-    from mix_engine import dsp_utils as _du
     from . import master as _master
-    fold = bus.stereo_fold(audio)
-    out = dict(integrated_lufs=float(_du.lufs(fold, sr)),
-               loudness_range_lu=float(loudness.Blocks(np.asarray(fold, np.float64), sr).lra()),
+    from . import adm as _adm
+    lay = bus.render_layout(audio)
+    weights = loudness.weights_for(_adm.LOUDNESS_LAYOUT)
+    out = dict(integrated_lufs=float(loudness.integrated(lay, sr, weights)),
+               loudness_range_lu=float(loudness.Blocks(np.asarray(lay, np.float64), sr, weights).lra()),
                max_true_peak_dbtp=float(max(_master.channel_peaks(audio, sr))),
                anchor_roles=[], anchor_lufs=None, anchor_ratio_lu=None)
     focus = [r for r in gate_profiles.resolve(score).focus_roles() if r in bus.roles()]
     if focus:
-        anchor = float(_du.lufs(bus.stereo_fold(audio, roles=set(focus)), sr))
+        anchor = float(loudness.integrated(bus.render_layout(audio, roles=set(focus)), sr, weights))
         out['anchor_roles'] = focus
         if np.isfinite(anchor) and anchor > loudness.ABS_GATE:
             out['anchor_lufs'] = anchor
@@ -605,7 +624,7 @@ def render_deliverable(score, stems, target_name, path, sr=44100, ctx=None, leng
         report = bus.report(len(audio), rate)
         report.update({'format': 'BW64', 'file': str(out_path), 'true_peak_ceiling_dbtp': ceiling,
                        **measured,
-                       'loudness_renderer': 'urn:rashee1997:music-generator:adm-stereo-fold',
+                       'loudness_renderer': adm.LOUDNESS_URI,
                        'conform_ms': (None if length_s is None
                                       else float((len(audio) / float(rate) - float(length_s)) * 1000.0)),
                        'validation': 'scripts/spatial_engine/adm.py validate_file (structural; gate rows in '

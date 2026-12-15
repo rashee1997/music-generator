@@ -202,7 +202,7 @@ class FoldForStereoRows(unittest.TestCase):
         fold = adm.fold_to_stereo(parsed)
         ref = bus.stereo_fold(audio)
         self.assertEqual(fold.shape, (audio.shape[0], 2))
-        np.testing.assert_allclose(fold, ref, atol=2e-7)
+        np.testing.assert_allclose(fold, ref, atol=1e-6)   # 24-bit storage of 8 bed channels
 
     def test_stereo_rows_measure_an_adm_master_instead_of_crashing(self):
         """An `adm_bw64` listed first is the certified master; libsndfile cannot open it, so the stereo rows
@@ -273,13 +273,13 @@ class ObjectRouting(unittest.TestCase):
         bus = _bus()
         bus.objects.append(('a', np.ones(100, np.float32) * 0.1, 0.0, 0.0, 1.5, None, 'melody'))
         bus.add_reverb(np.ones((100, 2), np.float32) * 0.03)
-        self.assertEqual(bus.channel_count(), 3)
+        self.assertEqual(bus.channel_count(), 1 + 8)            # one object and the 8-channel room bed
         path, audio = self._file(bus)
         root = ET.fromstring(adm.parse(path)['axml'])
         self.assertEqual([o.get('audioObjectName') for o in root.findall('.//e:audioObject', NS)],
-                         ['a', 'room return'])
+                         ['a', 'room'])
         names = [r[1] for r in adm.parse(path)['chna']]
-        self.assertEqual(names, ['ATU_00000001', 'ATU_00000002', 'ATU_00000003'])
+        self.assertEqual(names, [f'ATU_{i:08X}' for i in range(1, 10)])
         self.assertEqual(adm.validate_file(path), [])
 
 
@@ -300,7 +300,9 @@ class Metadata(unittest.TestCase):
         blk = chan.findall('e:audioBlockFormat', NS)[0]
         self.assertAlmostEqual(_az(blk), -30.0)     # engine +30 (right) is ADM -30
         self.assertAlmostEqual(_el(blk), 10.0)      # elevation passes through
-        self.assertAlmostEqual(_dist(blk), 2.0)     # metres written as the normalised distance
+        self.assertAlmostEqual(_dist(blk), 1.0)     # normalised: the farthest object sits at 1.0
+        pack = root.findall('.//e:audioPackFormat', NS)[0]
+        self.assertAlmostEqual(float(pack.get('absoluteDistance')), 2.0)   # and absoluteDistance gives the metres
 
     def test_block_continuity_and_coverage(self):
         bus = _bus()

@@ -13,8 +13,8 @@ lessons:
   title: moderate elevation blends into ear-level in dense passages
   keywords: [elevation, overhead, HRTF, HOA, zenith, timbral separation]
   symptom: a texture meant to be unmistakably overhead subtly blends into ear-level instruments during dense passages
-  cause: moderate elevation (20-35 deg) under HRTF decoding is smooth and uncolored and reads as ear-level when dense
-  fix: push overhead layers toward zenith (50-75 deg) and give distinct timbral contrast from front/ear-level leads
+  cause: height is heard through high-frequency pinna cues; a dark or masked layer has none to give, whatever its angle
+  fix: keep overhead layers modest (about 30-45 deg, as height speakers sit in a 7.1.4 room) and give them bright, sparse content that contrasts with ear-level leads; never lift low end or a lead up high, and do not push toward zenith (it collapses to mono on speakers and is the least reliable cue on headphones)
 - id: SP03
   title: low-end and impacts feel ungrounded at peaks
   keywords: [low-end, bass, impact, elevation zero, sub, headroom, HOA]

@@ -375,7 +375,7 @@ Next: <one suggested change>.
 - Parts play their General MIDI program through the SoundFont, or their own model (`synth:`, `hybrid:`, spectral). No sung words in standard synthesis (choirs/hums are textures).
 - A GM SoundFont carries one sample per key and velocity zone: round robin, key-off samples, legato transitions and microphone sets are declared in the piece's `presets/performance/performance.json` and laid out by a bank built with `soundbank_build.py`. A feature is inert until the bank holds its samples (`references/instruments-and-vocals/performance-features.md`).
 - `listen.py` requires earshot model (`python scripts/setup_project.py --ears` to install).
-- Headphone spatialization only for presets with `spatial.binaural: true`.
+- 3D is opt-in per part. The stereo master (`master.wav`) is always the speaker decode; head filtering runs only in the headphone deliverable (`master_binaural.wav`), and there only for parts that ask for it (`spatial.binaural: true`, a trajectory) or whose role is not in `immersive.binaural_off_roles` (bass, drums, vocals, drones and ambience stay off the head filter by default). A part that renders its own room through the head set skips the shared reverb.
 - A headphone deliverable is the same programme as the loudspeaker one: `immersive.bass_head` keeps the bottom octave
   out of the head filter (LR4 at 120 Hz, both ears keep one band, `imm.head_bass` measures the coherence), the master
   chain runs without its mid/side width and with the shared `theatrical` block, and one route (`hrtf` or `analytic`)
