@@ -49,6 +49,7 @@ import { createPanels } from './panels.js';
 import { createBrowser } from './browser.js';
 import { createInstrumentBrowser } from './instbrowser.js';
 import { createRenderView } from './renderview.js';
+import { createRenderDialog } from './renderdialog.js';
 import { createPluginManager } from './pluginmgr.js';
 import { createModView } from './modview.js';
 import { createPatternView } from './patternview.js';
@@ -1408,6 +1409,7 @@ async function assignInstrument(t, value, sfz) {
 }
 
 async function render() {
+  if (st.renderJob && st.renderJob.state === 'running') { renderDlg.open({ owner: `job:${st.renderJob.id}` }); return; }   // it is running: show it
   const draft = h('input', { type: 'checkbox', checked: true });
   const go = await modal('Render with the engine', h('div', {},
     h('div', { class: 'note' }, 'Runs scripts/pipeline.py on this project\'s score: stems, mix, master and the quality gate. Saved presets are used — save first if you want your changes in it.'),
@@ -1416,16 +1418,19 @@ async function render() {
   if (changed()) toast('Unsaved changes are not in this render', true);
   try {
     const job = await api.render(st.pid, { draft: draft.checked, score: st.S.score_file });
-    const log = $('log'); $('logbox').hidden = false; log.textContent = '';
+    const pid = st.pid, score = st.S.score_file;
+    st.renderJob = { id: job.id, state: 'running' };
+    const owner = `job:${job.id}`;
+    renderDlg.open({ owner, title: 'Render', sub: `${st.S.title || st.S.name || pid}${draft.checked ? ' · draft' : ''}`, started: job.started });
     const poll = setInterval(async () => {
-      const j = await api.job(job.id);
-      log.textContent = j.log.join('\n'); log.scrollTop = log.scrollHeight;
-      $('jobstate').textContent = j.state;
-      if (j.state !== 'running') {
-        clearInterval(poll);
-        toast(j.state === 'done' ? 'Render finished: reloading stems' : 'Render failed: see the log', j.state !== 'done');
-        if (j.state === 'done') await openProject(st.pid, st.S.score_file);
-      }
+      let j;
+      try { j = await api.job(job.id); } catch { return; }
+      if (st.renderJob && st.renderJob.id === job.id) st.renderJob.state = j.state;
+      if (j.state === 'running') { renderDlg.update(j, owner); return; }
+      clearInterval(poll);
+      await renderDlg.finish(j, owner);
+      toast(j.state === 'done' ? 'Render finished: reloading stems' : 'Render failed: the render window has the gate and the log', j.state !== 'done');
+      if (j.state === 'done' && st.pid === pid) await openProject(pid, score);
     }, 1500);
   } catch (e) { toast(e.message, true); }
 }
@@ -1512,7 +1517,7 @@ async function editScoreKey() {
 // ------------------------------------------------------------------------------------------------ panels
 // The Layout menu (workspace.js) says which panels show and their sizes; shell.js builds the grid, fits the bar and
 // owns the splitters and the bar's menus.
-let panels = null, browser = null, instBrowser = null, renderView = null, pluginMgr = null, modView = null, patternView = null, clipEditor = null;
+let panels = null, browser = null, instBrowser = null, renderView = null, renderDlg = null, pluginMgr = null, modView = null, patternView = null, clipEditor = null;
 const ws = createWorkspace($('layoutmenu'), (v, fresh) => {
   layout(); if (fresh && v.dock) showDock(v.tab || 'editor');
   if (panels) panels.sync();
@@ -1874,12 +1879,17 @@ async function main() {
     assign: (t, value, sfz) => assignInstrument(t, value, sfz),
   });
   pluginMgr = createPluginManager($('dock-plugins'), { pid: () => st.pid });
+  renderDlg = createRenderDialog({
+    tracks: () => (st.S ? st.S.tracks.map((t) => t.name) : []),
+    select: (name) => { const t = st.S && st.S.tracks.find((x) => x.name === name); if (t) select(t); },
+    gate: () => api.gate(st.pid),
+  });
   renderView = createRenderView($('dock-render'), {
     pid: () => st.pid, score: () => st.S && st.S.score_file, title: () => (st.S && (st.S.title || st.S.name)) || '',
     parts: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role, mute: !!t._mute })) : []),
     loop: () => loopSec(), markers: () => markersSec(), duration: () => (st.S && st.S.duration_s) || 0,
     unsaved: () => !!changed(), stopMain: () => { if (audio.playing) togglePlay(); },
-    onRendered: () => toast('A render finished: its files are in the Render tab'),
+    onRendered: () => toast('A render finished: its files are in the Render tab'), dialog: () => renderDlg,
   });
   modView = createModView($('dock-mods'), {
     parts: () => (st.S ? st.S.tracks.map((t) => ({ name: t.name, role: t.role })) : []),
@@ -2136,33 +2146,9 @@ async function main() {
   $('save').addEventListener('click', save); $('render').addEventListener('click', render);
   $('telemetry').addEventListener('click', telemetry);
   $('master').addEventListener('click', () => select(null));
-  $('gatebtn').addEventListener('click', async () => {
+  $('gatebtn').addEventListener('click', () => {
     if (!st.pid) return toast('Open a project first', true);
-    try {
-      const g = await api.gate(st.pid);
-      const sum = g.summary || {};
-      const body = h('div', { class: 'tx-form' },
-        h('p', { class: 'sub' }, g.has_report
-          ? `PASS: ${sum.pass ?? '?'} · WARN: ${sum.warn ?? '?'} · FAIL: ${sum.fail ?? '?'}`
-          : 'No ci_report.json yet (run Render to execute quality_gate.py).'),
-        h('p', { class: 'sub' }, `Installed SFZ libraries: ${(g.sfz_installed || []).join(', ') || 'none'}`),
-        (g.issues || []).length
-          ? h('table', { class: 'tx-table' },
-            h('tr', {}, ...['Row', 'Tier', 'Status', 'Value', 'Limit', 'Detail'].map((x) => h('th', {}, x))),
-            ...g.issues.slice(0, 40).map((r) => h('tr', {},
-              h('td', { class: 'mono' }, r.id),
-              h('td', {}, r.tier ?? '—'),
-              h('td', { style: `color:${r.status === 'FAIL' ? 'var(--bad)' : 'var(--warn)'}` }, r.status),
-              h('td', { class: 'mono' }, r.value ?? '—'),
-              h('td', { class: 'mono' }, r.limit ?? '—'),
-              h('td', {}, r.detail || ''),
-            )))
-          : h('div', { class: 'note ok' }, g.has_report ? 'All gate rows passed.' : ''),
-        (g.rca || []).length ? h('div', { class: 'tx-h' }, `Root-cause analysis (${g.rca.length})`) : '',
-        (g.rca || []).length ? h('ul', { class: 'sub' }, ...g.rca.slice(0, 20).map((x) => h('li', {}, `${x.row || x.id || '?'}: ${x.verdict || ''} — ${x.cause || x.summary || JSON.stringify(x)}`))) : '',
-      );
-      await choose('Quality Gate & SFZ Status', body, [{ label: 'Close', value: null }]);
-    } catch (e) { toast(e.message, true); }
+    renderDlg.showReport({ title: 'Quality gate', sub: 'The last render\'s report (reports/ci_report.json)' });
   });
   $('hollywoodseat').addEventListener('click', async () => {
     if (!st.pid || !st.S) return toast('Open a project first', true);
@@ -2223,7 +2209,6 @@ async function main() {
       await choose('Soundbanks, SFZ Libraries & Hybrids', body, [{ label: 'Close', value: null }]);
     } catch (e) { toast(e.message, true); }
   });
-  $('logclose').addEventListener('click', () => { $('logbox').hidden = true; });
   $('export').addEventListener('click', () => { $('filemenu').open = false; if (st.pid) exportMenu(txCb); });
   $('newproject').addEventListener('click', () => { $('filemenu').open = false; newProject(txCb); });
   $('newfilm').addEventListener('click', () => { $('filemenu').open = false; newFilm(txCb, () => ws.apply('film', false)); });

@@ -51,7 +51,7 @@ Top bar:
 - **Play / Stop / transport** — play, pause, scrub. Shows bar.beat.sixteenth, time, BPM, meter, key.
 - **Workspaces** (Mix / Arrange / Console / Timeline / Film, Alt+1..5) — switch the layout.
 - **Panels** (Stage ▣ / Issues ⚠ / Dock ▤ / Inspector ◧) — show/hide.
-- **Undo / Redo**, **A/B** compare (your changes A vs saved mix B), **Master** settings, **Save** (writes edits into the project's presets and score), **Render** (runs `pipeline.py`).
+- **Undo / Redo**, **A/B** compare (your changes A vs saved mix B), **Master** settings, **Save** (writes edits into the project's presets and score), **Render** (runs `pipeline.py` and opens the render window), **Gate** (the render window on the last quality report).
 
 Main area:
 
@@ -92,7 +92,17 @@ Menu (⋯):
 ## Save vs Render
 
 - **Save** writes your edits into the project's presets and score (via `edits.save`). It does not re-render audio.
-- **Render** starts `pipeline.py` on the project's score and streams the log in the log box. Use after saving to regenerate stems/mix.
+- **Render** starts `pipeline.py` on the project's score. Use after saving to regenerate stems/mix.
+
+### The render window
+
+**Render** opens a window that follows the run and then shows the verdict (`mixer-ui/web/js/renderdialog.js`):
+
+- **While it runs:** seven steps (read the score, pre-flight checks and phrasing, render the stems, stem gate, mix and master, quality gate, package the release) with the current one marked and a progress bar. The steps are read from the `[CI/CD Stage <n>: ...]` lines `pipeline.py` prints; a step the run went past without printing (a quality-check-only run) shows as skipped, and the step a failed run stopped at is marked.
+- **When it ends:** the rows of `reports/ci_report.json` (`GET /api/project/<p>/gate`, now with every row in `rows`), grouped as **Failed**, **Warnings** and **Passed** (folded). Each row keeps the gate's own words; a row whose message quotes a part's name, or whose id names it, has a link that selects that part in the mixer. The window re-judges nothing: a musical row the gate reports as a warning stays a warning. When the run stopped before the gate wrote a new report, the window says so and dates the rows it shows.
+- **Show log** opens the raw engine log. Esc or Close hides the window; a render that is still running keeps going, and **Render** opens the window on it again.
+
+**Gate** in the top bar opens the same window on the last report alone, with the root-cause notes and the installed SFZ libraries. In the Render tab, **Details** on a queue item opens it for that item: the engine's steps when it runs the engine first, then the files being written.
 
 ## Instrument designer
 

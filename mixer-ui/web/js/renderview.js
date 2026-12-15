@@ -9,7 +9,8 @@
 //   Engine    run the engine first (the same render as the Render button), or package what is already on disk.
 //
 // Requests wait in one queue on the server (mixer-ui/api/renderq.py) and run one at a time while you keep working.
-// Finished renders are listed under the queue with their files, loudness and true peak; ▶ hears a file.
+// Finished renders are listed under the queue with their files, loudness and true peak; ▶ hears a file. Details on a
+// queue item opens the render window (renderdialog.js): its stages, the quality gate when the engine ran, the log.
 import { api } from './api.js';
 import { h } from './strip.js';
 import { toast } from './ui.js';
@@ -182,6 +183,7 @@ export function createRenderView(root, c) {
       q.length ? h('div', {}, ...q.map((i) => h('div', { class: `rv-job ${i.state}` },
         h('div', { class: 'rv-jobline' }, h('span', { class: 'mono' }, `v${String(i.version).padStart(2, '0')}`), h('span', {}, STATE[i.state] || i.state),
           h('span', { class: 'sub' }, `${i.planned.length} file${i.planned.length === 1 ? '' : 's'}${i.request.render ? ', engine first' : ''}`), h('span', { class: 'grow' }),
+          h('button', { title: 'Open the render window: its stages, the quality gate and the log', onclick: () => details(i) }, 'Details'),
           i.state === 'queued' || i.state === 'running' ? h('button', { onclick: () => cancel(i.id) }, i.state === 'running' ? 'Stop' : 'Remove') : null),
         i.state === 'running' ? h('div', { class: 'rv-prog', role: 'progressbar', 'aria-valuenow': String(Math.round(i.progress * 100)), 'aria-valuemin': '0', 'aria-valuemax': '100' }, h('span', { style: `width:${Math.round(i.progress * 100)}%` })) : null,
         i.state === 'running' && i.log.length ? h('div', { class: 'sub mono rv-log' }, i.log[i.log.length - 1]) : null,
@@ -195,17 +197,35 @@ export function createRenderView(root, c) {
         : h('div', { class: 'sub rv-empty' }, 'No renders yet.'));
   }
 
+  // the render window (renderdialog.js) for a queue item: the engine's stages when it runs the engine first, then
+  // the files being written; the quality gate when the engine ran
+  function details(i) {
+    const dl = c.dialog && c.dialog(); if (!dl) return;
+    const engine = !!(i.request && i.request.render);
+    dl.open({ owner: `q:${i.id}`, title: `Render v${String(i.version).padStart(2, '0')}`, files: true, stages: engine ? undefined : false, started: i.started,
+      sub: `${i.planned.length} file${i.planned.length === 1 ? '' : 's'}${engine ? ', engine first' : ''}`, now: i.state === 'queued' ? 'Waiting in the queue…' : undefined });
+    sync();
+  }
+  function sync() {
+    const dl = c.dialog && c.dialog(); if (!dl) return;
+    for (const i of data.queue) {
+      const owner = `q:${i.id}`;
+      if (i.state === 'running') dl.update(i, owner);
+      else if (i.state !== 'queued') dl.finish(i, owner, !!(i.request && i.request.render));
+    }
+  }
+
   async function refresh() {
     const pid = c.pid();
     if (!pid) { data = { queue: [], renders: [] }; paintList(); return data; }
     try { data = await api.renders.list(pid); err = ''; } catch (e) { err = `The renders could not be read: ${e.message}`; }
-    paintList();
+    paintList(); sync();
     const busy = data.queue.some((i) => i.state === 'queued' || i.state === 'running');
     clearInterval(poll); poll = null;
     if (busy) poll = setInterval(async () => {
       const before = data.queue.filter((i) => i.state === 'done').length;
       try { data = await api.renders.list(c.pid()); } catch { return; }
-      paintList();
+      paintList(); sync();
       if (data.queue.filter((i) => i.state === 'done').length > before) c.onRendered(data);
       if (!data.queue.some((i) => i.state === 'queued' || i.state === 'running')) { clearInterval(poll); poll = null; }
     }, 1500);
