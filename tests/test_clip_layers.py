@@ -23,7 +23,7 @@ def test_problems_and_clean():
     assert L.problems([dict(type='gain', points=[[0, 40]])])                      # too loud
     assert L.problems([dict(type='varispeed', semitones=3), dict(type='varispeed', semitones=1)])
     assert L.problems([dict(type='normalise', peak_db=3)])
-    assert L.problems([dict(type='invert')] * 17)
+    assert not L.problems([dict(type='invert')] * 17)                               # more than 16 is allowed (render_budget.py)
     assert L.clean([dict(type='normalise'), dict(type='reverse', junk=1)]) == [dict(type='normalise', peak_db=-1.0),
                                                                                   dict(type='reverse')]
 

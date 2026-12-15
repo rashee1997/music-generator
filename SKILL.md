@@ -326,6 +326,8 @@ exists so the agent can decide values, not so it can be quoted.
 | A place by its physics (biome) | [`references/spatial/biomes.md`](references/spatial/biomes.md) |
 | Effects on a part (riser, downlifter, tape stop, reverse swell, freeze, pass-by, Pedalboard plugins, a VST3) — **mandatory creative decision for every stem/section, always as a project-authored chain in `presets/fx/`, never a shipped default verbatim** | [`references/sound-design/fx-engine.md`](references/sound-design/fx-engine.md), `scripts/fx_engine/`; an installed plugin's effect is `plugin:<id>` ([`docs/PLUGINS.md`](docs/PLUGINS.md)) |
 | A part that moves with the form (swell, ride under the lead, send throw, build, drop, clip fade) | [`references/mixing/automation.md`](references/mixing/automation.md), `scripts/automation.py` |
+| Any setting by its path (part, bus, master, any effect, sends, mute, synth macros), its range, and the page's JSON commands | `scripts/params.py`, `mixer-ui/web/js/wiring/command-schema.json`, `docs/MIXER-UI.md` |
+| Why a big score renders slowly (buses, modifiers, layers, lanes beyond the first page) | `scripts/render_budget.py`, `preflight.budget` (warnings only) |
 | Cut, repeat or reorder sections; markers and the loop | [`references/scoring/form-edits.md`](references/scoring/form-edits.md), `scripts/score_ops.py` |
 | SFX/ambience/foley | [`references/sound-design/sound-effects.md`](references/sound-design/sound-effects.md), [`references/spatial/physical-scene.md`](references/spatial/physical-scene.md), [`references/spatial/environments-as-presets.md`](references/spatial/environments-as-presets.md) |
 | A measured room, a modelled body, a spectral model | [`references/spatial/measured-rooms.md`](references/spatial/measured-rooms.md) |

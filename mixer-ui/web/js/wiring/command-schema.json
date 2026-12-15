@@ -1,0 +1,70 @@
+{
+  "$comment": "The mixer page's command schema: one file that the user's buttons, the AI panel, scripts and outside agents all build on. paramcmds.js registers the commands listed under `commands` from this file (every entry must have a handler there, and every handler an entry: tests/test_params_and_commands.py checks both). The page's older commands (transport.*, track.*, bus.*, mod.*, pattern.* ...) are registered in commands.js with the same envelope; GET /api/ui/commands lists every command a running page offers, with its arguments, and GET /api/ui/schema serves this file.",
+  "version": 1,
+  "envelope": {
+    "request": {"name": "group.action", "args": {"<arg>": "<value>"}},
+    "answer_ok": {"ok": true, "result": "<any>"},
+    "answer_error": {"ok": false, "error": "<what is wrong, in words>"},
+    "doors": [
+      "in the page: window.mixer.run(name, args)",
+      "from a same-origin frame: postMessage({type: 'mixer.run', id, name, args}) -> {type: 'mixer.result', id, ok, result | error}",
+      "from outside: POST /api/ui/command {name, args, wait} (mixer-ui/api/uibridge.py)"
+    ],
+    "danger": "a command marked danger writes files or reaches outside the page; a panel asks its user before it runs one"
+  },
+  "types": {
+    "string": "text", "number": "a finite number", "boolean": "true or false", "object": "a JSON object", "array": "a JSON list",
+    "points": "[[beat, value, shape?], ...]: beats from the start of the score, shape one of `shapes` (the segment that leaves the point)"
+  },
+  "shapes": ["linear", "exp", "log", "s", "step"],
+  "params": {
+    "$comment": "Every setting the render can move has one path. scripts/params.py is the registry the render and preflight read; param.list gives the rows of the open project with their ranges.",
+    "path": "<owner>.<param>",
+    "owners": {
+      "part.<name>": "a part of the score (in the score's automation block the owner key is the bare part name)",
+      "bus.<name>": "an aux, group or VCA bus (score key: \"bus:<name>\")",
+      "master": "the master bus (score key: \"master\")"
+    },
+    "part": {
+      "gain_db": [-60, 12, 0, "dB"], "pan": [-1, 1, 0, ""], "send": [0, 2, 1, "x"], "mute": [0, 1, 0, "on above 0.5"],
+      "send.<bus>": [-60, 12, 0, "dB on top of the send's level"],
+      "fx.<i>.<value>": "value <value> of effect <i> (0-based) of the part's render chain (preset fx, then the mix's fx); range from the effect library",
+      "fx.<i>.params.<name>": "a value inside a pedalboard or external VST3 effect's params; no range is known",
+      "inst.macro.<name>": "a synth macro (synth: parts; read note by note)",
+      "inst.<dotted key>": "any numeric preset key of a synth (synth: parts; read note by note)"
+    },
+    "bus": {"gain_db": [-60, 12, 0, "dB"], "mute": [0, 1, 0, ""], "fx.<i>.<value>": "as for a part, on the bus's own fx"},
+    "master": {"gain_db": [-60, 12, 0, "dB"], "fx.<i>.<value>": "as for a part, on the master chain"},
+    "smooth": "an effect marked automatable in the library glides; any other is cut into slices and cross-faded, and an event effect (tape_stop, stutter, freeze ...) restarts its gesture in each slice",
+    "preview": "the page plays level, pan and send lanes of parts; every other lane is heard in the render"
+  },
+  "commands": {
+    "schema.get": {"title": "This schema: envelope, types, parameter paths and the commands below", "args": {}},
+    "param.list": {"title": "Every setting of the open project that can be set or automated, with its range", "args": {
+      "owner": {"type": "string", "desc": "part.<name>, bus.<name> or master; all when left out"}}},
+    "param.get": {"title": "One setting's range, its value now and its lane (if any)", "args": {
+      "path": {"type": "string", "required": true, "desc": "e.g. part.Cello.gain_db, part.Cello.fx.0.cutoff_hz, bus.Verb.gain_db, master.gain_db"}}},
+    "param.set": {"title": "Set one setting to a fixed value (one undo step), through the same function its control uses", "args": {
+      "path": {"type": "string", "required": true}, "value": {"type": "any", "required": true}}},
+    "automation.lanes": {"title": "Every automation lane of the score, owner by owner, with its point count", "args": {}},
+    "automation.get": {"title": "The automation lanes of a part, bus or the master, in beats", "args": {
+      "track": {"type": "string", "desc": "a part, bus:<name> or master; the selected part when left out"}}},
+    "automation.set": {"title": "Draw any lane (one undo step); an empty list removes it. Values outside the range are clipped", "args": {
+      "track": {"type": "string", "desc": "a part, bus:<name> or master; the selected part when left out"},
+      "param": {"type": "string", "required": true, "desc": "a param of `params` (gain_db, mute, send.<bus>, fx.<i>.<value>, inst.macro.<name> ...)"},
+      "points": {"type": "array", "required": true, "desc": "points: [[beat, value, shape?], ...]"}}},
+    "fx.list": {"title": "A part's effects (its preset's, then the mix's) or the master's, in order; chain_index is the <i> of an fx lane", "args": {
+      "track": {"type": "string", "desc": "a part or master; the selected part when left out"}}},
+    "fx.insert": {"title": "Add an effect to a part's mix chain or the master chain (one undo step); at the end unless index says where", "args": {
+      "track": {"type": "string"}, "type": {"type": "string", "required": true, "desc": "an effect of the library (bus.fx.types)"},
+      "index": {"type": "number", "desc": "its place in the editable chain, 1 = first"}, "params": {"type": "object"}, "mix": {"type": "number"}}},
+    "fx.set": {"title": "Change an effect's values or mix (one undo step); null goes back to the default", "args": {
+      "track": {"type": "string"}, "index": {"type": "number", "required": true, "desc": "1 = the first editable effect (fx.list)"},
+      "params": {"type": "object"}, "mix": {"type": "number"}, "start_s": {"type": "number"}, "end_s": {"type": "number"}}},
+    "fx.remove": {"title": "Remove an effect (one undo step)", "args": {"track": {"type": "string"}, "index": {"type": "number", "required": true}}},
+    "fx.move": {"title": "Move an effect to another place (one undo step)", "args": {
+      "track": {"type": "string"}, "index": {"type": "number", "required": true}, "to": {"type": "number", "required": true}}},
+    "fx.bypass": {"title": "Bypass an effect or bring it back (a bypassed effect is left out on Save)", "args": {
+      "track": {"type": "string"}, "index": {"type": "number", "required": true}, "on": {"type": "boolean", "desc": "leave out to toggle"}}}
+  }
+}

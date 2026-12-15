@@ -30,7 +30,12 @@ Kinds:
 
 `out` is "master" (the default) or a submix. `gain_db` is -60..12 and `mute` silences a bus (for a VCA, its
 members). Names are unique, and "master" and "room" are kept for the master and for the shared room, which stays as
-it is: every part's room `send` still feeds the one shared room. At most 8 buses, as the page's console shows.
+it is: every part's room `send` still feeds the one shared room. There is no limit on the number of buses: each
+bus with effects is one more pass over the length of the piece, which the render-budget rows (render_budget.py)
+count and warn about, and never refuse.
+
+A bus moves like a part: the score's `automation` block takes "bus:<name>" with gain_db, mute and fx.<i>.<p> lanes,
+and a part's `send.<bus>` lane rides its send to an aux bus in dB (params.py). `run` plays them through `lanes`.
 
 The plan is compiled once per mix (`compile_plan`) and run on the finished part signals (`run`): sums, levels and
 sends here, effects through the callable the mix hands in, so this module needs numpy only. The page folds the same
@@ -43,7 +48,7 @@ import numpy as np
 
 KINDS = ('aux', 'submix', 'vca')
 RESERVED = ('master', 'room')
-MAX_BUSES = 8
+MAX_BUSES = 8                     # the console's first page; more buses are allowed and cost a render pass each (render_budget.py)
 # the built-in rooms an aux bus can run (mix_engine/core.py ROOMS); a space preset's name works too
 AUX_ROOMS = ('dry', 'studio', 'room_warm', 'chamber', 'plate', 'hall', 'forest_canopy', 'large_hall', 'cathedral', 'cave')
 GAIN_RANGE = (-60.0, 12.0)
@@ -102,8 +107,6 @@ def problems(score, track_names=None):
     if raw is not None:
         if not isinstance(raw, list):
             return ['buses: a list of {name, kind, ...}']
-        if len(raw) > MAX_BUSES:
-            out.append(f'buses: at most {MAX_BUSES}')
         for i, b in enumerate(raw):
             try:
                 c = clean_bus(b)
@@ -226,7 +229,7 @@ class Plan:
     def submix_gain(self, part):
         """The level of every submix (and its mute) between the part and the master."""
         g, cur, hops = 1.0, self.tracks.get(part, {}).get('out', 'master'), 0
-        while cur != 'master' and cur in self.buses and hops <= MAX_BUSES:
+        while cur != 'master' and cur in self.buses and hops <= len(self.buses):
             b = self.buses[cur]
             g *= 0.0 if b['mute'] else _db(b['gain_db'])
             cur = b.get('out', 'master')
@@ -242,7 +245,7 @@ class Plan:
         """For a bus: the level of the submixes after it on the way to the master."""
         b = self.buses[name]
         g, cur, hops = 1.0, b.get('out', 'master'), 0
-        while cur != 'master' and cur in self.buses and hops <= MAX_BUSES:
+        while cur != 'master' and cur in self.buses and hops <= len(self.buses):
             nb = self.buses[cur]
             g *= 0.0 if nb['mute'] else _db(nb['gain_db'])
             cur = nb.get('out', 'master')
@@ -271,7 +274,7 @@ def _order(buses):
     order, done = [], set()
 
     def visit(n, depth=0):
-        if n in done or depth > MAX_BUSES:
+        if n in done or depth > len(buses):
             return
         for src in feeds.get(n, []):
             visit(src, depth + 1)
@@ -301,7 +304,7 @@ def compile_plan(score, part_names):
     for p in part_names:
         r = routing.get(p) or {}
         g, vcas, cur, hops = 1.0, [], r.get('vca'), 0
-        while cur and cur in buses and hops <= MAX_BUSES:   # nested VCAs multiply
+        while cur and cur in buses and hops <= len(buses):   # nested VCAs multiply
             v = buses[cur]
             g *= 0.0 if v['mute'] else _db(v['gain_db'])
             vcas.append(cur)
@@ -313,16 +316,38 @@ def compile_plan(score, part_names):
     return Plan(buses, tracks, ducks)
 
 
-def run(plan, parts, n, pre_of=None, process_bus=None, master=None):
+def _curve(points_s, n, sr, kind):
+    import automation
+    if kind == 'mute':
+        return (1.0 - np.clip(automation.sample_curve(points_s, n, sr), 0.0, 1.0)).astype(np.float32)
+    return automation.gain_curve(points_s, n, sr)
+
+
+def lane_gain(lanes, n, sr):
+    """The gain per sample of an owner's gain_db and mute lanes together, or None when it has neither."""
+    g = None
+    for kind in ('gain_db', 'mute'):
+        if (lanes or {}).get(kind):
+            c = _curve(lanes[kind], n, sr, kind)
+            g = c if g is None else g * c
+    return g
+
+
+def run(plan, parts, n, pre_of=None, process_bus=None, master=None, lanes=None, sr=48000):
     """Mix finished part signals ({name: (n, 2)}) through the plan. Returns (master, bus_outputs).
 
     A part goes to its `out` (its VCA gain already in the signal: apply `plan.vca_gain` to the parts first, so the
     shared room send sees it too), and each send takes the part (or, for `pre`, `pre_of(name)`, the part before its
     fader) times the send level into its aux bus. Each bus then runs, in plan order: `process_bus(bus, x)` (its room
     and effects), its level and mute, into its own out. `bus_outputs` holds each bus's output, for group stems and
-    meters. `master` is added to in place when it is given."""
+    meters. `master` is added to in place when it is given.
+
+    `lanes` moves settings over time (seconds lanes, as automation.to_seconds gives them): {"bus": {name: {gain_db,
+    mute: points}}, "send": {part: {bus: points}}} at sample rate `sr`. A send lane is dB on top of the send level."""
     master = np.zeros((n, 2), np.float32) if master is None else master
     ins = {b: np.zeros((n, 2), np.float32) for b in plan.order}
+    lanes = lanes or {}
+    bus_lanes, send_lanes = lanes.get('bus') or {}, lanes.get('send') or {}
 
     def into(target, y):
         k = min(len(y), n)
@@ -335,7 +360,12 @@ def run(plan, parts, n, pre_of=None, process_bus=None, master=None):
             if bus not in ins:
                 continue
             src = pre_of(name) if (pre and pre_of is not None) else y
-            into(bus, src * np.float32(lvl))
+            sl = (send_lanes.get(name) or {}).get(bus)
+            if sl:
+                k = min(len(src), n)
+                into(bus, src[:k] * (np.float32(lvl) * _curve(sl, k, sr, 'gain_db'))[:, None])
+            else:
+                into(bus, src * np.float32(lvl))
     outs = {}
     for name in plan.order:
         b = plan.buses[name]
@@ -346,6 +376,9 @@ def run(plan, parts, n, pre_of=None, process_bus=None, master=None):
             if process_bus is not None:
                 x = process_bus(b, x)
             x = x * np.float32(_db(b['gain_db']))
+            g = lane_gain(bus_lanes.get(name), len(x), sr)
+            if g is not None:
+                x = x * g[:, None]
         outs[name] = x
         into(b['out'], x)
     return master, outs

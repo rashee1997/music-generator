@@ -302,6 +302,7 @@ def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, perf
     ring = ring_s(p)
     end = max((float(e['t']) + max(float(e['dur']), ring) for e in events), default=0.0) + tail
     buf = np.zeros((int(end * sr) + 1, 2), np.float32)
+    inst_cache = {}
     for i, e in enumerate(events):
         frac = float(e['p']) + float(e.get('c', 0.0)) / 100.0
         pitch = round(frac, 3)
@@ -311,7 +312,14 @@ def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, perf
         joined = bool(sustain and last_end is not None and window and float(e['t']) - last_end <= window
                       and str(e.get('art', '')) in joined_arts)
         last_end = float(e['t']) + float(e['dur'])
-        y = render_note(p, frac, float(e['dur']), float(e.get('v', 100)), sr=sr, seed=seed + i,
+        pn = p
+        if e.get('inst'):                         # inst.* automation lanes, read at this note's start (params.py)
+            key = tuple(sorted((k, round(float(v), 4)) for k, v in e['inst'].items()))
+            if key not in inst_cache:
+                import params as _params
+                inst_cache[key] = _params.preset_with(p, dict(key))
+            pn = inst_cache[key]
+        y = render_note(pn, frac, float(e['dur']), float(e.get('v', 100)), sr=sr, seed=seed + i,
                         pan=float(e.get('pan', pan)), take=take, variation=variation, attack=not joined,
                         glide_cents=float(e.get('gl', 0.0) or 0.0), glide_s=float(e.get('gs', GLIDE_S)),
                         damp_t60=float(dmp['release_t60_s']) if dmp and str(e.get('art', '')) in damp_arts else None,

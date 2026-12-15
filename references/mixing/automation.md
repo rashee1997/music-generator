@@ -29,7 +29,10 @@ It is never the fix for a failing balance row. A part that is too loud everywher
 
 ## 1. The block
 
-One top-level key in the score, beside `tracks` and `plan`. Each part may have one lane per parameter.
+One top-level key in the score, beside `tracks` and `plan`. Each owner (a part, `"bus:<name>"` or `"master"`) may have
+one lane per parameter. Every setting has one path in `scripts/params.py`, the registry the render, preflight and the
+mixer page's commands all read; `python scripts/params.py list <score.json> [--mix <mix.json>]` prints every path of a
+score with its range.
 
 ```json
 "automation": {
@@ -48,7 +51,18 @@ One top-level key in the score, beside `tracks` and `plan`. Each part may have o
 | `gain_db` | dB, -60 .. +12 | 0 | added to the part's mixed level |
 | `pan` | -1 (left) .. +1 (right) | 0 | the balance of a part with no `spatial` block |
 | `send` | factor, 0 .. 2 | 1 | multiplies the part's reverb send as mixed |
-| `fx.<i>.<param>` | that parameter's own range | none | a parameter of effect `<i>` in the part's `fx` chain |
+| `mute` | 0 .. 1 | 0 | above 0.5 the part is silent (write `step` points) |
+| `send.<bus>` | dB, -60 .. +12 | 0 | added to the part's send into aux bus `<bus>` (`routing`) |
+| `fx.<i>.<param>` | that parameter's own range | none | a parameter of effect `<i>` in the owner's chain (a part: its preset's fx, then the mix's) |
+| `fx.<i>.params.<name>` | the plugin's own | none | a value inside a `pedalboard` or `external` (VST3, AU) effect |
+| `inst.macro.<name>`, `inst.<dotted key>` | the preset's own | none | a synth's macro or numeric preset key, read note by note (`synth:` parts only) |
+
+A bus (`"bus:<name>"`) takes `gain_db`, `mute` and `fx.<i>.<param>` on its own `fx`; a VCA's `gain_db` lane moves its
+members. The master (`"master"`) takes `gain_db` (before the mastering chain) and `fx.<i>.<param>` on `mastering.fx`.
+
+**Any effect moves.** An effect marked `automatable` in the library glides; any other is cut into slices (up to 96 a
+lane) and cross-faded, and an event effect (`tape_stop`, `pitch_glide`, `doppler`, `stutter`, `freeze`,
+`filter_sweep`) restarts its gesture in each slice, so write those as steps or a few points.
 
 **Points.** `[beat, value]` or `[beat, value, shape]`, beats counted from 0 like every note. Prefer the anchored
 forms, because they follow the form when it is rearranged:
@@ -129,13 +143,18 @@ from 0, shape `log`), so the room and the last part close the piece. The master 
 ## 4. How it is checked and where it runs
 
 - **Before the render:** `preflight.automation` (`scripts/preflight_lint.py`) fails an unknown part or parameter,
-  a value out of range, an unknown shape, two points on one beat, an unknown bar or section, and an fx lane on an
-  effect that is not automatable. It warns for a pan lane on a placed part and a `gain_db` lane above +6 dB.
+  a value out of range, an unknown shape, two points on one beat, an unknown bar or section, an unknown bus and an
+  fx lane on an effect the chain does not have. It warns for a pan lane on a placed part and a `gain_db` lane above +6 dB.
 - **The render:** `scripts/automation.py` reads and evaluates the block; the mix applies `gain_db` after the part's
   level, `send` on its reverb send, `pan` in its placement, and fx lanes in its chain
   (`scripts/mix_engine/chains.py`, `scripts/mix_engine/bus.py`, `scripts/mix_engine/placement.py`).
-- **The mixer page:** the timeline's `Auto` button shows and edits the `gain_db`, `send` and `pan` lanes in seconds
-  and saves them back in beats, and the preview plays them; fx lanes are written in the score and left as they are. Click adds a point, drag moves it, right-click deletes it, Alt+click changes
+- **Render cost:** `preflight.budget` (`scripts/render_budget.py`) warns, never fails, when a score asks for more than
+  the first page (9+ buses, 9+ modifiers on a part, 17+ patterns or clip layers, long lanes, `inst.*` lanes): all are
+  allowed and only take longer to render. A sound model over its work estimate renders with `"allow_heavy": true`.
+- **The mixer page:** the timeline's `Auto` button shows and edits the `gain_db`, `send`, `pan` and `mute` lanes in
+  seconds and saves them back in beats, and the preview plays level, pan and send; any other lane (fx, `send.<bus>`,
+  bus, master, inst) is drawn by its range and heard in the render. The commands `automation.set`, `param.list`,
+  `param.set` and `fx.*` reach every lane by its path (`mixer-ui/web/js/wiring/command-schema.json`). Click adds a point, drag moves it, right-click deletes it, Alt+click changes
   its shape; on an audio clip, drag the fade handles at its corners and Alt+click one to change the fade's curve.
   A project that still has the old `automation.json` file next to its stems is converted on open.
 - **A DAW session:** `scripts/daw_export.py` writes the `gain_db`, `pan` and `send` lanes (and the modifiers) as

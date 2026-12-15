@@ -41,6 +41,7 @@ import { install as installControl } from './control.js';
 import { installCommands } from './wiring/commands.js';
 import { installFilmCommands } from './wiring/filmcommands.js';
 import { installStudioCommands } from './wiring/studiocmds.js';
+import { installParamCommands } from './wiring/paramcmds.js';
 import { createCopilot } from './copilot.js';
 
 window.__apiBase = api.base;
@@ -500,7 +501,6 @@ async function makePattern(name, pattern, label) {
   const fresh = !!p._fresh; delete p._fresh;
   if (!p.id) throw new Error('a pattern needs an id');
   const list = patternsOf(name), old = list.find((x) => x.id === p.id) || null;
-  if (!old && list.length >= ((st.S.pattern_meta && st.S.pattern_meta.max_patterns) || 16)) throw new Error(`${name} has the most patterns a part takes`);
   const k = keyNow();
   const r = await api.compose.pattern(st.pid, { score: st.S.score_file, key: k.key, mode: k.mode, ts: st.S.ts, chords: chordsNow(),
     pattern: p, old: fresh ? null : old, current: fresh || !old ? [] : patternNotes(name, p.id) });
@@ -1954,6 +1954,7 @@ async function main() {
     onSfxOpen: (t) => studio && studio.open('sfx', { from: t.instrument.slice(4) }),
     onSfxAdd: (sec) => sfxAddDialog(sec),
     automationOf: (t, param) => lanesSec(t)[param] || [],
+    rangeOf: (t, param) => auto.rangeOf(param, valuesOf(t).fx_mix, st.lib),
     onAutomationChange: (tname, param, pts, preview) => setLane(tname, param, pts, preview),
     clipFadeOf: (t, clipIdx) => clipFadeSec(t, clipIdx),
     onClipFadeChange: (tname, clipIdx, patch, preview) => setClipFade(tname, clipIdx, patch, preview),
@@ -2262,6 +2263,10 @@ async function main() {
     setLane, markersSec, setMarkers, loopSec,
   });
   installFilmCommands({ st, film: () => film, lanes: () => lanes, spotting: () => spotting, fitBarAt, changed });
+  // param.*, automation.*, fx.*: every setting by one path (wiring/command-schema.json)
+  installParamCommands({ st, valuesOf, edit, commit, setLane, lanesBeats, busesNow, clock: () => clock, timeline: () => timeline,
+    setMasterChain: (c, label) => { leaveB(); remember(label || 'Master effects'); st.masterChain = c; audio.setMasterChain(c); updateBar(); renderPanel(); },
+  }).catch((e) => console.warn('param commands', e));
   installControl({ base: api.base || '' });
   installStudioCommands(() => studio);   // the designers' designs as JSON, for the co-pilot and the control API
   createCopilot({ studio: () => studio });   // the AI co-pilot panel (Alt+I): drives the page through the commands above

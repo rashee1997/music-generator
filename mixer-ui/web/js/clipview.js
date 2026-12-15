@@ -2,7 +2,7 @@
 // varispeed, polarity; scripts/clip_layers.py) and the cut at the playhead. Every change is an undoable edit, heard at
 // once on the page; the render applies the same list in the same order.
 import { h } from './strip.js';
-import { LABELS, MAX_LAYERS, TYPES, describe, freshLayer, problems } from './cliplayers.js';
+import { LABELS, TYPES, describe, freshLayer, problems } from './cliplayers.js';
 import { choose, toast } from './ui.js';
 
 const SHAPES = ['linear', 'exp', 'log', 's'];
@@ -92,7 +92,7 @@ export function createClipEditor(c) {
       fades,
       h('div', { class: 'clip-sec' }, 'Layers, applied in this order before the fades'),
       all.length ? h('div', { class: 'clip-lys' }, ...all.map((ly, i) => layerRow(ly, i, all))) : h('div', { class: 'note' }, 'No layers: the clip plays the file as it is.'),
-      h('div', { class: 'clip-add' }, add, h('button', { disabled: all.length >= MAX_LAYERS, onclick: () => put([...all, freshLayer(add.value)], `add ${LABELS[add.value].toLowerCase()}`) }, 'Add layer')),
+      h('div', { class: 'clip-add' }, add, h('button', { onclick: () => put([...all, freshLayer(add.value)], `add ${LABELS[add.value].toLowerCase()}`) }, 'Add layer')),
       h('div', { class: 'clip-actions' },
         h('button', { disabled: !inside, title: inside ? 'Cut the clip in two at the playhead' : 'Put the playhead inside the clip to split it',
           onclick: () => { if (c.split(cur.t.name, cur.idx, c.playheadBeat())) paint(); } }, 'Split at the playhead')),
