@@ -29,6 +29,10 @@
 // coupled or surreal layer), fetched after load and swapped in for the quick synthetic IR. The WASM engine hands its
 // summed room send out as a second output (ABI 4, 'room-external') into the same convolver, so WASM parts and Web
 // Audio parts are heard in one room. `?wasmroom=fdn` keeps the engine's own 8-line FDN instead.
+//
+// The routing graph (ABI 10, 'graph'): the engine runs the score's buses for the parts it plays (routing.previewGraph:
+// each group's and aux's level, mute, sends, room and effects, keyed by parts or buses as written), so those parts
+// fold only their VCAs into their level (graphOwns); a part on its Web Audio chain keeps its groups folded in.
 
 import { buildEffect, dbToGain, makeIR } from './fx.js';
 import { loadPlugins } from './plugins.js';
@@ -37,6 +41,7 @@ import { mains, vbap } from './layouts.js';
 import { buildRig, lr4 } from './rig.js';
 import { panGains, sampled as laneSampled, shape as laneShape, valueAt as laneAt } from './automation.js';
 import { gainAt as clipGainAt } from './cliplayers.js';
+import { previewGraph } from './routing.js';
 
 const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
   static get parameterDescriptors() { return [{ name: 'cutoff', defaultValue: 22050, minValue: 10, maxValue: 96000, automationRate: 'k-rate' }]; }
@@ -246,6 +251,10 @@ export class AudioEngine {
             this.wasmBinaural.ok = true;
             this._headChanged();
             if (this.route === 'headphones') this.rebuildAll();
+          } else if (d.type === 'graph-status') {
+            if (!this.wasm || this.wasm.node !== node) return;
+            this.wasm.graphOk = !!d.ok;
+            if (!d.ok) { this._notice('The preview could not run the routing (a loop?): groups play as levels'); this._graphChanged(); }
           } else if (d.type === 'stem-error') {
             // the engine could not take this stem (memory): hand the part back to its Web Audio chain
             const name = this.wasm && this.wasm.nameByIdx[d.stemIdx];
@@ -320,6 +329,7 @@ export class AudioEngine {
     this._gateChain(t);
     this._pushWasmMotion(t);
     this._pushWasmDuck();
+    this._pushWasmGraph();
     this._pushWasmPoses(this.pos0);
     this._pushWasmRoom(this.pos0);
   }
@@ -401,7 +411,44 @@ export class AudioEngine {
     return !!t && this._wasmOwns(t);
   }
 
-  _gateChains() { if (this.session) for (const t of this.session.tracks) this._gateChain(t); }
+  _gateChains() { if (this.session) for (const t of this.session.tracks) this._gateChain(t); this._pushWasmGraph(); }
+
+  // The routing graph to the engine, for the parts it plays now; sent again when that set or the routing changes.
+  // routingOf() is the page's {buses, routing}.
+  _pushWasmGraph() {
+    if (!this.wasm || !this.session || !this.routingOf) return;
+    const { buses, routing } = this.routingOf() || {};
+    const idx = new Map();
+    for (const t of this.session.tracks) {
+      const i = this.wasm.idxByName.get(t.name);
+      if (i != null && this._wasmOwns(t)) idx.set(t.name, i);
+    }
+    const g = previewGraph(buses || [], routing || {}, idx);
+    const msg = g ? { type: 'graph', buses: g.buses, parts: g.parts } : { type: 'graph', buses: [], parts: [] };
+    const key = JSON.stringify(msg);
+    if (this.wasm.graphKey === key) return;
+    this.wasm.graphKey = key;
+    this.wasm.graphOk = true;
+    this.wasm.graphParts = g ? g.inGraph : new Set();
+    if (g && g.skipped.length) console.info('preview graph leaves out (heard in a render):', g.skipped.join('; '));
+    this.wasm.node.port.postMessage(msg);
+    this._graphChanged();
+  }
+
+  // the page's routing changed: send the graph again
+  routingChanged() { this._pushWasmGraph(); }
+
+  // whether the engine's graph plays this part's groups (so its level folds in only its VCAs)
+  graphOwns(name) { return !!(this.wasm && this.wasm.graphOk && this.wasm.graphParts && this.wasm.graphParts.has(name)); }
+
+  // the parts whose folded level changed with the graph get their lanes again
+  _graphChanged() {
+    if (!this.session) return;
+    const now = new Set(this.session.tracks.filter((t) => this.graphOwns(t.name)).map((t) => t.name));
+    const was = this._graphHeld || new Set();
+    this._graphHeld = now;
+    for (const t of this.session.tracks) if (now.has(t.name) !== was.has(t.name)) this.automationChanged(t);
+  }
 
   _pushWasmPoses(tSec) {
     if (!this.wasm || !this.session) return;
@@ -1191,6 +1238,7 @@ export class AudioEngine {
 
   // A part's lanes were edited: hear the new curve from where the transport is.
   automationChanged(t) {
+    this._pushWasmGraph();                         // the routing may have moved with it (an edit, an undo)
     const c = this.chains.get(t.name);
     if (!c || !this.ctx) return;
     if (this.playing) this.scheduleAuto(c, this.position(), this.ctx.currentTime); else this.holdAuto(c, this.pos0);

@@ -28,6 +28,11 @@
 //!   at a control rate, the render's own (voice_engine/duck.py, written by the mixer from the same measurement), read
 //!   by every stem marked ducked and interpolated per sample. The render's extra dip in the voice's band is not
 //!   previewed; the curve is the broadband part of it.
+//! - ABI 10 adds the routing graph (spatial_core::graph, render_plan.py phase 2): buses that sum the parts routed or
+//!   sent to them, run their effects (EQ, compressor, gate, delay, reverb, width, tilt), any of them keyed by a part
+//!   or by another bus, then go to the master or into other buses, with sends before or after their level
+//!   (`graph_*` calls). A part with an out goes to its bus instead of the master; under the headphone monitor such a
+//!   part reaches its bus as the speaker pan, while parts that go straight to the master stay in the field.
 //!
 //! Loading never blocks the audio thread for long: the worklet copies a stem in chunks through a fixed staging buffer
 //! (`stem_begin` / `stem_chunk_ptr` / `stem_append` / `stem_end`), a few chunks per render quantum. A stem plays only
@@ -36,6 +41,8 @@
 use core::f32::consts::{FRAC_PI_4, PI, SQRT_2};
 
 pub mod binaural;
+use spatial_core::graph::{Graph, BLOCK as GRAPH_BLOCK};
+const _: () = assert!(BLOCK == GRAPH_BLOCK);
 pub mod program;
 pub mod synth_live;
 
@@ -200,6 +207,11 @@ struct Stem {
     mod_phase: f32,
     mod_hz: f32,
     mod_depth: f32,
+    /// ABI 10: the bus this part goes to (-1 the master), its sends (bus, level, before its fader), and whether an
+    /// effect keys from it
+    route: i32,
+    sends: Vec<(usize, f32, bool)>,
+    key: bool,
 }
 
 impl Stem {
@@ -232,6 +244,9 @@ impl Stem {
             mod_phase: 0.0,
             mod_hz: 0.0,
             mod_depth: 0.0,
+            route: -1,
+            sends: Vec::new(),
+            key: false,
         }
     }
 
@@ -444,6 +459,13 @@ pub struct PreviewEngine {
     duck_hz: f32,
     mono: [f32; BLOCK],
     live: synth_live::LiveSynth,
+    graph: Graph,
+    keys: Vec<[f32; BLOCK]>,
+    blk_l: [f32; BLOCK],
+    blk_r: [f32; BLOCK],
+    pre_l: [f32; BLOCK],
+    pre_r: [f32; BLOCK],
+    bus_rms: Vec<f32>,
 }
 
 impl PreviewEngine {
@@ -474,6 +496,13 @@ impl PreviewEngine {
             duck_hz: 0.0,
             mono: [0.0; BLOCK],
             live: synth_live::LiveSynth::new(),
+            graph: Graph::new(srf),
+            keys: vec![[0.0; BLOCK]; n],
+            blk_l: [0.0; BLOCK],
+            blk_r: [0.0; BLOCK],
+            pre_l: [0.0; BLOCK],
+            pre_r: [0.0; BLOCK],
+            bus_rms: Vec::new(),
         })
     }
 
@@ -771,7 +800,11 @@ impl PreviewEngine {
             self.monitor.clear_field();
         }
 
+        let graph_on = self.graph.ok;
         for (si, s) in self.stems.iter_mut().enumerate() {
+            if s.key {
+                self.keys[si] = [0.0; BLOCK];
+            }
             let end = s.start + s.filled_frames();
             let silent_gain = s.cur_gl == 0.0 && s.cur_gr == 0.0 && s.cur_gs == 0.0
                 && s.tgt_gl == 0.0 && s.tgt_gr == 0.0 && s.tgt_gs == 0.0;
@@ -795,6 +828,16 @@ impl PreviewEngine {
             };
             let dd = (d1 - d0) * inv_n;
             let mut sq = 0.0_f32;
+            // ABI 10: a part in the graph (routed to a bus, sending, or keying an effect) is placed into a scratch
+            // block first; only a part going straight to the master can join the headphone field
+            let routed = graph_on && (s.route >= 0 || !s.sends.is_empty() || s.key);
+            let to_field = bin && !(graph_on && s.route >= 0);
+            if routed {
+                self.blk_l = [0.0; BLOCK];
+                self.blk_r = [0.0; BLOCK];
+                self.pre_l = [0.0; BLOCK];
+                self.pre_r = [0.0; BLOCK];
+            }
 
             let chained = s.chain.active();
             let high = s.height_on && !bin;
@@ -810,9 +853,15 @@ impl PreviewEngine {
                     let xr = if ch == 2 { data[k + 1] as f32 * sc } else { xl };
                     let ol = xl * gl;
                     let or = xr * gr;
-                    if bin {
+                    if to_field {
                         self.mono[i] = 0.5 * (xl + xr);
-                    } else {
+                    }
+                    if routed {
+                        self.blk_l[i] = ol;
+                        self.blk_r[i] = or;
+                        self.pre_l[i] = xl;
+                        self.pre_r[i] = xr;
+                    } else if !to_field {
                         self.out_l[i] += ol;
                         self.out_r[i] += or;
                     }
@@ -846,9 +895,15 @@ impl PreviewEngine {
                     zr = flush(zr + aa * (dr - zr));
                     let ol = zl * gl;
                     let or = zr * gr;
-                    if bin {
+                    if to_field {
                         self.mono[i] = 0.5 * (zl + zr);
-                    } else {
+                    }
+                    if routed {
+                        self.blk_l[i] = ol;
+                        self.blk_r[i] = or;
+                        self.pre_l[i] = xl;
+                        self.pre_r[i] = xr;
+                    } else if !to_field {
                         self.out_l[i] += ol;
                         self.out_r[i] += or;
                     }
@@ -867,13 +922,42 @@ impl PreviewEngine {
                     s.snap();
                 }
             }
-            if bin {
+            if to_field {
                 s.sh.add(&self.mono, i0, i1, glide, &mut self.monitor.field);
+            }
+            if routed {
+                if s.route >= 0 {
+                    self.graph.feed(s.route as usize, &self.blk_l, &self.blk_r, 1.0);
+                } else if !to_field {
+                    for i in 0..BLOCK {
+                        self.out_l[i] += self.blk_l[i];
+                        self.out_r[i] += self.blk_r[i];
+                    }
+                }
+                for &(b, lvl, pre) in &s.sends {
+                    if pre {
+                        self.graph.feed(b, &self.pre_l, &self.pre_r, lvl);
+                    } else {
+                        self.graph.feed(b, &self.blk_l, &self.blk_r, lvl);
+                    }
+                }
+                if s.key {
+                    let k = &mut self.keys[si];
+                    for i in 0..BLOCK {
+                        k[i] = self.blk_l[i].abs().max(self.blk_r[i].abs());
+                    }
+                }
             }
             self.stem_rms[si] = (0.5 * sq * inv_n).sqrt();
         }
         if bin {
             self.monitor.decode(&mut self.out_l, &mut self.out_r);
+        }
+        if graph_on {
+            self.graph.run(&self.keys, &mut self.out_l, &mut self.out_r);
+            for (m, b) in self.bus_rms.iter_mut().zip(self.graph.buses.iter()) {
+                *m = b.rms;
+            }
         }
 
         // Room: fed by the per-stem sends; it keeps ringing after the sends stop until its tail is gone
@@ -910,6 +994,7 @@ impl PreviewEngine {
             self.send_r = [0.0; BLOCK];
             self.room.clear();
             self.monitor.reset();
+            self.graph.reset();
         }
 
         self.live.render_add(&mut self.out_l, &mut self.out_r, self.sr);
@@ -932,6 +1017,77 @@ impl PreviewEngine {
 
     pub fn playhead_samples(&self) -> u32 {
         self.playhead as u32
+    }
+
+    /// ABI 10: drop the routing graph; every part goes straight to the master again.
+    pub fn graph_clear(&mut self) {
+        self.graph.clear();
+        self.bus_rms.clear();
+        for s in &mut self.stems {
+            s.route = -1;
+            s.sends.clear();
+            s.key = false;
+        }
+    }
+
+    pub fn graph_bus(&mut self, gain: f32, mute: u32, out: i32) -> i32 {
+        if self.graph.buses.len() >= 4 * MAX_STEMS {
+            return -1;
+        }
+        self.bus_rms.push(0.0);
+        self.graph.add_bus(gain, mute != 0, out) as i32
+    }
+
+    pub fn graph_bus_send(&mut self, from: u32, to: u32, level: f32, pre: u32) -> i32 {
+        self.graph.add_send(from as usize, to as usize, level, pre != 0) as i32 - 1
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn graph_fx(&mut self, bus: u32, kind: u32, p: [f32; 6], mix: f32, key: i32, duck_db: f32) -> i32 {
+        if key >= 0 {
+            match self.stems.get_mut(key as usize) {
+                Some(s) => s.key = true,
+                None => return -1,
+            }
+        }
+        self.graph.add_fx(bus as usize, kind, p, mix, key, duck_db) as i32 - 1
+    }
+
+    /// A part's out: a bus index, or -1 for the master.
+    pub fn graph_stem_out(&mut self, idx: u32, bus: i32) -> i32 {
+        let nb = self.graph.buses.len() as i32;
+        match self.stems.get_mut(idx as usize) {
+            Some(s) if bus < nb => {
+                s.route = bus.max(-1);
+                0
+            }
+            _ => -1,
+        }
+    }
+
+    pub fn graph_stem_send(&mut self, idx: u32, bus: u32, level: f32, pre: u32) -> i32 {
+        let nb = self.graph.buses.len();
+        match self.stems.get_mut(idx as usize) {
+            Some(s) if (bus as usize) < nb && level.is_finite() => {
+                s.sends.push((bus as usize, level.clamp(0.0, 8.0), pre != 0));
+                0
+            }
+            _ => -1,
+        }
+    }
+
+    /// Sort the graph; -1 (and the graph silent, every part on the master) on a loop or a bad target.
+    pub fn graph_commit(&mut self) -> i32 {
+        if self.graph.commit() {
+            self.graph.reset();
+            self.graph.buses.len() as i32
+        } else {
+            -1
+        }
+    }
+
+    pub fn bus_meters_ptr(&self) -> *const f32 {
+        self.bus_rms.as_ptr()
     }
 }
 
@@ -974,7 +1130,49 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    8
+    10
+}
+
+#[no_mangle]
+pub extern "C" fn graph_clear() {
+    with_engine!((), |e| e.graph_clear())
+}
+
+#[no_mangle]
+pub extern "C" fn graph_bus(gain: f32, mute: u32, out: i32) -> i32 {
+    with_engine!(-1, |e| e.graph_bus(gain, mute, out))
+}
+
+#[no_mangle]
+pub extern "C" fn graph_bus_send(from: u32, to: u32, level: f32, pre: u32) -> i32 {
+    with_engine!(-1, |e| e.graph_bus_send(from, to, level, pre))
+}
+
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub extern "C" fn graph_fx(bus: u32, kind: u32, a: f32, b: f32, c: f32, d: f32, e_: f32, f: f32, mix: f32, key: i32,
+                           duck_db: f32) -> i32 {
+    with_engine!(-1, |e| e.graph_fx(bus, kind, [a, b, c, d, e_, f], mix, key, duck_db))
+}
+
+#[no_mangle]
+pub extern "C" fn graph_stem_out(idx: u32, bus: i32) -> i32 {
+    with_engine!(-1, |e| e.graph_stem_out(idx, bus))
+}
+
+#[no_mangle]
+pub extern "C" fn graph_stem_send(idx: u32, bus: u32, level: f32, pre: u32) -> i32 {
+    with_engine!(-1, |e| e.graph_stem_send(idx, bus, level, pre))
+}
+
+#[no_mangle]
+pub extern "C" fn graph_commit() -> i32 {
+    with_engine!(-1, |e| e.graph_commit())
+}
+
+#[no_mangle]
+pub extern "C" fn bus_meters_ptr() -> *const f32 {
+    with_engine!(core::ptr::null(), |e| e.bus_meters_ptr())
 }
 
 #[no_mangle]
@@ -1655,5 +1853,128 @@ mod tests {
         let avg_us = t0.elapsed().as_secs_f64() * 1e6 / (iters as f64);
         eprintln!("24 stems, 6 bands + comp: {avg_us:.1} us per 128-sample block");
         assert!(avg_us < 1000.0, "render_128 took {avg_us:.1} us (> 1 ms)");
+    }
+
+    fn steady(eng: &mut PreviewEngine, blocks: usize) -> (f32, f32) {
+        let (mut el, mut er) = (0.0, 0.0);
+        for _ in 0..blocks {
+            eng.render_128(1);
+        }
+        for _ in 0..40 {
+            eng.render_128(1);
+            el += energy(&eng.out_l);
+            er += energy(&eng.out_r);
+        }
+        (el, er)
+    }
+
+    fn one_part(sr: u32, n: u32) -> PreviewEngine {
+        let mut eng = PreviewEngine::new(sr, n, sr).unwrap();
+        eng.set_room(1.0, 0.0);
+        for i in 0..n {
+            eng.set_stem_pose(i, 0.0, 0.0, 1.0, 1.0, 0, 0.0);
+            load(&mut eng, i, 0, &vec![0.25_f32; sr as usize], 1);
+        }
+        eng
+    }
+
+    #[test]
+    fn a_part_routed_through_a_bus_takes_the_bus_level() {
+        let sr = 44100;
+        let mut direct = one_part(sr, 1);
+        let (d, _) = steady(&mut direct, 60);
+        let mut eng = one_part(sr, 1);
+        let b = eng.graph_bus(0.5, 0, -1);
+        assert_eq!(eng.graph_stem_out(0, b), 0);
+        assert_eq!(eng.graph_commit(), 1);
+        let (r, _) = steady(&mut eng, 60);
+        assert!((r / d - 0.25).abs() < 1e-3, "-6 dB bus: {r} vs {d}");
+        assert!(eng.bus_rms[0] > 0.0);
+        // a muted bus is silent, and a graph with a loop plays nothing through its buses
+        let mut eng = one_part(sr, 1);
+        let b = eng.graph_bus(1.0, 1, -1);
+        eng.graph_stem_out(0, b);
+        eng.graph_commit();
+        assert_eq!(steady(&mut eng, 10).0, 0.0);
+        let mut eng = one_part(sr, 1);
+        let a = eng.graph_bus(1.0, 0, 1);
+        let b = eng.graph_bus(1.0, 0, -1);
+        assert_eq!(eng.graph_bus_send(b as u32, a as u32, 1.0, 0), 0);
+        assert_eq!(eng.graph_commit(), -1);
+        eng.graph_stem_out(0, a);
+        assert!(steady(&mut eng, 10).0 > 0.0, "a refused graph leaves the part on the master");
+        // clearing puts every part back on the master
+        let mut eng = one_part(sr, 1);
+        let b = eng.graph_bus(0.0, 0, -1);
+        eng.graph_stem_out(0, b);
+        eng.graph_commit();
+        eng.graph_clear();
+        assert!((steady(&mut eng, 60).0 / d - 1.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_send_reaches_an_aux_reverb_and_a_key_pulls_a_bus_down() {
+        let sr = 44100;
+        let mut eng = one_part(sr, 2);
+        let aux = eng.graph_bus(1.0, 0, -1) as u32;
+        // a wet-only room on the aux; part 0 sends to it, part 1 is muted at its pose
+        assert_eq!(eng.graph_fx(aux, 4, [2.0, 10.0, 6000.0, 0.0, 0.0, 0.0], 1.0, -1, 0.0), 0);
+        eng.set_stem_pose(1, 0.0, 0.0, 1.0, 0.0, 0, 0.0);
+        assert_eq!(eng.graph_stem_send(0, aux, 1.0, 0), 0);
+        assert_eq!(eng.graph_commit(), 1);
+        let mut dry = one_part(sr, 2);
+        dry.set_stem_pose(1, 0.0, 0.0, 1.0, 0.0, 0, 0.0);
+        assert!(steady(&mut eng, 60).0 > steady(&mut dry, 60).0 * 1.05, "the aux adds its room");
+
+        // part 1 keys a compressor on the bus part 0 plays through
+        let mut eng = one_part(sr, 2);
+        let grp = eng.graph_bus(1.0, 0, -1);
+        eng.graph_stem_out(0, grp);
+        assert_eq!(eng.graph_fx(grp as u32, 1, [-30.0, 20.0, 1.0, 50.0, 0.0, 0.0], 1.0, 1, 0.0), 0);
+        eng.graph_commit();
+        let mut open = one_part(sr, 1);
+        let (o, _) = steady(&mut open, 60);
+        let (k, _) = steady(&mut eng, 60);
+        // the key itself plays on the master too, in phase with the part: the part's share is sqrt(k / o) - 1
+        let g = (k / o).sqrt() - 1.0;
+        assert!(g < 0.2, "keyed: the bus at {g} of its level");
+    }
+
+    /// Speed: 64 parts into 16 buses, each with an EQ, a compressor and a reverb, and every part sending to an aux
+    /// with a delay. Prints how many times faster than real time one core runs it.
+    #[test]
+    fn graph_speed() {
+        let sr = 48000;
+        let secs = 2usize;
+        let n = 64u32;
+        let mut eng = PreviewEngine::new(sr, n, sr).unwrap();
+        eng.set_room(1.5, 0.0);
+        let x = sine(sr as usize * secs, 220.0, sr as f32, 0.2);
+        for i in 0..n {
+            eng.set_stem_pose(i, (i as f32 * 0.1).sin(), 0.0, 1.5, 1.0, 0, 0.2);
+            load(&mut eng, i, 0, &x, 1);
+        }
+        let aux = eng.graph_bus(0.8, 0, -1) as u32;
+        eng.graph_fx(aux, 3, [0.3, 0.4, 5000.0, -6.0, 0.5, 0.0], 1.0, -1, 0.0);
+        for b in 0..16u32 {
+            let bus = eng.graph_bus(0.7, 0, -1) as u32;
+            eng.graph_fx(bus, 0, [0.0, 2000.0, 3.0, 1.0, 0.0, 0.0], 1.0, -1, 0.0);
+            eng.graph_fx(bus, 1, [-20.0, 3.0, 10.0, 120.0, 2.0, 0.0], 1.0, if b == 0 { -1 } else { 0 }, 0.0);
+            eng.graph_fx(bus, 4, [1.8, 12.0, 7000.0, -12.0, 1.0, 0.0], 0.5, -1, 0.0);
+        }
+        for i in 0..n {
+            eng.graph_stem_out(i, 1 + (i % 16) as i32);
+            eng.graph_stem_send(i, aux, 0.3, 0);
+        }
+        assert_eq!(eng.graph_commit(), 17);
+        let blocks = sr as usize * secs / BLOCK;
+        let t = Instant::now();
+        for _ in 0..blocks {
+            eng.render_128(1);
+        }
+        let el = t.elapsed().as_secs_f64();
+        let rt = secs as f64 / el;
+        println!("graph_speed: 64 parts, 17 buses, {secs} s of audio in {:.1} ms = {rt:.0}x real time", el * 1e3);
+        assert!(eng.out_l.iter().all(|v| v.is_finite()));
     }
 }

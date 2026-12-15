@@ -87,6 +87,12 @@ def _detect(x, sr, hp_hz=0.0):
     return d
 
 
+def _keyed(y, p):
+    """What a dynamics effect listens to: its key input when the chain gives it one (fx_engine.apply `sidechain`)."""
+    k = p.get('_key')
+    return y if k is None else np.asarray(k, dtype=np.float32)[:len(y)]
+
+
 def _apply_gain_db(x, g_db):
     return (x * (10.0 ** (g_db / 20.0))[:, None]).astype(np.float32)
 
@@ -155,7 +161,7 @@ def gate(x, sr, p, rng):
     ratio of 100 is a gate. `hold_ms` keeps it open after the level drops; the detector can be high-passed so a rumble does not hold it."""
     from scipy.ndimage import maximum_filter1d
     y = _two(x)
-    det = _ctrl_env(_detect(y, sr, float(p['sidechain_hp_hz'])), sr, 0.5, 8.0)          # a fast detector: the closing time is the gain's, below
+    det = _ctrl_env(_detect(_keyed(y, p), sr, float(p['sidechain_hp_hz'])), sr, 0.5, 8.0)          # a fast detector: the closing time is the gain's, below
     hold = int(sr * float(p['hold_ms']) / 1000.0)
     if hold > 1:
         det = maximum_filter1d(det, size=hold, mode='nearest')            # peak hold: the level stays up for hold_ms after it falls
@@ -170,7 +176,7 @@ def parallel_comp(x, sr, p, rng):
     """New York compression: a copy squashed hard and added under the original, so the quiet detail comes up and the transients are left
     alone. The engine's `mix` is the blend; `hp_hz` keeps the low end of the copy out of it."""
     y = _two(x)
-    det = _ctrl_env(_detect(y, sr), sr, float(p['attack_ms']), float(p['release_ms']))
+    det = _ctrl_env(_detect(_keyed(y, p), sr), sr, float(p['attack_ms']), float(p['release_ms']))
     over = _db(det) - float(p['threshold_db'])
     knee = float(p['knee_db'])
     if knee > 0.0:                                          # the quadratic soft knee of a feed-forward compressor
@@ -187,7 +193,7 @@ def upward_comp(x, sr, p, rng):
     """Upward compression: what is under `threshold_db` is lifted by (1 - 1 / ratio) of the distance, up to `max_gain_db`, and nothing under
     `floor_db` is lifted (a noise floor is not detail). It raises tails and quiet notes without touching the peaks."""
     y = _two(x)
-    det = _ctrl_env(_detect(y, sr), sr, float(p['attack_ms']), float(p['release_ms']))
+    det = _ctrl_env(_detect(_keyed(y, p), sr), sr, float(p['attack_ms']), float(p['release_ms']))
     lvl = _db(det)
     under = float(p['threshold_db']) - lvl
     lift = np.clip(under, 0.0, None) * (1.0 - 1.0 / float(p['ratio']))

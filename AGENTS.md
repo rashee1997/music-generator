@@ -258,6 +258,10 @@ cannot send.
 
 ---
 
+Routing is a graph (`references/mixing/routing-graph.md`): a part or a bus may send to any aux or group, buses feed
+buses (pre or post their level), and any effect may be keyed by a part or a bus; `render_plan.problems` refuses only a
+loop or a name that is not there. Use it when the piece needs it; there is no cap to design around.
+
 ## 8. Self-check before the reply
 
 Answer the boxes in `references/workflow/self-check.md` yes/no in `<project>/STATUS.md`, and list in the reply what

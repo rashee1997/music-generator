@@ -10,10 +10,10 @@
 //   keys    the fader takes arrows (0.5 dB) and double-click (back to 0 dB)
 //   buses   + Aux, + Group and + VCA add a bus strip after the parts (routing.js): its level, mute, where it goes, its
 //           room (an aux) and × to remove it. A part's Route button opens the routing panel under the console: its
-//           group, VCA, a send per aux and its sidechain. Groups and VCAs play in the preview; sends, bus effects and
-//           ducking are heard in a render.
+//           group, VCA, a send per aux or group and its ducking. Groups, VCAs, sends, aux rooms and the bus effects the
+//           fast preview has play here (routing.previewGraph); ducking and the other effects are heard in a render.
 //   bus fx  an aux or a group's FX button opens its effect rack under the console (busfx.js): add, reorder, remove and
-//           set each effect from the fx library; one undo step each, heard in a render
+//           set each effect from the fx library, its key (a part or a bus), and the bus's own sends; one undo step each
 
 import { h } from './strip.js';
 import * as R from './routing.js';
@@ -153,7 +153,7 @@ export function createMixerView(el, cb) {
     const outSel = b.kind === 'vca' ? pick('Parent VCA: this VCA follows it', b.vca || '', [['', 'No parent'], ...all.filter((x) => x.kind === 'vca' && x.name !== b.name).map((x) => [x.name, x.name])],
       (v) => change({ vca: v || undefined }, 'parent VCA'))
       : pick('Where this bus goes', b.out || 'master', [['master', 'Master'], ...groups.map((x) => [x.name, x.name])], (v) => change({ out: v }, 'output'));
-    const roomSel = b.kind === 'aux' ? pick('The room this aux runs (heard in a render)', b.room || '', [['', 'No room'], ...(cb.rooms ? cb.rooms() : []).map((x) => [x, x.replace(/_/g, ' ')])],
+    const roomSel = b.kind === 'aux' ? pick('The room this aux runs', b.room || '', [['', 'No room'], ...(cb.rooms ? cb.rooms() : []).map((x) => [x, x.replace(/_/g, ' ')])],
       (v) => change({ room: v || undefined }, 'room')) : '';
     const fxN = (b.fx || []).length;
     const rename = () => {
@@ -175,7 +175,7 @@ export function createMixerView(el, cb) {
       h('div', { class: 'mx-head' }, nameEl, h('div', { class: 'sub mx-role' }, `${R.KIND_LABEL[b.kind]} · ${members} ${noun}${members === 1 ? '' : 's'}`)),
       outSel, roomSel,
       R.FX_KINDS.includes(b.kind) ? h('button', { class: `mx-ins mx-busfx ${fxN ? 'on' : ''} ${fxOpen === b.name ? 'open' : ''}`,
-        title: fxN ? `${fxN} effect${fxN === 1 ? '' : 's'} on this bus, heard in a render (open the rack)` : 'Add effects to this bus (heard in a render)',
+        title: fxN ? `${fxN} effect${fxN === 1 ? '' : 's'} on this bus (open the rack: effects, keys and sends)` : 'Effects, keys and sends of this bus',
         'aria-label': `Effects of ${b.name}`, onclick: () => openFx(fxOpen === b.name ? null : b.name) }, fxN ? `FX ${fxN}` : 'FX') : '',
       h('div', { class: 'mx-body bus' }, fader),
       val,
@@ -195,7 +195,7 @@ export function createMixerView(el, cb) {
       h('label', { class: 'mx-rrow' }, h('span', {}, 'VCA'), pick('The VCA that scales this part', r.vca || '', [['', 'None'], ...vcas.map((b) => [b.name, b.name])],
         (v) => setRoute(name, R.withRoute(r, { vca: v || null }), 'VCA'))),
     ];
-    for (const b of auxes) {
+    for (const b of [...auxes, ...groups.filter((g) => g.name !== (r.out || 'master'))]) {
       const s = (r.sends || []).find((x) => x.bus === b.name);
       const out = h('span', { class: 'mono mx-rval' }, s ? `${s.level_db.toFixed(1)} dB` : 'off');
       rows.push(h('div', { class: 'mx-rrow' }, h('span', { title: `Send to ${b.name}` }, b.name),
@@ -223,8 +223,8 @@ export function createMixerView(el, cb) {
       h('div', { class: 'mx-rhead' }, h('strong', {}, `Routing · ${name}`), h('span', { class: 'grow' }),
         h('button', { class: 'icon', title: 'Close', 'aria-label': 'Close the routing panel', onclick: () => { routeOpen = null; build(); } }, '×')),
       h('div', { class: 'mx-rgrid' }, ...rows),
-      !auxes.length ? h('div', { class: 'sub' }, 'Add an Aux bus to send this part to it.') : '',
-      h('div', { class: 'sub' }, 'Groups and VCAs play here. Sends, bus effects and ducking are heard in a render.'));
+      !auxes.length && !groups.length ? h('div', { class: 'sub' }, 'Add an Aux or a Group bus to send this part to it.') : '',
+      h('div', { class: 'sub' }, 'Groups, VCAs, sends and aux rooms play here. Ducking is heard in a render.'));
   }
 
   function fxPanel() {
@@ -232,7 +232,9 @@ export function createMixerView(el, cb) {
     if (!b || !R.FX_KINDS.includes(b.kind)) { fxOpen = null; return ''; }
     const S = cb.session();
     return busFxPanel({ bus: b, lib: cb.library ? cb.library() : null, sections: (S && S.sections) || [],
+      parts: ((S && S.tracks) || []).map((t) => t.name), buses: buses(),
       onChange: (chain, label) => apply({ buses: R.withBusFx(buses(), b.name, chain), routing: routing() }, label),
+      onSends: (sends, label) => apply({ buses: buses().map((x) => (x.name === b.name ? Object.assign({}, x, { sends }) : x)), routing: routing() }, label),
       onClose: () => openFx(null) });
   }
   function openFx(name) {

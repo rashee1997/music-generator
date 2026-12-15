@@ -1,12 +1,18 @@
 // busfx.js - the effect rack of one aux or group bus, under the mixer console (mixerview.js).
 //
 // A bus chain has the same form as a part's (routing.js, "bus effects"): each effect from the fx library with its
-// parameters (knobs with the library's ranges), its mix and, when set, its time range. The render runs the chain on the
-// summed bus; the preview does not (it plays the bus levels only), so every card says "render".
+// parameters (knobs with the library's ranges), its mix, its key (`sidechain`: a part or another bus that the effect
+// listens to) and, when set, its time range. The render runs the chain on the summed bus; the WASM preview runs the
+// effects it has (routing.previewFx: compressors, gate, delays, reverb, width, tilt), so a card says "live" or "render".
+// Under the rack, the bus's sends: a level per other aux or group, before or after this bus's level.
 // Every change is handed to onChange(chain, label) as one undoable routing edit; a knob hands it over when let go.
 import { h, paramCtl } from './strip.js';
 import { SUPPORT } from './fx.js';
 import { specOf, paramKnob, labelOf, unitOf } from './rackkit.js';
+import { previewFx, GAIN } from './routing.js';
+
+// dynamics that listen to their key; every other effect with a key ducks its wet under it (fx_engine)
+const KEYED = ['compressor', 'gate', 'parallel_comp', 'upward_comp'];
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
@@ -20,7 +26,7 @@ export function fxChoices(lib) {
   return Object.entries(g).filter(([, v]) => v.length);
 }
 
-// o: { bus, lib, sections, onChange(chain, label), onClose }
+// o: { bus, lib, sections, parts: [names], buses: [every bus], onChange(chain, label), onSends(sends, label), onClose }
 export function busFxPanel(o) {
   const { bus, lib } = o, chain = clone(bus.fx || []);
   const set = (next, label) => o.onChange(next, `${bus.name}: ${label}`);
@@ -39,7 +45,32 @@ export function busFxPanel(o) {
       h('button', { class: 'icon', title: 'Close', 'aria-label': 'Close the bus effects', onclick: () => o.onClose() }, '×')),
     cards.length ? h('div', { class: 'bfx-rack' }, ...cards)
       : h('div', { class: 'sub' }, 'No effects on this bus yet. Add one from the list: it runs on the whole bus.'),
-    h('div', { class: 'sub' }, 'Bus effects are heard in a render. The preview plays the bus levels only.'));
+    sendRows(),
+    h('div', { class: 'sub' }, 'Effects marked live play in the preview; the others, and any time range, are heard in a render.'));
+
+  // this bus into other auxes and groups (a loop is refused when it is saved)
+  function sendRows() {
+    if (!o.onSends) return '';
+    const targets = (o.buses || []).filter((x) => x.name !== bus.name && ['aux', 'submix'].includes(x.kind || 'submix'));
+    if (!targets.length) return '';
+    const sends = clone(bus.sends || []);
+    const put = (name, level, pre, label) => {
+      const next = sends.filter((x) => x.bus !== name);
+      if (level !== null) { const sd = { bus: name, level_db: level }; if (pre) sd.pre = true; next.push(sd); }
+      o.onSends(next, `${bus.name}: ${label}`);
+    };
+    return h('div', { class: 'mx-rgrid bfx-sends' }, ...targets.map((b) => {
+      const sd = sends.find((x) => x.bus === b.name);
+      const out = h('span', { class: 'mono mx-rval' }, sd ? `${(+sd.level_db || 0).toFixed(1)} dB` : 'off');
+      return h('div', { class: 'mx-rrow' }, h('span', { title: `Send ${bus.name} to ${b.name}` }, `→ ${b.name}`),
+        h('input', { type: 'range', min: GAIN[0], max: GAIN[1], step: 0.5, value: sd ? sd.level_db : GAIN[0], 'aria-label': `Send ${bus.name} to ${b.name}`,
+          oninput: (e) => { out.textContent = +e.target.value <= GAIN[0] ? 'off' : `${(+e.target.value).toFixed(1)} dB`; },
+          onchange: (e) => put(b.name, +e.target.value <= GAIN[0] ? null : +e.target.value, sd && sd.pre, `send to ${b.name}`) }),
+        out,
+        h('label', { class: 'mx-pre', title: 'Before this bus\'s level: the send keeps its level when the fader moves' },
+          h('input', { type: 'checkbox', checked: !!(sd && sd.pre), disabled: !sd, onchange: (e) => put(b.name, sd.level_db, e.target.checked, `send to ${b.name}`) }), 'Pre'));
+    }));
+  }
 
   function card(fx, i) {
     const meta = (lib && lib.effects && lib.effects[fx.type]) || null;
@@ -73,12 +104,22 @@ export function busFxPanel(o) {
         change(`${name} time`);
       } }, h('option', { value: '' }, 'section…'), ...secs.map((s, j) => h('option', { value: j }, s.name))) : '',
       (fx.start_s != null || fx.end_s != null) ? h('button', { title: 'Run on the whole bus again', onclick: () => { delete fx.start_s; delete fx.end_s; change(`${name} time`); } }, 'Whole song') : '');
+    const keyNames = [...(o.parts || []), ...(o.buses || []).filter((x) => x.name !== bus.name && (x.kind || 'submix') !== 'vca').map((x) => x.name)];
+    const keyed = KEYED.includes(fx.type);
+    const keyRow = h('div', { class: 'fxp-when' }, h('span', { class: 'lbl', title: keyed ? 'The part or bus this effect listens to instead of the bus itself' : 'The part or bus that pulls this effect\'s wet signal down while it plays' }, 'Key'),
+      h('select', { 'aria-label': `Key of ${name}`, onchange: (e) => { if (e.target.value) fx.sidechain = e.target.value; else { delete fx.sidechain; delete fx.sidechain_db; } change(`${name} key`); } },
+        h('option', { value: '' }, keyed ? 'This bus' : 'None'), ...keyNames.map((k) => h('option', { value: k, selected: fx.sidechain === k }, k))),
+      fx.sidechain && !keyed ? h('input', { type: 'number', class: 'num', min: -40, max: 0, step: 1, value: fx.sidechain_db ?? -12, title: 'How far the wet signal dips under the key, in dB',
+        onchange: (e) => { fx.sidechain_db = Math.max(-40, Math.min(0, +e.target.value || 0)); change(`${name} key depth`); } }) : '',
+      fx.sidechain && !keyed ? 'dB' : '');
+    const live = !!previewFx(fx);
     const n = chain.length;
     return h('div', { class: 'bfx-card ds-card sk-module', 'data-i': i },
       h('div', { class: 'fxp-chead' },
         h('span', { class: 'idx' }, i + 1),
         h('b', { title: (meta && meta.character) || '' }, name),
-        h('span', { class: 'badge offline', title: 'Bus effects play in a render, not in the preview' }, 'render'),
+        live ? h('span', { class: 'badge live', title: 'Plays in the preview (its time range only in a render)' }, 'live')
+          : h('span', { class: 'badge offline', title: 'This effect plays in a render, not in the preview' }, 'render'),
         h('div', { class: 'grow' }),
         h('button', { title: 'Move earlier', 'aria-label': `Move ${name} earlier`, disabled: i === 0, onclick: () => { const c = chain.slice(); [c[i - 1], c[i]] = [c[i], c[i - 1]]; set(c, `${name} moved`); } }, '↑'),
         h('button', { title: 'Move later', 'aria-label': `Move ${name} later`, disabled: i === n - 1, onclick: () => { const c = chain.slice(); [c[i + 1], c[i]] = [c[i], c[i + 1]]; set(c, `${name} moved`); } }, '↓'),
@@ -89,6 +130,7 @@ export function busFxPanel(o) {
         picks.length ? h('div', { class: 'rk-picks' }, ...picks) : '',
         h('div', { class: 'sk-knobs fxp-knobs' }, ...knobs),
         others.length ? h('div', { class: 'fxp-params' }, ...others) : '',
+        keyRow,
         when));
   }
 }

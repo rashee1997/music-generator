@@ -61,13 +61,13 @@ class ProblemsTest(unittest.TestCase):
     def test_routing_rules(self):
         buses = [{'name': 'Grp'}, {'name': 'Fx', 'kind': 'aux'}, {'name': 'V', 'kind': 'vca'}]
         bad = rp.problems(score(buses, {'ghost': {}, 'kick': {'out': 'Fx'}, 'snare': {'vca': 'Grp'},
-                                        'viola': {'sends': [{'bus': 'Grp'}, {'bus': 'Fx', 'level_db': 99}]},
+                                        'viola': {'sends': [{'bus': 'V'}, {'bus': 'Fx', 'level_db': 99}]},
                                         'pad': {'sends': [{'bus': 'Fx'}, {'bus': 'Fx'}]}}))
         self.assertEqual(len(bad), 6, bad)
         self.assertIn('not a part', bad[0])
         self.assertIn('is not the master or a submix', bad[1])
         self.assertIn('is not a VCA', bad[2])
-        self.assertIn('not an aux bus', bad[3])
+        self.assertIn('not an aux or a submix', bad[3])
         self.assertIn('-60..12', bad[4])
         self.assertIn('a second send', bad[5])
 

@@ -21,6 +21,7 @@ or linked, and nothing here is C or C++.
 | `hrtf` | Direct-path HRTF rendering: VBAP-weighted interpolation of time-aligned HRIRs, block crossfade, per-ear fractional delay. | Pulkki, JAES 45 (1997); Wenzel and Foster (1993). |
 | `analysis` | Steered-response power map and intensity direction of arrival with diffuseness, per STFT frame and band. | Pulkki, JAES 55 (2007) for the DirAC estimators. |
 | `biquad` | RBJ sections (low/high/all-pass) and a first-order shelf, f64 state. | Bristow-Johnson, *Audio EQ Cookbook*. |
+| `graph` | The routing graph as a 128-sample block runtime: buses with level, mute, out and pre/post sends, effects (RBJ EQ, compressor, gate, delay, 8-line FDN reverb, width, tilt), any of them keyed by a part or a bus; depth-first run order, loops refused; no allocation per block. The browser preview runs it (`preview_dsp.wasm` ABI 10). | `scripts/render_plan.py` and `scripts/fx_engine` (the laws it follows); Jot and Chaigne, AES 90 (1991) for the FDN. |
 
 ## Python API
 
