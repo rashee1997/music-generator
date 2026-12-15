@@ -4,11 +4,13 @@
 import { h } from './strip.js';
 import { LABELS, TYPES, describe, freshLayer, problems } from './cliplayers.js';
 import { choose, toast } from './ui.js';
+import { fileSec, problems as warpProblems } from './warpmarkers.js';
 
 const SHAPES = ['linear', 'exp', 'log', 's'];
 
 // c: {clip(t, idx) -> {t, d, off, kw}, setLayers(name, idx, layers, label), fadeOf(t, idx), setFade(name, idx, patchSec),
-//     split(name, idx, atBeat) -> bool, playheadBeat(), clock(), frozen(name), moveLane(t, lane) (a recording only)}
+//     split(name, idx, atBeat) -> bool, playheadBeat(), clock(), frozen(name), moveLane(t, lane) (a recording only),
+//     setWarp(name, idx, warp | null, label) -> bool}
 export function createClipEditor(c) {
   let cur = null;                    // {t, idx}
   const body = h('div', { class: 'clip-ed' });
@@ -58,6 +60,36 @@ export function createClipEditor(c) {
     return row;
   }
 
+  // warp markers (scripts/warp.py): pin moments of the file to beats; the render stretches between them, pitch kept
+  function warpPart(n, k) {
+    const w = (n.kw && n.kw.warp) || null, mk = ((w && w.markers) || []).map((p) => p.slice());
+    const put = (next, label) => {
+      const ww = {}; if (next.markers && next.markers.length) ww.markers = next.markers; if (next.source_bpm) ww.source_bpm = next.source_bpm;
+      const val = Object.keys(ww).length ? ww : null, bad = warpProblems(val, n.d);
+      if (bad.length) { toast(bad.join('; '), true); paint(); return; }
+      if (c.setWarp) c.setWarp(cur.t.name, cur.idx, val, label);
+      paint();
+    };
+    const secRel = (b) => k.sec(n.t + b) - k.sec(n.t);
+    const grid = h('div', { class: 'clip-pts' }, h('span', { class: 'lbl' }, 'File (s)'), h('span', { class: 'lbl' }, 'Beat'), h('span', {}));
+    mk.forEach((p, j) => grid.append(
+      num(+p[0].toFixed(4), { min: 0, step: 0.001, 'aria-label': `Marker ${j + 1} file seconds` }, (x) => { const m = mk.map((q) => q.slice()); m[j][0] = x; put({ markers: m, source_bpm: w && w.source_bpm }, 'warp marker'); }),
+      num(+p[1].toFixed(4), { min: 0, max: n.d, step: 0.0625, 'aria-label': `Marker ${j + 1} beat` }, (x) => { const m = mk.map((q) => q.slice()); m[j][1] = x; put({ markers: m, source_bpm: w && w.source_bpm }, 'warp marker'); }),
+      h('button', { class: 'clip-small', 'aria-label': `Remove marker ${j + 1}`, onclick: () => put({ markers: mk.filter((_, i) => i !== j), source_bpm: w && w.source_bpm }, 'remove warp marker') }, '×')));
+    const rel = c.playheadBeat() - n.t, inside = rel > 0 && rel < n.d;
+    return h('div', { class: 'clip-warp' },
+      h('div', { class: 'clip-sec' }, 'Warp markers (stretch between them, pitch kept; heard after a render)'),
+      h('label', { class: 'clip-field', title: 'The file\'s own tempo: with it the clip follows the score\'s tempo map (musical mode)' }, h('span', { class: 'lbl' }, 'File tempo (BPM)'),
+        num(w && w.source_bpm ? w.source_bpm : '', { min: 20, max: 400, step: 0.1, placeholder: 'off' }, (x) => put({ markers: mk, source_bpm: x >= 20 ? x : null }, 'file tempo'))),
+      mk.length ? grid : h('div', { class: 'note' }, 'No markers.'),
+      h('button', { class: 'clip-small', disabled: !inside, title: inside ? 'Pin what plays at the playhead to its beat; then change the beat to move it' : 'Put the playhead inside the clip',
+        onclick: () => {
+          const f = fileSec(w, rel, secRel), next = [...mk, [+f.toFixed(4), +rel.toFixed(4)]].sort((a, b) => a[1] - b[1]);
+          put({ markers: next, source_bpm: w && w.source_bpm }, 'add warp marker');
+        } }, '+ Marker at the playhead'),
+      w ? h('button', { class: 'clip-small', onclick: () => put({}, 'clear warp') }, 'Clear warp') : '');
+  }
+
   function paint() {
     if (!cur) return;
     const n = c.clip(cur.t, cur.idx);
@@ -93,6 +125,7 @@ export function createClipEditor(c) {
       h('div', { class: 'clip-sec' }, 'Layers, applied in this order before the fades'),
       all.length ? h('div', { class: 'clip-lys' }, ...all.map((ly, i) => layerRow(ly, i, all))) : h('div', { class: 'note' }, 'No layers: the clip plays the file as it is.'),
       h('div', { class: 'clip-add' }, add, h('button', { onclick: () => put([...all, freshLayer(add.value)], `add ${LABELS[add.value].toLowerCase()}`) }, 'Add layer')),
+      warpPart(n, k),
       h('div', { class: 'clip-actions' },
         h('button', { disabled: !inside, title: inside ? 'Cut the clip in two at the playhead' : 'Put the playhead inside the clip to split it',
           onclick: () => { if (c.split(cur.t.name, cur.idx, c.playheadBeat())) paint(); } }, 'Split at the playhead')),

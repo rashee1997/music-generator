@@ -2207,6 +2207,7 @@ def modular_and_comp_rows(score, stems, gp, out, sr=44100):
                        ('PASS', 'grid.stability', f'checked {checked} Grid stem(s): finite and DC <= {max_dc:.4f}'))
 
     if gp.on('comp.seam'):
+        import comping
         max_step = float(gp.param('comp.seam', 'max_step'))
         bad = []
         checked = 0
@@ -2216,7 +2217,7 @@ def modular_and_comp_rows(score, stems, gp, out, sr=44100):
         tm = gate_clock.render_tempo_map(score)
         for name, audio in stems.items():
             tr = tracks.get(name) or {}
-            regs = tr.get('comp_regions')
+            regs = [[r['from'], r['to'], r['take']] for r in comping.regions(tr)]
             if not regs or audio is None or len(audio) < 4:
                 continue
             checked += 1

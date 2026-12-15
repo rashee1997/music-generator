@@ -168,4 +168,4 @@ Nothing here is heard unless `listen.py` ran; a lane that measures right can sti
 
 ## 5. Note FX, Scala tuning, MPE, and time-stretch
 
-Tracks may declare a `note_fx` chain (`arp`, `note_echo`, `scala_tuning`, `harmonize`, `chance`, schema `references/schemas/note_fx.schema.json`, `scripts/note_fx.py`) and per-note `mpe` curves (`pitch_cents`, `pressure`, `timbre`). Audio clips support `"stretch"` layers (`ratio`, `pitch_st`, `scripts/clip_layers.py`) and take-lane comping (`scripts/comping.py`, `comp.seam`).
+Tracks may declare a `note_fx` chain (`arp`, `note_echo`, `scala_tuning`, `harmonize`, `chance`, schema `references/schemas/note_fx.schema.json`, `scripts/note_fx.py`) and per-note `mpe` curves (`pitch_cents`, `pressure`, `timbre`). Audio clips support `"stretch"` layers (`ratio`, `pitch_st`, `scripts/clip_layers.py`), warp markers (`kw.warp`, `scripts/warp.py`) and take-lane comping (`takes` + `comp_regions`, `scripts/comping.py`, `comp.seam`); parts may carry an `articulation_map` (`scripts/articulation_map.py`). See [`../workflow/articulations-warp-takes.md`](../workflow/articulations-warp-takes.md).

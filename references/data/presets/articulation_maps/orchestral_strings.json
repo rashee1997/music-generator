@@ -1,0 +1,20 @@
+{
+  "name": "orchestral_strings",
+  "description": "Bowed strings: the names a string writer uses, each pointed at the engine's own technique (techniques.json) or a long articulation. Mutes and bow position are directions that hold until changed, as written in a part. Copy it into a project's presets/articulation_maps/ and add key switches for a sampled library.",
+  "default": "sustain",
+  "articulations": {
+    "sustain":    {"group": 1},
+    "legato":     {"group": 1, "art": "legato"},
+    "tenuto":     {"group": 1, "art": "tenuto"},
+    "staccato":   {"group": 1, "art": "staccato"},
+    "spiccato":   {"group": 1, "art": "spiccato"},
+    "marcato":    {"group": 1, "art": "marcato", "velocity": 1.1},
+    "tremolo":    {"group": 1, "art": "tremolo"},
+    "pizzicato":  {"group": 1, "art": "pizzicato"},
+    "accent":     {"group": 1, "velocity": 1.2},
+    "staccatissimo": {"group": 1, "art": "staccato", "length": 0.6},
+    "ord":        {"group": 2, "type": "direction"},
+    "sul_pont":   {"group": 2, "type": "direction", "art": "sul_pont"},
+    "flautando":  {"group": 2, "type": "direction", "art": "flautando"}
+  }
+}
