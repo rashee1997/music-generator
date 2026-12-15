@@ -98,7 +98,8 @@ def render_scene_layer(scene, duration_s, sr=SR, seed=42, outer=None):
     az = (report.get('motion') or {}).get('azimuth_deg') if isinstance(report, dict) else None
     if az is not None:                             # a moving source: the placement follows its path
         from phys_core import motion
-        st = motion.pan(x, az)
+        el = (report.get('motion') or {}).get('elevation_deg', 0.0)
+        st = motion.pan(x, az, elevation_deg=el)
     else:
         st = propagate.pan(x, sp.get('azimuth', 0.0), sp.get('elevation', 0.0))
     return (st * 10.0 ** (gain_db / 20.0)).astype(np.float32)

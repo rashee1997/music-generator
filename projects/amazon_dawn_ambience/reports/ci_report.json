@@ -1,10 +1,10 @@
 {
-  "timestamp": "2026-12-13T12:25:08Z",
-  "status": "PASSED",
+  "timestamp": "2026-12-15T21:07:47Z",
+  "status": "FAILED",
   "deliverables": {
-    "master_wav": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\out\\amazon_dawn_ambience.wav",
-    "midi": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\midi\\main_score_v06.mid",
-    "duration_s": 61.69149659863945,
+    "master_wav": "F:\\music-generator\\projects\\amazon_dawn_ambience\\out\\_draft_amazon_dawn_ambience.wav",
+    "midi": "F:\\music-generator\\projects\\amazon_dawn_ambience\\midi\\main_score_v06.mid",
+    "duration_s": 61.51185941043084,
     "sample_rate": 44100,
     "outputs": [
       "stereo"
@@ -20,48 +20,34 @@
         "file": "amazon_dawn_ambience.wav"
       }
     ],
-    "certified": [
-      "stereo"
-    ],
-    "stems_dir": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\stems",
-    "stem_count": 6,
-    "metadata": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\out\\amazon_dawn_ambience.json",
-    "version": 6,
-    "versioned_master": "amazon_dawn_ambience_v06.wav",
-    "metadata_tagged": [
-      "title",
-      "artist",
-      "genre",
-      "copyright",
-      "comment",
-      "license"
-    ],
-    "versioned_metadata": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\out\\amazon_dawn_ambience_v06.json"
+    "certified": [],
+    "stems_dir": "F:\\music-generator\\projects\\amazon_dawn_ambience\\stems",
+    "stem_count": 6
   },
   "measurements": {
-    "integrated_lufs": -16.31556258409219,
-    "true_peak_dbtp": -1.6492654580665538,
-    "crest_factor_db": 17.683977295905613,
-    "mono_loss_db": -1.792754715037609,
-    "mono_phone_loss_db": -2.0345875398308158,
+    "integrated_lufs": -16.136977305247832,
+    "true_peak_dbtp": -1.6864207463469896,
+    "crest_factor_db": 17.466722848269434,
+    "mono_loss_db": -1.9124587802638677,
+    "mono_phone_loss_db": -1.9928101231774575,
     "clipped_samples": 0,
     "mean_roughness": 0.0332,
-    "max_roughness": 0.1121,
+    "max_roughness": 0.1017,
     "witek_bsi": 0.0,
     "melodic_entropy_bits": 2.0,
     "spiral_strain_end": 0.89
   },
   "ci_summary": {
-    "pass": 107,
-    "warn": 14,
-    "fail": 0
+    "pass": 111,
+    "warn": 12,
+    "fail": 3
   },
   "ci_tiers": {
     "1": {
       "name": "invariant",
       "blocks": "render-and-mix",
-      "rows": 68,
-      "pass": 67,
+      "rows": 70,
+      "pass": 69,
       "warn": 1,
       "fail": 0,
       "info": 0
@@ -69,18 +55,18 @@
     "2": {
       "name": "expressive",
       "blocks": "certification",
-      "rows": 37,
-      "pass": 30,
-      "warn": 5,
-      "fail": 0,
+      "rows": 40,
+      "pass": 31,
+      "warn": 4,
+      "fail": 3,
       "info": 2
     },
     "3": {
       "name": "advisory",
       "blocks": "nothing",
       "rows": 26,
-      "pass": 2,
-      "warn": 8,
+      "pass": 3,
+      "warn": 7,
       "fail": 0,
       "info": 16
     },
@@ -103,7 +89,7 @@
     {
       "level": "PASS",
       "check": "stem.dc",
-      "detail": "stem \"amazon_dawn\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"amazon_dawn\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -133,17 +119,17 @@
     {
       "level": "PASS",
       "check": "stem.tick",
-      "detail": "stem \"amazon_dawn\": onset autocorrelation 0.31 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 509 strong onset(s) of 509, 191 on the grid, IOI CV 0.456; peak rise 1.25 dB at those onsets over 509 onset(s) (min 3); tempogram peak ratio 0.72, PLP peak ratio 0.98"
+      "detail": "stem \"amazon_dawn\": onset autocorrelation 0.32 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 513 strong onset(s) of 513, 193 on the grid, IOI CV 0.441; peak rise 1.43 dB at those onsets over 513 onset(s) (min 3); tempogram peak ratio 0.72, PLP peak ratio 0.98"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"amazon_dawn\": own median -52.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"amazon_dawn\": own median -50.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
       "check": "stem.dc",
-      "detail": "stem \"bow_thread_trk\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"bow_thread_trk\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -158,7 +144,7 @@
     {
       "level": "PASS",
       "check": "stem.dropout",
-      "detail": "stem \"bow_thread_trk\": longest hole 0 ms (limit 20-1000 ms), floor -82.7 dBFS; 0 hole(s)"
+      "detail": "stem \"bow_thread_trk\": longest hole 0 ms (limit 20-1000 ms), floor -83.0 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -168,17 +154,17 @@
     {
       "level": "PASS",
       "check": "stem.edge",
-      "detail": "stem \"bow_thread_trk\": audible span 17.000-58.485 s against score notes 17.000-58.400 s: leading silence 0 ms, trailing silence -85 ms (limit 25 ms)"
+      "detail": "stem \"bow_thread_trk\": audible span 17.000-58.490 s against score notes 17.000-58.400 s: leading silence -0 ms, trailing silence -90 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "check": "stem.tick",
-      "detail": "stem \"bow_thread_trk\": onset autocorrelation 0.91 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 271 strong onset(s) of 271, 113 on the grid, IOI CV 2.629; peak rise 0.28 dB at those onsets over 271 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+      "detail": "stem \"bow_thread_trk\": onset autocorrelation 0.82 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 263 strong onset(s) of 263, 116 on the grid, IOI CV 2.592; peak rise 0.29 dB at those onsets over 263 onset(s) (min 3); tempogram peak ratio 0.89, PLP peak ratio 0.98"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"bow_thread_trk\": own median -62.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"bow_thread_trk\": own median -27.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
@@ -188,7 +174,7 @@
     {
       "level": "PASS",
       "check": "stem.dc",
-      "detail": "stem \"breath_flute_trk\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
+      "detail": "stem \"breath_flute_trk\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
     },
     {
       "level": "PASS",
@@ -203,7 +189,7 @@
     {
       "level": "PASS",
       "check": "stem.dropout",
-      "detail": "stem \"breath_flute_trk\": longest hole 0 ms (limit 20-1000 ms), floor -79.2 dBFS; 0 hole(s)"
+      "detail": "stem \"breath_flute_trk\": longest hole 0 ms (limit 20-1000 ms), floor -79.4 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -213,12 +199,12 @@
     {
       "level": "PASS",
       "check": "stem.edge",
-      "detail": "stem \"breath_flute_trk\": audible span 3.000-55.665 s against score notes 3.000-55.600 s: leading silence 0 ms, trailing silence -65 ms (limit 25 ms)"
+      "detail": "stem \"breath_flute_trk\": audible span 3.000-55.665 s against score notes 3.000-55.600 s: leading silence -0 ms, trailing silence -65 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"breath_flute_trk\": own median -48.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"breath_flute_trk\": own median -27.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
@@ -243,7 +229,7 @@
     {
       "level": "PASS",
       "check": "stem.dropout",
-      "detail": "stem \"dawn_hums\": longest hole 0 ms (limit 20-1000 ms), floor -85.8 dBFS; 0 hole(s)"
+      "detail": "stem \"dawn_hums\": longest hole 0 ms (limit 20-1000 ms), floor -82.0 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -253,12 +239,12 @@
     {
       "level": "PASS",
       "check": "stem.edge",
-      "detail": "stem \"dawn_hums\": audible span 6.760-60.305 s against score notes 8.000-58.900 s: leading silence -1240 ms, trailing silence -1405 ms (limit 25 ms)"
+      "detail": "stem \"dawn_hums\": audible span 6.950-60.190 s against score notes 8.000-58.900 s: leading silence -1050 ms, trailing silence -1290 ms (limit 25 ms)"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"dawn_hums\": own median -36.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"dawn_hums\": own median -32.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
@@ -298,12 +284,12 @@
     {
       "level": "PASS",
       "check": "stem.tick",
-      "detail": "stem \"pluck_drops_trk\": onset autocorrelation 0.05 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 10 strong onset(s) of 135, 6 on the grid, IOI CV 0.362; peak rise 34.87 dB at those onsets over 10 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00"
+      "detail": "stem \"pluck_drops_trk\": onset autocorrelation 0.04 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 9 strong onset(s) of 132, 4 on the grid, IOI CV 0.094; peak rise 34.96 dB at those onsets over 9 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 0.96"
     },
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"pluck_drops_trk\": own median -32.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"pluck_drops_trk\": own median -32.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
@@ -338,7 +324,7 @@
     {
       "level": "PASS",
       "check": "stem.dead",
-      "detail": "stem \"woody_piano\": own median -35.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
+      "detail": "stem \"woody_piano\": own median -36.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve"
     },
     {
       "level": "PASS",
@@ -457,6 +443,11 @@
     },
     {
       "level": "INFO",
+      "check": "gate_skip",
+      "detail": "SKIP variation.repeats: effects only: there is no tune to return"
+    },
+    {
+      "level": "INFO",
       "check": "piece_type",
       "detail": "amazon_dawn_ambience (declared)"
     },
@@ -566,6 +557,11 @@
       "detail": "SKIP tempo.audio: v06 measured attempt13: beatless ambient piece (60 BPM clock, no percussive part, no track with 6+ steady-interval onsets); onset autocorrelation locked to the 20-layer bird/drip event texture at 182.3 BPM (peak 6.3x median), beat tracker 184.6 \u2014 a subdivision of the texture, not the declared clock. Skip recorded per rca do_next; preflight.tempo accepts a measured skip."
     },
     {
+      "level": "INFO",
+      "check": "gate_skip",
+      "detail": "SKIP variation.repeats: effects only: there is no tune to return"
+    },
+    {
       "level": "PASS",
       "check": "mix_preset",
       "detail": "\"amazon_dawn_ambience_mix\" customises 7 mix value(s): dynamics, fx, gain_staging, immersive, mastering, note"
@@ -603,22 +599,22 @@
     {
       "level": "PASS",
       "check": "spatial_staging",
-      "detail": "1 of 1 staged track(s) use the binaural route; L/R correlation 0.33"
+      "detail": "1 of 1 staged track(s) use the binaural route; L/R correlation 0.29"
     },
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "true peak -1.6 dBTP"
+      "detail": "true peak -1.7 dBTP"
     },
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "loudness -16.3 LUFS vs target -16.0 (-0.3)"
+      "detail": "loudness -16.1 LUFS vs target -16.0 (-0.1)"
     },
     {
       "level": "PASS",
       "check": "audio",
-      "detail": "dynamics move (short-term loudness std 5.5 dB, range 14.7 LU)"
+      "detail": "dynamics move (short-term loudness std 5.6 dB, range 14.2 LU)"
     },
     {
       "level": "WARN",
@@ -628,7 +624,7 @@
     {
       "level": "INFO",
       "check": "master.micro_dynamics",
-      "detail": "PLR 14.7 LU, PSR 10.0 LU, LRA 14.4 LU, true peak -1.65 dBTP (4x -1.65, 8x -1.65): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
+      "detail": "PLR 14.5 LU, PSR 10.5 LU, LRA 13.4 LU, true peak -1.69 dBTP (4x -1.69, 8x -1.69): reported, not judged (no document defines a pass mark; EBU Tech 3401, AES EBU 373)"
     },
     {
       "level": "PASS",
@@ -643,12 +639,12 @@
     {
       "level": "PASS",
       "check": "natural_aliasing",
-      "detail": "15-22 kHz holds -66.0 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
+      "detail": "15-22 kHz holds -63.9 dB of the 200 Hz-16 kHz band (limit -45); above that it is sampler interpolation images, not instrument (fix: render.oversample in the mix preset)"
     },
     {
-      "level": "PASS",
+      "level": "WARN",
       "check": "cochlear_roughness",
-      "detail": "Cochlear sensory roughness within physiological threshold (mean 0.033, max 0.112 <= 0.070)"
+      "detail": "one-frame roughness at 8.0s (0.088 > 0.070), 1 frame(s) of 94 (a FAIL needs 3): reads as a transient or a drum hit, not a sustained clash"
     },
     {
       "level": "PASS",
@@ -658,7 +654,7 @@
     {
       "level": "PASS",
       "check": "delivery.true_peak",
-      "detail": "stereo: worst channel true peak -1.7 dBTP (ceiling -1.5 dBTP; per channel -1.7, -4.3)"
+      "detail": "stereo: worst channel true peak -1.7 dBTP (ceiling -1.5 dBTP; per channel -1.7, -3.6)"
     },
     {
       "level": "PASS",
@@ -673,12 +669,12 @@
     {
       "level": "PASS",
       "check": "stereo.correlation",
-      "detail": "stereo: inter-channel correlation +0.33 (floor +0.15: below it the centre is cancelling)"
+      "detail": "stereo: inter-channel correlation +0.29 (floor +0.15: below it the centre is cancelling)"
     },
     {
       "level": "PASS",
       "check": "dropout",
-      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -67.9 dBFS; 0 hole(s)"
+      "detail": "longest hole 0 ms (limit 20-1000 ms), floor -68.3 dBFS; 0 hole(s)"
     },
     {
       "level": "PASS",
@@ -688,7 +684,7 @@
     {
       "level": "PASS",
       "check": "end.abrupt",
-      "detail": "end level -143.5 dBFS (limit -45), decay over final 300 ms 58.1 dB (limit 12); natural release"
+      "detail": "end level -142.3 dBFS (limit -45), decay over final 300 ms 57.9 dB (limit 12); natural release"
     },
     {
       "level": "PASS",
@@ -753,12 +749,12 @@
     {
       "level": "PASS",
       "check": "imm_width",
-      "detail": "L/R correlation 0.33 (limit 0.95)"
+      "detail": "L/R correlation 0.29 (limit 0.95)"
     },
     {
       "level": "PASS",
       "check": "imm_foldown",
-      "detail": "mono fold-down is +1.7 LU vs the stereo master (limit 3): holds up on a phone speaker"
+      "detail": "mono fold-down is +1.8 LU vs the stereo master (limit 3): holds up on a phone speaker"
     },
     {
       "level": "PASS",
@@ -768,7 +764,7 @@
     {
       "level": "PASS",
       "check": "imm_low_fold",
-      "detail": "below 250 Hz the mono fold loses 1.8 dB (limit 2.5): the low end holds on one speaker"
+      "detail": "below 250 Hz the mono fold loses 2.0 dB (limit 2.5): the low end holds on one speaker"
     },
     {
       "level": "PASS",
@@ -781,14 +777,14 @@
       "detail": "shared acoustic space unified on \"amazon_dawn_ambience_room\" reverb convolution bus"
     },
     {
-      "level": "PASS",
+      "level": "FAIL",
       "check": "ambient_bed",
-      "detail": "ambient stem \"amazon_dawn\" glides smoothly with zero dropouts or pumping (max 0.5s delta: 3.8 dB)"
+      "detail": "rapid gain pumping on \"amazon_dawn\" (4.5 dB jump at 36.5s, limit 3.9). Smooth ducker release or use sigmoid crossfade"
     },
     {
       "level": "PASS",
       "check": "sfx_eval",
-      "detail": "track \"amazon_dawn\": no tonal excess, no cycle, transients vary, centroid 2855 Hz, crest 7.8"
+      "detail": "track \"amazon_dawn\": no tonal excess, no cycle, transients vary, centroid 3047 Hz, crest 7.7"
     },
     {
       "level": "PASS",
@@ -798,32 +794,32 @@
     {
       "level": "PASS",
       "check": "intent.avoid",
-      "detail": "5 gesture(s) measured clear: four_on_floor, bright_staccato, sudden_loud, cut_synced_hits, major_cadence"
+      "detail": "6 gesture(s) measured clear: four_on_floor, bright_staccato, sudden_loud, cut_synced_hits, compressed_crest, major_cadence"
     },
     {
-      "level": "WARN",
-      "check": "intent.avoid",
-      "detail": "declared away but not measurable from the score: compressed_crest. These are mix-side gestures; measure them at mix time or drop them from the declaration"
-    },
-    {
-      "level": "WARN",
+      "level": "FAIL",
       "check": "balance",
-      "detail": "\"bow_thread_trk\" plays -14.8 dB from the median layer (limit 9)"
+      "detail": "\"bow_thread_trk\" plays -15.6 dB from the median layer (limit 15). Set its gain_db about +16 dB"
+    },
+    {
+      "level": "INFO",
+      "check": "loud.anchor_ratio",
+      "detail": "not measured: no track in this type's focus (none)"
     },
     {
       "level": "PASS",
       "check": "spatial.z_separation",
-      "detail": "closest competing pair \"bow_thread_trk\"/\"woody_piano\": band envelope overlap 0.44 (limit 0.50), 3 deg apart (azimuth 2, elevation 2); every pair that shares the midrange in the climax is separated"
+      "detail": "closest competing pair \"bow_thread_trk\"/\"woody_piano\": band envelope overlap 0.46 (limit 0.50), 3 deg apart (azimuth 2, elevation 2); every pair that shares the midrange in the climax is separated"
     },
     {
       "level": "PASS",
       "check": "spectral.equal_loudness",
-      "detail": "highest ear-weighted 2500-5000 Hz excess is +3.1 dB on \"bow_thread_trk\" (warn 6): no stem spikes in the 2.5-5 kHz sensitivity zone"
+      "detail": "highest ear-weighted 2500-5000 Hz excess is +3.4 dB on \"bow_thread_trk\" (warn 6): no stem spikes in the 2.5-5 kHz sensitivity zone"
     },
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"dawn_hums\": finite, DC 3.0e-10, peak 0.07, no limiter hit"
+      "detail": "vocal \"dawn_hums\": finite, DC 3.0e-10, peak 0.09, no limiter hit"
     },
     {
       "level": "PASS",
@@ -833,17 +829,17 @@
     {
       "level": "WARN",
       "check": "vocal",
-      "detail": "vocal \"dawn_hums\": a phrase runs 22.5 s, past one breath (6.0 s). Leave a rest of 0.3 s or more, or raise breathing.capacity_s"
+      "detail": "vocal \"dawn_hums\": a phrase runs 22.5 s, past one breath (12.8 s). Leave a rest of 0.3 s or more, or raise breathing.capacity_s"
     },
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"dawn_hums\": strongest voice-to-voice correlation 0.02 (limit 0.6)"
+      "detail": "vocal \"dawn_hums\": strongest voice-to-voice correlation 0.04 (limit 0.6)"
     },
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"dawn_hums\": L/R correlation 0.74 (max 0.98), mono sum -0.61 dB (min -3.0)"
+      "detail": "vocal \"dawn_hums\": L/R correlation 0.73 (max 0.98), mono sum -0.62 dB (min -3.0)"
     },
     {
       "level": "PASS",
@@ -858,7 +854,7 @@
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"dawn_hums\": hum energy above 1.5 kHz 1.7e-04 (limit 0.02)"
+      "detail": "vocal \"dawn_hums\": hum energy above 1.5 kHz 1.8e-04 (limit 0.02)"
     },
     {
       "level": "PASS",
@@ -873,12 +869,12 @@
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"dawn_hums\": measured period jitter 0.81 % (normal 0.3-2.0 %)"
+      "detail": "vocal \"dawn_hums\": measured period jitter 0.89 % (normal 0.3-2.0 %)"
     },
     {
       "level": "PASS",
       "check": "vocal",
-      "detail": "vocal \"dawn_hums\": vibrato amplitude modulation 1.84 dB, correlation with f0 0.99 (min 0.5)"
+      "detail": "vocal \"dawn_hums\": vibrato amplitude modulation 1.75 dB, correlation with f0 0.99 (min 0.5)"
     },
     {
       "level": "PASS",
@@ -918,17 +914,17 @@
     {
       "level": "INFO",
       "check": "chem.reward_build",
-      "detail": "the build earns the strongest measured change at 28.2 s (the sheet declares no hits_at): 13.2 s of lead, rank correlation +0.87, peak 0.56. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension; not measured: proximity, uncertainty"
+      "detail": "the build earns the strongest measured change at 24.2 s (the sheet declares no hits_at): 11.8 s of lead, rank correlation +0.80, peak 0.57. Tier B (inferred from expectation and proximity, not assayed); inputs: build, tension; not measured: proximity, uncertainty"
     },
     {
       "level": "WARN",
       "check": "chem.reward_arrival",
-      "detail": "the consummation pool peaks at 0.27 at 29.0 s (want 0.5); the hit changes the level by -1.0 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, low_end, vocal, fatigue; not measured: surprise. the sheet declares no hit, so only the peak was judged"
+      "detail": "the hit changes the level by -1.6 dB (want 3). Lever: put a real change at the hit (timbre, low end, a voice, a register change) instead of a level nudge. Tier B (Salimpoor 2011 measured ventral-striatal release at the peak; the model only infers it); inputs: arrival, low_end, vocal, fatigue; not measured: surprise. the sheet declares no hit, so only the peak was judged"
     },
     {
       "level": "INFO",
       "check": "chem.stress_load",
-      "detail": "tension is carried and released: load averages 0.16, 0.0 s unresolved, 100% of peaks resolve. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, consonance; not measured: surprise"
+      "detail": "tension is carried and released: load averages 0.17, 0.0 s unresolved, 100% of peaks resolve. Tier C (stress is a proxy: de Witte 2019 found d = 0.35 hormonal across 104 trials, and context dominates); inputs: tension, roughness, consonance; not measured: surprise"
     },
     {
       "level": "INFO",
@@ -938,12 +934,12 @@
     {
       "level": "WARN",
       "check": "chem.motor_drive",
-      "detail": "the drive pool averages 0.08 (want 0.4); measured pulse clarity 0.15 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo. no drum/bass/arp cell to score a syncopation index from"
+      "detail": "the drive pool averages 0.08 (want 0.4); measured pulse clarity 0.14 (want 0.4). Lever: syncopate the cell into the 0.4-4.8 BSI window, or give the kick and bass one owner. Tier C (effort and entrainment read from a pain-threshold proxy: Tarr 2015, Pearce 2016); inputs: pulse, low_end, density, slow_tempo. no drum/bass/arp cell to score a syncopation index from"
     },
     {
-      "level": "INFO",
+      "level": "WARN",
       "check": "chem.recovery",
-      "detail": "the piece comes down: 67% below its peak, load ends at 0.00, arousal at 0.07. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
+      "detail": "the piece ends 0% below its peak instead of coming down (want 35%). Lever: write a resolution section: slower, consonant, thinner, with a real cadence or a declared cliff. Tier C (recovery from listening alone is weak: g = 0.15, CI -0.21..0.52, n.s., 2022 meta-analysis); inputs: recovery, consonance, legato, tension"
     },
     {
       "level": "INFO",
@@ -971,6 +967,41 @@
       "detail": "no project folder, so no direction sheet: the delivery is not judged against one"
     },
     {
+      "level": "FAIL",
+      "check": "swell.phasing",
+      "detail": "track \"dawn_hums\" drops 40.0 dB mid-crescendo (limit 6.0 dB): enable phase_align on layered swells to prevent comb-filtering"
+    },
+    {
+      "level": "PASS",
+      "check": "plan.approved",
+      "detail": "approved by the person: \"continue, use the v06 score that includes instruments, stereo only, rust on\""
+    },
+    {
+      "level": "PASS",
+      "check": "plan.length",
+      "detail": "1:02 rendered against 1:00 planned (allowed +-9 s)"
+    },
+    {
+      "level": "PASS",
+      "check": "plan.singing",
+      "detail": "singing \"vowels\" as planned"
+    },
+    {
+      "level": "PASS",
+      "check": "plan.voice",
+      "detail": "voice \"none\" as planned"
+    },
+    {
+      "level": "PASS",
+      "check": "project.manifest",
+      "detail": "project.mgproj.json format 1, piece \"Amazon Dawn - v06 invented organic instruments, haunting hums, stereo only\""
+    },
+    {
+      "level": "PASS",
+      "check": "license.output",
+      "detail": "All rights reserved; 1 sound source(s), none in conflict"
+    },
+    {
       "level": "WARN",
       "check": "mix:mud",
       "detail": "energy below 400 Hz is +5.7 dB over 400 Hz-4 kHz; \"dawn_hums\" contributes most. A cut near 250-350 Hz or a higher high-pass is the usual fix"
@@ -978,17 +1009,7 @@
     {
       "level": "WARN",
       "check": "mix:spectral overlap",
-      "detail": "\"woody_piano\" and \"bow_thread_trk\" overlap within 4 dB in mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
-    },
-    {
-      "level": "WARN",
-      "check": "mix:spectral overlap",
       "detail": "\"woody_piano\" and \"pluck_drops_trk\" overlap within 4 dB in low-mid, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
-    },
-    {
-      "level": "WARN",
-      "check": "mix:spectral overlap",
-      "detail": "\"bow_thread_trk\" and \"pluck_drops_trk\" overlap within 4 dB in sub, presence, brilliance, air; separate them with level, pan or a complementary EQ rather than more compression"
     },
     {
       "level": "INFO",
@@ -998,7 +1019,7 @@
     {
       "level": "WARN",
       "check": "mix:intelligibility",
-      "detail": "the lead sits -49.9 dB against the beds in 1-4 kHz: words and articulation will be covered. Carve the beds there or lift the lead"
+      "detail": "the lead sits -50.2 dB against the beds in 1-4 kHz: words and articulation will be covered. Carve the beds there or lift the lead"
     },
     {
       "level": "PASS",
@@ -1026,8 +1047,8 @@
     "mode": "full",
     "stopped": null,
     "cache": {
-      "dir": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\.cache\\mix",
-      "hits": 0,
+      "dir": "F:\\music-generator\\projects\\amazon_dawn_ambience\\.cache\\mix",
+      "hits": 1,
       "stems": 6
     },
     "stages": {
@@ -1036,14 +1057,14 @@
         "mode": "full",
         "fails": 0,
         "warns": 0,
-        "rows": 71,
+        "rows": 72,
         "profile": "amazon_dawn_ambience",
-        "total_ms": 12907.563499640673,
+        "total_ms": 1279.7147999954177,
         "timings": {
-          "amazon_dawn": 11537.641299888492,
+          "amazon_dawn": 0.0,
           "bow_thread_trk": 0.0,
           "breath_flute_trk": 0.0,
-          "dawn_hums": 0.0,
+          "dawn_hums": 983.3360999909928,
           "pluck_drops_trk": 0.0,
           "woody_piano": 0.0
         },
@@ -1054,18 +1075,18 @@
             "stage": "stem",
             "stem": "amazon_dawn",
             "level": "PASS",
-            "value": 6.776576241424527e-08,
+            "value": 6.662697782231597e-08,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009999322342375857,
+            "margin": -0.0009999333730221778,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"amazon_dawn\": channel mean(s) 0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "detail": "stem \"amazon_dawn\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              2.1973976705479514e-10,
-              1.929813878154857e-08
+              -7.536932841596853e-09,
+              1.3927612123868409e-08
             ],
-            "drift": 6.776576241424527e-08
+            "drift": 6.662697782231597e-08
           },
           {
             "row": "stem.clipping",
@@ -1149,24 +1170,24 @@
             "stage": "stem",
             "stem": "amazon_dawn",
             "level": "PASS",
-            "value": 0.31451443789200517,
+            "value": 0.3214368887702793,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": -0.035485562107994806,
+            "margin": -0.02856311122972066,
             "worst_times_s": [
               0.0348
             ],
             "calibrated": false,
-            "detail": "stem \"amazon_dawn\": onset autocorrelation 0.31 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 509 strong onset(s) of 509, 191 on the grid, IOI CV 0.456; peak rise 1.25 dB at those onsets over 509 onset(s) (min 3); tempogram peak ratio 0.72, PLP peak ratio 0.98",
+            "detail": "stem \"amazon_dawn\": onset autocorrelation 0.32 at a 104 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 513 strong onset(s) of 513, 193 on the grid, IOI CV 0.441; peak rise 1.43 dB at those onsets over 513 onset(s) (min 3); tempogram peak ratio 0.72, PLP peak ratio 0.98",
             "periodic": false,
             "period_ms": 104.48979591836735,
-            "events": 509,
-            "cv": 0.4563482644362786,
-            "grid_matched": 191,
-            "tempogram_ratio": 0.7242351204088683,
-            "plp_ratio": 0.9822159626671884,
-            "rise_db": 1.246,
-            "rise_onsets": 509
+            "events": 513,
+            "cv": 0.4411687169423048,
+            "grid_matched": 193,
+            "tempogram_ratio": 0.7239183913578442,
+            "plp_ratio": 0.978577357570683,
+            "rise_db": 1.433,
+            "rise_onsets": 513
           },
           {
             "row": "stem.dead",
@@ -1179,28 +1200,28 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"amazon_dawn\": own median -52.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+            "detail": "stem \"amazon_dawn\": own median -50.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "chorus_rises",
                 "start_s": 15.0,
-                "measured_db": -59.65,
-                "expected_db": -52.21,
+                "measured_db": -50.42,
+                "expected_db": -50.42,
                 "dyn": 0.5
               },
               {
                 "section": "full_dawn",
                 "start_s": 35.0,
-                "measured_db": -50.0,
-                "expected_db": -52.21,
+                "measured_db": -47.86,
+                "expected_db": -50.42,
                 "dyn": 0.5
               },
               {
                 "section": "morning_settles",
                 "start_s": 50.0,
-                "measured_db": -52.21,
-                "expected_db": -52.21,
+                "measured_db": -50.76,
+                "expected_db": -50.42,
                 "dyn": 0.5
               }
             ],
@@ -1211,18 +1232,18 @@
             "stage": "stem",
             "stem": "bow_thread_trk",
             "level": "PASS",
-            "value": 3.832819131124399e-08,
+            "value": 3.8856887424324956e-08,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009999616718086887,
+            "margin": -0.0009999611431125758,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bow_thread_trk\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "detail": "stem \"bow_thread_trk\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -5.796224315874615e-13,
-              3.0038270748134435e-13
+              -7.933051539777624e-14,
+              -3.429980963795245e-13
             ],
-            "drift": 3.832819131124399e-08
+            "drift": 3.8856887424324956e-08
           },
           {
             "row": "stem.clipping",
@@ -1267,7 +1288,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bow_thread_trk\": longest hole 0 ms (limit 20-1000 ms), floor -82.7 dBFS; 0 hole(s)",
+            "detail": "stem \"bow_thread_trk\": longest hole 0 ms (limit 20-1000 ms), floor -83.0 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -1283,14 +1304,14 @@
             "calibrated": false,
             "detail": "stem \"bow_thread_trk\": largest un-recovered step 0.0 dB over ~10 ms (limit 12 dB), 0 location(s) near a boundary/end",
             "drops": [
-              14.6,
+              14.8,
               17.1,
-              18.4,
+              18.2,
               21.5,
               18.6,
-              12.5,
-              16.7,
-              20.2
+              13.0,
+              16.8,
+              19.9
             ],
             "exempted": []
           },
@@ -1305,9 +1326,9 @@
             "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bow_thread_trk\": audible span 17.000-58.485 s against score notes 17.000-58.400 s: leading silence 0 ms, trailing silence -85 ms (limit 25 ms)",
-            "head_ms": 0.0,
-            "tail_ms": -85.0,
+            "detail": "stem \"bow_thread_trk\": audible span 17.000-58.490 s against score notes 17.000-58.400 s: leading silence -0 ms, trailing silence -90 ms (limit 25 ms)",
+            "head_ms": -0.0,
+            "tail_ms": -90.0,
             "fail": false
           },
           {
@@ -1315,24 +1336,24 @@
             "stage": "stem",
             "stem": "bow_thread_trk",
             "level": "PASS",
-            "value": 0.9080706707256955,
+            "value": 0.8203891980503892,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": 0.5580706707256955,
+            "margin": 0.47038919805038926,
             "worst_times_s": [
-              17.6704
+              0.7895
             ],
             "calibrated": false,
-            "detail": "stem \"bow_thread_trk\": onset autocorrelation 0.91 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 271 strong onset(s) of 271, 113 on the grid, IOI CV 2.629; peak rise 0.28 dB at those onsets over 271 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
+            "detail": "stem \"bow_thread_trk\": onset autocorrelation 0.82 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 263 strong onset(s) of 263, 116 on the grid, IOI CV 2.592; peak rise 0.29 dB at those onsets over 263 onset(s) (min 3); tempogram peak ratio 0.89, PLP peak ratio 0.98",
             "periodic": false,
             "period_ms": 92.87981859410431,
-            "events": 271,
-            "cv": 2.6288639616547567,
-            "grid_matched": 113,
-            "tempogram_ratio": 0.9976222438874289,
-            "plp_ratio": 0.9999999999988319,
-            "rise_db": 0.276,
-            "rise_onsets": 271
+            "events": 263,
+            "cv": 2.592451528555279,
+            "grid_matched": 116,
+            "tempogram_ratio": 0.8858770839139647,
+            "plp_ratio": 0.9812575964314385,
+            "rise_db": 0.293,
+            "rise_onsets": 263
           },
           {
             "row": "stem.dead",
@@ -1345,28 +1366,28 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"bow_thread_trk\": own median -62.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+            "detail": "stem \"bow_thread_trk\": own median -27.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "chorus_rises",
                 "start_s": 15.0,
-                "measured_db": -61.99,
-                "expected_db": -61.99,
+                "measured_db": -27.31,
+                "expected_db": -27.31,
                 "dyn": 0.5
               },
               {
                 "section": "full_dawn",
                 "start_s": 35.0,
-                "measured_db": -38.62,
-                "expected_db": -61.99,
+                "measured_db": -26.71,
+                "expected_db": -27.31,
                 "dyn": 0.5
               },
               {
                 "section": "morning_settles",
                 "start_s": 50.0,
-                "measured_db": -64.01,
-                "expected_db": -61.99,
+                "measured_db": -29.73,
+                "expected_db": -27.31,
                 "dyn": 0.5
               }
             ],
@@ -1391,18 +1412,18 @@
             "stage": "stem",
             "stem": "breath_flute_trk",
             "level": "PASS",
-            "value": 3.712134492315948e-07,
+            "value": 3.708444126229815e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009996287865507683,
+            "margin": -0.0009996291555873771,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"breath_flute_trk\": channel mean(s) -0.00000, 0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
+            "detail": "stem \"breath_flute_trk\": channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              -2.307571931433134e-12,
-              1.954602235891937e-13
+              -9.750478752902598e-13,
+              -3.558709034095685e-13
             ],
-            "drift": 3.712134492315948e-07
+            "drift": 3.708444126229815e-07
           },
           {
             "row": "stem.clipping",
@@ -1447,7 +1468,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"breath_flute_trk\": longest hole 0 ms (limit 20-1000 ms), floor -79.2 dBFS; 0 hole(s)",
+            "detail": "stem \"breath_flute_trk\": longest hole 0 ms (limit 20-1000 ms), floor -79.4 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -1465,9 +1486,9 @@
             "drops": [
               12.8,
               16.9,
-              18.4,
-              16.7,
-              13.8,
+              18.5,
+              16.6,
+              13.7,
               16.6,
               20.4,
               14.9
@@ -1485,8 +1506,8 @@
             "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"breath_flute_trk\": audible span 3.000-55.665 s against score notes 3.000-55.600 s: leading silence 0 ms, trailing silence -65 ms (limit 25 ms)",
-            "head_ms": 0.0,
+            "detail": "stem \"breath_flute_trk\": audible span 3.000-55.665 s against score notes 3.000-55.600 s: leading silence -0 ms, trailing silence -65 ms (limit 25 ms)",
+            "head_ms": -0.0,
             "tail_ms": -65.0,
             "fail": false
           },
@@ -1501,28 +1522,28 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"breath_flute_trk\": own median -48.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+            "detail": "stem \"breath_flute_trk\": own median -27.1 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "chorus_rises",
                 "start_s": 15.0,
-                "measured_db": -50.18,
-                "expected_db": -48.0,
+                "measured_db": -27.07,
+                "expected_db": -27.07,
                 "dyn": 0.5
               },
               {
                 "section": "full_dawn",
                 "start_s": 35.0,
-                "measured_db": -48.0,
-                "expected_db": -48.0,
+                "measured_db": -27.07,
+                "expected_db": -27.07,
                 "dyn": 0.5
               },
               {
                 "section": "morning_settles",
                 "start_s": 50.0,
-                "measured_db": -30.05,
-                "expected_db": -48.0,
+                "measured_db": -27.78,
+                "expected_db": -27.07,
                 "dyn": 0.5
               }
             ],
@@ -1547,18 +1568,18 @@
             "stage": "stem",
             "stem": "dawn_hums",
             "level": "PASS",
-            "value": 1.3958493338989618e-07,
+            "value": 1.51665990432988e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.0009998604150666102,
+            "margin": -0.000999848334009567,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "stem \"dawn_hums\": channel mean(s) 0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)",
             "channel_means": [
-              4.6060794804841275e-11,
-              -2.9253058163486015e-11
+              4.5620385368108965e-11,
+              -2.935848355493809e-11
             ],
-            "drift": 1.3958493338989618e-07
+            "drift": 1.51665990432988e-07
           },
           {
             "row": "stem.clipping",
@@ -1603,7 +1624,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"dawn_hums\": longest hole 0 ms (limit 20-1000 ms), floor -85.8 dBFS; 0 hole(s)",
+            "detail": "stem \"dawn_hums\": longest hole 0 ms (limit 20-1000 ms), floor -82.0 dBFS; 0 hole(s)",
             "holes": []
           },
           {
@@ -1632,9 +1653,9 @@
             "margin": -25.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"dawn_hums\": audible span 6.760-60.305 s against score notes 8.000-58.900 s: leading silence -1240 ms, trailing silence -1405 ms (limit 25 ms)",
-            "head_ms": -1240.0,
-            "tail_ms": -1405.0,
+            "detail": "stem \"dawn_hums\": audible span 6.950-60.190 s against score notes 8.000-58.900 s: leading silence -1050 ms, trailing silence -1290 ms (limit 25 ms)",
+            "head_ms": -1050.0,
+            "tail_ms": -1290.0,
             "fail": false
           },
           {
@@ -1648,28 +1669,28 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"dawn_hums\": own median -36.6 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+            "detail": "stem \"dawn_hums\": own median -32.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "chorus_rises",
                 "start_s": 15.0,
-                "measured_db": -42.2,
-                "expected_db": -36.64,
+                "measured_db": -32.62,
+                "expected_db": -32.28,
                 "dyn": 0.5
               },
               {
                 "section": "full_dawn",
                 "start_s": 35.0,
-                "measured_db": -35.38,
-                "expected_db": -36.64,
+                "measured_db": -30.33,
+                "expected_db": -32.28,
                 "dyn": 0.5
               },
               {
                 "section": "morning_settles",
                 "start_s": 50.0,
-                "measured_db": -36.64,
-                "expected_db": -36.64,
+                "measured_db": -32.28,
+                "expected_db": -32.28,
                 "dyn": 0.5
               }
             ],
@@ -1788,24 +1809,24 @@
             "stage": "stem",
             "stem": "pluck_drops_trk",
             "level": "PASS",
-            "value": 0.046314143122310414,
+            "value": 0.036068876508780164,
             "unit": "rho",
             "threshold": 0.35,
-            "margin": -0.30368585687768956,
+            "margin": -0.3139311234912198,
             "worst_times_s": [
-              16.521
+              0.2902
             ],
             "calibrated": false,
-            "detail": "stem \"pluck_drops_trk\": onset autocorrelation 0.05 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 10 strong onset(s) of 135, 6 on the grid, IOI CV 0.362; peak rise 34.87 dB at those onsets over 10 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 1.00",
+            "detail": "stem \"pluck_drops_trk\": onset autocorrelation 0.04 at a 93 ms grid (limit 0.35; onset frames are 11.6 ms apart, so the reported grid can be a multiple of the tick spacing), 9 strong onset(s) of 132, 4 on the grid, IOI CV 0.094; peak rise 34.96 dB at those onsets over 9 onset(s) (min 3); tempogram peak ratio 1.00, PLP peak ratio 0.96",
             "periodic": false,
             "period_ms": 92.87981859410431,
-            "events": 10,
-            "cv": 0.3620943503846271,
-            "grid_matched": 6,
-            "tempogram_ratio": 0.9999999999903294,
-            "plp_ratio": 0.9999999999988929,
-            "rise_db": 34.873,
-            "rise_onsets": 10
+            "events": 9,
+            "cv": 0.09385000825565841,
+            "grid_matched": 4,
+            "tempogram_ratio": 0.9999999999930077,
+            "plp_ratio": 0.9563500188115776,
+            "rise_db": 34.957,
+            "rise_onsets": 9
           },
           {
             "row": "stem.dead",
@@ -1818,28 +1839,28 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"pluck_drops_trk\": own median -32.3 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+            "detail": "stem \"pluck_drops_trk\": own median -32.2 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "chorus_rises",
                 "start_s": 15.0,
-                "measured_db": -32.25,
-                "expected_db": -32.25,
+                "measured_db": -32.21,
+                "expected_db": -32.21,
                 "dyn": 0.5
               },
               {
                 "section": "full_dawn",
                 "start_s": 35.0,
-                "measured_db": -31.3,
-                "expected_db": -32.25,
+                "measured_db": -32.09,
+                "expected_db": -32.21,
                 "dyn": 0.5
               },
               {
                 "section": "morning_settles",
                 "start_s": 50.0,
-                "measured_db": -36.07,
-                "expected_db": -32.25,
+                "measured_db": -37.54,
+                "expected_db": -32.21,
                 "dyn": 0.5
               }
             ],
@@ -1951,28 +1972,28 @@
             "margin": -12.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "stem \"woody_piano\": own median -35.4 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
+            "detail": "stem \"woody_piano\": own median -36.0 dBFS, worst section shortfall 0.0 dB (limit 12 dB), active sections 3; follows the curve",
             "fail": false,
             "table": [
               {
                 "section": "chorus_rises",
                 "start_s": 15.0,
-                "measured_db": -35.37,
-                "expected_db": -35.37,
+                "measured_db": -35.71,
+                "expected_db": -36.04,
                 "dyn": 0.5
               },
               {
                 "section": "full_dawn",
                 "start_s": 35.0,
-                "measured_db": -41.63,
-                "expected_db": -35.37,
+                "measured_db": -42.17,
+                "expected_db": -36.04,
                 "dyn": 0.5
               },
               {
                 "section": "morning_settles",
                 "start_s": 50.0,
-                "measured_db": -35.0,
-                "expected_db": -35.37,
+                "measured_db": -36.04,
+                "expected_db": -36.04,
                 "dyn": 0.5
               }
             ],
@@ -2025,8 +2046,8 @@
       },
       "mix": {
         "stage": "mix",
-        "fails": 0,
-        "warns": 14,
+        "fails": 3,
+        "warns": 12,
         "metrics": [
           {
             "row": "clicks",
@@ -2039,33 +2060,33 @@
             "margin": 0.0,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 204 event(s) rejected as a dense burst, 37 as a steep attack; max cluster span 1.497 ms"
+            "detail": "0 clustered impulse event(s) (MAD), 0 LPC frame(s); 205 event(s) rejected as a dense burst, 36 as a steep attack; max cluster span 1.451 ms"
           },
           {
             "row": "loudness",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -16.31556258409219,
+            "value": -16.136977305247832,
             "unit": "LUFS",
             "threshold": -16.0,
-            "margin": -2.1844374159078086,
+            "margin": -2.3630226947521678,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "-16.3 LUFS vs target -16.0 (tolerance 2.5 LU)"
+            "detail": "-16.1 LUFS vs target -16.0 (tolerance 2.5 LU)"
           },
           {
             "row": "true peak",
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": -1.6492654580665538,
+            "value": -1.6864207463469896,
             "unit": "dBTP",
             "threshold": -1.5,
-            "margin": -0.14926545806655378,
+            "margin": -0.18642074634698957,
             "worst_times_s": [],
             "calibrated": true,
-            "detail": "-1.65 dBTP vs ceiling -1.5"
+            "detail": "-1.69 dBTP vs ceiling -1.5"
           },
           {
             "row": "dropout",
@@ -2078,7 +2099,7 @@
             "margin": -20.0,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -67.9 dBFS; 0 hole(s)"
+            "detail": "longest hole 0 ms (limit 20-1000 ms), floor -68.3 dBFS; 0 hole(s)"
           },
           {
             "row": "cut.hard",
@@ -2098,13 +2119,13 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 58.146597785766886,
+            "value": 57.88201022966902,
             "unit": "dB",
             "threshold": 12.0,
-            "margin": -46.146597785766886,
+            "margin": -45.88201022966902,
             "worst_times_s": [],
             "calibrated": false,
-            "detail": "end level -143.5 dBFS (limit -45), decay over final 300 ms 58.1 dB (limit 12); natural release"
+            "detail": "end level -142.3 dBFS (limit -45), decay over final 300 ms 57.9 dB (limit 12); natural release"
           },
           {
             "row": "clipping",
@@ -2124,10 +2145,10 @@
             "stage": "mix",
             "stem": null,
             "level": "PASS",
-            "value": 8.689198572840427e-07,
+            "value": 7.696608059860843e-07,
             "unit": "FS",
             "threshold": 0.001,
-            "margin": -0.000999131080142716,
+            "margin": -0.0009992303391940138,
             "worst_times_s": [],
             "calibrated": false,
             "detail": "channel mean(s) -0.00000, -0.00000 FS, 1 s drift 0.00000 (limit 0.001)"
@@ -2150,33 +2171,33 @@
                 "start_s": 0.0,
                 "end_s": 15.0,
                 "energy": 0.5,
-                "level_db": -29.11690519997839
+                "level_db": -29.963071756022174
               },
               {
                 "name": "chorus_rises",
                 "start_s": 15.0,
                 "end_s": 35.0,
                 "energy": 0.5,
-                "level_db": -21.619069425321193
+                "level_db": -20.066528355218402
               },
               {
                 "name": "full_dawn",
                 "start_s": 35.0,
                 "end_s": 50.0,
                 "energy": 0.5,
-                "level_db": -23.354878142389015
+                "level_db": -24.026335550895435
               },
               {
                 "name": "morning_settles",
                 "start_s": 50.0,
                 "end_s": 60.0,
                 "energy": 0.5,
-                "level_db": -24.904632548848475
+                "level_db": -25.025693073992112
               }
             ]
           }
         ],
-        "images": "D:\\Vasima\\.agents\\skills\\music-generator\\projects\\amazon_dawn_ambience\\presets\\gate\\figures"
+        "images": "F:\\music-generator\\projects\\amazon_dawn_ambience\\presets\\gate\\figures"
       }
     }
   },
@@ -2392,6 +2413,75 @@
       "time": "2026-12-13T12:25:08Z",
       "fails": 0,
       "failing": []
+    },
+    {
+      "attempt": 27,
+      "time": "2026-12-15T20:00:31Z",
+      "fails": 4,
+      "failing": [
+        "stereo.correlation: stereo: inter-channel correlation +0.05 (floor +0.15: below it the centre is cancelling)",
+        "imm_low_fold: below 250 Hz the mono fold loses 2.8 dB (limit 2.5): the bass is not the same in both ears and will thin out on one speaker",
+        "ambient_bed: rapid gain pumping on \"amazon_dawn\" (4.5 dB jump at 36.5s, limit 3.9). Smooth ducker release or use sigmoid crossfade",
+        "swell.phasing: track \"ethereal_voices\" drops 21.2 dB mid-crescendo (limit 6.0 dB): enable phase_align on layered swells to prevent comb-filtering"
+      ]
+    },
+    {
+      "attempt": 28,
+      "time": "2026-12-15T20:12:38Z",
+      "fails": 2,
+      "failing": [
+        "ambient_bed: rapid gain pumping on \"amazon_dawn\" (4.5 dB jump at 36.5s, limit 3.9). Smooth ducker release or use sigmoid crossfade",
+        "swell.phasing: track \"dawn_hums\" drops 39.4 dB mid-crescendo (limit 6.0 dB): enable phase_align on layered swells to prevent comb-filtering"
+      ]
+    },
+    {
+      "attempt": 29,
+      "time": "2026-12-15T20:17:35Z",
+      "fails": 2,
+      "failing": [
+        "ambient_bed: rapid gain pumping on \"amazon_dawn\" (4.5 dB jump at 36.5s, limit 3.9). Smooth ducker release or use sigmoid crossfade",
+        "swell.phasing: track \"dawn_hums\" drops 39.4 dB mid-crescendo (limit 6.0 dB): enable phase_align on layered swells to prevent comb-filtering"
+      ]
+    },
+    {
+      "attempt": 30,
+      "time": "2026-12-15T20:32:42Z",
+      "fails": 3,
+      "failing": [
+        "ambient_bed: rapid gain pumping on \"amazon_dawn\" (4.5 dB jump at 36.5s, limit 3.9). Smooth ducker release or use sigmoid crossfade",
+        "balance: \"bow_thread_trk\" plays -15.3 dB from the median layer (limit 15). Set its gain_db about +15 dB",
+        "swell.phasing: track \"dawn_hums\" drops 39.4 dB mid-crescendo (limit 6.0 dB): enable phase_align on layered swells to prevent comb-filtering"
+      ]
+    },
+    {
+      "attempt": 31,
+      "time": "2026-12-15T20:44:22Z",
+      "fails": 3,
+      "failing": [
+        "ambient_bed: rapid gain pumping on \"amazon_dawn\" (4.5 dB jump at 36.5s, limit 3.9). Smooth ducker release or use sigmoid crossfade",
+        "balance: \"bow_thread_trk\" plays -15.6 dB from the median layer (limit 15). Set its gain_db about +16 dB",
+        "swell.phasing: track \"dawn_hums\" drops 34.8 dB mid-crescendo (limit 6.0 dB): enable phase_align on layered swells to prevent comb-filtering"
+      ]
+    },
+    {
+      "attempt": 32,
+      "time": "2026-12-15T20:50:57Z",
+      "fails": 3,
+      "failing": [
+        "ambient_bed: rapid gain pumping on \"amazon_dawn\" (4.5 dB jump at 36.5s, limit 3.9). Smooth ducker release or use sigmoid crossfade",
+        "balance: \"bow_thread_trk\" plays -15.6 dB from the median layer (limit 15). Set its gain_db about +16 dB",
+        "swell.phasing: track \"dawn_hums\" drops 35.1 dB mid-crescendo (limit 6.0 dB): enable phase_align on layered swells to prevent comb-filtering"
+      ]
+    },
+    {
+      "attempt": 33,
+      "time": "2026-12-15T21:07:47Z",
+      "fails": 3,
+      "failing": [
+        "ambient_bed: rapid gain pumping on \"amazon_dawn\" (4.5 dB jump at 36.5s, limit 3.9). Smooth ducker release or use sigmoid crossfade",
+        "balance: \"bow_thread_trk\" plays -15.6 dB from the median layer (limit 15). Set its gain_db about +16 dB",
+        "swell.phasing: track \"dawn_hums\" drops 40.0 dB mid-crescendo (limit 6.0 dB): enable phase_align on layered swells to prevent comb-filtering"
+      ]
     }
   ]
 }

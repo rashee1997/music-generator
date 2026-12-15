@@ -1,3 +1,13 @@
+---
+title: MPE (MIDI Polyphonic Expression)
+summary: Per-note pitch bend, pressure and timbre curves on score notes, MPE MIDI export and import with scripts/mpe.py, and its limits.
+tags: [mpe, midi, pitch bend, per-note, pressure, timbre, expression, export]
+load_when:
+  - a note needs its own pitch bend, pressure or timbre curve
+  - exporting or importing MPE MIDI
+  - a part must bend one note while another stays flat
+---
+
 # MPE (MIDI Polyphonic Expression)
 
 Each note has its own channel. So one note bends while another stays flat.

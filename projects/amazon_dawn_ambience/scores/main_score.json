@@ -155,10 +155,6 @@
     ]
   ],
   "output_targets": [
-    "stereo",
-    "binaural",
-    "immersive_7_1_4",
-    "ambix",
-    "atmos_music"
+    "stereo"
   ]
 }

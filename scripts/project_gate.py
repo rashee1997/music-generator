@@ -559,8 +559,13 @@ def ambience_problems(score, project):
 SOURCE_HEAD = re.compile(r'^#+\s*real-world references:\s*(.+?)\s*$', re.I | re.M)
 
 
+RANGE_LINE = re.compile(r'^\W*range:\s*([A-Za-z0-9_.]+)\s+(-?\d+(?:\.\d+)?)\s*(?:-|\.\.|to)\s*(-?\d+(?:\.\d+)?)', re.I | re.M)
+
+
 def reference_sections(project):
-    """{slug: (urls, estimate_reason, has_licence_line)} from the 'Real-world references: <slug>' sections of reports/research_*.md."""
+    """{slug: dict(urls, estimate, licence, todo, ranges)} from the 'Real-world references: <slug>' sections of reports/research_*.md.
+
+    `ranges` holds the optional `Range: <preset key> <lo>-<hi>` lines: the measured span a preset value should sit in."""
     found = {}
     reports = Path(project) / 'reports'
     for n in sorted(reports.glob('research_*.md')) if reports.is_dir() else []:
@@ -571,19 +576,87 @@ def reference_sections(project):
             body = re.split(r'^#{1,2}\s', body, maxsplit=1, flags=re.M)[0]
             est = re.search(r'no measurement found:\s*estimate\s*[:\-]?\s*(\S.*)', body, re.I)
             lic = bool(re.search(r'^\W*licen[cs]e:\s*(?!.*todo)\S', body, re.I | re.M))
-            found[_norm(m.group(1))] = (sorted(set(re.findall(r'https?://[^\s)>\]]+', body))), est.group(1).strip() if est else None, lic)
+            found[_norm(m.group(1))] = dict(
+                urls=sorted(set(re.findall(r'https?://[^\s)>\]]+', body))),
+                estimate=est.group(1).strip() if est else None, licence=lic,
+                todo=bool(re.search(r'_TODO', body)),
+                ranges=[(k, min(float(lo), float(hi)), max(float(lo), float(hi))) for k, lo, hi in RANGE_LINE.findall(body)])
     return found
 
 
+def _values_for(cfg, key):
+    """Every number a preset gives for `key`, at any depth. A contour [[t, v], ...] contributes its values, not its times."""
+    out = []
+
+    def nums(v):
+        if isinstance(v, bool):
+            return
+        if isinstance(v, (int, float)):
+            out.append(float(v))
+        elif isinstance(v, list):
+            if v and all(isinstance(x, list) and len(x) == 2 for x in v):
+                for x in v:
+                    nums(x[1])
+            else:
+                for x in v:
+                    nums(x)
+
+    def walk(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == key:
+                    nums(v)
+                elif not k.startswith('_'):
+                    walk(v)
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+    walk(cfg)
+    return out
+
+
+def _played_calls(cfg):
+    """The project's own `calls` presets an environment preset plays (layers with "primitive": "animal_call")."""
+    out = []
+    for lyr in cfg.get('layers') or []:
+        if isinstance(lyr, dict) and lyr.get('primitive') == 'animal_call' and lyr.get('call'):
+            c = presets.exact('calls', str(lyr['call']))
+            if c is not None and _owned(c):
+                out.append((f'calls/{_norm(lyr["call"])}.json', c))
+    return out
+
+
+def range_problems(where, cfg, slug, ranges):
+    """A preset value outside a measured `Range:` line fails unless the preset says why in one line:
+    "deviations": {"<key>": "<reason>"}. Only the reason is checked, never the value: a piece may leave the
+    measurement on purpose, but it has to say so."""
+    out = []
+    why = cfg.get('deviations') or {}
+    for key, lo, hi in ranges:
+        vals = _values_for(cfg, key)
+        bad = [v for v in vals if v < lo or v > hi]
+        if bad and not str(why.get(key, '')).strip():
+            out.append(f'{where}: {key} {sorted(set(bad))[:4]} is outside the measured {lo:g}-{hi:g} for "{slug}"; '
+                       f'move it inside, or give one line of reason in "deviations": {{"{key}": "..."}}')
+    return out
+
+
+# the score prefixes whose project-made presets must rest on research: ambience, effects, modelled and layered instruments
+REFERENCE_KINDS = {'env': 'environments', 'sfx': 'sfx', 'synth': 'instruments', 'hybrid': 'hybrids'}
+
+
 def reference_problems(score, project):
-    """Every sound this project made itself (env: and sfx: presets in presets/) must say what real sound it rests on:
-    "sources": [slug, ...] in the preset, and a '## Real-world references: <slug>' section with two URLs (and a Licence line),
-    or 'No measurement found: ESTIMATE <reason>'. Shipped defaults are neutral and need none. Project mode only."""
+    """Every sound this project made itself (env:, sfx:, synth: and hybrid: presets in presets/) must say what real sound it rests on:
+    "sources": [slug, ...] in the preset, and a '## Real-world references: <slug>' section with two URLs and a Licence line.
+    'No measurement found: ESTIMATE <reason>' replaces the second URL only: it still cites one source and states the
+    estimated range in numbers. A section that still carries research_kb.py's _TODO_ text is not research.
+    Optional `Range: <key> <lo>-<hi>` lines are checked against the preset and the call presets it plays
+    (see range_problems). Shipped defaults are neutral and need none. Project mode only."""
     presets.add_project(str(project))
     refs, out, seen = reference_sections(project), [], set()
     for i, tr in enumerate(score.get('tracks', [])):
         raw = str(tr.get('instrument', ''))
-        kind = 'environments' if raw.startswith('env:') else 'sfx' if raw.startswith('sfx:') else None
+        kind = REFERENCE_KINDS.get(raw.split(':', 1)[0]) if ':' in raw else None
         if kind is None:
             continue
         name = _norm(raw.split(':', 1)[1])
@@ -592,20 +665,42 @@ def reference_problems(score, project):
             continue
         seen.add((kind, name))
         where = f'{kind}/{name}.json'
-        slugs = [_norm(x) for x in cfg.get('sources') or []]
+        if kind in ('instruments', 'hybrids'):
+            # a modelled or layered instrument's `sources` is free text (a book, a page); only the entries that are research
+            # slugs (one word, no spaces) point at a section. An invented sound has no real one to rest on and says so.
+            if cfg.get('invention') is True:
+                continue
+            slugs = [_norm(x) for x in cfg.get('sources') or [] if isinstance(x, str) and x.strip() and ' ' not in x.strip()]
+        else:
+            slugs = [_norm(x) for x in cfg.get('sources') or []]
         if not slugs:
-            out.append(f'{where}: no "sources". Research the real sound, add a "## Real-world references: <slug>" section to '
-                       f'reports/research_<topic>.md (research_kb.py --sounds), and list the slug in "sources"')
+            what = 'no research slug in "sources"' if kind in ('instruments', 'hybrids') else 'no "sources"'
+            out.append(f'{where}: {what}. Research the real sound, add a "## Real-world references: <slug>" section to '
+                       f'reports/research_<topic>.md (research_kb.py --sounds), and list the slug in "sources"'
+                       + (' (or mark an invented instrument "invention": true)' if kind in ('instruments', 'hybrids') else ''))
+        played = _played_calls(cfg) if kind == 'environments' else []
         for slug in slugs:
-            urls, est, lic = refs.get(slug, (None, None, False))
-            if urls is None:
+            sec = refs.get(slug)
+            if sec is None:
                 out.append(f'{where}: source "{slug}" has no "## Real-world references: {slug}" section in reports/research_*.md')
+                continue
+            urls, est = sec['urls'], sec['estimate']
+            if sec['todo']:
+                out.append(f'{where}: source "{slug}" still has the template\'s _TODO_ text; replace it with the sources and values you found')
+            if est and (not urls or not re.search(r'\d', est)):
+                out.append(f'{where}: source "{slug}" is an ESTIMATE with no cited range: name at least one source (URL) it '
+                           f'rests on and the estimated values in numbers')
             elif len(urls) < 2 and not est:
-                out.append(f'{where}: source "{slug}" has {len(urls)} URL(s); give at least two, or write '
-                           f'"No measurement found: ESTIMATE <reason>"')
-            elif not lic:
+                out.append(f'{where}: source "{slug}" has {len(urls)} URL(s); give at least two, or one plus '
+                           f'"No measurement found: ESTIMATE <the range, in numbers>"')
+            elif not sec['licence']:
                 out.append(f'{where}: source "{slug}" has no "Licence:" line (say whether the recording may be kept, or that it was only analysed)')
-    return out
+            if sec['ranges']:
+                out += range_problems(where, cfg, slug, sec['ranges'])
+                for cwhere, ccfg in played:
+                    if slug in [_norm(x) for x in ccfg.get('sources') or []]:
+                        out += range_problems(cwhere, ccfg, slug, sec['ranges'])
+    return list(dict.fromkeys(out))
 
 
 def mix_preset_problems(score, project):

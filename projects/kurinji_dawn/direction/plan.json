@@ -1,0 +1,102 @@
+{
+  "_what": "The plan the person agrees to before any note is written (scripts/plan_gate.py, references/workflow/intake.md). Every sentence in `plan` is in everyday words: the person cannot check a mode name or a chord chart. Questions the person did not answer are marked from: assumed, with the guess, so they can see and correct it. approved and skip_plan are written only by plan_gate.py approve | skip, with the person's own words.",
+  "plan_version": 1,
+  "request": "New western ghat ethereal ambience with beautiful blended ethereal invented instrument, high expressive, mindfulness; vocal winds with dynamic flows instead of seamless, subtle so it sounds like a real recording; native birds like peacock, cuckoo and other real birds at dawn in the Western Ghats of south Tamil Nadu; different rooms that change through the piece; a water stream that flows along the way; near the end, rain drops on leaves, trees and ground, natural and not repeated synthetic bubbles.",
+  "questions": [
+    {
+      "q": "Where it plays and how long",
+      "answer": "About 3 minutes, for quiet listening and mindfulness.",
+      "from": "user"
+    },
+    {
+      "q": "How the vocal wind should sound",
+      "answer": "A wordless hummed voice mixed with the wind, no words.",
+      "from": "user"
+    },
+    {
+      "q": "How forward the birds are",
+      "answer": "Real ambience: as many birds and animals as possible, placed in front, at different depths, above and behind, without clashing. Fully immersive stereo only. Research all real details on the web.",
+      "from": "user"
+    },
+    {
+      "q": "Which direction",
+      "answer": "Three clearings: the sound moves between a misty hillside, a forest clearing and a stream bank.",
+      "from": "user"
+    },
+    {
+      "q": "How adventurous",
+      "answer": "Balanced.",
+      "from": "user"
+    }
+  ],
+  "references": [],
+  "taste_read": "No taste saved yet.",
+  "directions_offered": [
+    "Mist and single bird: quiet and close. One invented singing instrument, soft breath winds, a single bird first, then the dawn chorus grows gently.",
+    "Three clearings: moving through places. The music passes between a misty hillside, a forest clearing and a stream bank; each place changes the echo, the birds and the colour of the invented instrument.",
+    "Full dawn awakening: the boldest arc. It starts almost silent and grows to a rich peacock and cuckoo morning chorus with the invented instrument rising above it, then settles."
+  ],
+  "plan": {
+    "in_one_sentence": "A calm, ethereal dawn piece in the Western Ghats of south Tamil Nadu: a blended invented singing instrument and a wordless hummed voice move with real breath winds over a rich, realistic dawn bird chorus, while a stream flows along the walk and light rain falls on leaves, trees and ground near the end, in fully immersive stereo.",
+    "where_it_plays": "quiet listening and mindfulness, no speech over it",
+    "length_s": 180,
+    "feel_start": "still, misty, first light",
+    "feel_end": "open, warm, gently awake",
+    "what_happens": [
+      {
+        "at": "0:00",
+        "what": "mist and distant birds at several depths; a soft invented voice and wordless hum enter slowly"
+      },
+      {
+        "at": "0:20",
+        "what": "a stream is heard far off and comes closer as the walk goes on; its flow changes shape, not a loop"
+      },
+      {
+        "at": "0:30",
+        "what": "breath winds and hummed voice rise and fall in uneven waves like real air; the invented lead answers the birds"
+      },
+      {
+        "at": "1:05",
+        "what": "the place opens into a forest clearing; the echo widens and birds call close on both sides and above"
+      },
+      {
+        "at": "1:40",
+        "what": "a far peacock call, cuckoos answer from the depth; the tune lifts a little"
+      },
+      {
+        "at": "2:15",
+        "what": "the stream bank, the brightest moment, winds at their fullest; many birds and animals at different distances, none clashing"
+      },
+      {
+        "at": "2:45",
+        "what": "the winds settle, birds step back, a last cuckoo as it fades"
+      },
+      {
+        "at": "2:55",
+        "what": "light rain begins to fall on leaves, trees and the ground, soft and natural, never a repeated bubble"
+      }
+    ],
+    "tune_carried_by": "only two played instruments: one invented blended ethereal instrument with a singing, bell-flute-like voice, and a wordless hummed voice; moving breath winds and the dawn birds of the Western Ghats surround them. Every instrument must blend with nature and feel ethereal.",
+    "sound_like": "a fully immersive stereo dawn field recording with a warm invented singing instrument and wordless hum floating over it",
+    "avoid": "no drums, no sudden loud hits, no machine-like electronic sound, no seamless loop feel, no repeated synthetic bubbles, no clashing bird calls, not flat or mono-sounding; winds, stream, rain and birds must move unevenly like real recordings",
+    "singing": "vowels",
+    "voice": "none",
+    "experiment": "balanced",
+    "returns": "a little different each time",
+    "swell_style": "",
+    "trailer_sfx": "",
+    "modular_grid": "",
+    "launcher_mode": "",
+    "note_fx": "",
+    "delivery_spec": "stereo only, fully immersive",
+    "output_license": "cc_by_nc_4"
+  },
+  "approved": {
+    "by_user": true,
+    "at": "2026-12-15T04:29:05+00:00",
+    "words": "add some water stream dynamically flow along the way and near end time of rain drops on leave trees and grounds like natural insted repeated sythentehtic pubbles update all from plan resarch and continue",
+    "sha256": "658935f73ef8a2141be2dd3386593f0a9cccb82e21f1730b7850a724de03f9a2"
+  },
+  "skip_plan": null,
+  "sketch": []
+}

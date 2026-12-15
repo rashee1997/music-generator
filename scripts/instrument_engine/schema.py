@@ -44,7 +44,9 @@ TOP_V2 = {'kind', 'name', 'engine', 'summary', 'range', 'sustain', 'voices', 're
           # named 0..1 knobs, each setting several parameters (instrument_engine/shaping.py)
           'macros',
           # an insert chain (fx_engine), run on the part's stem by the mixer exactly as a hybrid's or a mix preset's
-          'fx'}
+          'fx',
+          # an invented sound with no real instrument behind it: the project gate's research check skips it (project_gate.reference_problems)
+          'invention'}
 VOICE_V2 = {'name', 'gain_db', 'excite', 'resonator', 'resonators', 'events', 'control', 'vibrato',
             'velocity', 'ring_s', 'note',
             # the playable layer (shaping.py): zones, tuning, pan, amp envelope, filter, LFOs and the mod matrix

@@ -21,7 +21,7 @@ import shutil
 import tempfile
 import time
 
-from common import ENGINE_LOCK, ROOT, _load_json, _show, load_json_strict, write_all
+from common import ENGINE_LOCK, ROOT, _load_json, _show, load_json_strict, preset_root, write_all
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
@@ -59,10 +59,12 @@ def _track(score, name):
 
 
 def chains(pid):
-    """The chain presets a panel may start from: shipped (copy only) and the project's own (editable)."""
+    """The chain presets a panel may start from: shipped (copy only), the user's library and the project's own."""
+    import presets
     pdir = project_dir(pid)
     out = []
-    for origin, d in (('shipped', SHIPPED_FX), ('project', os.path.join(pdir, 'presets', 'fx'))):
+    for origin, d in (('shipped', SHIPPED_FX), ('library', os.path.join(presets.user_dir(), 'fx')),
+                      ('project', os.path.join(pdir, 'presets', 'fx'))):
         for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if not f.endswith('.json') or f == 'effects.json':
                 continue
@@ -191,7 +193,8 @@ def save_chain(pid, body):
         chain = []
     if isinstance(chain, str) or not chain:
         problems.append('chain: a project chain writes its effects out (at least one)')
-    path = os.path.join(pdir, 'presets', 'fx', name + '.json')
+    root, _where = preset_root(pdir, body)
+    path = os.path.join(root, 'fx', name + '.json')
     if os.path.isfile(path) and not body.get('overwrite'):
         problems.append(f'{_show(path, pdir)} exists: save with overwrite to replace it')
     if not problems:
@@ -200,7 +203,7 @@ def save_chain(pid, body):
             return list(fx_engine.problems(chain))
         problems += _with_project(pdir, run)
     plan = None
-    if not problems and body.get('assign'):          # checked before anything is written: no chain without its use
+    if not problems and body.get('assign') and body.get('to') != 'library':   # a library save writes the chain alone
         plan = _assign_plan(pdir, str(body['assign']), name)
         problems += plan.get('problems', [])
     if problems:

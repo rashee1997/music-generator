@@ -370,6 +370,20 @@ def _interp_curve(points, t, default=0.0):
     return np.interp(t, [p[0] for p in pts], [p[1] for p in pts]) if pts else np.full_like(t, default)
 
 
+def _interp_curve_frac(points, t, dur_s):
+    """A curve whose x is a fraction of the note length (0..1), interpolated in real seconds.
+
+    A fixed absolute curve is wrong for a voice that must swell and release inside each written note: a 5 s
+    note is cut mid-release and a 22 s note holds at full level for 12 s then falls. Fraction points let the
+    shape fit notes of any length. Points may also carry a negative x (seconds before the end), resolved
+    against dur_s: [[0, -18], [0.25, -3], [0.85, 0], [-1.2, -55]] reads as attack to a quarter, hold, then
+    release over the last 1.2 s."""
+    if dur_s <= 0:
+        return _interp_curve(points, t)
+    secs = [(float(a) * dur_s if a >= 0 else dur_s + float(a), float(b)) for a, b in points]
+    return _interp_curve(secs, t)
+
+
 # ------------------------------------------------------------------------------------------------ excitation
 def _envelope(n, sr, attack, tau, hold):
     t = np.arange(n) / sr
@@ -883,14 +897,17 @@ def sample_sizes(vary, n, rng):
 
 
 # ------------------------------------------------------------------------------------------------ control
-def control_db(items, n, sr, rng):
-    """Sum of control items in dB over n samples (curve, lfo, ou, env)."""
+def control_db(items, n, sr, rng, dur_s=None):
+    """Sum of control items in dB over n samples (curve, lfo, ou, env).
+
+    dur_s: the note length in seconds, for curves declared in fractions of it (`frac`): without it a
+    fractional curve is read as absolute seconds, as before."""
     t = np.arange(n) / sr
     db = np.zeros(n)
     for it in (items if isinstance(items, list) else [items]):
         k = it['kind']
         if k == 'curve':
-            db += _interp_curve(it['points'], t)
+            db += _interp_curve_frac(it['points'], t, dur_s) if it.get('frac') else _interp_curve(it['points'], t)
         elif k == 'lfo':
             ph = it['phase'] * 2 * np.pi if 'phase' in it else rng.uniform(0, 2 * np.pi)
             wave = np.sin(2 * np.pi * it.get('hz', 0.2) * t + ph)
@@ -979,7 +996,7 @@ def render_voice(v, sec, sr, seed, index):
         if peak > 0:
             y /= peak                                                   # event voices start at peak 1
     if ctl.get('gain_db'):
-        y = y * 10 ** (control_db(ctl['gain_db'], n, sr, _rng(seed, index, 999)) / 20)
+        y = y * 10 ** (control_db(ctl['gain_db'], n, sr, _rng(seed, index, 999), dur_s=sec) / 20)
     return y * 10 ** (float(v.get('gain_db', 0.0)) / 20)
 
 

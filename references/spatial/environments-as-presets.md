@@ -162,6 +162,7 @@ keys (all optional; omitting them keeps the old render) fix each cause at its so
 | Key | What it does | Soft-stream starting value |
 |---|---|---|
 | `fast_turbulence` | irregular ~1.5 Hz-corner modulation of the foam only | 0.5-0.7 |
+| `gust_smooth_x` | opt-in, not physical: low-passes the gust series above this many times its corner (noise_bed, resonant_gust, water_flow). Default 0 keeps the -5/3 tail. Use only when a quiet bed reads as fader moves, and say why in the preset | 0 (kurinji_dawn uses 8) |
 | `foam_swell_couple` | share of the slow swell also driving the foam (mean-normalised, level unchanged) | 0.5-0.6 |
 | `flow_variation` | slow ~0.07 Hz wander of the whole flow's level | 0.5-0.6 |
 | `upper_mid_db` at `upper_mid_hz` | peaking cut where a close wash turns hissy/thin | -3 to -4 dB at 2.8 kHz |

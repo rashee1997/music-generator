@@ -295,6 +295,29 @@
       "velocity_brightness": null
     }
   },
+  "dsp": {
+    "why": "The few shared numbers the family stages use that are not per-family. Starting values, tuned by ear and on realism_report; none is measured on an audited bank yet.",
+    "noise_bands_hz": {
+      "bow": [
+        2000.0,
+        6000.0
+      ],
+      "breath": [
+        1000.0,
+        4000.0
+      ],
+      "why": "Band of the noise layer under a bowed or blown note: bow hair noise sits around 2-6 kHz, breath noise lower (starting values)."
+    },
+    "transient": {
+      "high_hz": 2500.0,
+      "window_ms": 12.0,
+      "why": "velocity_brightness transient_db lifts only the band above high_hz for the first window_ms of a hard onset, the bite a one-layer sample lacks (starting values)."
+    },
+    "micro_variation_high_hz": 2200.0,
+    "air_drive": 3.0,
+    "soft_rolloff_span": 2.0,
+    "notes": "micro_variation_high_hz: corner of the per-note tilt on repeated pitches. air_drive: tanh drive that excites the 4-8 kHz band in air_synthesis. soft_rolloff_span: how far the 1/n^rolloff source law steepens at the softest velocity (Campbell and Greated, The Musician's Guide to Acoustics, ch. 5-6: upper partials fall faster as bow force or blowing pressure drops); 2.0 means up to three times the exponent. All starting values."
+  },
   "legacy_names": {
     "note": "Only for a preset with no `family`: the sets that render_natural.py used to hard-code. A new instrument declares a family instead of being added here.",
     "bowed": [

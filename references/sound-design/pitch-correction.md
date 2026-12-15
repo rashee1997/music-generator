@@ -1,6 +1,17 @@
+---
+title: Pitch correction
+summary: The offline pitch_correct effect for a sung voice or audio stem - strength, scale, natural and robotic modes, formants, presets and limits.
+tags: [pitch correction, autotune, tuning, retune, formant, vocal, scale, hard tune]
+load_when:
+  - a recorded sung vocal needs tuning
+  - setting pitch correction strength, scale or retune speed
+  - choosing natural or robotic (hard tune) correction
+  - the voice.pitch_accuracy row needs checking
+---
+
 # Pitch correction (`pitch_correct`)
 
-Moves a sung note toward the right pitch. The user sets how strong the move is.
+Pitch correction moves a sung note toward the right pitch. The user sets how strong the move is. For retune speed and hard-tune settings by vocal style, see `references/instruments-and-vocals/vocal-chain-and-pitch.md`.
 
 ## What it is
 

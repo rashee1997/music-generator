@@ -1,0 +1,142 @@
+{
+ "name": "greater_racket_tailed_drongo",
+ "character": "The greater racket-tailed drongo at dawn: a noisy, inventive mixture of harsh chatters and clear rising whistles, never the same phrase twice, in the mid-canopy. Modelled with alternating element groups and wide per-bout jitter; no recording is used.",
+ "elements": {
+  "chatter": {
+   "f0_hz": [
+    [
+     0,
+     1400
+    ],
+    [
+     1,
+     1150
+    ]
+   ],
+   "ms": [
+    250,
+    450
+   ],
+   "harmonics": 4,
+   "rolloff": 2.0,
+   "noise": 0.35,
+   "pulse_hz": 14,
+   "pulse_duty": 0.5,
+   "attack": 0.25,
+   "release": 0.5
+  },
+  "squeak": {
+   "f0_hz": [
+    [
+     0,
+     2400
+    ],
+    [
+     0.5,
+     2900
+    ],
+    [
+     1,
+     2200
+    ]
+   ],
+   "ms": [
+    120,
+    220
+   ],
+   "harmonics": 3,
+   "rolloff": 2.2,
+   "noise": 0.15,
+   "attack": 0.25,
+   "release": 0.5
+  },
+  "whistle": {
+   "f0_hz": [
+    [
+     0,
+     1500
+    ],
+    [
+     0.4,
+     2000
+    ],
+    [
+     1,
+     2300
+    ]
+   ],
+   "ms": [
+    350,
+    650
+   ],
+   "harmonics": 3,
+   "rolloff": 2.2,
+   "attack": 0.25,
+   "release": 0.5
+  },
+  "twang": {
+   "f0_hz": [
+    [
+     0,
+     900
+    ],
+    [
+     0.5,
+     700
+    ],
+    [
+     1,
+     1050
+    ]
+   ],
+   "ms": [
+    200,
+    380
+   ],
+   "harmonics": 4,
+   "rolloff": 1.9,
+   "noise": 0.25,
+   "biphonation": 1.7,
+   "attack": 0.25,
+   "release": 0.5
+  }
+ },
+ "sequence": [
+  [
+   "chatter",
+   1,
+   2
+  ],
+  [
+   "squeak",
+   2,
+   4
+  ],
+  [
+   "whistle",
+   1,
+   2
+  ],
+  [
+   "twang",
+   1,
+   3
+  ]
+ ],
+ "gap_ms": [
+  150,
+  500
+ ],
+ "bouts_per_min": 2.2,
+ "individuals": 1,
+ "pitch_jitter": 0.09,
+ "level_jitter_db": 10.0,
+ "gap_jitter": 0.8,
+ "rest_every": 4,
+ "tract_cm": 13,
+ "sources": [
+  "Current Conservation Ghats dawn study (2025): greater racket-tailed drongo among species far more vocal at dawn; mixed-species flocks vocalise at dawn (currentconservation.org/why-do-birds-sing-more-at-dawn, fetched 2026-12-15)",
+  "Cornell Lab Dawn chorus summary (Ramesh et al., Royal Society 2025): greater racket-tailed drongo a dawn-biased singer in Western Ghats passive acoustic monitoring (birds.cornell.edu, fetched 2026-12-15)"
+ ],
+ "note": "STARTING VALUES: a mixture model from the dawn-activity evidence above; real drongos mimic other species, which no preset here attempts note-for-note. Wide jitter keeps phrases from repeating."
+}

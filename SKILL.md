@@ -23,6 +23,22 @@ Use this skill when:
 - Fixing robotic, flat, or unbalanced music
 - Working with specific cultural styles (Carnatic, Arabic, African, East Asian, etc.)
 
+## Vocal casting: choose the choir for this piece, never reuse one
+
+The vocal engine offers 8 styles (`references/data/vocal-engine-data/styles.json`),
+10 expression profiles (`references/data/vocal-engine-data/expression/*.json`),
+and 6 roles (`phrasing.role_profiles`). Every vocal part in a score names a
+`style`, an `expression`, and a `role` (plus `voices` and `formant_scale`), and
+says *why that combination fits this brief*. A piece that uses the default aah
+choir for every cue is a direction failure: the agent looks at the brief's
+place, language and energy and picks the choir the brief asks for (a monastery
+for a cavernous ritual, a devotional swell for a temple dawn, a hollow hum
+for a desert night — never the same swell in a different key). Record the choice
+and one rejected alternative in the sheet's `vocal_casting` field; the shipped
+preset's own `character` says who sings, how, and why. The gate measures the
+mechanics of whatever was chosen; it does not measure taste, and a green gate
+does not license the same choir everywhere.
+
 ## Stance: compose first, verify second
 
 The engine is deep (physical models, simulated microphone arrays, recorded libraries, hybrid instruments, any bar,
@@ -136,7 +152,7 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `gate_profiles.py` | gate profiles: `list`, `rows`, `explain`, `new`, `check` |
 | `intent.py` | the intent vocabulary: `check`, `list`, `explain <word>`, `resolve "<free text>"` |
 | `roles.py` | the one role vocabulary (`python scripts/roles.py` prints it) |
-| `presets.py` | `list`, `show`, `validate`, `scaffold`, `ingest` |
+| `presets.py` | `list` (with each preset's origin: shipped / library / project), `show`, `validate`, `scaffold`, `ingest`, `to-project` and `to-library` (copy a preset between the project and the user's preset library, [`references/workflow/preset-library.md`](references/workflow/preset-library.md)) |
 | `direct.py` | director edits on a score: pulse, lines, arcs, gains, tempo |
 | `motivic.py` | theme transforms, development plans and motif economy (`--list`, `--plan`, `--json`) |
 | `variation.py` | the variation engine: measures exact bar copies per part and varies the later returns at the plan's level (`measure`, `vary`, `check`); row `variation.repeats` |
@@ -186,6 +202,8 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `helpers/version_manager.py` | the delivery record (`list --project <dir>`) |
 | `helpers/ingest_metadata.py` | rewrite the tags beside a master |
 | `helpers/compress_mp3.py` | manual MP3 encode of a certified version |
+| `theory_tables.py` | build and check the theory tables (`references/data/presets/theory/theory.json`) from formulas; `--check` fails on a hand edit |
+| `low_end_check.py` | advisory low-end check on a stereo master: mono ratio and side level in the 20-120 Hz band; reports only, never fails a render |
 
 ## Delivery metadata and versions
 
@@ -282,6 +300,7 @@ exists so the agent can decide values, not so it can be quoted.
 ## Key Principles
 
 - **Modular**: Sound/space in `presets/`, notes in `scores/`, intent in `direction/`. No monolithic scripts.
+- **Three preset layers**: shipped, then the user's library (`~/.config/music-generator/presets/`, `MUSICGEN_USER_PRESETS`), then the project. A delivered piece copies the library presets it plays into the project first (`presets.py to-project`), see [`references/workflow/preset-library.md`](references/workflow/preset-library.md).
 - **One vocabulary**: a track's `role` is a function from `scripts/roles.py`; synonyms live in its alias table only.
 - **Declare the subject**: `piece_type` and `focus` say what the piece is, and `focus.declared` holds the promise.
 - **Research-driven**: Every custom instrument/vocal/culture needs KB research citations.
@@ -321,6 +340,16 @@ exists so the agent can decide values, not so it can be quoted.
 | A world instrument (sitar, oud, kora, taiko...) | [`knowledgebase/world_instruments_db.md`](knowledgebase/world_instruments_db.md), `scripts/helpers/validate_world_instruments.py` (`--list`, `--scaffold <id>`), [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md) |
 | A default instrument or 4/4 chosen by habit | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), [`references/workflow/music-direction.md`](references/workflow/music-direction.md) section 2.14, [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md) |
 | Theme development, form, counterpoint, harmony, meter | [`references/scoring/thematic-development.md`](references/scoring/thematic-development.md), [`references/scoring/theme-variation.md`](references/scoring/theme-variation.md), [`references/scoring/counterpoint.md`](references/scoring/counterpoint.md), [`references/scoring/harmonic-function.md`](references/scoring/harmonic-function.md), [`references/scoring/form-and-hook.md`](references/scoring/form-and-hook.md), [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md), `scripts/features_report.py` |
+| Scales, chords, keys, modes for any key | [`references/theory/scales-chords-and-keys.md`](references/theory/scales-chords-and-keys.md), `scripts/theory_tables.py` (builds and checks `references/data/presets/theory/theory.json` from formulas) |
+| Note values, swing, tempo words, dynamics to velocity | [`references/theory/rhythm-note-values-and-tempo.md`](references/theory/rhythm-note-values-and-tempo.md) |
+| EQ, compression, saturation starting settings by source | [`references/mixing/eq-compression-saturation-by-source.md`](references/mixing/eq-compression-saturation-by-source.md) |
+| Pan law, mid/side, Haas delay, mono check, width by band | [`references/mixing/stereo-panning-and-width.md`](references/mixing/stereo-panning-and-width.md), `scripts/low_end_check.py` (advisory, not a gate row) |
+| Delay and reverb times by BPM, sample rate and bit depth maths | [`references/mixing/delay-reverb-time-by-bpm.md`](references/mixing/delay-reverb-time-by-bpm.md) |
+| Synth patch recipes (supersaw, Reese, wobble, pluck, pad, 808) | [`references/sound-design/synthesis-recipes.md`](references/sound-design/synthesis-recipes.md), `references/data/presets/production/production.json` |
+| Groove patterns, 808 design, drum layering | [`references/scoring/groove-808-and-drums.md`](references/scoring/groove-808-and-drums.md) |
+| Vocal chain order, settings by style, pitch and formant recipes | [`references/instruments-and-vocals/vocal-chain-and-pitch.md`](references/instruments-and-vocals/vocal-chain-and-pitch.md) |
+| Pop and hip-hop forms in bars, arrangement energy | [`references/scoring/song-form-and-arrangement-energy.md`](references/scoring/song-form-and-arrangement-energy.md) |
+| Microphone patterns and placement for recorded parts and mic arrays | [`references/instruments-and-vocals/microphones-for-recorded-parts.md`](references/instruments-and-vocals/microphones-for-recorded-parts.md) |
 | Notation, MIDI, DAW handoff | [`references/workflow/notation-and-midi.md`](references/workflow/notation-and-midi.md), `scripts/notation_export.py` |
 | DAW session export | [`references/workflow/daw-project-export.md`](references/workflow/daw-project-export.md), `scripts/daw_export.py` (map: `references/data/presets/daw/export.json`) |
 | Game/adaptive delivery | [`references/workflow/delivery-adaptive.md`](references/workflow/delivery-adaptive.md), `scripts/adaptive_export.py` |

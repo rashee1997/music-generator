@@ -310,8 +310,13 @@ def check_abrupt_end(sig, floor_db=-45.0, min_decay_db=12.0, tail_ms=50.0, body_
     body_b = max(0, len(mono) - int(body_ms[0] * sr / 1000.0))
     if len(mono) < tail_n + 10 or body_b <= body_a:
         return _result(0.0, min_decay_db, 'dB', [], 'too short to judge')
-    tail = 20 * np.log10(np.sqrt(np.mean(mono[-tail_n:] ** 2)) + EPS)
-    body = 20 * np.log10(np.sqrt(np.mean(mono[body_a:body_b] ** 2)) + EPS)
+    # Level of the sound, not of a constant offset: a DC shift reads as a loud tail that never decays, so a master with
+    # an offset failed end.abrupt as well as master.dc (gate_defects.py dc case). The offset has its own row; take the
+    # mean of the final 800 ms out before measuring the release.
+    end = mono[body_a:] - float(np.mean(mono[body_a:]))
+    k = body_b - body_a
+    tail = 20 * np.log10(np.sqrt(np.mean(end[-tail_n:] ** 2)) + EPS)
+    body = 20 * np.log10(np.sqrt(np.mean(end[:k] ** 2)) + EPS)
     decay = float(body - tail)
     fail = tail > floor_db and decay < min_decay_db
     detail = (f'end level {tail:.1f} dBFS (limit {floor_db:g}), decay over final 300 ms {decay:.1f} dB '
@@ -411,7 +416,10 @@ def check_tick(sig, rho_min=0.35, min_events=6, cv_max=0.05, lag_s=(0.1, 1.0), h
     # scoring the grid at 500 ms then counts half the ticks as off-grid. Take the shortest lag that is within 5% of
     # the best, so the period describes one tick.
     near = np.flatnonzero(seg >= 0.95 * rho)
-    period_s = (lo + int(near[0] if near.size else np.argmax(seg))) * hop / float(sig.sr)
+    # The lag is counted in onset frames (11.6 ms at hop 512), and a 250 ms train peaks at 244 or 255 ms; over twelve
+    # ticks that error walks the grid 55 ms off the last tick and the grid score drops below its 60 % share. Refine the
+    # lag to a fraction of a frame by a parabola through the peak and its neighbours.
+    period_s = _refine_lag(ac, lo + int(near[0] if near.size else np.argmax(seg))) * hop / float(sig.sr)
     peaks, _ = find_peaks(onset, prominence=max(1e-6, 0.5 * float(np.median(onset[onset > 0])) if np.any(onset > 0) else 1e-6))
     # A pad has many weak flux peaks from its own envelope; a tick train has a few strong ones. Score the strong peaks
     # only, or the coefficient of variation measures the pad, not the tick (measured: 205 onsets, CV 0.26 for a clean
@@ -434,13 +442,33 @@ def check_tick(sig, rho_min=0.35, min_events=6, cv_max=0.05, lag_s=(0.1, 1.0), h
     # sat exactly on a 244/255 ms grid). Score how many strong peaks land on the autocorrelation period instead.
     st = strong * hop / float(sig.sr)
     matched = _grid_matches(st, period_s, tol_s=0.02) if st.size else 0
+    # The 5 % rule above still lands on a multiple when the bed itself is periodic at that multiple: a 250 ms tick train
+    # over a pad with its own 500 ms motion peaked at 499 ms, scored 6 of 12 ticks on that grid and missed the defect
+    # (gate_defects.py tick case, Dec 2026). Try the best lag's subdivisions too, each only where the autocorrelation
+    # itself still clears rho_min, and keep the period that puts the most strong onsets on its grid (the shorter on a
+    # tie). Every candidate is a lag the autocorrelation supports, so this cannot invent a period a clean bed lacks.
+    if st.size and rho >= rho_min:
+        best_lag = lo + int(np.argmax(seg))
+        for k in (2, 3, 4):
+            c = int(round(best_lag / float(k)))
+            if c < lo:
+                break
+            if float(np.max(ac[max(lo, c - 1):c + 2])) < rho_min:
+                continue
+            p_c = _refine_lag(ac, c) * hop / float(sig.sr)
+            m_c = _grid_matches(st, p_c, tol_s=0.02)
+            if m_c > matched or (m_c == matched and p_c < period_s):
+                matched, period_s = m_c, p_c
     # A tick train is a repeated transient, not only a periodic spectrum. Onset strength (spectral flux) rises whenever
     # the spectrum moves, so a sampled orchestral sustain reads as periodic while it has no transient at all: measured
     # 0.0-0.8 dB of local peak rise on a pad, a tremolo and a flat-level 92.9 ms timbre loop, against 4-6 dB for a
     # 5 ms tick at programme level. A defect has to be an impulse, so require that before calling it one.
+    # The grid must also carry the DOMINANT share of strong onsets (lesson X17): an environment stem's bird calls
+    # put a handful of strong onsets on some short grid by chance (hillside_dawn: 8 of 17 on a 116 ms grid, IOI CV
+    # 0.986 - not a train). A real tick train has nearly all its strong onsets on the grid, so require 60 percent.
     rise_db, rise_n = _peak_rise_db(sig, st)
     periodic = (rho >= rho_min and strong.size >= min_events and matched >= min_events
-                and matched >= 0.3 * strong.size and rise_n > 0 and rise_db >= min_rise_db)
+                and matched >= 0.6 * strong.size and rise_n > 0 and rise_db >= min_rise_db)
     times = [float(st[0])] if st.size else []
     detail = (f'onset autocorrelation {rho:.2f} at a {period_s * 1000:.0f} ms grid (limit {rho_min:g}; '
               f'onset frames are {hop / float(sig.sr) * 1000:.1f} ms apart, so the reported grid can be a multiple of '
@@ -452,6 +480,19 @@ def check_tick(sig, rho_min=0.35, min_events=6, cv_max=0.05, lag_s=(0.1, 1.0), h
                    periodic=bool(periodic), period_ms=period_s * 1000.0, events=int(strong.size),
                    cv=cv, grid_matched=int(matched), tempogram_ratio=tg_ratio, plp_ratio=plp_ratio,
                    rise_db=round(rise_db, 3), rise_onsets=int(rise_n))
+
+
+def _refine_lag(ac, c):
+    """The autocorrelation peak nearest lag `c` (within one frame), refined by a parabola to a fraction of a frame."""
+    c = int(c)
+    if 1 <= c < len(ac) - 1:
+        c = c - 1 + int(np.argmax(ac[c - 1:c + 2]))
+    if not 1 <= c < len(ac) - 1:
+        return float(c)
+    a, b, d = float(ac[c - 1]), float(ac[c]), float(ac[c + 1])
+    den = a - 2.0 * b + d
+    shift = 0.5 * (a - d) / den if den < -1e-12 else 0.0
+    return float(c) + float(np.clip(shift, -0.5, 0.5))
 
 
 def _grid_matches(times, period_s, tol_s=0.02):

@@ -1,0 +1,75 @@
+{
+  "name": "kurinji_dawn",
+  "character": "A slow ambient dawn with a written breath-line: the place and the birds carry the piece, the tune is allowed to be the subject, and no pulse, drum or hit is expected.",
+  "extends": "ambient",
+  "flags": [
+    "ambient"
+  ],
+  "focus": {
+    "roles": [
+      "environment",
+      "melody",
+      "vocal",
+      "drone",
+      "texture"
+    ],
+    "fallback": "balance.layers",
+    "label": "the place carries the piece; the soft flute breathes inside it",
+    "reason": "User 2026-12-15: ethereal ambience, not an ethereal instrument; the flute must blend with the ambience, soft and long, with no abrupt cuts and no piercing top"
+  },
+  "rows": {
+    "variation.repeats": {
+      "mode": "relax",
+      "figure_fail_share": 0.8,
+      "part_warn_share": 1.0,
+      "reason": "the breath winds and the three place beds repeat by design (the brief's copy_ok); the lead and hum are varied"
+    },
+    "ear.fatigue": {
+      "mode": "relax",
+      "f_max": 0.75,
+      "min_seconds": 15.0,
+      "reason": "a held air bed is the subject of this piece; the ambient profile's measured fixture reason applies unchanged"
+    },
+    "pattern.loop_short": {
+      "mode": "relax",
+      "max_period_bars": 2,
+      "max_distinct": 2,
+      "min_distinct_frac": 0.01,
+      "reason": "the air bed and the place beds loop for long stretches by design"
+    },
+    "pattern.flat_dynamics": {
+      "mode": "relax",
+      "min_range_frac": 0.1,
+      "reason": "the beds hold their level; the change is in colour and in the birds"
+    },
+    "pattern.velocity_flat": {
+      "mode": "relax",
+      "sd_frac": 0.02,
+      "reason": "the hum and the beds are not accented"
+    },
+    "pattern.melody_notes": {
+      "mode": "relax",
+      "min_lengths": 2,
+      "on_beat_max": 1.0,
+      "repeat_max": 0.6,
+      "reason": "slow repeated tones are the style, with no beat grid to avoid"
+    },
+    "pattern.flags_max": {
+      "mode": "relax",
+      "max": 8,
+      "reason": "few parts, so fewer varied lines"
+    },
+    "kick.grid": {
+      "mode": "skip",
+      "reason": "no kick is expected in an ambient dawn"
+    },
+    "imm.clarity": {
+      "mode": "skip",
+      "reason": "a bed is meant to sit inside its tail; clarity is a measure for notes"
+    },
+    "balance.vs_lead": {
+      "mode": "apply",
+      "fallback": "balance.layers"
+    }
+  }
+}

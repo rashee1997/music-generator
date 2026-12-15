@@ -392,7 +392,7 @@ def scene_problems(scene, where):
     role_map = scene.get('roles')
     if role_map is not None:
         if not isinstance(role_map, dict):
-            problems.append(f'{where}: scene.roles must be an object {role: {...}}')
+            problems.append(f'{where}: scene.roles must be an object {{role: {{...}}}}')
         else:
             for role, cfg in role_map.items():
                 rk = str(role).strip().lower()

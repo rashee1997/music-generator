@@ -96,14 +96,26 @@ def roughness_row(gp, summary, out):
         _row(out, 'INFO', 'ear.mod_roughness', f'modulation roughness index peaks at {peak:.2f} (warn above {limit:g} for {need} frames)')
 
 
-def masking_row(gp, ear, score, stems, sr, out):
+def _stem_summary(ear, stems, name, cache):
+    """The mono summary of one stem, computed once per gate pass: masking and pitch both follow the figure alone, and
+    each used to run the whole ear model on it (a sixth of the ear time on a 2-minute piece)."""
+    from ear_model import Summariser
+    if cache is None or name not in cache:
+        s = Summariser(ear).run(_mono(stems[name]))
+        if cache is None:
+            return s
+        cache[name] = s
+    return cache[name]
+
+
+def masking_row(gp, ear, score, stems, sr, out, cache=None):
     import quality_gate
     from ear_model import Summariser
     lead, bed, _ = quality_gate.figure_and_bed(score, stems)
     if lead is None:
         _row(out, 'INFO', 'ear.masking', 'not measured: no figure stem against a bed in the focus roles')
         return
-    a, b = Summariser(ear).run(_mono(stems[lead])), Summariser(ear).run(_mono(bed))
+    a, b = _stem_summary(ear, stems, lead, cache), Summariser(ear).run(_mono(bed))
     n = min(len(a['fatigue']), len(b['fatigue']))
     fig, bd = a['excitation'][:n].astype(np.float64), b['excitation'][:n].astype(np.float64)
     active = fig.sum(axis=1) > 0.05 * (fig.sum(axis=1).max() + 1e-12)
@@ -125,14 +137,14 @@ def masking_row(gp, ear, score, stems, sr, out):
          + ('. The figure is buried by the beds: lane EQ, `lead_carve`, a lower bed level or a different register' if ok < min_frames else ''))
 
 
-def pitch_row(gp, ear, summary_master, score, stems, sr, out):
+def pitch_row(gp, ear, summary_master, score, stems, sr, out, cache=None):
     import quality_gate
     from ear_model import Summariser
     lead, _, _ = quality_gate.figure_and_bed(score, stems) if stems else (None, None, None)
     if lead is None:
         _row(out, 'INFO', 'ear.pitch_salience', 'not measured: no figure stem to follow in the mix')
         return
-    alone = Summariser(ear).run(_mono(stems[lead]))
+    alone = _stem_summary(ear, stems, lead, cache)
     n = min(len(alone['salience']), len(summary_master['salience']))
     pitched = alone['salience'][:n] >= 0.3
     if not pitched.any():
@@ -188,10 +200,11 @@ def rows(score, path, stems=None, summary=None):
         fatigue_row(gp, summary, master, sr, out)
     if 'ear.mod_roughness' in wanted:
         roughness_row(gp, summary, out)
+    cache = {}
     if stems and 'ear.masking' in wanted:
-        masking_row(gp, ear, score, stems, sr, out)
+        masking_row(gp, ear, score, stems, sr, out, cache)
     if stems and 'ear.pitch_salience' in wanted:
-        pitch_row(gp, ear, summary, score, stems, sr, out)
+        pitch_row(gp, ear, summary, score, stems, sr, out, cache)
     if 'ear.iacc' in wanted:
         iacc_row(gp, EarModel, master, sr, score, out)
     return out

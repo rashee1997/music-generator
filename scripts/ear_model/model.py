@@ -104,6 +104,7 @@ class EarModel:
         self.z_fast = np.zeros(n)
         self.z_slow = np.zeros(n)
         self.z_aa = [sosfilt_zi(self.aa_sos) * 0.0 for _ in range(n)]
+        self.only = None             # channel indices the hair cell runs on (stream(channels=...)); None = all
 
     # ---- input --------------------------------------------------------------------------------------------
     def prepare(self, x):
@@ -126,7 +127,12 @@ class EarModel:
     def _chunk(self, x):
         T, n, B = len(x), self.n, self.block
         y, self.z_me = lfilter(self.me_taps, [1.0], x.astype(np.float64), zi=self.z_me)
-        tap = self._cascade(y)
+        only = self.only
+        if only is not None:
+            # A channel's tap needs only the stages basal to it, and its gain only its two neighbours' levels: stop the
+            # cascade one channel past the last one asked for. Every computed value is the full model's, to the bit.
+            n = min(self.n, int(only[-1]) + 2)
+        tap = self._cascade(y, n)
         del y
         # block-rate level, smoothed in time, spread over neighbouring channels
         nb = T // B
@@ -134,7 +140,8 @@ class EarModel:
         power = np.einsum('cnb,cnb->cn', blocks, blocks, dtype=np.float32) / np.float32(B)
         env = np.sqrt(power.astype(np.float64))
         a = self.agc_a
-        env, self.z_agc = lfilter([1.0 - a], [1.0, -a], env, axis=1, zi=self.z_agc)
+        env, z_agc = lfilter([1.0 - a], [1.0, -a], env, axis=1, zi=self.z_agc[:n])
+        self.z_agc[:n] = z_agc
         pad = np.pad(env, ((1, 1), (0, 0)), mode='edge')
         s = self.spread
         env = s[0] * pad[:-2] + s[1] * pad[1:-1] + s[2] * pad[2:]
@@ -144,16 +151,19 @@ class EarModel:
         thr = float(self.p['ihc'].get('threshold', 0.0))
         c0 = float(self.p['adapt']['c'])
         D = self.decimate
-        out = self._hair_cell_rust(tap, gain, thr, sat, c0)
+        if only is not None:
+            tap, gain = tap[only], gain[only]
+        chans = list(range(n)) if only is None else [int(c) for c in only]
+        out = self._hair_cell_rust(tap, gain, thr, sat, c0, chans)
         if out is not None:
             return out
-        nap = np.empty((n, T // self.decimate), dtype=np.float32)
+        nap = np.empty((len(chans), T // self.decimate), dtype=np.float32)
         depth = np.empty_like(nap)
-        for c in range(n):
-            g = np.repeat(gain[c], B)
+        for i, c in enumerate(chans):
+            g = np.repeat(gain[i], B)
             g, _ = lfilter([1.0 - self.agc_up], [1.0, -self.agc_up], g, zi=[self.last_gain[c] * self.agc_up])
             self.last_gain[c] = g[-1]
-            v = tap[c].astype(np.float64) * g
+            v = tap[i].astype(np.float64) * g
             v -= thr
             np.maximum(v, 0.0, out=v)
             v = v / (v + sat)
@@ -164,42 +174,47 @@ class EarModel:
             d = m / (c0 + m)
             v = v / (c0 + m)
             v, self.z_aa[c] = sosfilt(self.aa_sos, v, zi=self.z_aa[c])
-            nap[c] = v[D - 1::D]
-            depth[c] = d[D - 1::D]
+            nap[i] = v[D - 1::D]
+            depth[i] = d[D - 1::D]
         return nap, depth
 
-    def _cascade(self, y):
-        """Channel k = input of stage k minus its output: a band-pass at the stage, no low-frequency tail."""
-        z = np.ascontiguousarray(self.z_car, dtype=np.float64)
-        tap = _rust_ops.ear_cascade_f64(y, self.car_b, self.car_a, z)
+    def _cascade(self, y, n=None):
+        """Channel k = input of stage k minus its output: a band-pass at the stage, no low-frequency tail.
+        `n`: run only the first n stages (base side), for a caller that needs no channel past them."""
+        n = self.n if n is None else int(n)
+        z = np.ascontiguousarray(self.z_car[:n], dtype=np.float64)
+        tap = _rust_ops.ear_cascade_f64(y, self.car_b[:n], self.car_a[:n], z)
         if tap is not None:
-            self.z_car = list(z)
+            self.z_car[:n] = list(z)
             return tap
-        tap = np.empty((self.n, len(y)), dtype=np.float32)
-        for k, (b, a) in enumerate(self.car):
+        tap = np.empty((n, len(y)), dtype=np.float32)
+        for k, (b, a) in enumerate(self.car[:n]):
             prev = y
             y, self.z_car[k] = lfilter(b, a, prev, zi=self.z_car[k])
             tap[k] = prev - y
         return tap
 
-    def _hair_cell_rust(self, tap, gain, thr, sat, c0):
-        """The per-channel loop of `_chunk` in one Rust call (same arithmetic, channels in parallel), or None."""
+    def _hair_cell_rust(self, tap, gain, thr, sat, c0, chans=None):
+        """The per-channel loop of `_chunk` in one Rust call (same arithmetic, channels in parallel), or None.
+        `chans`: the model channels the rows of `tap`/`gain` are (all of them when None)."""
         if not _rust_ops.have('ear_hair_cell_f64'):
             return None
-        n = self.n
-        z_ihc = np.ascontiguousarray(self.z_ihc, dtype=np.float64).reshape(n, -1)
-        z_aa = np.ascontiguousarray(self.z_aa, dtype=np.float64).reshape(n, -1)
-        last_gain = np.ascontiguousarray(self.last_gain, dtype=np.float64)
-        z_fast = np.ascontiguousarray(self.z_fast, dtype=np.float64)
-        z_slow = np.ascontiguousarray(self.z_slow, dtype=np.float64)
+        chans = list(range(self.n)) if chans is None else list(chans)
+        n = len(chans)
+        z_ihc = np.ascontiguousarray([self.z_ihc[c] for c in chans], dtype=np.float64).reshape(n, -1)
+        z_aa = np.ascontiguousarray([self.z_aa[c] for c in chans], dtype=np.float64).reshape(n, -1)
+        last_gain = np.ascontiguousarray(self.last_gain[chans], dtype=np.float64)
+        z_fast = np.ascontiguousarray(self.z_fast[chans], dtype=np.float64)
+        z_slow = np.ascontiguousarray(self.z_slow[chans], dtype=np.float64)
         out = _rust_ops.ear_hair_cell_f64(tap, gain, self.block, self.decimate, self.agc_up, thr, sat, c0,
                                           self.ad_fast, self.ad_slow, self.ihc_sos, self.aa_sos,
                                           last_gain, z_ihc, z_fast, z_slow, z_aa)
         if out is None:
             return None
-        self.last_gain, self.z_fast, self.z_slow = last_gain, z_fast, z_slow
-        self.z_ihc = list(z_ihc.reshape(n, -1, 2))
-        self.z_aa = list(z_aa.reshape(n, -1, 2))
+        self.last_gain[chans], self.z_fast[chans], self.z_slow[chans] = last_gain, z_fast, z_slow
+        for i, c in enumerate(chans):
+            self.z_ihc[c] = z_ihc[i].reshape(-1, 2)
+            self.z_aa[c] = z_aa[i].reshape(-1, 2)
         return out
 
     @staticmethod
@@ -208,10 +223,14 @@ class EarModel:
         return out, out[-1]
 
     # ---- public -------------------------------------------------------------------------------------------
-    def stream(self, x, chunk_s=None):
+    def stream(self, x, chunk_s=None, channels=None):
         """Yield (nap, depth) float32 chunks of shape (channels, frames at nap_rate). `x` is mono at the input rate.
-        State is reset first, so a call analyses one signal."""
+        State is reset first, so a call analyses one signal. `channels`: a boolean mask or index list; only those rows
+        are computed and yielded (in channel order), each equal to the full model's row."""
         self.reset()
+        if channels is not None:
+            idx = np.flatnonzero(channels) if np.asarray(channels).dtype == bool else np.unique(np.asarray(channels, int))
+            self.only = idx if len(idx) else None
         x = self.prepare(x)
         step = self.chunk_samples(chunk_s)
         for i in range(0, len(x), step):

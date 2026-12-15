@@ -360,6 +360,46 @@ def m_pedal_throughout(score):
     return False, 'no pitch held under most of the piece'
 
 
+def m_tritone_pedal(score):
+    """An augmented fourth held against a sounding note: a pitch-class a tritone (6 semitones) from another
+    pitch-class that sounds at the same time, held for at least a beat. Two long tones a tritone apart are
+    the pedal the hopeful row forbids; a passing tritone in a moving line is not a pedal."""
+    live = []
+    for _t, n in _pitched(score):
+        try:
+            pc = int(float(n.get('p', n.get('pitch', 60)))) % 12
+        except (TypeError, ValueError):
+            continue
+        live.append((float(n.get('t', 0.0)), float(n.get('t', 0.0)) + float(n.get('d', 0.0) or 0.0), pc))
+    for a_start, a_end, a_pc in live:
+        if a_end - a_start < 1.0:
+            continue
+        for b_start, b_end, b_pc in live:
+            if (a_pc - b_pc) % 12 != 6:
+                continue
+            overlap = min(a_end, b_end) - max(a_start, b_start)
+            if overlap >= 1.0:
+                return True, f'pitch classes {a_pc} and {b_pc} a tritone apart overlap for {overlap:.0f} beats'
+    return False, 'no tritone held against a sounding note for a beat or more'
+
+
+def m_compressed_crest(score):
+    """Less than 8 dB of crest on the master. Crest is a master property, so from the score alone it can only
+    be proxied: a mix whose mastering sheet asks for heavy limiting (a low true-peak ceiling with a
+    compressor ratio above 4, or a loudness target above -14 LUFS) is the compressed master the register
+    row forbids. Without a mix the score cannot produce it, so it reports clear with the reason named."""
+    mix = score.get('mix') or {}
+    mastering = mix.get('mastering') or {}
+    if not mastering:
+        return False, 'no mastering sheet in the score: crest is set at mix time, not written here'
+    ratio = mastering.get('ratio') or mastering.get('compressor') or {}
+    r = float(ratio.get('ratio', 1.0)) if isinstance(ratio, dict) else float(ratio or 1.0)
+    target = float(mastering.get('target_lufs') or mastering.get('lufs') or -99.0)
+    if r > 4.0 or target > -14.0:
+        return True, f'mastering asks for ratio {r:g} to {target:g} LUFS: a compressed crest'
+    return False, f'mastering ratio {r:g}, target {target:g} LUFS: crest is left open'
+
+
 MEASURE = {
     'wide_range': m_wide_range,
     'pedal_drone_throughout': m_pedal_throughout,
@@ -372,6 +412,8 @@ MEASURE = {
     'sudden_loud': m_sudden_loud,
     'steady_pulse': m_steady_pulse,
     'cut_synced_hits': m_cut_synced_hits,
+    'tritone_pedal': m_tritone_pedal,
+    'compressed_crest': m_compressed_crest,
 }
 
 

@@ -106,8 +106,36 @@ def synth(f0, sr, rng, cfg, formants=None, bandwidths=None, gains=None, hum=Fals
         k = len(F)
         if st.get('harmonic_lock'):
             F = tract.lock_to_harmonics(F.reshape(k, -1), f0[None, :] if F.ndim > 1 else np.mean(f0), s['harmonic_lock_amount'])
-        BW, G = tract_params(cfg, sr, F, block, n, bandwidths=bandwidths, gains=gains)
-        y = tract.bank(src, list(F), BW, G, sr, block)
+        tract_mode = (cfg.get('waveguide') or {}).get('render_mode', 'bank')
+        use_kl = tract_mode == 'kl' and F_arr.ndim == 1 and F_arr.size >= 3
+        if use_kl:
+            y = _kl_render(src, sr, F, cfg, block)
+        else:
+            BW, G = tract_params(cfg, sr, F, block, n, bandwidths=bandwidths, gains=gains)
+            y = tract.bank(src, list(F), BW, G, sr, block)
         if nasality > 0:
             y = nasal.nasalize(y, src, sr, nasality, cfg['humming'], block, wv=cfg['waveguide'])
     return y, float(c[-1])
+
+
+def _kl_render(src, sr, F, cfg, block):
+    """Time-domain KL waveguide render for a static vowel. Falls back to the
+    resonator bank when the Rust kernel is not built; `waveguide.render_mode`
+    defaults to 'bank' so existing presets are unchanged."""
+    try:
+        from . import geometry, waveguide as wg
+    except Exception:
+        from vocal_engine import geometry, waveguide as wg  # type: ignore
+    F_arr = np.asarray(F, dtype=float)
+    F_stat = F_arr.ravel()[:5]
+    if len(F_stat) < 3:
+        from .tract import bank as _bank
+        BW, G = (None, None)
+        return _bank(src, list(F_arr), [120.0] * len(F_arr.reshape(-1)), [1.0] * len(F_arr.reshape(-1)), sr, block)
+    # Build a tube for this static formant set and run the KL network
+    # via the Rust kernel when available (waveguide.kl prefers Rust).
+    wv = cfg['waveguide']
+    sol = geometry.solve(F_stat, wv)
+    areas = sol['areas']
+    y = wg.kl(np.asarray(src, dtype=float), areas)
+    return y

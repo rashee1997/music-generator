@@ -284,6 +284,12 @@ def check(cfg):
         out.append(f'source.tilt_poles must be 1 or 2 (got {tp!r})')
     if cfg['source'].get('model', 'pulse') not in ('pulse', 'lf'):
         out.append(f'source.model must be "pulse" or "lf" (got {cfg["source"].get("model")!r})')
+    if cfg['source'].get('aspiration_shape', 'pulse') not in ('pulse', 'shaped'):
+        out.append(f'source.aspiration_shape must be "pulse" or "shaped" (got {cfg["source"].get("aspiration_shape")!r})')
+    if (cfg.get('waveguide') or {}).get('render_mode', 'bank') not in ('bank', 'kl'):
+        out.append(f'waveguide.render_mode must be "bank" or "kl" (got {(cfg.get("waveguide") or {}).get("render_mode")!r})')
+    if float((cfg.get('consonants') or {}).get('locus_trans_ms', 40.0)) < 0:
+        out.append('consonants.locus_trans_ms must be >= 0')
     if cfg['source'].get('oversample', 1) not in (1, 2, 4):
         out.append(f'source.oversample must be 1, 2 or 4 (got {cfg["source"].get("oversample")!r})')
     ladder = cfg['source'].get('register_ladder') or []

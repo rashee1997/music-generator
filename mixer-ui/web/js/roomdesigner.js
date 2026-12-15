@@ -649,7 +649,7 @@ export function createRoomDesigner(cb) {
         h('div', { class: 'ds-h' }, 'All scenes'), treeForm(P.scenes || (P.scenes = []), { onChange: ch, openDepth: 0 })], { closed: focusScene == null && !(P.scenes && P.scenes.length), badge: focusScene != null ? `scene ${focusScene + 1}` : '' }),
       card('Raw JSON', [rawJson()], { closed: true }),
       card('Save', [check('Use as this score\'s space', () => useInScore, (v) => { useInScore = v; }, { title: 'Write the name into the score\'s "space", so the mix and the render use this room' }),
-        h('div', { class: 'note' }, `presets/spaces/${P.name || '<name>'}.json in this project. Any file it replaces is backed up to .ui_backups/.`)]),
+        h('div', { class: 'note' }, `presets/spaces/${P.name || '<name>'}.json in this project. Any file it replaces is backed up to .ui_backups/.`), h('div', { class: 'row' }, h('button', { title: 'Save this room to your own library (~/.config/music-generator/presets/), read by every project. The score is not changed.', onclick: () => save(false, 'library') }, 'Save to my library'))]),
     ];
     right.replaceChildren(...cards.filter(Boolean));
   }
@@ -745,20 +745,20 @@ export function createRoomDesigner(cb) {
   }
 
   // ------------------------------------------------------------------ save
-  async function save(overwrite) {
+  async function save(overwrite, to) {
     if (!P) return false;
-    const ownFile = openedAs && openedAs === P.name && cat.spaces.some((s) => s.name === P.name && s.origin === 'project');
+    const ownFile = !to && openedAs && openedAs === P.name && cat.spaces.some((s) => s.name === P.name && s.origin === 'project');
     try {
-      const r = await api.room.save(cb.pid(), { preset: P, use: useInScore, overwrite: overwrite || ownFile });
+      const r = await api.room.save(cb.pid(), { preset: P, use: !to && useInScore, overwrite: overwrite || ownFile, to });
       saved = JSON.stringify(P); openedAs = P.name; isNew = false;
       cb.toast(`Saved ${r.written.join(', ')}${r.note ? ` — ${r.note}` : ''}${r.warnings && r.warnings.length ? ` (${r.warnings.length} warning${r.warnings.length > 1 ? 's' : ''})` : ''}`);
       cat = null; await ensure(); drawLeft(); cb.update();
       await cb.onSaved({ space: P.name, use: useInScore });
       return true;
     } catch (e) {
-      if ((e.data && e.data.exists) || /exists in this project/.test(e.message)) {
+      if ((e.data && e.data.exists) || /exists in (this project|your library)/.test(e.message)) {
         const ok = await choose('Replace the room?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`, [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]);
-        return ok ? save(true) : false;
+        return ok ? save(true, to) : false;
       }
       cb.toast(e.message, true); return false;
     }

@@ -247,11 +247,12 @@ def render_scene(scene, sr=SR, seed=1, seconds=None):
 
 
 def render_stereo(scene, sr=SR, seed=1, seconds=None):
-    """(N, 2) for a scene: mono render placed by spatial.azimuth."""
+    """(N, 2) for a scene: mono render placed by spatial.azimuth/elevation."""
     x, report = render_scene(scene, sr, seed, seconds)
     az = (report.get('motion') or {}).get('azimuth_deg')
+    el = (report.get('motion') or {}).get('elevation_deg', 0.0)
     if az is not None:
-        return motion.pan(x, az), report
+        return motion.pan(x, az, elevation_deg=el), report
     sp = scene.get('spatial') or {}
     return propagate.pan(x, sp.get('azimuth', 0.0), sp.get('elevation', 0.0)), report
 

@@ -4,7 +4,9 @@
 # GNU Affero General Public License as published by the Free Software Foundation, either version 3
 # of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-"""Articulation: how long a note is held, how it releases, and the piano pedal that follows harmony."""
+"""Articulation: how long a note is held, how it releases, and the piano pedal that follows harmony.
+
+Short techniques (staccato, spiccato, pizzicato ...) are rendered by instrument_engine/techniques.py from data."""
 import numpy as np
 
 def finalize_durations(t0, t1, rd, c, v, phrases, base_role, is_drum, rng, n, fig_roles):

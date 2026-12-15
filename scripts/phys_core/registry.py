@@ -43,11 +43,12 @@ from . import render as _render
 from . import resonate as _resonate
 
 # still to come (Stages 5-7 of the upgrade); each is refused with its stage until then
-PLANNED = (
-    ('canopy_scattering', 'propagation', 7, 'measured scattering through a real canopy, not the density estimate'),
-    ('ground_impedance', 'propagation', 7, 'porous ground impedance from a measured flow resistivity, not one shelf'),
-    ('radiation_directivity', 'resonator', 7, 'an object that radiates unevenly, so orientation changes the tone'),
-)
+PLANNED = ()
+
+# Wired (opt-in): canopy measured-spectrum scattering, ground measured flow
+# resistivity, and radiation directivity are implemented in propagate.py and
+# accepted by render.py when a scene names them in propagation. A future
+# entry here is a hard refusal; an empty PLANNED means nothing is staged.
 
 _STAGES = (2, 3, 4, 5, 6, 7)
 

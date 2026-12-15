@@ -121,25 +121,62 @@ def split_phrases(notes, cfg, default_hum=False):
 
 def expand_syllable(ev, cfg):
     """A note's `syl` written out as the `consonant` and `vowel` keys the engine already sings: the longest onset
-    in `consonants.inventory`, then one vowel or two (a diphthong). "la" -> l + a, "shai" -> sh + [a, i]. This is a
-    syllable, not a language: there is no dictionary and no coda. A note's own consonant or vowel key wins."""
+    in `consonants.inventory`, then one vowel or two (a diphthong), plus an optional coda. "la" -> l + a, "shai" ->
+    sh + [a, i], "shain" -> sh + [a, i] + n coda. This is a syllable, not a language: there is no dictionary.
+    A note's own consonant or vowel key wins."""
     syl = ev.get('syl')
     if not syl:
         return ev
     inv = [k for k in ((cfg.get('consonants') or {}).get('inventory') or {}) if not k.startswith('_')]
-    vowels = [v for v in cfg['tract']['vowels'] if v != 'm']
+    vowels = sorted([v for v in cfg['tract']['vowels'] if v != 'm'], key=len, reverse=True)
     syl = str(syl)
-    onset = max((c for c in inv if syl.startswith(c) and len(syl) > len(c)), key=len, default='')
-    rest = syl[len(onset):]
-    first = max((v for v in vowels if rest.startswith(v)), key=len, default=None)
-    tail = rest[len(first):] if first else None
-    if first is None or (tail and tail not in vowels):
-        raise ValueError(f'syl "{syl}" is not [consonant] + vowel [+ vowel]; consonants: {sorted(inv)}, '
+
+    def _parse(text, depth=0):
+        if depth > 3 or not text:
+            return None
+        onset = max((c for c in inv if text.startswith(c) and len(text) > len(c)), key=len, default='')
+        rest = text[len(onset):]
+        first = next((v for v in vowels if rest.startswith(v)), None)
+        if first is None:
+            return None
+        tail = rest[len(first):]
+        if not tail:
+            return (onset, first, None, '')
+        # diphthong tail: second vowel, optionally with a coda after it
+        second = next((v for v in vowels if tail.startswith(v)), None)
+        if second is not None:
+            coda_text = tail[len(second):]
+            if coda_text:
+                coda = max((c for c in inv if coda_text == c), key=len, default='')
+                if coda:
+                    return (onset, first, second, coda)
+            return (onset, first, second, '')
+        # single vowel + coda
+        if tail in inv:
+            return (onset, first, None, tail)
+        return None
+
+    parsed = _parse(syl)
+    if parsed is None:
+        raise ValueError(f'syl "{syl}" is not [consonant] + vowel [+ vowel] [+ coda]; consonants: {sorted(inv)}, '
                          f'vowels: {sorted(vowels)}')
+    onset, first, second, coda = parsed
     out = dict(ev)
+    parts = []
     if onset:
-        out.setdefault('consonant', onset)
-    out.setdefault('vowel', [first, tail] if tail else first)
+        parts.append(onset)
+    if first:
+        parts.append(first)
+    if second:
+        parts.append(second)
+    if coda:
+        parts.append(coda)
+    if onset or coda:
+        # onset last for the coda rule: [coda, onset] renders coda at the end
+        out.setdefault('consonant', [coda, onset] if coda else onset)
+    else:
+        out.setdefault('consonant', [coda] if coda else onset)
+    out.setdefault('vowel', [first, second] if second else first)
     return out
 
 
@@ -278,7 +315,67 @@ def _formant_track(n, sr, s, e_, Fn, steady, vsteps, dip_start, dip_n):
     ker = np.hanning(w + 2)[1:-1]
     ker /= ker.sum()
     pad = w // 2
-    return np.stack([np.convolve(np.pad(row, (pad, pad), mode='edge'), ker, mode='valid')[:n] for row in raw])
+    smoothed = np.stack([np.convolve(np.pad(row, (pad, pad), mode='edge'), ker, mode='valid')[:n] for row in raw])
+    return _order_formants(smoothed)
+
+
+def _locus_transitions(F_track, s, codes, CN, sr, n, Fn):
+    """Weave the 30-60 ms F2/F3 locus bend into the formant track.
+
+    Each consonant place has a locus (starting) frequency for F2/F3 (Ladefoged
+    1967 locus theory; see the consonant inventory's `locus` rows). At the
+    start of a consonant the formants begin *at* the locus and blend into the
+    vowel over `trans_ms` (default 40 ms). F1 also bends because the lips do
+    open, so the whole tract articulates rather than the formant pair alone.
+    No locus row = no bend, so existing renders are unchanged.
+    """
+    F = np.asarray(F_track, dtype=float)
+    if F.ndim == 1:
+        F = np.repeat(F[:, None], max(1, n), axis=1)
+    trans = float((CN or {}).get('locus_trans_ms', 40.0)) * 1e-3 * sr
+    if trans <= 0:
+        return F_track
+    trans = int(max(4, round(trans)))
+    for i, code in enumerate(codes):
+        if not code:
+            continue
+        row = (CN.get('inventory') or {}).get(str(code)) or {}
+        locus = row.get('locus')
+        if locus is None:
+            continue
+        a0 = int(max(0, s[i]))
+        a1 = int(min(n, a0 + trans))
+        if a1 <= a0:
+            continue
+        target = np.asarray(Fn[i], dtype=float)
+        locus_hz = np.asarray(locus, dtype=float)
+        K = min(3, len(target))
+        w = np.linspace(0, 1, a1 - a0) ** 2.0 * (3.0 - 2.0 * np.linspace(0, 1, a1 - a0))
+        for j in range(1, K):
+            start = locus_hz[j] if j < len(locus_hz) else target[j]
+            F[j, a0:a1] = start + (target[j] - start) * (1.0 - w)
+    return F
+
+
+def _order_formants(F):
+    """Enforce F1 < F2 < F3 < ... by a monotonic pass.
+
+    A style or blend must never produce crossed formants (the bank would still
+    render, but the vowel identity would be wrong). Purely a clamp if already ordered.
+    """
+    F = np.asarray(F, dtype=float)
+    if F.shape[0] == 1:
+        return F
+    if F.ndim == 1:
+        for i in range(1, len(F)):
+            if F[i] <= F[i - 1]:
+                F[i] = F[i - 1] + 20.0
+        return F
+    for i in range(1, F.shape[0]):
+        bad = F[i] <= F[i - 1]
+        if np.any(bad):
+            F[i] = np.where(bad, F[i - 1] + 20.0, F[i])
+    return F
 
 
 def _bandwidth_override(cfg, style):
@@ -753,25 +850,84 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
                                  max(4, int(float(FH.get('diphthong_ms', 150.0)) * 1e-3 * sr)))
     else:
         F_track = step_curve(n, Fn[0], vsteps) if not np.allclose(np.diff(np.array(Fn), axis=0), 0) else Fn[0]
-    if amt > 0 and float(FH.get('onset_glide', 0.0)) > 0:
+    # Long-note formant life, all gated by phrasing amount (0 = the old static-filter render).
+    # Onset glide shapes an open vowel out of a schwa-like start; a hum phrase starts on its closed
+    # nasal tract, so it gets no open-schwa glide (the "uh-mmm" transient). Per-note m in a sung line
+    # is only scaled down, not removed (nasal_onset_glide_scale).
+    onset_g = float(FH.get('onset_glide', 0.0)) if (amt > 0 and not hum) else 0.0
+    drift_amt = float(FH.get('long_note_drift', 0.0)) if amt > 0 else 0.0
+    wander_hz = float(FH.get('formant_wander_hz', 0.0)) if amt > 0 else 0.0
+    drift_ref = float(FH.get('drift_ref_s', 1e9))
+    nasal_glide_scale = float(FH.get('nasal_onset_glide_scale', 0.15))
+    f1_scale_cfg = float(FH.get('formant_wander_f1_scale', 0.4))
+
+    if onset_g > 0 or drift_amt > 0 or wander_hz > 0:
         F_track = np.asarray(F_track, dtype=float)
         if F_track.ndim == 1:                              # a frozen vowel still articulates its onset
             F_track = np.repeat(F_track[:, None], n, axis=1)
-        settle = max(int(float(FH.get('settle_ms', 130.0)) * 1e-3 * sr), 8)
-        for i in range(k):
-            a0 = s[i]
-            m = min(settle, n - a0)
-            if m <= 4:
-                continue
-            neutral = _neutral_formants(notes[i], cfg, FH, Fn[i])
-            ref = Fn[i - 1] if i > 0 else neutral
-            ramp = np.exp(-np.arange(m) / (0.35 * m))
-            F_track[:, a0:a0 + m] += amt * float(FH['onset_glide']) * (ref - Fn[i])[:, None] * ramp[None, :]
-            if dur_s[i] > float(FH.get('drift_ref_s', 1e9)):   # a very long note is not a frozen filter
+
+        if onset_g > 0:
+            settle = max(int(float(FH.get('settle_ms', 130.0)) * 1e-3 * sr), 8)
+            for i in range(k):
+                a0 = s[i]
+                m = min(settle, n - a0)
+                if m <= 4:
+                    continue
+                neutral = _neutral_formants(notes[i], cfg, FH, Fn[i])
+                is_nasal = str(notes[i].get('vowel', '')).lower() == 'm'
+                g_amt = onset_g * (nasal_glide_scale if is_nasal else 1.0)
+                if g_amt <= 0.0:
+                    continue
+                ref = neutral if (i == 0 or connected[i - 1]) else Fn[i - 1]
+                ramp = np.exp(-np.arange(m) / (0.35 * m))
+                F_track[:, a0:a0 + m] += amt * g_amt * (ref - Fn[i])[:, None] * ramp[None, :]
+
+        if drift_amt > 0:
+            for i in range(k):
+                if dur_s[i] > drift_ref:
+                    a0 = s[i]
+                    ln = min(e_[i] - a0, n - a0)
+                    if ln <= 4:
+                        continue
+                    neutral = _neutral_formants(notes[i], cfg, FH, Fn[i])
+                    delta = amt * drift_amt * (neutral - Fn[i])
+                    F_track[:, a0:a0 + ln] += delta[:, None] * (np.linspace(0.0, 1.0, ln) ** 2)[None, :]
+                    hi = s[i + 1] if i + 1 < k else n
+                    if hi > a0 + ln:
+                        F_track[:, a0 + ln:hi] += delta[:, None]
+
+        # Slow bidirectional formant wander: a held note is not a frozen filter. The walks are per-note
+        # and independent (so stacked voices do not wander in lockstep into a glassy stack) and the mask
+        # SUSTAINS through the back half instead of a sine window that peaks mid-note and dies to the
+        # release -- a decaying window is exactly the smooth pad equilibrium. F1 excursion is scaled
+        # down for low vowels/hums so +/-50 Hz does not become a "wah" wobble, and F2 stays above F1.
+        if wander_hz > 0 and F_track.shape[0] >= 2:
+            w1 = smooth_noise(rng, n, sr, float(FH.get('formant_wander_rate_hz', 0.42)))
+            w2 = smooth_noise(rng, n, sr, 0.55)
+            f1_scale = (0.25 if hum else f1_scale_cfg)
+            for i in range(k):
+                if dur_s[i] <= drift_ref:
+                    continue
+                a0 = s[i]
                 ln = min(e_[i] - a0, n - a0)
-                drift = np.linspace(0.0, 1.0, ln) ** 2
-                F_track[:, a0:a0 + ln] += amt * float(FH.get('long_note_drift', 0.0)) \
-                    * (neutral - Fn[i])[:, None] * drift[None, :]
+                if ln <= 8:
+                    continue
+                # fade in over 0.5 s, hold at full depth, ease out only over the final 12% -- the back
+                # half of a long hold keeps moving instead of settling to equilibrium.
+                fade = np.clip((np.arange(ln) / sr) / 0.5, 0.0, 1.0)
+                tail = max(4, int(0.12 * ln))
+                ease = np.ones(ln)
+                ease[-tail:] = 0.5 * (1.0 + np.cos(np.pi * np.arange(tail) / tail))
+                mask = fade * ease
+                # decorrelate per note: rotate the shared walks by a per-note offset in time so sections
+                # do not track each other.
+                off = (i * 173 + 7) % max(1, n - 1)
+                w1i = np.roll(w1, off)[:ln]
+                w2i = np.roll(w2, (off * 3 + 11) % max(1, n - 1))[:ln]
+                F_track[0, a0:a0 + ln] = np.maximum(
+                    F_track[0, a0:a0 + ln] + amt * f1_scale * wander_hz * mask * w1i, 80.0)
+                F_track[1, a0:a0 + ln] = np.maximum(
+                    F_track[1, a0:a0 + ln] + amt * wander_hz * mask * w2i, F_track[0, a0:a0 + ln] + 50.0)
     # ---- formant tuning and formant vibrato (a real singer moves F1 toward f0 and lets the vibrato reach the tract)
     F_track = np.asarray(F_track, dtype=float)
     if F_track.ndim == 1:                              # per-sample track: a frozen vowel is still one formant set
@@ -863,6 +1019,9 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
             note_v.append(float(e.get('v', 80)))
             dev.append(float(np.mean(cents_nov[a:b]) - base[i]))
     sig = sig * cal * level * arc * flutter * (10 ** (acc_db / 20.0)) * gate * press
+    # Locus transitions weave the consonant's F2/F3 bend into the *voiced* track,
+    # so the consonant and the vowel are one articulatory gesture, not two layers.
+    F_track = _locus_transitions(F_track, s, codes, CN, sr, n, Fn)
     cons_report = _place_consonants(sig, codes, CN, sr, rng, f0, s, e_, Fn, lv, n, notes, _register_params(cfg, reg),
                                  model=str(cfg['source'].get('model', 'pulse')))
     tech = _technique_report(sig, sr, f0, F_track, s, e_, k, reg, cfg, vib_am, src_stats=vstats)
@@ -953,7 +1112,15 @@ def _place_consonants(sig, codes, cn, sr, rng, f0, s, e_, Fn, lv, n, notes, reg=
                                 vot_ms=meta.get('vot_ms'), centroid_hz=meas['centroid_hz'], dur_ms=meas['dur_ms']))
         c = notes[i].get('consonant')
         if cn.get('codas') and isinstance(c, (list, tuple)) and len(c) > 1:
-            y2, meta2 = consonant.render(c[0], cn, sr, rng, f0=f0i, vowel=list(Fn[i]), reg=reg, model=model)
+            # A coda is word-final: tell the recipe so a stop gets the
+            # 40-60 ms near-silent closure gap before its release click.
+            coda_cn = dict(cn)
+            inv = dict(cn.get('inventory') or {})
+            row = dict(inv.get(str(c[0])) or {})
+            row['final'] = True
+            inv[str(c[0])] = row
+            coda_cn['inventory'] = inv
+            y2, meta2 = consonant.render(c[0], coda_cn, sr, rng, f0=f0i, vowel=list(Fn[i]), reg=reg, model=model)
             if len(y2):
                 at = max(0, e_[i] - len(y2))
                 m = min(len(y2), n - at)

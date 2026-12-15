@@ -1,0 +1,47 @@
+{
+  "name": "production",
+  "status": "starting values only. Each value needs a cited source or a measurement before it becomes a gate threshold.",
+  "synthesis_recipes": {
+    "supersaw": {"oscillators": "7 saws, detune +-15 to 30 cents, spread 100%", "filter": "low-pass 24 dB/oct at 8-12 kHz, high-pass 150 Hz", "envelope": "attack 0-10 ms, sustain 100%, release 300 ms", "fx": "chorus, reverb, sidechain"},
+    "reese_bass": {"oscillators": "2 saws detune +-10 to 25 cents plus sine sub", "filter": "low-pass 24 dB/oct at 300-800 Hz, resonance 20%", "envelope": "attack 0, sustain 100%, release 50 ms", "fx": "distortion, mono below 120 Hz"},
+    "wobble_bass": {"oscillators": "saw plus square plus sine sub", "filter": "low-pass 24 dB/oct, resonance 30-50%", "modulation": "LFO to cutoff at 1/4 to 1/16 triplet", "fx": "distortion, OTT"},
+    "pluck": {"oscillators": "2 saws detune +-8 to 12 cents", "filter": "low-pass 24 dB/oct at 300-600 Hz", "envelope": "attack 0, decay 250 ms, sustain 0%, release 150 ms", "fx": "1/8 dotted delay, plate reverb"},
+    "pad": {"oscillators": "3 saws plus triangle, unison 4-8", "filter": "low-pass 12 dB/oct at 2-4 kHz, high-pass 200 Hz", "envelope": "attack 1.2 s, decay 1.5 s, sustain 80%, release 2.5 s", "fx": "chorus, reverb 4-8 s"},
+    "bass_808": {"oscillators": "sine at the root, open filter", "envelope": "attack 0, decay 0.5-2 s, sustain 0%", "pitch": "glide +12 to 24 semitones in 30-80 ms", "fx": "saturation, mono below 120 Hz"}
+  },
+  "groove_patterns": {
+    "boom_bap_90bpm": {"kick": "step 1 and the and-of-3 pattern", "snare": "steps 5 and 13 (beats 2 and 4)", "hat": "8ths with swing 55-62%", "notes": "ghost notes on 16ths at low velocity"},
+    "trap_140bpm": {"kick": "syncopated, not on every beat", "snare": "beat 3 (half-time)", "hat": "16th rolls, velocity varies", "bass_808": "follows the kick, tuned to the key"},
+    "house_124bpm": {"kick": "four on the floor", "snare_clap": "beats 2 and 4", "hat": "off-beat open hats", "bass": "off-beat 8ths, sidechained"}
+  },
+  "vocal_chain_by_style": {
+    "pop_lead": {"high_pass_hz": 100, "eq": "+2 dB at 3 kHz, +3 dB shelf at 12 kHz", "compression": "4:1, 6-10 dB total gain reduction", "de_ess_db": "3-5", "saturation": "tape, light", "reverb": "plate 1.5 s, pre-delay 30 ms", "delay": "1/4 and 1/8 dotted throws"},
+    "hiphop_rap": {"high_pass_hz": 100, "eq": "-3 dB at 300 Hz, +2 dB at 4 kHz", "compression": "4:1 to 8:1, 8-12 dB total", "de_ess_db": "3-6", "saturation": "parallel, heavier", "reverb": "room 0.6-1 s, low level", "delay": "slap 80-120 ms, throws"},
+    "rnb_soul": {"high_pass_hz": 90, "eq": "+2 dB at 200 Hz, +3 dB air", "compression": "3:1, 4-8 dB total", "de_ess_db": "2-4", "saturation": "tube", "reverb": "hall 2-2.5 s, pre-delay 40 ms", "delay": "1/4, 1/8 dotted, stereo"},
+    "rock": {"high_pass_hz": 100, "eq": "-3 dB at 400 Hz, +3 dB at 2 kHz", "compression": "4:1 to 6:1, 6-10 dB total", "de_ess_db": "3-5", "saturation": "drive, parallel", "reverb": "plate 1-1.5 s", "delay": "slap 100-140 ms"},
+    "ballad": {"high_pass_hz": 80, "eq": "gentle, +2 dB air", "compression": "2:1 to 3:1, 3-6 dB total", "de_ess_db": "2-4", "saturation": "tube, subtle", "reverb": "hall 2.5-3.5 s, pre-delay 60 ms", "delay": "1/4, low level, long"},
+    "folk_acoustic": {"high_pass_hz": 80, "eq": "+1 dB at 200 Hz, +2 dB at 5 kHz", "compression": "2:1, 3-5 dB total", "de_ess_db": "2-3", "saturation": "none or tape", "reverb": "room 1-1.5 s", "delay": "rarely, short slap"},
+    "backing_vocals": {"high_pass_hz": 180, "eq": "-3 dB at 3 kHz, +air", "compression": "4:1, 6-10 dB total", "de_ess_db": "4-8", "saturation": "light", "reverb": "more than the lead", "delay": "wider, lower"}
+  },
+  "pitch_and_formant_recipes": {
+    "octave_double_up": {"pitch_semitones": 12, "formant": "held, or -1", "note": "mix at -12 dB, high-pass 300 Hz"},
+    "octave_double_down": {"pitch_semitones": -12, "formant": "held, or +1", "note": "mix at -12 to -15 dB, low-pass 5 kHz"},
+    "male_to_female": {"pitch_semitones": 9, "formant_semitones": 2.6, "note": "reverse for female to male"},
+    "child_voice_from_adult_male": {"pitch_semitones": 12, "formant_semitones": 5.3},
+    "chipmunk": {"pitch_semitones": 7, "formant": "follows pitch"},
+    "monster": {"pitch_semitones": -7, "formant": "follows pitch, add distortion and low-pass"},
+    "bigger_same_note": {"pitch_semitones": 0, "formant_semitones": -1, "note": "thicker lead, rap"},
+    "retune_speed_ms": {"hard_tune": 0, "very_fast": "1-10", "tight_pop_rap": "10-25", "natural_most_leads": "25-50", "slow_ballads": "50-100", "gentle_drift_only": "100+"}
+  },
+  "eq_by_source_starting_values": {
+    "kick": {"cut": "mud 300-400 Hz, -2 to -4 dB", "boost": "click 2-5 kHz, low shelf 60-100 Hz"},
+    "snare": {"cut": "boxy 400-800 Hz, -2 to -3 dB", "boost": "body 150-250 Hz, crack 2-4 kHz"},
+    "lead_vocal": {"cut": "mud 200-400 Hz, harsh 2.5-4 kHz dynamic", "boost": "presence 2-5 kHz, air shelf 10-12 kHz"},
+    "bass": {"cut": "boxy 300-500 Hz", "boost": "growl 800 Hz-1.5 kHz"},
+    "acoustic_guitar": {"cut": "mud 200-300 Hz", "boost": "body 100-200 Hz, pick 2-4 kHz"}
+  },
+  "song_forms_bars_starting_values": {
+    "pop": {"example_120_bars_at_118bpm": "intro 8, verse 16, pre 8, chorus 16, verse 16, pre 8, chorus 16, bridge 16, chorus 16, outro 8", "rule": "change one layer at each new section; hook inside the first 30 seconds"},
+    "hiphop_trap": {"example_88_bars_at_140bpm": "intro 8, hook 8, verse 16, hook 8, verse 16, hook 8, bridge 8, hook 8, outro 8", "rule": "add or drop one layer at each section change"}
+  }
+}

@@ -1,0 +1,2896 @@
+{
+ "name": "theory",
+ "status": "computed tables are exact; hand-typed tables are starting values",
+ "formula": {
+  "frequency_hz": "440 * 2^((midi - 69) / 12)",
+  "ms_per_beat": "60000 / bpm",
+  "dotted": "value * 1.5",
+  "triplet": "value * 2/3"
+ },
+ "scales_all_keys": {
+  "C": {
+   "major": [
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "A",
+    "B"
+   ],
+   "natural_minor": [
+    "C",
+    "D",
+    "D#",
+    "F",
+    "G",
+    "G#",
+    "A#"
+   ],
+   "harmonic_minor": [
+    "C",
+    "D",
+    "D#",
+    "F",
+    "G",
+    "G#",
+    "B"
+   ],
+   "melodic_minor_ascending": [
+    "C",
+    "D",
+    "D#",
+    "F",
+    "G",
+    "A",
+    "B"
+   ],
+   "major_pentatonic": [
+    "C",
+    "D",
+    "E",
+    "G",
+    "A"
+   ],
+   "minor_pentatonic": [
+    "C",
+    "D#",
+    "F",
+    "G",
+    "A#"
+   ],
+   "blues": [
+    "C",
+    "D#",
+    "F",
+    "F#",
+    "G",
+    "A#"
+   ],
+   "whole_tone": [
+    "C",
+    "D",
+    "E",
+    "F#",
+    "G#",
+    "A#"
+   ],
+   "chromatic": [
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B"
+   ]
+  },
+  "C#": {
+   "major": [
+    "C#",
+    "D#",
+    "F",
+    "F#",
+    "G#",
+    "A#",
+    "C"
+   ],
+   "natural_minor": [
+    "C#",
+    "D#",
+    "E",
+    "F#",
+    "G#",
+    "A",
+    "B"
+   ],
+   "harmonic_minor": [
+    "C#",
+    "D#",
+    "E",
+    "F#",
+    "G#",
+    "A",
+    "C"
+   ],
+   "melodic_minor_ascending": [
+    "C#",
+    "D#",
+    "E",
+    "F#",
+    "G#",
+    "A#",
+    "C"
+   ],
+   "major_pentatonic": [
+    "C#",
+    "D#",
+    "F",
+    "G#",
+    "A#"
+   ],
+   "minor_pentatonic": [
+    "C#",
+    "E",
+    "F#",
+    "G#",
+    "B"
+   ],
+   "blues": [
+    "C#",
+    "E",
+    "F#",
+    "G",
+    "G#",
+    "B"
+   ],
+   "whole_tone": [
+    "C#",
+    "D#",
+    "F",
+    "G",
+    "A",
+    "B"
+   ],
+   "chromatic": [
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B",
+    "C"
+   ]
+  },
+  "D": {
+   "major": [
+    "D",
+    "E",
+    "F#",
+    "G",
+    "A",
+    "B",
+    "C#"
+   ],
+   "natural_minor": [
+    "D",
+    "E",
+    "F",
+    "G",
+    "A",
+    "A#",
+    "C"
+   ],
+   "harmonic_minor": [
+    "D",
+    "E",
+    "F",
+    "G",
+    "A",
+    "A#",
+    "C#"
+   ],
+   "melodic_minor_ascending": [
+    "D",
+    "E",
+    "F",
+    "G",
+    "A",
+    "B",
+    "C#"
+   ],
+   "major_pentatonic": [
+    "D",
+    "E",
+    "F#",
+    "A",
+    "B"
+   ],
+   "minor_pentatonic": [
+    "D",
+    "F",
+    "G",
+    "A",
+    "C"
+   ],
+   "blues": [
+    "D",
+    "F",
+    "G",
+    "G#",
+    "A",
+    "C"
+   ],
+   "whole_tone": [
+    "D",
+    "E",
+    "F#",
+    "G#",
+    "A#",
+    "C"
+   ],
+   "chromatic": [
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B",
+    "C",
+    "C#"
+   ]
+  },
+  "D#": {
+   "major": [
+    "D#",
+    "F",
+    "G",
+    "G#",
+    "A#",
+    "C",
+    "D"
+   ],
+   "natural_minor": [
+    "D#",
+    "F",
+    "F#",
+    "G#",
+    "A#",
+    "B",
+    "C#"
+   ],
+   "harmonic_minor": [
+    "D#",
+    "F",
+    "F#",
+    "G#",
+    "A#",
+    "B",
+    "D"
+   ],
+   "melodic_minor_ascending": [
+    "D#",
+    "F",
+    "F#",
+    "G#",
+    "A#",
+    "C",
+    "D"
+   ],
+   "major_pentatonic": [
+    "D#",
+    "F",
+    "G",
+    "A#",
+    "C"
+   ],
+   "minor_pentatonic": [
+    "D#",
+    "F#",
+    "G#",
+    "A#",
+    "C#"
+   ],
+   "blues": [
+    "D#",
+    "F#",
+    "G#",
+    "A",
+    "A#",
+    "C#"
+   ],
+   "whole_tone": [
+    "D#",
+    "F",
+    "G",
+    "A",
+    "B",
+    "C#"
+   ],
+   "chromatic": [
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B",
+    "C",
+    "C#",
+    "D"
+   ]
+  },
+  "E": {
+   "major": [
+    "E",
+    "F#",
+    "G#",
+    "A",
+    "B",
+    "C#",
+    "D#"
+   ],
+   "natural_minor": [
+    "E",
+    "F#",
+    "G",
+    "A",
+    "B",
+    "C",
+    "D"
+   ],
+   "harmonic_minor": [
+    "E",
+    "F#",
+    "G",
+    "A",
+    "B",
+    "C",
+    "D#"
+   ],
+   "melodic_minor_ascending": [
+    "E",
+    "F#",
+    "G",
+    "A",
+    "B",
+    "C#",
+    "D#"
+   ],
+   "major_pentatonic": [
+    "E",
+    "F#",
+    "G#",
+    "B",
+    "C#"
+   ],
+   "minor_pentatonic": [
+    "E",
+    "G",
+    "A",
+    "B",
+    "D"
+   ],
+   "blues": [
+    "E",
+    "G",
+    "A",
+    "A#",
+    "B",
+    "D"
+   ],
+   "whole_tone": [
+    "E",
+    "F#",
+    "G#",
+    "A#",
+    "C",
+    "D"
+   ],
+   "chromatic": [
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B",
+    "C",
+    "C#",
+    "D",
+    "D#"
+   ]
+  },
+  "F": {
+   "major": [
+    "F",
+    "G",
+    "A",
+    "A#",
+    "C",
+    "D",
+    "E"
+   ],
+   "natural_minor": [
+    "F",
+    "G",
+    "G#",
+    "A#",
+    "C",
+    "C#",
+    "D#"
+   ],
+   "harmonic_minor": [
+    "F",
+    "G",
+    "G#",
+    "A#",
+    "C",
+    "C#",
+    "E"
+   ],
+   "melodic_minor_ascending": [
+    "F",
+    "G",
+    "G#",
+    "A#",
+    "C",
+    "D",
+    "E"
+   ],
+   "major_pentatonic": [
+    "F",
+    "G",
+    "A",
+    "C",
+    "D"
+   ],
+   "minor_pentatonic": [
+    "F",
+    "G#",
+    "A#",
+    "C",
+    "D#"
+   ],
+   "blues": [
+    "F",
+    "G#",
+    "A#",
+    "B",
+    "C",
+    "D#"
+   ],
+   "whole_tone": [
+    "F",
+    "G",
+    "A",
+    "B",
+    "C#",
+    "D#"
+   ],
+   "chromatic": [
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B",
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E"
+   ]
+  },
+  "F#": {
+   "major": [
+    "F#",
+    "G#",
+    "A#",
+    "B",
+    "C#",
+    "D#",
+    "F"
+   ],
+   "natural_minor": [
+    "F#",
+    "G#",
+    "A",
+    "B",
+    "C#",
+    "D",
+    "E"
+   ],
+   "harmonic_minor": [
+    "F#",
+    "G#",
+    "A",
+    "B",
+    "C#",
+    "D",
+    "F"
+   ],
+   "melodic_minor_ascending": [
+    "F#",
+    "G#",
+    "A",
+    "B",
+    "C#",
+    "D#",
+    "F"
+   ],
+   "major_pentatonic": [
+    "F#",
+    "G#",
+    "A#",
+    "C#",
+    "D#"
+   ],
+   "minor_pentatonic": [
+    "F#",
+    "A",
+    "B",
+    "C#",
+    "E"
+   ],
+   "blues": [
+    "F#",
+    "A",
+    "B",
+    "C",
+    "C#",
+    "E"
+   ],
+   "whole_tone": [
+    "F#",
+    "G#",
+    "A#",
+    "C",
+    "D",
+    "E"
+   ],
+   "chromatic": [
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B",
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F"
+   ]
+  },
+  "G": {
+   "major": [
+    "G",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F#"
+   ],
+   "natural_minor": [
+    "G",
+    "A",
+    "A#",
+    "C",
+    "D",
+    "D#",
+    "F"
+   ],
+   "harmonic_minor": [
+    "G",
+    "A",
+    "A#",
+    "C",
+    "D",
+    "D#",
+    "F#"
+   ],
+   "melodic_minor_ascending": [
+    "G",
+    "A",
+    "A#",
+    "C",
+    "D",
+    "E",
+    "F#"
+   ],
+   "major_pentatonic": [
+    "G",
+    "A",
+    "B",
+    "D",
+    "E"
+   ],
+   "minor_pentatonic": [
+    "G",
+    "A#",
+    "C",
+    "D",
+    "F"
+   ],
+   "blues": [
+    "G",
+    "A#",
+    "C",
+    "C#",
+    "D",
+    "F"
+   ],
+   "whole_tone": [
+    "G",
+    "A",
+    "B",
+    "C#",
+    "D#",
+    "F"
+   ],
+   "chromatic": [
+    "G",
+    "G#",
+    "A",
+    "A#",
+    "B",
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#"
+   ]
+  },
+  "G#": {
+   "major": [
+    "G#",
+    "A#",
+    "C",
+    "C#",
+    "D#",
+    "F",
+    "G"
+   ],
+   "natural_minor": [
+    "G#",
+    "A#",
+    "B",
+    "C#",
+    "D#",
+    "E",
+    "F#"
+   ],
+   "harmonic_minor": [
+    "G#",
+    "A#",
+    "B",
+    "C#",
+    "D#",
+    "E",
+    "G"
+   ],
+   "melodic_minor_ascending": [
+    "G#",
+    "A#",
+    "B",
+    "C#",
+    "D#",
+    "F",
+    "G"
+   ],
+   "major_pentatonic": [
+    "G#",
+    "A#",
+    "C",
+    "D#",
+    "F"
+   ],
+   "minor_pentatonic": [
+    "G#",
+    "B",
+    "C#",
+    "D#",
+    "F#"
+   ],
+   "blues": [
+    "G#",
+    "B",
+    "C#",
+    "D",
+    "D#",
+    "F#"
+   ],
+   "whole_tone": [
+    "G#",
+    "A#",
+    "C",
+    "D",
+    "E",
+    "F#"
+   ],
+   "chromatic": [
+    "G#",
+    "A",
+    "A#",
+    "B",
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G"
+   ]
+  },
+  "A": {
+   "major": [
+    "A",
+    "B",
+    "C#",
+    "D",
+    "E",
+    "F#",
+    "G#"
+   ],
+   "natural_minor": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G"
+   ],
+   "harmonic_minor": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G#"
+   ],
+   "melodic_minor_ascending": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F#",
+    "G#"
+   ],
+   "major_pentatonic": [
+    "A",
+    "B",
+    "C#",
+    "E",
+    "F#"
+   ],
+   "minor_pentatonic": [
+    "A",
+    "C",
+    "D",
+    "E",
+    "G"
+   ],
+   "blues": [
+    "A",
+    "C",
+    "D",
+    "D#",
+    "E",
+    "G"
+   ],
+   "whole_tone": [
+    "A",
+    "B",
+    "C#",
+    "D#",
+    "F",
+    "G"
+   ],
+   "chromatic": [
+    "A",
+    "A#",
+    "B",
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#"
+   ]
+  },
+  "A#": {
+   "major": [
+    "A#",
+    "C",
+    "D",
+    "D#",
+    "F",
+    "G",
+    "A"
+   ],
+   "natural_minor": [
+    "A#",
+    "C",
+    "C#",
+    "D#",
+    "F",
+    "F#",
+    "G#"
+   ],
+   "harmonic_minor": [
+    "A#",
+    "C",
+    "C#",
+    "D#",
+    "F",
+    "F#",
+    "A"
+   ],
+   "melodic_minor_ascending": [
+    "A#",
+    "C",
+    "C#",
+    "D#",
+    "F",
+    "G",
+    "A"
+   ],
+   "major_pentatonic": [
+    "A#",
+    "C",
+    "D",
+    "F",
+    "G"
+   ],
+   "minor_pentatonic": [
+    "A#",
+    "C#",
+    "D#",
+    "F",
+    "G#"
+   ],
+   "blues": [
+    "A#",
+    "C#",
+    "D#",
+    "E",
+    "F",
+    "G#"
+   ],
+   "whole_tone": [
+    "A#",
+    "C",
+    "D",
+    "E",
+    "F#",
+    "G#"
+   ],
+   "chromatic": [
+    "A#",
+    "B",
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A"
+   ]
+  },
+  "B": {
+   "major": [
+    "B",
+    "C#",
+    "D#",
+    "E",
+    "F#",
+    "G#",
+    "A#"
+   ],
+   "natural_minor": [
+    "B",
+    "C#",
+    "D",
+    "E",
+    "F#",
+    "G",
+    "A"
+   ],
+   "harmonic_minor": [
+    "B",
+    "C#",
+    "D",
+    "E",
+    "F#",
+    "G",
+    "A#"
+   ],
+   "melodic_minor_ascending": [
+    "B",
+    "C#",
+    "D",
+    "E",
+    "F#",
+    "G#",
+    "A#"
+   ],
+   "major_pentatonic": [
+    "B",
+    "C#",
+    "D#",
+    "F#",
+    "G#"
+   ],
+   "minor_pentatonic": [
+    "B",
+    "D",
+    "E",
+    "F#",
+    "A"
+   ],
+   "blues": [
+    "B",
+    "D",
+    "E",
+    "F",
+    "F#",
+    "A"
+   ],
+   "whole_tone": [
+    "B",
+    "C#",
+    "D#",
+    "F",
+    "G",
+    "A"
+   ],
+   "chromatic": [
+    "B",
+    "C",
+    "C#",
+    "D",
+    "D#",
+    "E",
+    "F",
+    "F#",
+    "G",
+    "G#",
+    "A",
+    "A#"
+   ]
+  }
+ },
+ "modes": [
+  {
+   "mode": "lydian",
+   "offsets_from_c": [
+    0,
+    2,
+    4,
+    6,
+    7,
+    9,
+    11
+   ],
+   "mood": "dreamy, floating"
+  },
+  {
+   "mode": "ionian",
+   "offsets_from_c": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    11
+   ],
+   "mood": "bright, settled"
+  },
+  {
+   "mode": "mixolydian",
+   "offsets_from_c": [
+    0,
+    2,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mood": "major with a blues edge"
+  },
+  {
+   "mode": "dorian",
+   "offsets_from_c": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "mood": "minor with a lift"
+  },
+  {
+   "mode": "aeolian",
+   "offsets_from_c": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mood": "sad, serious"
+  },
+  {
+   "mode": "phrygian",
+   "offsets_from_c": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "mood": "dark, menacing"
+  },
+  {
+   "mode": "locrian",
+   "offsets_from_c": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    8,
+    10
+   ],
+   "mood": "unstable, dissonant"
+  }
+ ],
+ "chords_all_keys": {
+  "C": {
+   "major": [
+    "C",
+    "E",
+    "G"
+   ],
+   "minor": [
+    "C",
+    "D#",
+    "G"
+   ],
+   "diminished": [
+    "C",
+    "D#",
+    "F#"
+   ],
+   "augmented": [
+    "C",
+    "E",
+    "G#"
+   ],
+   "sus2": [
+    "C",
+    "D",
+    "G"
+   ],
+   "sus4": [
+    "C",
+    "F",
+    "G"
+   ],
+   "dominant7": [
+    "C",
+    "E",
+    "G",
+    "A#"
+   ],
+   "major7": [
+    "C",
+    "E",
+    "G",
+    "B"
+   ],
+   "minor7": [
+    "C",
+    "D#",
+    "G",
+    "A#"
+   ],
+   "minor_major7": [
+    "C",
+    "D#",
+    "G",
+    "B"
+   ],
+   "half_diminished7": [
+    "C",
+    "D#",
+    "F#",
+    "A#"
+   ],
+   "diminished7": [
+    "C",
+    "D#",
+    "F#",
+    "A"
+   ],
+   "major6": [
+    "C",
+    "E",
+    "G",
+    "A"
+   ],
+   "minor6": [
+    "C",
+    "D#",
+    "G",
+    "A"
+   ],
+   "add9": [
+    "C",
+    "E",
+    "G",
+    "D"
+   ],
+   "dominant9": [
+    "C",
+    "E",
+    "G",
+    "A#",
+    "D"
+   ]
+  },
+  "C#": {
+   "major": [
+    "C#",
+    "F",
+    "G#"
+   ],
+   "minor": [
+    "C#",
+    "E",
+    "G#"
+   ],
+   "diminished": [
+    "C#",
+    "E",
+    "G"
+   ],
+   "augmented": [
+    "C#",
+    "F",
+    "A"
+   ],
+   "sus2": [
+    "C#",
+    "D#",
+    "G#"
+   ],
+   "sus4": [
+    "C#",
+    "F#",
+    "G#"
+   ],
+   "dominant7": [
+    "C#",
+    "F",
+    "G#",
+    "B"
+   ],
+   "major7": [
+    "C#",
+    "F",
+    "G#",
+    "C"
+   ],
+   "minor7": [
+    "C#",
+    "E",
+    "G#",
+    "B"
+   ],
+   "minor_major7": [
+    "C#",
+    "E",
+    "G#",
+    "C"
+   ],
+   "half_diminished7": [
+    "C#",
+    "E",
+    "G",
+    "B"
+   ],
+   "diminished7": [
+    "C#",
+    "E",
+    "G",
+    "A#"
+   ],
+   "major6": [
+    "C#",
+    "F",
+    "G#",
+    "A#"
+   ],
+   "minor6": [
+    "C#",
+    "E",
+    "G#",
+    "A#"
+   ],
+   "add9": [
+    "C#",
+    "F",
+    "G#",
+    "D#"
+   ],
+   "dominant9": [
+    "C#",
+    "F",
+    "G#",
+    "B",
+    "D#"
+   ]
+  },
+  "D": {
+   "major": [
+    "D",
+    "F#",
+    "A"
+   ],
+   "minor": [
+    "D",
+    "F",
+    "A"
+   ],
+   "diminished": [
+    "D",
+    "F",
+    "G#"
+   ],
+   "augmented": [
+    "D",
+    "F#",
+    "A#"
+   ],
+   "sus2": [
+    "D",
+    "E",
+    "A"
+   ],
+   "sus4": [
+    "D",
+    "G",
+    "A"
+   ],
+   "dominant7": [
+    "D",
+    "F#",
+    "A",
+    "C"
+   ],
+   "major7": [
+    "D",
+    "F#",
+    "A",
+    "C#"
+   ],
+   "minor7": [
+    "D",
+    "F",
+    "A",
+    "C"
+   ],
+   "minor_major7": [
+    "D",
+    "F",
+    "A",
+    "C#"
+   ],
+   "half_diminished7": [
+    "D",
+    "F",
+    "G#",
+    "C"
+   ],
+   "diminished7": [
+    "D",
+    "F",
+    "G#",
+    "B"
+   ],
+   "major6": [
+    "D",
+    "F#",
+    "A",
+    "B"
+   ],
+   "minor6": [
+    "D",
+    "F",
+    "A",
+    "B"
+   ],
+   "add9": [
+    "D",
+    "F#",
+    "A",
+    "E"
+   ],
+   "dominant9": [
+    "D",
+    "F#",
+    "A",
+    "C",
+    "E"
+   ]
+  },
+  "D#": {
+   "major": [
+    "D#",
+    "G",
+    "A#"
+   ],
+   "minor": [
+    "D#",
+    "F#",
+    "A#"
+   ],
+   "diminished": [
+    "D#",
+    "F#",
+    "A"
+   ],
+   "augmented": [
+    "D#",
+    "G",
+    "B"
+   ],
+   "sus2": [
+    "D#",
+    "F",
+    "A#"
+   ],
+   "sus4": [
+    "D#",
+    "G#",
+    "A#"
+   ],
+   "dominant7": [
+    "D#",
+    "G",
+    "A#",
+    "C#"
+   ],
+   "major7": [
+    "D#",
+    "G",
+    "A#",
+    "D"
+   ],
+   "minor7": [
+    "D#",
+    "F#",
+    "A#",
+    "C#"
+   ],
+   "minor_major7": [
+    "D#",
+    "F#",
+    "A#",
+    "D"
+   ],
+   "half_diminished7": [
+    "D#",
+    "F#",
+    "A",
+    "C#"
+   ],
+   "diminished7": [
+    "D#",
+    "F#",
+    "A",
+    "C"
+   ],
+   "major6": [
+    "D#",
+    "G",
+    "A#",
+    "C"
+   ],
+   "minor6": [
+    "D#",
+    "F#",
+    "A#",
+    "C"
+   ],
+   "add9": [
+    "D#",
+    "G",
+    "A#",
+    "F"
+   ],
+   "dominant9": [
+    "D#",
+    "G",
+    "A#",
+    "C#",
+    "F"
+   ]
+  },
+  "E": {
+   "major": [
+    "E",
+    "G#",
+    "B"
+   ],
+   "minor": [
+    "E",
+    "G",
+    "B"
+   ],
+   "diminished": [
+    "E",
+    "G",
+    "A#"
+   ],
+   "augmented": [
+    "E",
+    "G#",
+    "C"
+   ],
+   "sus2": [
+    "E",
+    "F#",
+    "B"
+   ],
+   "sus4": [
+    "E",
+    "A",
+    "B"
+   ],
+   "dominant7": [
+    "E",
+    "G#",
+    "B",
+    "D"
+   ],
+   "major7": [
+    "E",
+    "G#",
+    "B",
+    "D#"
+   ],
+   "minor7": [
+    "E",
+    "G",
+    "B",
+    "D"
+   ],
+   "minor_major7": [
+    "E",
+    "G",
+    "B",
+    "D#"
+   ],
+   "half_diminished7": [
+    "E",
+    "G",
+    "A#",
+    "D"
+   ],
+   "diminished7": [
+    "E",
+    "G",
+    "A#",
+    "C#"
+   ],
+   "major6": [
+    "E",
+    "G#",
+    "B",
+    "C#"
+   ],
+   "minor6": [
+    "E",
+    "G",
+    "B",
+    "C#"
+   ],
+   "add9": [
+    "E",
+    "G#",
+    "B",
+    "F#"
+   ],
+   "dominant9": [
+    "E",
+    "G#",
+    "B",
+    "D",
+    "F#"
+   ]
+  },
+  "F": {
+   "major": [
+    "F",
+    "A",
+    "C"
+   ],
+   "minor": [
+    "F",
+    "G#",
+    "C"
+   ],
+   "diminished": [
+    "F",
+    "G#",
+    "B"
+   ],
+   "augmented": [
+    "F",
+    "A",
+    "C#"
+   ],
+   "sus2": [
+    "F",
+    "G",
+    "C"
+   ],
+   "sus4": [
+    "F",
+    "A#",
+    "C"
+   ],
+   "dominant7": [
+    "F",
+    "A",
+    "C",
+    "D#"
+   ],
+   "major7": [
+    "F",
+    "A",
+    "C",
+    "E"
+   ],
+   "minor7": [
+    "F",
+    "G#",
+    "C",
+    "D#"
+   ],
+   "minor_major7": [
+    "F",
+    "G#",
+    "C",
+    "E"
+   ],
+   "half_diminished7": [
+    "F",
+    "G#",
+    "B",
+    "D#"
+   ],
+   "diminished7": [
+    "F",
+    "G#",
+    "B",
+    "D"
+   ],
+   "major6": [
+    "F",
+    "A",
+    "C",
+    "D"
+   ],
+   "minor6": [
+    "F",
+    "G#",
+    "C",
+    "D"
+   ],
+   "add9": [
+    "F",
+    "A",
+    "C",
+    "G"
+   ],
+   "dominant9": [
+    "F",
+    "A",
+    "C",
+    "D#",
+    "G"
+   ]
+  },
+  "F#": {
+   "major": [
+    "F#",
+    "A#",
+    "C#"
+   ],
+   "minor": [
+    "F#",
+    "A",
+    "C#"
+   ],
+   "diminished": [
+    "F#",
+    "A",
+    "C"
+   ],
+   "augmented": [
+    "F#",
+    "A#",
+    "D"
+   ],
+   "sus2": [
+    "F#",
+    "G#",
+    "C#"
+   ],
+   "sus4": [
+    "F#",
+    "B",
+    "C#"
+   ],
+   "dominant7": [
+    "F#",
+    "A#",
+    "C#",
+    "E"
+   ],
+   "major7": [
+    "F#",
+    "A#",
+    "C#",
+    "F"
+   ],
+   "minor7": [
+    "F#",
+    "A",
+    "C#",
+    "E"
+   ],
+   "minor_major7": [
+    "F#",
+    "A",
+    "C#",
+    "F"
+   ],
+   "half_diminished7": [
+    "F#",
+    "A",
+    "C",
+    "E"
+   ],
+   "diminished7": [
+    "F#",
+    "A",
+    "C",
+    "D#"
+   ],
+   "major6": [
+    "F#",
+    "A#",
+    "C#",
+    "D#"
+   ],
+   "minor6": [
+    "F#",
+    "A",
+    "C#",
+    "D#"
+   ],
+   "add9": [
+    "F#",
+    "A#",
+    "C#",
+    "G#"
+   ],
+   "dominant9": [
+    "F#",
+    "A#",
+    "C#",
+    "E",
+    "G#"
+   ]
+  },
+  "G": {
+   "major": [
+    "G",
+    "B",
+    "D"
+   ],
+   "minor": [
+    "G",
+    "A#",
+    "D"
+   ],
+   "diminished": [
+    "G",
+    "A#",
+    "C#"
+   ],
+   "augmented": [
+    "G",
+    "B",
+    "D#"
+   ],
+   "sus2": [
+    "G",
+    "A",
+    "D"
+   ],
+   "sus4": [
+    "G",
+    "C",
+    "D"
+   ],
+   "dominant7": [
+    "G",
+    "B",
+    "D",
+    "F"
+   ],
+   "major7": [
+    "G",
+    "B",
+    "D",
+    "F#"
+   ],
+   "minor7": [
+    "G",
+    "A#",
+    "D",
+    "F"
+   ],
+   "minor_major7": [
+    "G",
+    "A#",
+    "D",
+    "F#"
+   ],
+   "half_diminished7": [
+    "G",
+    "A#",
+    "C#",
+    "F"
+   ],
+   "diminished7": [
+    "G",
+    "A#",
+    "C#",
+    "E"
+   ],
+   "major6": [
+    "G",
+    "B",
+    "D",
+    "E"
+   ],
+   "minor6": [
+    "G",
+    "A#",
+    "D",
+    "E"
+   ],
+   "add9": [
+    "G",
+    "B",
+    "D",
+    "A"
+   ],
+   "dominant9": [
+    "G",
+    "B",
+    "D",
+    "F",
+    "A"
+   ]
+  },
+  "G#": {
+   "major": [
+    "G#",
+    "C",
+    "D#"
+   ],
+   "minor": [
+    "G#",
+    "B",
+    "D#"
+   ],
+   "diminished": [
+    "G#",
+    "B",
+    "D"
+   ],
+   "augmented": [
+    "G#",
+    "C",
+    "E"
+   ],
+   "sus2": [
+    "G#",
+    "A#",
+    "D#"
+   ],
+   "sus4": [
+    "G#",
+    "C#",
+    "D#"
+   ],
+   "dominant7": [
+    "G#",
+    "C",
+    "D#",
+    "F#"
+   ],
+   "major7": [
+    "G#",
+    "C",
+    "D#",
+    "G"
+   ],
+   "minor7": [
+    "G#",
+    "B",
+    "D#",
+    "F#"
+   ],
+   "minor_major7": [
+    "G#",
+    "B",
+    "D#",
+    "G"
+   ],
+   "half_diminished7": [
+    "G#",
+    "B",
+    "D",
+    "F#"
+   ],
+   "diminished7": [
+    "G#",
+    "B",
+    "D",
+    "F"
+   ],
+   "major6": [
+    "G#",
+    "C",
+    "D#",
+    "F"
+   ],
+   "minor6": [
+    "G#",
+    "B",
+    "D#",
+    "F"
+   ],
+   "add9": [
+    "G#",
+    "C",
+    "D#",
+    "A#"
+   ],
+   "dominant9": [
+    "G#",
+    "C",
+    "D#",
+    "F#",
+    "A#"
+   ]
+  },
+  "A": {
+   "major": [
+    "A",
+    "C#",
+    "E"
+   ],
+   "minor": [
+    "A",
+    "C",
+    "E"
+   ],
+   "diminished": [
+    "A",
+    "C",
+    "D#"
+   ],
+   "augmented": [
+    "A",
+    "C#",
+    "F"
+   ],
+   "sus2": [
+    "A",
+    "B",
+    "E"
+   ],
+   "sus4": [
+    "A",
+    "D",
+    "E"
+   ],
+   "dominant7": [
+    "A",
+    "C#",
+    "E",
+    "G"
+   ],
+   "major7": [
+    "A",
+    "C#",
+    "E",
+    "G#"
+   ],
+   "minor7": [
+    "A",
+    "C",
+    "E",
+    "G"
+   ],
+   "minor_major7": [
+    "A",
+    "C",
+    "E",
+    "G#"
+   ],
+   "half_diminished7": [
+    "A",
+    "C",
+    "D#",
+    "G"
+   ],
+   "diminished7": [
+    "A",
+    "C",
+    "D#",
+    "F#"
+   ],
+   "major6": [
+    "A",
+    "C#",
+    "E",
+    "F#"
+   ],
+   "minor6": [
+    "A",
+    "C",
+    "E",
+    "F#"
+   ],
+   "add9": [
+    "A",
+    "C#",
+    "E",
+    "B"
+   ],
+   "dominant9": [
+    "A",
+    "C#",
+    "E",
+    "G",
+    "B"
+   ]
+  },
+  "A#": {
+   "major": [
+    "A#",
+    "D",
+    "F"
+   ],
+   "minor": [
+    "A#",
+    "C#",
+    "F"
+   ],
+   "diminished": [
+    "A#",
+    "C#",
+    "E"
+   ],
+   "augmented": [
+    "A#",
+    "D",
+    "F#"
+   ],
+   "sus2": [
+    "A#",
+    "C",
+    "F"
+   ],
+   "sus4": [
+    "A#",
+    "D#",
+    "F"
+   ],
+   "dominant7": [
+    "A#",
+    "D",
+    "F",
+    "G#"
+   ],
+   "major7": [
+    "A#",
+    "D",
+    "F",
+    "A"
+   ],
+   "minor7": [
+    "A#",
+    "C#",
+    "F",
+    "G#"
+   ],
+   "minor_major7": [
+    "A#",
+    "C#",
+    "F",
+    "A"
+   ],
+   "half_diminished7": [
+    "A#",
+    "C#",
+    "E",
+    "G#"
+   ],
+   "diminished7": [
+    "A#",
+    "C#",
+    "E",
+    "G"
+   ],
+   "major6": [
+    "A#",
+    "D",
+    "F",
+    "G"
+   ],
+   "minor6": [
+    "A#",
+    "C#",
+    "F",
+    "G"
+   ],
+   "add9": [
+    "A#",
+    "D",
+    "F",
+    "C"
+   ],
+   "dominant9": [
+    "A#",
+    "D",
+    "F",
+    "G#",
+    "C"
+   ]
+  },
+  "B": {
+   "major": [
+    "B",
+    "D#",
+    "F#"
+   ],
+   "minor": [
+    "B",
+    "D",
+    "F#"
+   ],
+   "diminished": [
+    "B",
+    "D",
+    "F"
+   ],
+   "augmented": [
+    "B",
+    "D#",
+    "G"
+   ],
+   "sus2": [
+    "B",
+    "C#",
+    "F#"
+   ],
+   "sus4": [
+    "B",
+    "E",
+    "F#"
+   ],
+   "dominant7": [
+    "B",
+    "D#",
+    "F#",
+    "A"
+   ],
+   "major7": [
+    "B",
+    "D#",
+    "F#",
+    "A#"
+   ],
+   "minor7": [
+    "B",
+    "D",
+    "F#",
+    "A"
+   ],
+   "minor_major7": [
+    "B",
+    "D",
+    "F#",
+    "A#"
+   ],
+   "half_diminished7": [
+    "B",
+    "D",
+    "F",
+    "A"
+   ],
+   "diminished7": [
+    "B",
+    "D",
+    "F",
+    "G#"
+   ],
+   "major6": [
+    "B",
+    "D#",
+    "F#",
+    "G#"
+   ],
+   "minor6": [
+    "B",
+    "D",
+    "F#",
+    "G#"
+   ],
+   "add9": [
+    "B",
+    "D#",
+    "F#",
+    "C#"
+   ],
+   "dominant9": [
+    "B",
+    "D#",
+    "F#",
+    "A",
+    "C#"
+   ]
+  }
+ },
+ "midi_to_hz_a0_to_c8": [
+  {
+   "midi": 21,
+   "note": "A0",
+   "hz": 27.5
+  },
+  {
+   "midi": 22,
+   "note": "A#0",
+   "hz": 29.14
+  },
+  {
+   "midi": 23,
+   "note": "B0",
+   "hz": 30.87
+  },
+  {
+   "midi": 24,
+   "note": "C1",
+   "hz": 32.7
+  },
+  {
+   "midi": 25,
+   "note": "C#1",
+   "hz": 34.65
+  },
+  {
+   "midi": 26,
+   "note": "D1",
+   "hz": 36.71
+  },
+  {
+   "midi": 27,
+   "note": "D#1",
+   "hz": 38.89
+  },
+  {
+   "midi": 28,
+   "note": "E1",
+   "hz": 41.2
+  },
+  {
+   "midi": 29,
+   "note": "F1",
+   "hz": 43.65
+  },
+  {
+   "midi": 30,
+   "note": "F#1",
+   "hz": 46.25
+  },
+  {
+   "midi": 31,
+   "note": "G1",
+   "hz": 49.0
+  },
+  {
+   "midi": 32,
+   "note": "G#1",
+   "hz": 51.91
+  },
+  {
+   "midi": 33,
+   "note": "A1",
+   "hz": 55.0
+  },
+  {
+   "midi": 34,
+   "note": "A#1",
+   "hz": 58.27
+  },
+  {
+   "midi": 35,
+   "note": "B1",
+   "hz": 61.74
+  },
+  {
+   "midi": 36,
+   "note": "C2",
+   "hz": 65.41
+  },
+  {
+   "midi": 37,
+   "note": "C#2",
+   "hz": 69.3
+  },
+  {
+   "midi": 38,
+   "note": "D2",
+   "hz": 73.42
+  },
+  {
+   "midi": 39,
+   "note": "D#2",
+   "hz": 77.78
+  },
+  {
+   "midi": 40,
+   "note": "E2",
+   "hz": 82.41
+  },
+  {
+   "midi": 41,
+   "note": "F2",
+   "hz": 87.31
+  },
+  {
+   "midi": 42,
+   "note": "F#2",
+   "hz": 92.5
+  },
+  {
+   "midi": 43,
+   "note": "G2",
+   "hz": 98.0
+  },
+  {
+   "midi": 44,
+   "note": "G#2",
+   "hz": 103.83
+  },
+  {
+   "midi": 45,
+   "note": "A2",
+   "hz": 110.0
+  },
+  {
+   "midi": 46,
+   "note": "A#2",
+   "hz": 116.54
+  },
+  {
+   "midi": 47,
+   "note": "B2",
+   "hz": 123.47
+  },
+  {
+   "midi": 48,
+   "note": "C3",
+   "hz": 130.81
+  },
+  {
+   "midi": 49,
+   "note": "C#3",
+   "hz": 138.59
+  },
+  {
+   "midi": 50,
+   "note": "D3",
+   "hz": 146.83
+  },
+  {
+   "midi": 51,
+   "note": "D#3",
+   "hz": 155.56
+  },
+  {
+   "midi": 52,
+   "note": "E3",
+   "hz": 164.81
+  },
+  {
+   "midi": 53,
+   "note": "F3",
+   "hz": 174.61
+  },
+  {
+   "midi": 54,
+   "note": "F#3",
+   "hz": 185.0
+  },
+  {
+   "midi": 55,
+   "note": "G3",
+   "hz": 196.0
+  },
+  {
+   "midi": 56,
+   "note": "G#3",
+   "hz": 207.65
+  },
+  {
+   "midi": 57,
+   "note": "A3",
+   "hz": 220.0
+  },
+  {
+   "midi": 58,
+   "note": "A#3",
+   "hz": 233.08
+  },
+  {
+   "midi": 59,
+   "note": "B3",
+   "hz": 246.94
+  },
+  {
+   "midi": 60,
+   "note": "C4",
+   "hz": 261.63
+  },
+  {
+   "midi": 61,
+   "note": "C#4",
+   "hz": 277.18
+  },
+  {
+   "midi": 62,
+   "note": "D4",
+   "hz": 293.66
+  },
+  {
+   "midi": 63,
+   "note": "D#4",
+   "hz": 311.13
+  },
+  {
+   "midi": 64,
+   "note": "E4",
+   "hz": 329.63
+  },
+  {
+   "midi": 65,
+   "note": "F4",
+   "hz": 349.23
+  },
+  {
+   "midi": 66,
+   "note": "F#4",
+   "hz": 369.99
+  },
+  {
+   "midi": 67,
+   "note": "G4",
+   "hz": 392.0
+  },
+  {
+   "midi": 68,
+   "note": "G#4",
+   "hz": 415.3
+  },
+  {
+   "midi": 69,
+   "note": "A4",
+   "hz": 440.0
+  },
+  {
+   "midi": 70,
+   "note": "A#4",
+   "hz": 466.16
+  },
+  {
+   "midi": 71,
+   "note": "B4",
+   "hz": 493.88
+  },
+  {
+   "midi": 72,
+   "note": "C5",
+   "hz": 523.25
+  },
+  {
+   "midi": 73,
+   "note": "C#5",
+   "hz": 554.37
+  },
+  {
+   "midi": 74,
+   "note": "D5",
+   "hz": 587.33
+  },
+  {
+   "midi": 75,
+   "note": "D#5",
+   "hz": 622.25
+  },
+  {
+   "midi": 76,
+   "note": "E5",
+   "hz": 659.26
+  },
+  {
+   "midi": 77,
+   "note": "F5",
+   "hz": 698.46
+  },
+  {
+   "midi": 78,
+   "note": "F#5",
+   "hz": 739.99
+  },
+  {
+   "midi": 79,
+   "note": "G5",
+   "hz": 783.99
+  },
+  {
+   "midi": 80,
+   "note": "G#5",
+   "hz": 830.61
+  },
+  {
+   "midi": 81,
+   "note": "A5",
+   "hz": 880.0
+  },
+  {
+   "midi": 82,
+   "note": "A#5",
+   "hz": 932.33
+  },
+  {
+   "midi": 83,
+   "note": "B5",
+   "hz": 987.77
+  },
+  {
+   "midi": 84,
+   "note": "C6",
+   "hz": 1046.5
+  },
+  {
+   "midi": 85,
+   "note": "C#6",
+   "hz": 1108.73
+  },
+  {
+   "midi": 86,
+   "note": "D6",
+   "hz": 1174.66
+  },
+  {
+   "midi": 87,
+   "note": "D#6",
+   "hz": 1244.51
+  },
+  {
+   "midi": 88,
+   "note": "E6",
+   "hz": 1318.51
+  },
+  {
+   "midi": 89,
+   "note": "F6",
+   "hz": 1396.91
+  },
+  {
+   "midi": 90,
+   "note": "F#6",
+   "hz": 1479.98
+  },
+  {
+   "midi": 91,
+   "note": "G6",
+   "hz": 1567.98
+  },
+  {
+   "midi": 92,
+   "note": "G#6",
+   "hz": 1661.22
+  },
+  {
+   "midi": 93,
+   "note": "A6",
+   "hz": 1760.0
+  },
+  {
+   "midi": 94,
+   "note": "A#6",
+   "hz": 1864.66
+  },
+  {
+   "midi": 95,
+   "note": "B6",
+   "hz": 1975.53
+  },
+  {
+   "midi": 96,
+   "note": "C7",
+   "hz": 2093.0
+  },
+  {
+   "midi": 97,
+   "note": "C#7",
+   "hz": 2217.46
+  },
+  {
+   "midi": 98,
+   "note": "D7",
+   "hz": 2349.32
+  },
+  {
+   "midi": 99,
+   "note": "D#7",
+   "hz": 2489.02
+  },
+  {
+   "midi": 100,
+   "note": "E7",
+   "hz": 2637.02
+  },
+  {
+   "midi": 101,
+   "note": "F7",
+   "hz": 2793.83
+  },
+  {
+   "midi": 102,
+   "note": "F#7",
+   "hz": 2959.96
+  },
+  {
+   "midi": 103,
+   "note": "G7",
+   "hz": 3135.96
+  },
+  {
+   "midi": 104,
+   "note": "G#7",
+   "hz": 3322.44
+  },
+  {
+   "midi": 105,
+   "note": "A7",
+   "hz": 3520.0
+  },
+  {
+   "midi": 106,
+   "note": "A#7",
+   "hz": 3729.31
+  },
+  {
+   "midi": 107,
+   "note": "B7",
+   "hz": 3951.07
+  },
+  {
+   "midi": 108,
+   "note": "C8",
+   "hz": 4186.01
+  }
+ ],
+ "note_values": [
+  {
+   "name": "whole",
+   "beats": 4.0,
+   "ms_at_120bpm": 2000.0
+  },
+  {
+   "name": "half",
+   "beats": 2.0,
+   "ms_at_120bpm": 1000.0
+  },
+  {
+   "name": "quarter",
+   "beats": 1.0,
+   "ms_at_120bpm": 500.0
+  },
+  {
+   "name": "eighth",
+   "beats": 0.5,
+   "ms_at_120bpm": 250.0
+  },
+  {
+   "name": "16th",
+   "beats": 0.25,
+   "ms_at_120bpm": 125.0
+  },
+  {
+   "name": "32nd",
+   "beats": 0.125,
+   "ms_at_120bpm": 62.5
+  },
+  {
+   "name": "64th",
+   "beats": 0.0625,
+   "ms_at_120bpm": 31.2
+  }
+ ],
+ "tempo_marks_bpm": [
+  {
+   "mark": "larghissimo",
+   "meaning": "extremely slow",
+   "low": 0,
+   "high": 24
+  },
+  {
+   "mark": "grave",
+   "meaning": "very slow, solemn",
+   "low": 24,
+   "high": 40
+  },
+  {
+   "mark": "lento",
+   "meaning": "slow",
+   "low": 40,
+   "high": 60
+  },
+  {
+   "mark": "largo",
+   "meaning": "slow and broad",
+   "low": 40,
+   "high": 66
+  },
+  {
+   "mark": "larghetto",
+   "meaning": "rather broad",
+   "low": 44,
+   "high": 66
+  },
+  {
+   "mark": "adagio",
+   "meaning": "slow, expressive",
+   "low": 44,
+   "high": 76
+  },
+  {
+   "mark": "andante",
+   "meaning": "walking pace",
+   "low": 56,
+   "high": 108
+  },
+  {
+   "mark": "andantino",
+   "meaning": "faster than andante",
+   "low": 80,
+   "high": 108
+  },
+  {
+   "mark": "moderato",
+   "meaning": "moderate",
+   "low": 108,
+   "high": 120
+  },
+  {
+   "mark": "allegretto",
+   "meaning": "moderately fast",
+   "low": 112,
+   "high": 120
+  },
+  {
+   "mark": "allegro",
+   "meaning": "fast, bright",
+   "low": 120,
+   "high": 156
+  },
+  {
+   "mark": "vivace",
+   "meaning": "lively and fast",
+   "low": 156,
+   "high": 176
+  },
+  {
+   "mark": "presto",
+   "meaning": "very fast",
+   "low": 168,
+   "high": 200
+  },
+  {
+   "mark": "prestissimo",
+   "meaning": "as fast as possible",
+   "low": 200,
+   "high": 999
+  }
+ ],
+ "dynamics_to_velocity": [
+  {
+   "mark": "ppp",
+   "velocity": 16
+  },
+  {
+   "mark": "pp",
+   "velocity": 33
+  },
+  {
+   "mark": "p",
+   "velocity": 49
+  },
+  {
+   "mark": "mp",
+   "velocity": 64
+  },
+  {
+   "mark": "mf",
+   "velocity": 80
+  },
+  {
+   "mark": "f",
+   "velocity": 96
+  },
+  {
+   "mark": "ff",
+   "velocity": 112
+  },
+  {
+   "mark": "fff",
+   "velocity": 126
+  }
+ ],
+ "instrument_ranges_sounding_midi": {
+  "flute": [
+   60,
+   96
+  ],
+  "oboe": [
+   58,
+   91
+  ],
+  "clarinet": [
+   50,
+   89
+  ],
+  "saxophone_alto": [
+   51,
+   84
+  ],
+  "saxophone_tenor": [
+   45,
+   84
+  ],
+  "trumpet": [
+   54,
+   86
+  ],
+  "french_horn": [
+   41,
+   77
+  ],
+  "trombone": [
+   40,
+   79
+  ],
+  "classical_guitar": [
+   40,
+   76
+  ],
+  "electric_bass": [
+   28,
+   67
+  ],
+  "violin": [
+   55,
+   96
+  ],
+  "viola": [
+   48,
+   88
+  ],
+  "cello": [
+   36,
+   84
+  ],
+  "double_bass": [
+   24,
+   69
+  ],
+  "harp": [
+   29,
+   91
+  ],
+  "piano": [
+   21,
+   108
+  ],
+  "voice_bass": [
+   41,
+   67
+  ],
+  "voice_baritone": [
+   45,
+   72
+  ],
+  "voice_tenor": [
+   48,
+   77
+  ],
+  "voice_alto": [
+   53,
+   79
+  ],
+  "voice_mezzo": [
+   53,
+   81
+  ],
+  "voice_soprano": [
+   60,
+   84
+  ]
+ }
+}

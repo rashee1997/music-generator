@@ -1,3 +1,14 @@
+---
+title: Voice tracks
+summary: Recorded voice parts for voiceover, podcast, ads, dialogue and sung takes - voice presets, repair plugins, ducking, lanes, loudness targets and the voice gate rows.
+tags: [voice, voiceover, podcast, ad, dialogue, narration, recorded vocal, ducking, denoise, loudness, lane]
+load_when:
+  - a piece has a recorded voice, voiceover, podcast, ad read or dialogue
+  - choosing a voice preset or a loudness target for speech
+  - ducking music under a voice
+  - a dropped audio file lands in the wrong lane, or a voice.* gate row fails
+---
+
 # Voice tracks: voiceover, podcast, ads, dialogue and recorded vocals
 
 A recorded voice is a part whose instrument is `voice:<recording>`: the same recording an `audio:` part plays, run

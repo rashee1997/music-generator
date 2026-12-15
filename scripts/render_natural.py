@@ -561,7 +561,9 @@ VARIETY_KEYS = ('gain_db', 'tilt_db', 'width_ms')
 def _ensemble_block(tr, name, inst_cfg=None):
     """A track's `ensemble` block (None = one player), resolved by section_feel.block: the track's own block (false
     turns it off), else the instrument preset's, else the section default for a section part on a one-player sample.
-    Unknown keys and a one-player section are errors."""
+    Unknown keys and a one-player section are errors. A vocal preset's `ensemble` is the vocal engine's (voices,
+    layers, cohesion, ...): it belongs to the choir, not to this section expander, so a block that carries vocal
+    keys and no player keys is not this block at all and is ignored here."""
     import section_feel
     blk, _why = section_feel.block(tr, inst_cfg)
     if not blk:
@@ -569,6 +571,12 @@ def _ensemble_block(tr, name, inst_cfg=None):
     if not isinstance(blk, dict):
         raise ValueError(f'track "{name}": ensemble must be an object with '
                          f'{", ".join(ENSEMBLE_KEYS)}; got {type(blk).__name__}')
+    if not (set(blk) & {'players', 'spread_cents', 'spread_ms', 'vel_spread'}) \
+            and ((inst_cfg or {}).get('synthesis') == 'formant'
+                 or (inst_cfg or {}).get('vowel') is not None or (inst_cfg or {}).get('hum')
+                 or (inst_cfg or {}).get('kind') == 'vocal_engine'
+                 or str(tr.get('role', '')).lower() in ('vocal', 'voice', 'choir')):
+        return None
     unknown = sorted(set(blk) - set(ENSEMBLE_KEYS))
     if unknown:
         raise ValueError(f'track "{name}": ensemble takes only {", ".join(ENSEMBLE_KEYS)} '
@@ -2001,8 +2009,10 @@ def _align_onset(name, stem, tr, tm, bpm=None, limit_ms=25.0, max_ms=200.0):
         # the gate reads a written time as straight bpm arithmetic, not through the tempo map (beat 148 is 88.800 s,
         # while the map's rubato puts it at 88.896 s): measuring the lead against the other clock reported -26 ms and
         # left a real 75 ms pre-roll in place
-        bpm = float(bpm or getattr(tm, 'base_bpm', 100.0) or 100.0)
-        start = min(a for a, _ in sg._note_intervals(tr, bpm))
+        # the gate now measures on the renderer's own tempo map (stem_gate._clock builds the same
+        # humanized map), so the lead is measured against that map, not the flat bpm: the two
+        # clocks could differ by the rubato drift (measured 86 ms at beat 15 on a 60 BPM piece)
+        start = min(a for a, _ in sg._note_intervals(tr, tm))
     except Exception as e:      # recorded, not swallowed: a changed gate API must not look like "the lead was fine"
         _record(name, onset_align_error=f'{type(e).__name__}: {e}')
         return stem
@@ -2072,7 +2082,7 @@ def resolve_sample_rate(score, project_dir=None):
         for cand in (os.path.join(os.path.abspath(project_dir), 'film.json'), film_json):
             if os.path.isfile(cand):
                 try:
-                    fj = json.loads(Path(cand).read_text(encoding='utf-8'))
+                    fj = json.loads(open(cand, encoding='utf-8').read())
                     sr = ((fj.get('delivery') or {}).get('sample_rate')) or 48000
                     return int(sr)
                 except Exception:

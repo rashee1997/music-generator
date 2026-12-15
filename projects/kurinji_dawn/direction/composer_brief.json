@@ -1,0 +1,34 @@
+{
+  "idea": "At first light in the southern Western Ghats, the forest place itself is the piece; a soft invented breath flute breathes long tonic notes inside it and fades without cuts.",
+  "hook": {
+    "track": "breath_winds",
+    "at_bar": 1,
+    "shape": "the hillside air and far birds start at once at low level; the soft flute is only a quiet breath line inside the place, never the hero"
+  },
+  "form": [
+    "misty hillside (0:00-1:05): air and far birds; soft tonic flute breaths, far and quiet",
+    "forest clearing (1:05-2:15): the room opens, birds close on both sides, flute rises slowly to the D octave",
+    "stream bank (2:15-3:00): stream close, flute at its softest brightest, then thins",
+    "last light with rain (2:32-3:00): light rain on leaves and ground; the place continues past the cut under an 8 s fade"
+  ],
+  "orchestration": [
+    "the three place beds and breath_winds carry the piece (focus environment); no instrument is the hero",
+    "dawn_lead (synth:kurinji_soft_flute): 10 long soft tonic breath phrases of 8-13 s, velocities 38-46, placed far at az 30 / dist 9 m with a slow drift",
+    "dawn_hum: 9 long wordless hum phrases on tonic D and fifth A, grounding the flute",
+    "stream_path and rain_leaves: the water along the walk and the closing rain on leaves, canopy and ground"
+  ],
+  "bold_choices": [
+    {
+      "choice": "The flute is soft, low and slow on purpose: long tonic breaths only, dark formants, one long dark tail, in-buffer swell and release so no note is ever cut.",
+      "why": "User 2026-12-15: make the flute soft with long reverbs, no abrupt cuts, no piercing. A soft line inside a real place reads as ambience; a bright lead tune reads as an instrument in front of a recording.",
+      "evidence": "presets/instruments/kurinji_soft_flute.json; presets/fx/kurinji_soft_flute_air.json; scores/kurinji_dawn_score.json tracks dawn_lead/dawn_hum"
+    }
+  ],
+  "generic_version": "The generic version is a soft pad, a four-note pentatonic loop and a generic bird-chirp bed with a long reverb, the same on every ambient dawn cue. What stops this piece is a written hook in an uneven bar, a hum that answers rather than doubles, three places with three different rooms, and flybys that actually pass the listener.",
+  "copy_ok": [
+    "breath_winds (the air bed repeats by design)",
+    "hillside_dawn, clearing_dawn, stream_dawn (the place beds repeat by design)",
+    "dawn_hum",
+    "stream_along_way, rain_leaves_end (the water and rain beds repeat by design)"
+  ]
+}

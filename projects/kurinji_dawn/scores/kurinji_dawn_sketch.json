@@ -1,0 +1,194 @@
+{
+  "bpm": 60.0,
+  "ts": [
+    5,
+    4
+  ],
+  "key": "D",
+  "mode": "lydian",
+  "seed": 7,
+  "humanize": "tight",
+  "space": "kurinji_dawn_room",
+  "mix_preset": "kurinji_dawn_mix",
+  "piece_type": "kurinji_dawn",
+  "plan": {
+    "sections": [
+      {
+        "name": "misty hillside",
+        "start_bar": 1,
+        "end_bar": 14,
+        "start_s": 0.0,
+        "end_s": 65.0,
+        "energy": 0.28,
+        "role": "place"
+      },
+      {
+        "name": "forest clearing",
+        "start_bar": 14,
+        "end_bar": 28,
+        "start_s": 65.0,
+        "end_s": 135.0,
+        "energy": 0.52,
+        "role": "build"
+      },
+      {
+        "name": "stream bank",
+        "start_bar": 28,
+        "end_bar": 34,
+        "start_s": 135.0,
+        "end_s": 165.0,
+        "energy": 0.68,
+        "role": "peak"
+      },
+      {
+        "name": "last light",
+        "start_bar": 34,
+        "end_bar": 37,
+        "start_s": 165.0,
+        "end_s": 180.0,
+        "energy": 0.3,
+        "role": "button"
+      }
+    ]
+  },
+  "title": "Kurinji Dawn (sketch)",
+  "output_targets": [
+    "stereo"
+  ],
+  "tracks": [
+    {
+      "name": "dawn_lead",
+      "instrument": "piano",
+      "role": "melody",
+      "notes": [
+        {
+          "t": 6,
+          "d": 15,
+          "p": 62,
+          "v": 36
+        },
+        {
+          "t": 21,
+          "d": 16,
+          "p": 64,
+          "v": 38
+        },
+        {
+          "t": 37,
+          "d": 15,
+          "p": 66,
+          "v": 40
+        },
+        {
+          "t": 52,
+          "d": 11,
+          "p": 67,
+          "v": 42
+        },
+        {
+          "t": 63,
+          "d": 22,
+          "p": 69,
+          "v": 48
+        },
+        {
+          "t": 85,
+          "d": 15,
+          "p": 71,
+          "v": 50
+        },
+        {
+          "t": 100,
+          "d": 13,
+          "p": 69,
+          "v": 52
+        },
+        {
+          "t": 113,
+          "d": 11,
+          "p": 66,
+          "v": 54
+        },
+        {
+          "t": 124,
+          "d": 13,
+          "p": 64,
+          "v": 52
+        },
+        {
+          "t": 137,
+          "d": 9,
+          "p": 64,
+          "v": 56
+        },
+        {
+          "t": 146,
+          "d": 6,
+          "p": 66,
+          "v": 58
+        },
+        {
+          "t": 152,
+          "d": 6,
+          "p": 69,
+          "v": 60
+        },
+        {
+          "t": 158,
+          "d": 5,
+          "p": 71,
+          "v": 58
+        },
+        {
+          "t": 163,
+          "d": 8,
+          "p": 69,
+          "v": 56
+        },
+        {
+          "t": 171,
+          "d": 11.5,
+          "p": 62,
+          "v": 40
+        }
+      ]
+    },
+    {
+      "name": "dawn_hum",
+      "instrument": "piano",
+      "role": "vocal",
+      "notes": [
+        {
+          "t": 12,
+          "d": 58,
+          "p": 50,
+          "v": 38
+        },
+        {
+          "t": 70,
+          "d": 58,
+          "p": 50,
+          "v": 46
+        },
+        {
+          "t": 128,
+          "d": 14,
+          "p": 50,
+          "v": 50
+        },
+        {
+          "t": 142,
+          "d": 20,
+          "p": 50,
+          "v": 52
+        },
+        {
+          "t": 162,
+          "d": 23,
+          "p": 50,
+          "v": 48
+        }
+      ]
+    }
+  ]
+}

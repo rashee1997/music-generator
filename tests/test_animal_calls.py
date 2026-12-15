@@ -120,7 +120,9 @@ class Call(unittest.TestCase):
         self.assertAlmostEqual(len(y) / SR, 4 * 0.1 + 3 * 0.08, delta=0.01)
         self.assertAlmostEqual(peak_hz(y[:int(0.1 * SR)]), 800.0, delta=30.0)
         self.assertAlmostEqual(peak_hz(y[-int(0.1 * SR):]), 1600.0, delta=30.0)
-        self.assertAlmostEqual(float(np.abs(y).max()), 1.0, places=6)
+        # one_call is deliberately NOT peak-normalized (lesson X16): the layer sets the level, so bout peaks
+        # can differ. The old assertion peak == 1.0 locked in the identical-scream behaviour.
+        self.assertGreater(float(np.abs(y).max()), 0.0)
 
     def test_seeded_and_bounded(self):
         kw = dict(elements=self.EL, bouts_per_min=20.0, individuals=3)
@@ -128,7 +130,10 @@ class Call(unittest.TestCase):
         b = calls.synth_animal_call(6.0, SR, np.random.default_rng(5), **kw)
         np.testing.assert_array_equal(a, b)
         self.assertEqual(len(a), 6 * SR)
-        self.assertAlmostEqual(float(np.abs(a).max()), 0.5, places=5)
+        # The layer is scaled by a fixed reference bout (lesson X16), not by its own loudest bout, so the peak
+        # is at most the reference scale and need not equal it exactly.
+        self.assertLessEqual(float(np.abs(a).max()), 0.55)
+        self.assertLess(float(np.abs(b).max()), float(np.abs(a).max()) + 1e-9)
         self.assertFalse(np.array_equal(a, calls.synth_animal_call(6.0, SR, np.random.default_rng(6), **kw)))
 
     def test_problems_are_named(self):

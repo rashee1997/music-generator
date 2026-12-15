@@ -52,7 +52,12 @@ def aspiration_track(n, sr, base, B, onsets, weights=None):
     """Per-sample breathiness: base, rising with exhaustion, plus an aspirated puff at each onset (sample indices).
     `base` may be a scalar or a per-sample (n,) contour (per-note breathiness, built by performance.py): the
     exhaustion rise multiplies either form identically.
-    `weights` (optional, one per onset) scales each puff: an accented note starts with a little more air."""
+    `weights` (optional, one per onset) scales each puff: an accented note starts with a little more air.
+
+    The puff is a raised-cosine bump (the old exponential spike read as a
+    digital hush at the gate). It rises over the aspirate attack and falls
+    back over several tau, so the breath swells and recedes instead of hissing.
+    """
     base_arr = np.broadcast_to(np.asarray(base, dtype=float), (n,))
     br = base_arr * (1.0 + (B['exhaust_breath'] - 1.0) * _exhaustion(n, sr, B) ** 2)
     tau = max(B['aspirate_attack_ms'] * 1e-3, 1e-3)
@@ -61,7 +66,11 @@ def aspiration_track(n, sr, base, B, onsets, weights=None):
         m = min(n - o, int(6 * tau * sr))
         w = 1.0 if weights is None else max(0.0, float(weights[j]))
         if m > 0:
-            br[o:o + m] += B['aspirate_gain'] * w * np.exp(-np.arange(m) / sr / tau)
+            # Rounded puff: rises over 70 ms, falls over the rest of the window.
+            # The exponential spike's instant onset is what read as a hush.
+            x = np.arange(m) / max(float(m), 1.0)
+            shape = np.sin(np.pi * np.clip(x, 0.0, 1.0)) ** 1.5
+            br[o:o + m] += B['aspirate_gain'] * w * shape
     return br
 
 

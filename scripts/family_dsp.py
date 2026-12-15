@@ -35,7 +35,6 @@ try:
 except ImportError:
     _RS_BOX = None
 
-NOISE_BANDS = {'bow': (2000.0, 6000.0), 'breath': (1000.0, 4000.0)}     # starting values
 
 
 def boxcar(m, n):
@@ -54,9 +53,10 @@ def _env(y, sr, ms=25.0):
 
 
 def noise_layer(y, sr, kind, level_db, seed=0):
-    if kind not in NOISE_BANDS:
-        raise ValueError(f'noise kind "{kind}" is not one of {sorted(NOISE_BANDS)}')
-    lo, hi = NOISE_BANDS[kind]
+    bands = {k: v for k, v in families.dsp('noise_bands_hz').items() if k != 'why'}
+    if kind not in bands:
+        raise ValueError(f'noise kind "{kind}" is not one of {sorted(bands)}')
+    lo, hi = bands[kind]
     rng = np.random.default_rng(int(seed) & 0xFFFFFFFF)
     sos = signal.butter(2, [lo / (sr / 2), min(hi, sr * 0.45) / (sr / 2)], 'band', output='sos')
     out = np.array(y, dtype=np.float32, copy=True)
@@ -176,21 +176,22 @@ def velocity_brightness(y, sr, events, h_lo, h_hi, gamma=1.0, jitter_oct=0.0, fc
     res = stack[idx, np.arange(n)] * (1.0 - frac) + stack[idx + 1, np.arange(n)] * frac
     rin, rout = float(np.sqrt(np.mean(y ** 2))), float(np.sqrt(np.mean(res ** 2)))
     res = (res * (rin / rout)).astype(np.float32) if rout > 1e-9 and rin > 1e-9 else res.astype(np.float32)
-    # transient emphasis: a hard onset carries a short high-band lift (mallet/bow bite a one-layer sample lacks).
+    # transient emphasis: a hard onset carries a short lift of the band above transient.high_hz (the mallet or bow
+    # bite a one-layer sample lacks), not a broadband gain.
     if transient_db:
         groups2 = _note_groups(events)
         if groups2:
-            times = [g[0] for g in groups2]
-            ms = [6.0] * len(times)
-            # reuse soften_onsets in reverse: a 6 ms bright window per onset via a transient shaper on the envelope
-            e = _env(res, sr, 8.0)
+            tr_cfg = families.dsp('transient')
+            hz = min(float(tr_cfg['high_hz']), sr * 0.45)
+            hf = signal.sosfilt(signal.butter(2, hz / (sr / 2), 'high', output='sos'), res, axis=0).astype(np.float32)
             lift = float(10 ** (float(transient_db) / 20.0)) - 1.0
-            for t0 in times:
-                i0 = int(max(0.0, t0) * sr)
-                i1 = min(len(res), i0 + int(0.012 * sr))
+            span = int(float(tr_cfg['window_ms']) / 1000.0 * sr)
+            for g in groups2:
+                i0 = int(max(0.0, g[0]) * sr)
+                i1 = min(len(res), i0 + span)
                 if i1 > i0:
                     w = np.linspace(1.0, 0.0, i1 - i0).astype(np.float32)[:, None]
-                    res[i0:i1] = (res[i0:i1] * (1.0 + lift * w)).astype(np.float32)
+                    res[i0:i1] = (res[i0:i1] + lift * w * hf[i0:i1]).astype(np.float32)
     return res
 
 
@@ -264,7 +265,8 @@ def micro_variation(y, sr, events, cfg, seed=0):
         if i1 > i0:
             db = float(rng.uniform(-tilt_db, tilt_db))
             gain_hi[i0:i1] = float(10.0 ** (db / 20.0)) - 1.0
-    sos = signal.butter(1, 2200.0 / (sr / 2), 'high', output='sos')
+    hz = float((cfg or {}).get('hz', families.dsp('micro_variation_high_hz')))
+    sos = signal.butter(1, min(hz, sr * 0.45) / (sr / 2), 'high', output='sos')
     out = np.array(y, dtype=np.float32, copy=True)
     for c in range(out.shape[1]):
         hf = signal.sosfilt(sos, out[:, c]).astype(np.float32)
@@ -294,7 +296,8 @@ def air_synthesis(y, sr, hz=9000.0, max_lift_db=1.5, window_db=6.0):
     amt = float(10 ** (float(max_lift_db) / 20.0)) - 1.0
     for c in range(out.shape[1]):
         band = signal.sosfilt(sos, y[:, c]).astype(np.float32)
-        exc = (np.tanh(3.0 * band) / 3.0).astype(np.float32)
+        drive = float(families.dsp('air_drive'))
+        exc = (np.tanh(drive * band) / drive).astype(np.float32)
         tail = signal.sosfilt(signal.butter(2, min(float(hz), sr * 0.48) / (sr / 2), 'high', output='sos'), exc).astype(np.float32)
         out[:, c] = (out[:, c] + amt * gate[:, 0] * tail).astype(np.float32)
     return out

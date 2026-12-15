@@ -1,7 +1,7 @@
 {
   "name": "ethereal_choir",
   "category": "choir_layered",
-  "character": "Ethereal wordless dawn vocals: breathy high oo at quiet entries opening to oh, distant and above the forest, never lyrics. Project override of shipped vocal_choir_cinematic layers retuned for this piece (softer vibrato, no forte tutti). v02.2 organic+loud (user): gain -11->-8.5dB, breathiness up, vibrato depth/delay varied per layer, cohesion lowered for human spread, ensemble voices 10->12.",
+  "character": "Haunted ethereal wordless choir: breathy high oo/oo-dark vowels, distant and above the forest, never lyrics. v07 (user: make vocals more haunted): darker vowel colour, minimal late-onset narrow vibrato, more breath, wide-pharynx resonance without an operatic singer's formant, wider ensemble detune for slow beating, a quiet dissonant minor-2nd layer, and a longer darker hall - per ethereal-vocal technique (LaDage: head register carried low, upper-partial resonance, no singer's formant) and horror-choir practice (low drone, minor-second clusters, one dark long reverb).",
   "sources": [
     "vocal_choir_cinematic (shipped layered choir, theatrical-realism KB)",
     "User revision 2026-12-12: ethereal vocals, cinematic full immersive mix",
@@ -9,6 +9,31 @@
   ],
   "vowel": "o",
   "expression": "cinematic",
+  "technique": {
+    "singer_formant": 0.35
+  },
+  "dsp": {
+    "space": {
+      "rt60_s": 6.5,
+      "hf_ratio": 0.22,
+      "mix": 0.42,
+      "predelay_ms": 55.0,
+      "size": 1.9,
+      "diffusion": 0.8,
+      "low_cut_hz": 220.0
+    }
+  },
+  "phrasing": {
+    "formants": {
+      "_about": "Living choir: slow F1/F2 wander on the long oo/oh phrases so the pad is not a static resonant filter, plus a gentle schwa->vowel onset glide on the open Hoo/Oo attacks (not hum). F1 excursion auto-scaled ~0.4 and clamped above f0. Starting values, one lever at a time.",
+      "formant_wander_hz": 45.0,
+      "formant_wander_rate_hz": 0.42,
+      "drift_ref_s": 2.5,
+      "long_note_drift": 0.0,
+      "onset_glide": 0.05,
+      "settle_ms": 130.0
+    }
+  },
   "gain_db": -8.5,
   "reverb": 0.55,
   "spatial": {
@@ -20,7 +45,10 @@
   },
   "ensemble": {
     "voices": 12,
-    "cohesion": 0.32,
+    "cohesion": 0.22,
+    "timing_spread_ms": 60.0,
+    "onset_spread_ms": 65.0,
+    "pitch_spread_cents": 8.0,
     "layers": [
       {
         "name": "air_high",
@@ -38,15 +66,21 @@
         "overrides": {
           "source": {
             "register": "head",
-            "breathiness": 0.58
+            "breathiness": 0.62,
+            "jitter_period_pct": 0.9,
+            "jitter_shimmer_corr": 0.55
           },
           "vibrato": {
-            "depth_cents": 9.0,
-            "delay_s": 1.4,
-            "rate_hz": 4.4
+            "depth_cents": 6.0,
+            "delay_s": 1.9,
+            "rate_hz": 4.1,
+            "rate_var": 0.4,
+            "depth_var": 0.5
           },
           "tract": {
-            "formant_scale": 1.12
+            "formant_scale": 1.12,
+            "length_scale": 1.06,
+            "pharynx_scale": 1.14
           }
         }
       },
@@ -64,13 +98,17 @@
         "distance_m": 8.0,
         "overrides": {
           "source": {
-            "register": "modal",
-            "breathiness": 0.28
+            "register": "head",
+            "breathiness": 0.34
           },
           "vibrato": {
-            "depth_cents": 16.0,
-            "delay_s": 0.9,
-            "rate_hz": 5.1
+            "depth_cents": 9.0,
+            "delay_s": 1.5,
+            "rate_hz": 4.6
+          },
+          "tract": {
+            "length_scale": 1.0,
+            "pharynx_scale": 1.08
           }
         }
       },
@@ -90,15 +128,56 @@
         "overrides": {
           "source": {
             "register": "chest",
-            "breathiness": 0.32
+            "breathiness": 0.32,
+            "jitter_period_pct": 1.1,
+            "jitter_shimmer_corr": 0.6,
+            "subharmonic_weight": 0.35,
+            "registers": {
+              "chest": { "shimmer": 0.05 }
+            }
           },
           "tract": {
-            "formant_scale": 0.86
+            "formant_scale": 0.86,
+            "length_scale": 0.95,
+            "pharynx_scale": 0.94
           },
           "vibrato": {
             "depth_cents": 12.0,
             "delay_s": 1.1,
             "rate_hz": 4.7
+          }
+        }
+      },
+      {
+        "name": "haunt_dissonance",
+        "voices": 2,
+        "select": "middle",
+        "shift": 0,
+        "vowel": "u",
+        "vel": [
+          1,
+          70
+        ],
+        "level_db": -13.0,
+        "pan_width": 0.95,
+        "distance_m": 12.0,
+        "overrides": {
+          "_about": "A very quiet minor-second-ish shadow above the chord: with the main stack it beats slowly and never resolves, the core haunted-choir cue (cluster intervals). Kept 13 dB down so it colours, not clashes.",
+          "source": {
+            "register": "head",
+            "breathiness": 0.5
+          },
+          "tract": {
+            "formant_scale": 1.18,
+            "length_scale": 1.1,
+            "pharynx_scale": 1.18
+          },
+          "vibrato": {
+            "depth_cents": 5.0,
+            "delay_s": 2.2,
+            "rate_hz": 3.9,
+            "rate_var": 0.5,
+            "depth_var": 0.6
           }
         }
       }

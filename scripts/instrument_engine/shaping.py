@@ -503,6 +503,15 @@ def _varispeed(y, cents):
     return np.interp(pos, np.arange(len(y)), y, right=0.0)
 
 
+def _short_technique(y, articulation, sr, rng, f0=None):
+    """One note's short technique, read from references/data/presets/techniques/techniques.json (instrument_engine/techniques.py).
+
+    Kept under this name for callers; a pizzicato is done at the exciter by render_note_v2, so here it changes nothing.
+    """
+    from instrument_engine import techniques
+    return techniques.apply(y, articulation, sr, rng, f0=f0)
+
+
 def apply(y, v, midi, vel, gate_s, sr, seed, index, take=0):
     """The playable layer of one voice over its rendered audio `y` (mono). Returns mono, or (n, 2) when it pans."""
     n = len(y)

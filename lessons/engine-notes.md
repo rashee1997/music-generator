@@ -130,4 +130,13 @@ lessons:
   symptom: 'instrument_engine raises ValueError: timpani MIDI 36 outside 38..62; VSCO2 CE CelloEns fails stem.edge with 40-45 ms leading silence'
   cause: GM kick 36 is below the timpani physical model floor (38), and VSCO2 CE recorded cello WAVs have a 40-45 ms bow-onset lead-in above the 25 ms stem.edge limit
   fix: Use MIDI >= 38 (e.g. 41/38/49) for timpani-layered drum hybrids; for VSCO2 CE cello stem.edge ask the user and run gate_profiles.py relax stem.edge --profile <name> --set max_silence_ms=55 --user-approved
+- id: E26
+  title: 'exposed choir stem reads DSP: aligned blooms, low-register buzz, steady air, cloned throats'
+  keywords: [vocal, choir, formant_wander, onset_glide, hum, timing_spread, jitter, shimmer, length_scale, pharynx_scale, layers, ethereal]
+  symptom: exposed ethereal choir (amazon v07, no ambience) still had aligned phrase blooms, uniform low chest buzz, steady air air and identical-brightening sections
+  cause: section/unison starts aligned; chest used modal jitter/shimmer; layers shared one tract, pitch shift alone clones the throat
+  check: render the vocal stem alone (44.1k), confirm finite/peak<=1 and compare; do not claim listening from numbers alone
+  fix: 'timing_spread_ms 55 + onset_spread_ms 60, cohesion 0.28 (25-70 ms ragged entries); per-layer tract length_scale/pharynx_scale 1.06/1.04, 1.00/1.00, 0.95/0.94; men_low source.jitter_period_pct 1.1, shimmer 0.05; formant_wander 35-45 Hz with F1 scaled ~0.4x (0.25 hum) and clamped above f0/tract floor; hum gets no schwa onset_glide, per-note m scaled ~0.15'
+  avoid: 'a second aspiration AM (open-phase g already gates breath noise); subharmonic inside source.registers (it is read from the style)'
+  evidence: 'amazon_dawn_ambience out/v07 exposed-stem note; render_v07_vocals.py dynEQ; Ternstrom/Cuesta choir scatter'
 ---

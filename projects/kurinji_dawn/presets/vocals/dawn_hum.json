@@ -1,0 +1,46 @@
+{
+ "name": "dawn_hum",
+ "category": "closed_mouth_hum",
+ "phonetic_sound": "Mmm, a small group humming with closed mouths",
+ "register_range": [
+  "D3",
+  "A4"
+ ],
+ "role": "intimate_grounding_drone",
+ "character": "a small close group humming with closed mouths, warm and a little shy, breathing between phrases and never louder than the lead",
+ "hum": true,
+ "vowel": "m",
+ "expression": "intimate",
+ "humming": {
+  "brightness": 0.3,
+  "antiformant_hz": 800.0,
+  "airflow": 0.08
+ },
+    "ensemble": {
+  "voices": 3,
+  "layers": [
+   {"name": "near_pair", "voices": 2, "select": "all", "vel": [1, 127], "level_db": -1.0, "distance_m": 7.0, "overrides": {"source": {}, "vibrato": {"depth_cents": 8.0, "rate_hz": 3.8}}},
+   {"name": "far_singer", "voices": 1, "select": "all", "vel": [46, 127], "level_db": -5.0, "distance_m": 11.0, "overrides": {"source": {}, "vibrato": {"depth_cents": 12.0, "rate_hz": 3.8}}}
+  ]
+ },
+ "vibrato": {
+  "depth_cents": 10.0,
+  "rate_hz": 3.8
+ },
+ "articulation": {
+  "attack_ms": 220.0,
+  "release_ms": 1200.0
+ },
+ "gain_db": -6.0,
+ "reverb": 0.35,
+ "spatial": {
+  "azimuth": 22.0,
+  "elevation": 10.0,
+  "distance": 8.5,
+  "space": "kurinji_dawn_room",
+  "binaural": true
+ },
+ "sources": [
+  "Peterson & Barney (1952) vowel formants; the vocal engine's closed-mouth hum model"
+ ]
+}

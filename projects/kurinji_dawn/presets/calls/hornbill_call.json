@@ -1,0 +1,79 @@
+{
+ "name": "hornbill_call",
+ "character": "The Malabar grey hornbill's nasal 'nyah...nyah...nyah' ending in a fast descending cackle, mid-distance in the canopy.",
+ "elements": {
+  "nyah": {
+   "f0_hz": [
+    [
+     0,
+     760
+    ],
+    [
+     0.4,
+     900
+    ],
+    [
+     1,
+     700
+    ]
+   ],
+   "ms": [
+    230,
+    480
+   ],
+   "harmonics": 5,
+   "rolloff": 1.8,
+   "noise": 0.25,
+   "subharmonic": 0.15,
+   "attack": 0.25,
+   "release": 0.5
+  },
+  "kek": {
+   "f0_hz": [
+    [
+     0,
+     900
+    ],
+    [
+     1,
+     820
+    ]
+   ],
+   "ms": [
+    90,
+    210
+   ],
+   "harmonics": 4,
+   "rolloff": 2.0,
+   "noise": 0.2,
+   "attack": 0.25,
+   "release": 0.5
+  }
+ },
+ "sequence": [
+  [
+   "nyah",
+   2,
+   4
+  ],
+  [
+   "kek",
+   4,
+   9
+  ]
+ ],
+ "gap_ms": [
+  100,
+  300
+ ],
+ "bouts_per_min": 0.8,
+ "individuals": 1,
+ "tract_cm": 20,
+ "sources": [
+  "hornbill"
+ ],
+ "pitch_jitter": 0.04,
+ "level_jitter_db": 10.0,
+ "gap_jitter": 0.7,
+ "rest_every": 4
+}

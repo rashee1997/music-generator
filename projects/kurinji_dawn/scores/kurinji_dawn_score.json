@@ -1,0 +1,687 @@
+{
+ "title": "Kurinji Dawn",
+ "bpm": 60.0,
+ "ts": [
+  5,
+  4
+ ],
+ "key": "D",
+ "mode": "lydian",
+ "space": "kurinji_dawn_room",
+ "mix_preset": "kurinji_dawn_mix",
+ "piece_type": "kurinji_dawn",
+ "focus": "melody",
+ "intent": {
+  "emotions": [
+   "calm",
+   "wonder",
+   "hopeful"
+  ],
+  "registers": [
+   "natural"
+  ],
+  "scenes": [
+   "establish"
+  ],
+  "tensions": [
+   "pedal"
+  ],
+  "avoid": []
+ },
+ "output_targets": [
+  "stereo"
+ ],
+ "dynamics": [
+  [
+   0,
+   0.62
+  ],
+  [
+   65,
+   0.72
+  ],
+  [
+   120,
+   0.8
+  ],
+  [
+   180,
+   0.7
+  ]
+ ],
+ "master": {
+  "lufs": -16.0,
+  "true_peak": -1.5,
+  "tone": "forest",
+  "fade_out": 3.0,
+  "fade_in": 12.0
+ },
+ "plan": {
+  "sections": [
+   {
+    "name": "misty hillside",
+    "start_bar": 1,
+    "end_bar": 14,
+    "start_s": 0.0,
+    "end_s": 65.0,
+    "energy": 0.28,
+    "role": "place"
+   },
+   {
+    "name": "forest clearing",
+    "start_bar": 14,
+    "end_bar": 28,
+    "start_s": 65.0,
+    "end_s": 135.0,
+    "energy": 0.52,
+    "role": "build"
+   },
+   {
+    "name": "stream bank",
+    "start_bar": 28,
+    "end_bar": 34,
+    "start_s": 135.0,
+    "end_s": 165.0,
+    "energy": 0.68,
+    "role": "peak"
+   },
+   {
+    "name": "last light",
+    "start_bar": 34,
+    "end_bar": 37,
+    "start_s": 165.0,
+    "end_s": 180.0,
+    "energy": 0.3,
+    "role": "button"
+   }
+  ]
+ },
+ "tracks": [
+  {
+   "name": "dawn_lead",
+   "instrument": "synth:kurinji_soft_flute",
+   "role": "melody",
+   "notes": [
+    {
+     "t": 6,
+     "d": 17.0,
+     "p": 62,
+     "v": 36,
+     "art": "legato"
+    },
+    {
+     "t": 21,
+     "d": 18.0,
+     "p": 64,
+     "v": 38,
+     "art": "legato"
+    },
+    {
+     "t": 37,
+     "d": 17.0,
+     "p": 66,
+     "v": 40,
+     "art": "legato"
+    },
+    {
+     "t": 52,
+     "d": 13.0,
+     "p": 67,
+     "v": 42,
+     "art": "legato"
+    },
+    {
+     "t": 63,
+     "d": 24.0,
+     "p": 69,
+     "v": 48,
+     "art": "legato"
+    },
+    {
+     "t": 85,
+     "d": 17.0,
+     "p": 71,
+     "v": 50,
+     "art": "legato"
+    },
+    {
+     "t": 100,
+     "d": 15.0,
+     "p": 69,
+     "v": 52,
+     "art": "legato"
+    },
+    {
+     "t": 113,
+     "d": 13.0,
+     "p": 66,
+     "v": 54,
+     "art": "legato"
+    },
+    {
+     "t": 124,
+     "d": 15.0,
+     "p": 64,
+     "v": 52,
+     "art": "legato"
+    },
+    {
+     "t": 137,
+     "d": 11.0,
+     "p": 64,
+     "v": 56,
+     "art": "legato"
+    },
+    {
+     "t": 146,
+     "d": 8.0,
+     "p": 66,
+     "v": 58,
+     "art": "legato"
+    },
+    {
+     "t": 152,
+     "d": 8.0,
+     "p": 69,
+     "v": 60,
+     "art": "legato"
+    },
+    {
+     "t": 158,
+     "d": 7.0,
+     "p": 71,
+     "v": 58,
+     "art": "legato"
+    },
+    {
+     "t": 163,
+     "d": 10.0,
+     "p": 69,
+     "v": 56,
+     "art": "legato"
+    },
+    {
+     "t": 171,
+     "d": 11.5,
+     "p": 62,
+     "v": 40,
+     "art": "legato"
+    }
+   ],
+   "spatial": {
+    "azimuth": 30.0,
+    "elevation": 18.0,
+    "distance": 9.0,
+    "space": "kurinji_dawn_room",
+    "binaural": true,
+    "kind": "spot"
+   }
+  },
+  {
+   "name": "dawn_hum",
+   "instrument": "dawn_hum",
+   "role": "vocal",
+   "notes": [
+    {
+     "t": 12,
+     "d": 58,
+     "p": 50,
+     "v": 38,
+     "art": "legato",
+     "breath": 0.2,
+     "consonant": "m",
+     "vowel": "m"
+    },
+    {
+     "t": 70,
+     "d": 58,
+     "p": 50,
+     "v": 46,
+     "art": "legato",
+     "breath": 0.2,
+     "consonant": "m",
+     "vowel": "m"
+    },
+    {
+     "t": 128,
+     "d": 14,
+     "p": 50,
+     "v": 50,
+     "art": "legato",
+     "breath": 0.2,
+     "consonant": "m",
+     "vowel": "m"
+    },
+    {
+     "t": 142,
+     "d": 20,
+     "p": 50,
+     "v": 52,
+     "art": "legato",
+     "breath": 0.2,
+     "consonant": "m",
+     "vowel": "m"
+    },
+    {
+     "t": 162,
+     "d": 23,
+     "p": 50,
+     "v": 48,
+     "art": "legato",
+     "breath": 0.2,
+     "consonant": "m",
+     "vowel": "m"
+    }
+   ],
+   "spatial": {
+    "azimuth": 22.0,
+    "elevation": 10.0,
+    "distance": 8.5,
+    "space": "kurinji_dawn_room",
+    "binaural": true,
+    "kind": "spot"
+   }
+  },
+  {
+   "name": "breath_winds",
+   "instrument": "env:breath_winds",
+   "role": "environment",
+   "notes": [
+    {
+     "t": 0,
+     "d": 185,
+     "p": 60,
+     "v": 44
+    }
+   ],
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 10.0,
+    "space": "kurinji_dawn_room",
+    "kind": "bed",
+    "binaural": false
+   },
+   "fade_in_s": 4.0
+  },
+  {
+   "name": "stream_path",
+   "instrument": "env:stream_along_way",
+   "role": "environment",
+   "notes": [
+    {
+     "t": 66,
+     "d": 119,
+     "p": 60,
+     "v": 48
+    }
+   ],
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 10.0,
+    "space": "kurinji_dawn_room",
+    "kind": "bed",
+    "binaural": false
+   },
+   "fade_in_s": 4.0
+  },
+  {
+   "name": "hillside_dawn",
+   "instrument": "env:ghats_hillside",
+   "role": "environment",
+   "notes": [
+    {
+     "t": 0,
+     "d": 85,
+     "p": 60,
+     "v": 44
+    }
+   ],
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 0.0,
+    "space": "kurinji_dawn_room",
+    "kind": "bed",
+    "binaural": false
+   },
+   "fade_in_s": 6.0
+  },
+  {
+   "name": "clearing_dawn",
+   "instrument": "env:ghats_clearing",
+   "role": "environment",
+   "notes": [
+    {
+     "t": 55,
+     "d": 95,
+     "p": 60,
+     "v": 52
+    }
+   ],
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 0.0,
+    "space": "kurinji_dawn_room",
+    "kind": "bed",
+    "binaural": false
+   },
+   "fade_in_s": 20.0
+  },
+  {
+   "name": "stream_dawn",
+   "instrument": "env:ghats_stream",
+   "role": "environment",
+   "notes": [
+    {
+     "t": 123,
+     "d": 62,
+     "p": 60,
+     "v": 54
+    }
+   ],
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 0.0,
+    "space": "kurinji_dawn_room",
+    "kind": "bed",
+    "binaural": false
+   },
+   "fade_in_s": 18.0
+  },
+  {
+   "name": "parakeet_flyby",
+   "instrument": "env:flyby_parakeets",
+   "role": "environment",
+   "notes": [
+    {
+     "t": 70,
+     "d": 14,
+     "p": 60,
+     "v": 52
+    }
+   ],
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 15.0,
+    "space": "kurinji_dawn_room",
+    "kind": "spot",
+    "binaural": false
+   },
+   "fade_in_s": 4.0
+  },
+  {
+   "name": "peacock_glide",
+   "instrument": "env:flyby_peacock",
+   "role": "environment",
+   "notes": [
+    {
+     "t": 100,
+     "d": 14,
+     "p": 60,
+     "v": 54
+    }
+   ],
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 8.0,
+    "space": "kurinji_dawn_room",
+    "kind": "spot",
+    "binaural": true,
+    "trajectory": {
+     "mode": "line_cartesian",
+     "from_xyz": [
+      -20.0,
+      15.0,
+      10.0
+     ],
+     "to_xyz": [
+      20.0,
+      15.0,
+      2.0
+     ]
+    }
+   },
+   "fade_in_s": 4.0
+  },
+  {
+   "name": "rain_leaves",
+   "instrument": "env:rain_leaves_end",
+   "role": "environment",
+   "notes": [
+    {
+     "t": 152,
+     "d": 33,
+     "p": 60,
+     "v": 60
+    }
+   ],
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 25.0,
+    "space": "kurinji_dawn_room",
+    "kind": "bed",
+    "binaural": false
+   },
+   "fade_in_s": 4.0
+  }
+ ],
+ "automation": {
+  "hillside_dawn": {
+   "gain_db": [
+    {
+     "bar": 1,
+     "v": 0
+    },
+    {
+     "bar": 11,
+     "v": 0
+    },
+    {
+     "bar": 17,
+     "v": -60,
+     "shape": "s"
+    }
+   ]
+  },
+  "clearing_dawn": {
+   "gain_db": [
+    {
+     "bar": 1,
+     "v": -60
+    },
+    {
+     "bar": 12,
+     "v": -6,
+     "shape": "s"
+    },
+    {
+     "bar": 16,
+     "v": 0,
+     "shape": "s"
+    },
+    {
+     "bar": 24,
+     "v": 0
+    },
+    {
+     "bar": 30,
+     "v": -60,
+     "shape": "s"
+    }
+   ]
+  },
+  "stream_dawn": {
+   "gain_db": [
+    {
+     "bar": 1,
+     "v": -60
+    },
+    {
+     "bar": 25,
+     "v": -8,
+     "shape": "s"
+    },
+    {
+     "bar": 31,
+     "v": 0,
+     "shape": "s"
+    },
+    {
+     "bar": 36,
+     "beat": 4,
+     "v": 0
+    }
+   ]
+  },
+  "breath_winds": {
+   "gain_db": [
+    {
+     "bar": 1,
+     "v": -4
+    },
+    {
+     "bar": 7,
+     "v": 0
+    },
+    {
+     "bar": 14,
+     "v": -2
+    },
+    {
+     "bar": 21,
+     "v": 0
+    },
+    {
+     "bar": 28,
+     "v": 1
+    },
+    {
+     "bar": 33,
+     "v": 0
+    },
+    {
+     "bar": 36,
+     "beat": 5,
+     "v": -6,
+     "shape": "log"
+    }
+   ]
+  },
+  "dawn_lead": {
+   "send": [
+    {
+     "bar": 1,
+     "v": 0.8
+    },
+    {
+     "bar": 14,
+     "v": 1.2
+    },
+    {
+     "bar": 21,
+     "v": 1.4
+    },
+    {
+     "bar": 28,
+     "v": 1.6
+    },
+    {
+     "bar": 34,
+     "v": 1.2
+    },
+    {
+     "bar": 36,
+     "beat": 5,
+     "v": 1.0
+    }
+   ]
+  },
+  "dawn_hum": {
+   "gain_db": [
+    {
+     "bar": 1,
+     "v": -6
+    },
+    {
+     "bar": 5,
+     "v": 0
+    },
+    {
+     "bar": 14,
+     "v": -2
+    },
+    {
+     "bar": 21,
+     "v": 0
+    },
+    {
+     "bar": 28,
+     "v": 1
+    },
+    {
+     "bar": 34,
+     "v": -4
+    },
+    {
+     "bar": 36,
+     "beat": 5,
+     "v": -12,
+     "shape": "log"
+    }
+   ]
+  },
+  "stream_path": {
+   "gain_db": [
+    {
+     "bar": 1,
+     "v": -14
+    },
+    {
+     "bar": 4,
+     "v": -8
+    },
+    {
+     "bar": 14,
+     "v": -3
+    },
+    {
+     "bar": 28,
+     "v": 2
+    },
+    {
+     "bar": 33,
+     "v": 0
+    },
+    {
+     "bar": 36,
+     "beat": 5,
+     "v": -8,
+     "shape": "log"
+    }
+   ]
+  },
+  "rain_leaves": {
+   "gain_db": [
+    {
+     "bar": 31,
+     "beat": 1,
+     "v": 0
+    },
+    {
+     "bar": 35,
+     "v": 0
+    },
+    {
+     "bar": 36,
+     "beat": 5,
+     "v": -10,
+     "shape": "log"
+    }
+   ]
+  }
+ },
+ "humanize": "tight",
+ "rubato": 0.0,
+ "wander": 0.0,
+ "ritard": 0.0,
+ "seed": 7
+}

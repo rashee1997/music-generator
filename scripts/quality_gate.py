@@ -28,6 +28,7 @@ Research behind these checks: references/mixing/quality-gate.md."""
 import argparse
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -397,8 +398,12 @@ def immersive_rows(score, path, stems, out):
     mx, lifted, bad = float(cfg.get('max_elevation', 60.0)), 0, []
     elevs = project_gate.effective_elevations(score, cfg, os.path.dirname(os.path.dirname(os.path.abspath(path))) if path else '.')
     if gp.on('imm.height_rules'):
-        for tname, (role, el, sp, _) in elevs.items():
-            if sp.get('binaural') is False:
+        for tname, (role, el, sp, inst) in elevs.items():
+            # A bed stem and an env: stem are placed scenes, not one point source: beds render as a field and
+            # environment layers carry their own azimuth/elevation/distance and trajectories inside the stem
+            # (lesson X08). Failing them for binaural False only pushed writers to fold a whole place into one
+            # point at 2 m. A modelled or vocal stem left on plain pan still fails here.
+            if sp.get('binaural') is False and sp.get('kind') != 'bed' and not str(inst).startswith('env:'):
                 bad.append(f'{tname}: binaural false')
             if role in ('bass', 'drum') and el:
                 bad.append(f'{tname}: {role} at {el:g} deg')
@@ -953,7 +958,8 @@ def _score_has_pulse(score):
         role = str(tr.get('role') or '').lower()
         inst = str(tr.get('instrument') or '').lower()
         blob = f'{role} {inst} {tr.get("name", "")}'.lower()
-        if role == 'drum' or any(h in blob for h in ('drum', 'percussion', 'kit', 'kick', 'snare', 'hat', 'shaker')):
+        tokens = set(re.split(r'[^a-z]+', blob))
+        if role == 'drum' or any(h in tokens for h in ('drum', 'percussion', 'kit', 'kick', 'snare', 'hat', 'shaker')):
             return True
         starts = []
         for n in tr.get('notes', []):
@@ -2067,7 +2073,7 @@ def _stinger_rows(score, sheet, out):
         return
     try:
         import humanize as hz
-        tm = hz.tempo_map_for(score, seed=0)
+        tm = gate_clock.render_tempo_map(score)
         starts = sorted(float(tm.sec(float(n['t']))) for t in score.get('tracks') or [] if t.get('role') not in ('environment', 'fx')
                         for n in t.get('notes') or [])
     except Exception as exc:
@@ -2092,6 +2098,7 @@ def film_stem_delivery_rows(score, wav_path, gp, out):
     sr = 48000
     if wav_path and os.path.isfile(wav_path):
         try:
+            import soundfile as sf     # was never imported here: the NameError was swallowed and every file read as 48 kHz
             sr = int(sf.info(wav_path).samplerate)
         except Exception:
             pass
@@ -2203,7 +2210,10 @@ def modular_and_comp_rows(score, stems, gp, out, sr=44100):
         max_step = float(gp.param('comp.seam', 'max_step'))
         bad = []
         checked = 0
-        bpm = float(score.get('bpm', 120.0))
+        # the comp picks notes by beat and the renderer plays them on its humanized map, so the seam is there, not at a
+        # flat 120 BPM (the old default, which was not even the renderer's 90): a +-2 sample window off by tens of ms
+        # measured the middle of a note and could neither find a real step nor clear a clean seam
+        tm = gate_clock.render_tempo_map(score)
         for name, audio in stems.items():
             tr = tracks.get(name) or {}
             regs = tr.get('comp_regions')
@@ -2213,7 +2223,7 @@ def modular_and_comp_rows(score, stems, gp, out, sr=44100):
             arr = np.asarray(audio, dtype=np.float64)
             mono = arr.mean(axis=1) if arr.ndim == 2 else arr
             for reg in regs[1:]:
-                i_b = int(round(float(reg[0]) * 60.0 / bpm * sr))
+                i_b = int(round(float(tm.sec(float(reg[0]))) * sr))
                 if 1 <= i_b < len(mono):
                     jump = float(np.max(np.abs(np.diff(mono[max(0, i_b - 2):min(len(mono), i_b + 3)]))))
                     if jump > max_step:
@@ -2293,8 +2303,14 @@ def swell_phasing_rows(score, stems, gp, out, sr=44100):
             for j in range(i + 5, min(n_frames, i + 24)):
                 if db[j] - db[i] < 6.0:
                     continue
-                expected = np.linspace(db[i], db[j], j - i + 1)
-                dip = float(np.max(expected - db[i:j + 1]))
+                win = db[i:j + 1]
+                # A rest between notes is near-silence, not a comb-filter dip: a window that
+                # passes through the -55 dBFS floor (the same floor a silent start uses) is not
+                # a phasing measurement, so it is skipped rather than scored as a huge drop.
+                if win.min() < -55.0:
+                    continue
+                expected = np.linspace(db[i], db[j], len(win))
+                dip = float(np.max(expected - win))
                 if dip > worst_dip:
                     worst_dip = dip
                     worst_name = name

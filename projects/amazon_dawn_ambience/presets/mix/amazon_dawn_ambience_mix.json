@@ -158,6 +158,32 @@
         "chain": "amazon_dawn_pad_thin",
         "start_s": 28.0,
         "end_s": 56.0
+      },
+      {
+        "type": "ping_delay",
+        "start_s": 29.0,
+        "end_s": 58.0,
+        "time_ms": 620.0,
+        "feedback": 0.18,
+        "hp_hz": 500.0,
+        "lp_hz": 2000.0,
+        "spread": 1.0,
+        "duck_db": 12.0,
+        "wet_db": -30.0,
+        "mix": 0.35
+      },
+      {
+        "type": "plugin:dyn_eq",
+        "start_s": 32.0,
+        "end_s": 46.0,
+        "freq_hz": 600.0,
+        "q": 1.1,
+        "threshold_db": -28.0,
+        "ratio": 1.8,
+        "max_cut_db": 1.5,
+        "attack_ms": 12.0,
+        "release_ms": 260.0,
+        "mix": 0.5
       }
     ],
     "@environment": [
@@ -200,6 +226,19 @@
         "chain": "amazon_dawn_hum_haze",
         "start_s": 0.0,
         "end_s": 60.0
+      },
+      {
+        "type": "ping_delay",
+        "start_s": 8.0,
+        "end_s": 60.0,
+        "time_ms": 710.0,
+        "feedback": 0.15,
+        "hp_hz": 400.0,
+        "lp_hz": 2000.0,
+        "spread": 1.0,
+        "duck_db": 10.0,
+        "wet_db": -32.0,
+        "mix": 0.3
       }
     ]
   },

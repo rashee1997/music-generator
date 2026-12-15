@@ -18,6 +18,19 @@ before the SoundFont lookup). A track can carry `voices`, `vowel` (a e i o u m),
 own `vocal` block (any key or section of the vocal config). Notes take `c` (cents off 12-TET), `gl` (glide-in cents), `art`
 (`legato` | `non_legato` | `detached`), and optionally `vowel`, `style`, `formants`, `voices`.
 
+## Choosing the choir for this piece (read before rendering)
+
+The engine ships 8 styles (tuvan_kargyraa, tuvan_sygyt, bulgarian_chant,
+nordic_kulning, qawwali_devotional, gregorian_monastic, african_polyphony,
+classical_choir), 10 expression profiles (cinematic, devotional, ethereal,
+gentle, hopeful, intimate, melancholic, mysterious, powerful, reflective),
+and 6 roles (melody, counter, chord, pad, arp, bass). Every vocal part in a
+score names a style + expression + role (+ voices, formant_scale) and says
+why that combination fits this brief. Never default to the same aah choir:
+the same choir in every cue is a direction failure. Record the choice and
+one rejected alternative in the sheet's `vocal_casting` field. The shipped
+preset's own `character` says who sings, how, and why.
+
 ## 1. What makes a synthetic voice sound like a voice
 
 - **Source-filter model.** A voice is a source (the vocal folds, a periodic pulse train with a falling spectrum) shaped

@@ -82,7 +82,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     with open(args.score, encoding='utf-8') as fh:
         score = json.load(fh)
-    tm = hz.tempo_map_for(score, seed=score.get('seed', 1))
+    import gate_clock
+    tm = gate_clock.render_tempo_map(score)
     metrics = hz.humanize_metrics(events_of(score, tm), tm)
     if args.json:
         print(json.dumps(metrics, indent=2, sort_keys=True))

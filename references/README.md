@@ -35,6 +35,7 @@ summary and the line numbers of the sections that matched. Read those sections o
 | `spatial/` | space, distance, elevation, physical scenes |
 | `sound-design/` | turning a sound name into a model |
 | `data/` | the JSON the scripts read: presets, styles, vocal data, sound models |
+| `theory/` | note tables built from formulas: scales, chords, keys, rhythm, tempo |
 
 ## Front matter
 

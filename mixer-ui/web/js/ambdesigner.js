@@ -657,7 +657,7 @@ export function createAmbienceDesigner(cb) {
     if (then === 'assign') kids.push(sel('Part', () => assignTo, (v) => { assignTo = v; }, cat.tracks.map((t) => [t.name, `${t.name} (${t.instrument})`])));
     if (then === 'add') kids.push(text('Part name', () => newPart.name, (v) => { newPart.name = v.trim(); }, { placeholder: 'e.g. rain_bed' }),
       num('From beat', () => newPart.start, (v) => { newPart.start = v; }, { min: 0, step: 1 }), num('Length', () => newPart.length, (v) => { newPart.length = v; }, { min: 1, step: 1, unit: 'beats' }));
-    kids.push(h('div', { class: 'note' }, `presets/environments/${P.name || '<name>'}.json in this project; any file it replaces is backed up to .ui_backups/.`));
+    kids.push(h('div', { class: 'note' }, `presets/environments/${P.name || '<name>'}.json in this project; any file it replaces is backed up to .ui_backups/.`), h('div', { class: 'row' }, h('button', { title: 'Save this ambience to your own library (~/.config/music-generator/presets/), read by every project. The score is not changed.', onclick: () => save(false, 'library') }, 'Save to my library')));
     return card('Save', kids);
   }
 
@@ -669,12 +669,12 @@ export function createAmbienceDesigner(cb) {
   }
 
   // ------------------------------------------------------------------ save
-  async function save(overwrite) {
+  async function save(overwrite, to) {
     if (!P) return false;
-    const own = openedAs && openedAs === P.name && cat.environments.some((e) => e.name === P.name && e.origin === 'project');
-    const body = { preset: P, overwrite: overwrite || own };
-    if (then === 'assign' && assignTo) body.assign = assignTo;
-    if (then === 'add') body.add_track = { name: newPart.name, start_beats: newPart.start, length_beats: newPart.length };
+    const own = !to && openedAs && openedAs === P.name && cat.environments.some((e) => e.name === P.name && e.origin === 'project');
+    const body = { preset: P, overwrite: overwrite || own, to };
+    if (to) { /* a library save writes the preset alone */ } else if (then === 'assign' && assignTo) body.assign = assignTo;
+    if (!to && then === 'add') body.add_track = { name: newPart.name, start_beats: newPart.start, length_beats: newPart.length };
     try {
       const r = await api.ambience.save(cb.pid(), body);
       saved = JSON.stringify(P); openedAs = P.name; isNew = false;
@@ -683,9 +683,9 @@ export function createAmbienceDesigner(cb) {
       await cb.onSaved({ environment: P.name, score: !!(body.assign || body.add_track) });
       return true;
     } catch (e) {
-      if (/exists in this project/.test(e.message)) {
+      if (/exists in (this project|your library)/.test(e.message)) {
         const ok = await choose('Replace the ambience?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`, [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]);
-        return ok ? save(true) : false;
+        return ok ? save(true, to) : false;
       }
       cb.toast(e.message, true); return false;
     }

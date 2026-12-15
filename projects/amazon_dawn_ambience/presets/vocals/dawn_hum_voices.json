@@ -12,6 +12,15 @@
   "hum": true,
   "vowel": "m",
   "expression": "intimate",
+  "phrasing": {
+    "formants": {
+      "_about": "Living long notes (engine formant_wander): the 8-12s hum phrases are not a frozen nasal filter. Slow F1/F2 wander; hum auto-scales F1 to ~0.25 and onset glide is off for hum, so no uh-mmm transient and no low-F1 wobble. Starting value, measure against the bed.",
+      "formant_wander_hz": 35.0,
+      "formant_wander_rate_hz": 0.42,
+      "drift_ref_s": 2.5,
+      "long_note_drift": 0.0
+    }
+  },
   "humming": {
     "brightness": 0.45,
     "airflow": 0.03
@@ -37,7 +46,12 @@
   },
   "breathing": {
     "inhale_gain": 0.16,
-    "release_breath_gain": 0.06
+    "release_breath_gain": 0.06,
+    "_about": "The hum phrases are written 10-12 s; the shipped 7 s capacity collapsed the pressure mid-note (the swell.phasing 39 dB drop). Capacity covers the longest phrase, and the exhaustion fall is gentler so a long hum fades instead of folding.",
+    "capacity_s": 15.0,
+    "exhaust_start": 0.82,
+    "exhaust_breath": 1.4,
+    "pressure_drop_db": 1.5
   },
   "consonants": {
     "softness_db": -7.0,
