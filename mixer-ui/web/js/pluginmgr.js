@@ -65,10 +65,11 @@ export function createPluginManager(root, cb) {
   const folders = h('div', { class: 'pm-folders' });
   const list = h('div', { class: 'pm-list' });
   const updates = h('div', { class: 'pm-updates' });
+  const catalogBox = h('div', { class: 'pm-catalog' });
   const out = h('div', { class: 'pl-out' });
   const open = new Set();
   root.classList.add('pm');
-  root.append(note, h('div', { class: 'pl-head' }, pathIn, addBtn, rescan), msg, updates, folders, list, out);
+  root.append(note, h('div', { class: 'pl-head' }, pathIn, addBtn, rescan), msg, updates, folders, list, catalogBox, out);
 
   const say = (text, warn) => { msg.textContent = text || ''; msg.classList.toggle('warn', !!warn); };
 
@@ -151,6 +152,30 @@ export function createPluginManager(root, cb) {
     all.addEventListener('click', () => accept(null, (r.changes || []).some((c) => c.held) ? 'One or more held plugins' : null));
     updates.replaceChildren(...(rows.length || stale.length ? [h('div', { class: 'pm-sub' }, `Updates (${rows.length + stale.length})`, rows.length ? all : ''), ...rows, ...stale] : []));
   }
+  // Open-source VST3 / CLAP plugins (scripts/plugin_fetch.py): downloaded from their official release only when asked,
+  // checked against the catalog's SHA-256, kept in a per-user cache. A score uses them as vst3:<id> / clap:<id>.
+  async function catalogAct(p, act) {
+    if (act === 'fetch' && !window.confirm(`Download ${p.name} ${p.version} (${p.licence}) from its official release? Its code runs with your permissions when a project uses it.`)) return;
+    say(act === 'fetch' ? `Downloading ${p.name}...` : '');
+    try { drawCatalog(await api.pluginCatalogAct(p.id, act)); say(act === 'fetch' ? `${p.name} is downloaded and checked` : `${p.name} is removed`); }
+    catch (e) { say(e.message, true); }
+  }
+  function drawCatalog(r) {
+    const rows = (r.plugins || []).map((p) => {
+      const b = h('button', { class: 'ds-x', 'data-key': `pluginmgr.catalog.${p.id}`, disabled: !p.available },
+        p.cached ? 'Remove' : (p.build === 'installer' ? 'Download installer' : 'Download'));
+      b.addEventListener('click', () => catalogAct(p, p.cached ? 'remove' : 'fetch'));
+      const size = p.size ? ` · ${Math.round(p.size / 1e6)} MB` : '';
+      return h('div', { class: 'pm-row' }, h('b', {}, p.name),
+        h('span', { class: 'sub' }, `${p.version} · ${p.kind} · ${(p.formats || []).map((f) => f.toUpperCase()).join(' + ')} · ${p.licence}${size}${p.cached ? ' · downloaded' : ''}${p.available ? '' : ' · no build for this computer'}`),
+        h('span', { class: 'grow' }), h('a', { href: p.homepage, target: '_blank', rel: 'noopener' }, 'Site'), b);
+    });
+    catalogBox.replaceChildren(...(rows.length ? [h('div', { class: 'pm-sub' }, 'Open-source VST3 and CLAP plugins (downloaded when a project uses one)'), ...rows] : []));
+  }
+  async function showCatalog() {
+    try { drawCatalog(await api.pluginCatalog()); } catch (e) { /* an older server has no catalog */ }
+  }
+
   async function checkUpdates() {
     try { drawUpdates(await api.pluginUpdates()); } catch (e) { /* an older server has no update check */ }
   }
@@ -165,5 +190,5 @@ export function createPluginManager(root, cb) {
   });
   rescan.addEventListener('click', () => act(() => api.pluginRescan(), 'Read the plugin folders again').catch(() => {}));
 
-  return { show: () => { checkUpdates(); return show(true); }, checkUpdates, element: root };
+  return { show: () => { checkUpdates(); showCatalog(); return show(true); }, checkUpdates, element: root };
 }

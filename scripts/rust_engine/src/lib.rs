@@ -32,6 +32,8 @@ pub mod procedural;
 pub mod qa;
 pub mod mixcheck;
 pub mod modulators;
+#[cfg(feature = "clap")]
+pub mod clap_host;
 
 pub const VERSION: &str = "0.1.0";
 
@@ -118,6 +120,11 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     spatial::register(m)?;
     m.add_class::<stream::BinauralStream>()?;
     m.add_class::<stream::GainedBinauralStream>()?;
+    #[cfg(feature = "clap")]
+    {
+        m.add_function(wrap_pyfunction!(clap_host::clap_describe, m)?)?;
+        m.add_function(wrap_pyfunction!(clap_host::clap_render, m)?)?;
+    }
     Ok(())
 }
 
