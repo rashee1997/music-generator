@@ -1,0 +1,91 @@
+{
+  "_what": "The plan the person agrees to before any note is written (scripts/plan_gate.py, references/workflow/intake.md). Every sentence in `plan` is in everyday words: the person cannot check a mode name or a chord chart. Questions the person did not answer are marked from: assumed, with the guess, so they can see and correct it. approved and skip_plan are written only by plan_gate.py approve | skip, with the person's own words.",
+  "plan_version": 1,
+  "request": "re-render as v07 with updated vocals (living long-note formant wander, ragged choir onsets, distinct sections, dynEQ) and render the whole project with full immersive stereo; update project if needed and fix latest engine gate failures",
+  "questions": [
+    {
+      "q": "Output licence?",
+      "answer": "All rights reserved",
+      "from": "user"
+    },
+    {
+      "q": "Full immersive (stereo + binaural + 7.1.4 + ambix + atmos) or stereo only?",
+      "answer": "Stereo only",
+      "from": "user"
+    },
+    {
+      "q": "Which is the v07 source: main_score.json or a v06-based score?",
+      "answer": "main_score_v06.json (the v06 score with the invented instruments and dawn hums), same piece, updated vocal presets",
+      "from": "assumed"
+    }
+  ],
+  "references": [
+    {
+      "track": "projects/amazon_dawn_ambience/scores/main_score_v06.json",
+      "borrow": "the 60s dawn structure, the env bed, the invented organic instruments (woody piano, breath flute, bow thread, pluck drops) and the dawn hum vocal track with its long phrases",
+      "not_copy": "the certified v06 stereo master itself; v07 is a fresh certified render with living vocals and dynEQ"
+    },
+    {
+      "track": "projects/amazon_dawn_ambience/presets/vocals/ethereal_choir.json",
+      "borrow": "the three-layer wordless choir (air_high/women/men_low) and its spatial placement",
+      "not_copy": "the old frozen-filter sound; v07 adds living wander, ragged onsets, distinct tracts and dynEQ"
+    },
+    {
+      "track": "projects/amazon_dawn_ambience/presets/vocals/dawn_hum_voices.json",
+      "borrow": "the closed-mouth hum model and its breath-gap phrasing",
+      "not_copy": "the old static hum; v07 adds slow formant wander on the long hums"
+    }
+  ],
+  "taste_read": "prefer natural spacious non-robotic vocals, living human performance over frozen sustain; do not degrade existing works; transparent model-free engine",
+  "directions_offered": [
+    "v07 = same 60s dawn piece and sections, re-rendered so the wordless choir/hums sound alive: long holds breathe with slow vowel colour, entries stagger like people, each section has its own throat, high notes are not glassy, and a dynamic EQ tames harshness only when loud.",
+    "Deliver the whole piece in stereo only, certified by the quality gate, not just a vocal stem."
+  ],
+  "plan": {
+    "in_one_sentence": "A listener stands still on an Amazon stream bank for one minute while night loosens into dawn around them, with a wordless distant choir that sounds like real people breathing in a big space.",
+    "where_it_plays": "Headphones or speakers, one minute inside the dawn; delivered in stereo only.",
+    "length_s": 60,
+    "feel_start": "still, dark, the night loosening at the water",
+    "feel_end": "settled morning; the place continues past the cut",
+    "what_happens": [
+      {
+        "at": "0s",
+        "what": "night layers hold while streams run underneath"
+      },
+      {
+        "at": "15s",
+        "what": "songbirds enter and the dawn chorus rises as frogs thin out"
+      },
+      {
+        "at": "35s",
+        "what": "full dawn: chorus and cicadas at peak over both streams"
+      },
+      {
+        "at": "50s",
+        "what": "levels ease; nothing concludes, the place continues"
+      }
+    ],
+    "tune_carried_by": "the dawn chorus and cicadas over the running streams; the wordless voices float above, never a tune",
+    "sound_like": "an ethereal dawn place-record, with invented organic instruments (breath flute, low bowed thread, droplet plucks, woody piano) and a distant choir/hum that breathes and drifts like people, not a synth pad",
+    "avoid": "a lead hero or tune, a narrator, synth pads or SFZ, harsh or robotic singing, a constant wind bed, any instrument-sized event",
+    "singing": "vowels",
+    "voice": "none",
+    "experiment": "balanced",
+    "returns": "a little different each time",
+    "swell_style": "none added; rises come from layer cross-fades already in the ambience preset",
+    "trailer_sfx": "none",
+    "modular_grid": "none",
+    "launcher_mode": "",
+    "note_fx": "",
+    "delivery_spec": "stereo only; gate-certified",
+    "output_license": "all_rights_reserved"
+  },
+  "approved": {
+    "by_user": true,
+    "at": "2026-12-15T20:07:04+00:00",
+    "words": "continue, use the v06 score that includes instruments, stereo only, rust on",
+    "sha256": "934b3ca656c2fe9bef8e334ca3aeb46f6048a29097021c2983669b749d037aa4"
+  },
+  "skip_plan": null,
+  "sketch": []
+}
