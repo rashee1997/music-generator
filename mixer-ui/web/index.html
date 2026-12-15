@@ -54,6 +54,7 @@
 <link rel="modulepreload" href="js/browser.js">
 <link rel="modulepreload" href="js/instbrowser.js">
 <link rel="modulepreload" href="js/renderview.js">
+<link rel="modulepreload" href="js/renderdialog.js">
 <link rel="modulepreload" href="js/pluginmgr.js">
 <link rel="modulepreload" href="js/modview.js">
 <link rel="modulepreload" href="js/patternview.js">
@@ -127,7 +128,7 @@
   <details class="menu" id="histmenu"><summary title="Undo history: every step, kept with the project until you save">▾</summary><div class="menubody lm hm"></div></details>
   <button id="ab" title="Compare: your changes (A) against the saved mix (B) — key B">A/B</button>
   <button id="master" title="Master settings (Esc)">Master</button>
-  <button id="gatebtn" title="Quality Gate, RCA & SFZ library status">Gate</button>
+  <button id="gatebtn" title="The quality gate's last report: failed, warnings and passed rows">Gate</button>
   <button id="banksbtn" title="Browse free SFZ libraries & Hollywood hybrids, and assign to tracks">Banks</button>
   <button id="save" class="primary" disabled title="Write your edits into the project's presets and score (Ctrl+S)">Save</button>
   <button id="render" title="Render with the engine">Render</button>
@@ -206,11 +207,6 @@
     <div class="dock-body" data-tab="plugins" id="dock-plugins" hidden></div>
   </section>
 </main>
-
-<div id="logbox" hidden>
-  <div class="panelhead">Render <span id="jobstate" class="pill"></span><span class="grow"></span><button id="logclose">×</button></div>
-  <pre id="log"></pre>
-</div>
 <div id="busy" hidden></div>
 <div id="toasts"></div>
 <dialog id="modal"></dialog>

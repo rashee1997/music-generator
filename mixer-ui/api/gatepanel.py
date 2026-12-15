@@ -5,28 +5,44 @@ from common import ENGINE_LOCK, ROOT, _load_json, _show, _write_json, backup
 from projects import pick_score, project_dir
 
 
+def _gate_rows(ci):
+    """Every row of a ci_report.json as {id, level, detail}. The pipeline writes `ci_checks` as {level, check, detail}
+    (a stem-gate stop writes {level, name, detail}); an older report may hold `rows` as {status, id, detail}."""
+    out = []
+    for r in (ci.get('ci_checks') or ci.get('rows') or []):
+        if not isinstance(r, dict):
+            continue
+        out.append(dict(id=str(r.get('check') or r.get('name') or r.get('id') or r.get('row') or ''),
+                        level=str(r.get('level') or r.get('status') or '').upper(),
+                        detail=str(r.get('detail') or r.get('message') or ''),
+                        value=r.get('value'), limit=r.get('limit')))
+    return out
+
+
 def gate_report(pid):
     pdir = project_dir(pid)
     ci_path = os.path.join(pdir, 'reports', 'ci_report.json')
     ci = _load_json(ci_path, None)
     rows = []
+    every = []
     summary = {}
     rca_items = []
     if isinstance(ci, dict):
-        summary = dict(ci.get('summary') or {})
-        for r in ci.get('rows') or []:
-            if not isinstance(r, dict):
-                continue
-            st = str(r.get('status') or '').upper()
-            if st in ('FAIL', 'WARN'):
-                rows.append(dict(
-                    id=r.get('id') or r.get('row') or '',
-                    tier=r.get('tier'),
-                    status=st,
-                    value=r.get('value'),
-                    limit=r.get('limit'),
-                    detail=r.get('detail') or r.get('message') or '',
-                ))
+        summary = dict(ci.get('ci_summary') or ci.get('summary') or {})
+        if 'pass_' in summary and 'pass' not in summary:
+            summary['pass'] = summary.pop('pass_')
+        every = _gate_rows(ci)
+        with ENGINE_LOCK:
+            try:
+                import gate_tiers
+                for r in every:
+                    r['tier'] = gate_tiers.tier_of(r['id'])
+            except Exception:
+                pass
+        for r in every:
+            if r['level'] in ('FAIL', 'WARN'):
+                rows.append(dict(id=r['id'], tier=r.get('tier'), status=r['level'], value=r['value'],
+                                 limit=r['limit'], detail=r['detail']))
     with ENGINE_LOCK:
         try:
             import rca
@@ -47,7 +63,10 @@ def gate_report(pid):
             pass
     return dict(
         has_report=ci is not None,
+        status=(ci or {}).get('status') if isinstance(ci, dict) else None,
+        written=os.path.getmtime(ci_path) if ci is not None else None,   # seconds since the epoch, to tell a stale report
         summary=summary,
+        rows=every[:2000],                       # every row, PASS included, in the gate's order (the render dialog)
         issues=rows[:100],
         rca=rca_items[:30],
         sfz_installed=sfz_installed,
