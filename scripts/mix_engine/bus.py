@@ -214,6 +214,15 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
             print(f'  [mix] processed-stem cache off for this run ({exc})')
             keys = {}
 
+    # a part's effect that takes a key (`sidechain`, routing graph) hears the named part's stem as written; such a part
+    # skips the processed-stem cache, whose key does not cover another part's audio
+    import render_plan as _rp
+    for nm, sp in specs.items():
+        names = [k for k in _rp.fx_keys(sp.get('fx')) if k in stems and k != nm]
+        if names:
+            sp['_sc_keys'] = {k: stems[k] for k in names}
+            keys.pop(nm, None)
+
     def _work(item):
         """One stem: its chain (reused when nothing it reads changed), then its place on this mix's bus.
 
@@ -426,12 +435,12 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
                 ys = np.pad(ys, ((k, 0), (0, 0)))[:len(ys)]
         send += ys
     if routed:
-        def _process_bus(b, x):
+        def _process_bus(b, x, key_of=None):
             if b['kind'] == 'aux' and b.get('room'):
                 x = reverb_bus(x, b['room'], sr)[:len(x)]
             if b.get('fx') and (bus is None or b['kind'] == 'aux'):
                 import fx_engine, zlib
-                x = fx_engine.apply(x, sr, b['fx'], seed=zlib.crc32(('bus:' + b['name']).encode('utf-8')))
+                x = fx_engine.apply(x, sr, b['fx'], seed=zlib.crc32(('bus:' + b['name']).encode('utf-8')), keys=key_of)
             return x
         # stereo: every part through its submix and sends into the master. Immersive: the parts are already placed,
         # so only the aux returns are added, as the shared room's return is, at the level of the groups after them;

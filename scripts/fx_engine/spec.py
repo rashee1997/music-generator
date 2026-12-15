@@ -26,6 +26,23 @@ import os
 import presets
 
 COMMON_KEYS = ('mix', 'start_s', 'end_s', 'edge_ms', 'seed', 'automate', 'steps', 'modulators')
+# A key input on any effect (routing graph, render_plan.py): `sidechain` names a part or a bus, `sidechain_db` is how far
+# a non-dynamics effect's wet ducks under it. The names are checked by the routing (render_plan.key_problems).
+SIDECHAIN_KEYS = ('sidechain', 'sidechain_db')
+
+
+def _sidechain_problems(label, item):
+    out = []
+    k = item.get('sidechain')
+    if k is not None and (not isinstance(k, str) or not k.strip()):
+        out.append(f'{label}: sidechain is the name of a part or a bus')
+    d = item.get('sidechain_db')
+    if d is not None:
+        if not _is_number(d) or not (-40.0 <= float(d) <= 0.0):
+            out.append(f'{label}: sidechain_db is -40..0')
+        elif k is None:
+            out.append(f'{label}: sidechain_db needs a sidechain')
+    return out
 
 
 def library():
@@ -215,9 +232,10 @@ def normalise(chain):
             continue
         metas = dict(lib.get('common') or {})
         metas.update(entry.get('params') or {})
-        unknown = sorted(set(item) - set(metas) - {'type', 'modulators'})
+        unknown = sorted(set(item) - set(metas) - {'type', 'modulators'} - set(SIDECHAIN_KEYS))
         if unknown:
             problems.append(f'{label}: unknown key(s) {unknown}. Known: {sorted(metas)}')
+        problems += _sidechain_problems(label, item)
         values = {}
         for key, meta in metas.items():
             v = item.get(key, meta.get('default'))

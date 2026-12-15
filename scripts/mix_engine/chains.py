@@ -269,7 +269,7 @@ def process_chain(name, x, spec, sr=SR, ctx=None):
             fx_chain, bad = automation.fx_chain_with_lanes(fx_chain, lanes, len(x) / float(sr))
             if bad:
                 raise ValueError(f'track "{name}" automation: ' + '; '.join(bad))
-        x = fx_engine.apply(x, sr, fx_chain, seed=zlib.crc32(str(name).encode('utf-8')))
+        x = fx_engine.apply(x, sr, fx_chain, seed=zlib.crc32(str(name).encode('utf-8')), keys=spec.get('_sc_keys'))
     elif any(k.startswith('fx.') for k in lanes):
         raise ValueError(f'track "{name}" automation: fx lanes need an fx chain on the part')
 
