@@ -2,7 +2,7 @@
 // (scripts/clip_layers.py), and the cut that splits a clip in two without moving its sound.
 export const TYPES = ['gain', 'reverse', 'normalise', 'varispeed', 'invert', 'stretch'];
 export const LABELS = { gain: 'Gain envelope', reverse: 'Reverse', normalise: 'Normalise', varispeed: 'Varispeed', invert: 'Invert polarity', stretch: 'Time-stretch & pitch' };
-export const MAX_LAYERS = 16;
+export const MAX_LAYERS = 16;       // the first page; more are allowed, each one more pass over the clip
 
 // a new layer of a kind, with the values a user would start from
 export function freshLayer(type) {
@@ -56,7 +56,6 @@ export function problems(layers) {
   if (layers == null) return [];
   if (!Array.isArray(layers)) return ['layers: a list'];
   const out = [];
-  if (layers.length > MAX_LAYERS) out.push(`at most ${MAX_LAYERS} layers`);
   if (layers.filter((x) => x && x.type === 'varispeed').length > 1) out.push('at most one varispeed layer');
   layers.forEach((ly, i) => {
     if (!ly || !TYPES.includes(ly.type)) { out.push(`layer ${i + 1}: type is one of ${TYPES.join(', ')}`); return; }
