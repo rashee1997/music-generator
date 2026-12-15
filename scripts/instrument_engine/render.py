@@ -148,7 +148,7 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index, take=0, variation=0.0
         y = y * excite.vibrato_gain(vib, sec, sr, rng=np.random.default_rng(np.random.SeedSequence(vib_seed)), n=len(y))
     ctl = (voice.get('control') or {}).get('gain_db')
     if ctl:
-        y = y * 10 ** (sound_model.control_db(ctl, len(y), sr, rng) / 20.0)
+        y = y * 10 ** (sound_model.control_db(ctl, len(y), sr, rng, dur_s=float(sec)) / 20.0)
     gain_db = float(voice.get('gain_db', 0.0)) + excite.velocity_gain_db(vel_spec, vel)
     if isinstance(vel_spec, dict) and 'level_exp' in vel_spec:
         gain_db += 20.0 * math.log10(max(v, 1e-4)) * float(vel_spec['level_exp'])
@@ -158,12 +158,13 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index, take=0, variation=0.0
     return y[:n]
 
 
-def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None):
+def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None, articulation=None):
     """One note of an `instrument/2` preset as a stereo float32 array.
 
     `take` is which variant of the strike this is (`round_robin.takes` in the piece's performance preset) and
     `variation` how far the contact point may move for it; `attack=False` joins the note to one already sounding.
     `glide_cents` / `glide_s` slide the note in from that far off pitch; `damp_t60` stops a struck note by hand from `dur` on.
+    `articulation` is the note's `art` for short techniques (staccato, tremolo, pizzicato, marcato): None is a no-op.
     """
     sustain = preset.is_sustained(p)
     f_note = preset.note_hz(midi)
@@ -210,10 +211,13 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
     peak = float(np.abs(y).max())
     if peak > 0.98:
         y = y * (0.95 / peak)
+    if articulation:
+        rng_technique = np.random.default_rng(np.random.SeedSequence([int(seed) & 0xFFFFFFFF]))
+        y = shaping._short_technique(y, articulation, sr, rng_technique)
     return _stereo(_ramps(y, attack=attack), pan)
 
 
-def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None):
+def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None, articulation=None):
     """One note as a stereo float32 array, from either engine.
 
     `dur` is the held time; a struck preset rings on past it. Raises ValueError outside the preset range.
@@ -236,7 +240,7 @@ def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, 
             _stereo(_ramps(glide(y.mean(axis=1), glide_cents, glide_s, sr), attack=attack), pan)
     if p.get('engine') == schema.ENGINE:
         return render_note_v2(p, midi, dur, vel, sr, seed, pan, take=take, variation=variation, attack=attack,
-                              glide_cents=glide_cents, glide_s=glide_s, damp_t60=damp_t60)
+                              glide_cents=glide_cents, glide_s=glide_s, damp_t60=damp_t60, articulation=articulation)
     return legacy.render_note(p, midi, dur, vel, sr, seed, pan)   # the older engine has one take and one attack
 
 
@@ -306,7 +310,8 @@ def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, perf
         y = render_note(p, frac, float(e['dur']), float(e.get('v', 100)), sr=sr, seed=seed + i,
                         pan=float(e.get('pan', pan)), take=take, variation=variation, attack=not joined,
                         glide_cents=float(e.get('gl', 0.0) or 0.0), glide_s=float(e.get('gs', GLIDE_S)),
-                        damp_t60=float(dmp['release_t60_s']) if dmp and str(e.get('art', '')) in damp_arts else None)
+                        damp_t60=float(dmp['release_t60_s']) if dmp and str(e.get('art', '')) in damp_arts else None,
+                        articulation=e.get('technique') or e.get('art'))
         if dyn_level is not None and sustain and p.get('expression_bloom', True):
             bloom_db = float(p.get('expression_bloom_db', 6.0))
             y = _apply_expression_bloom(y, float(e['t']), sr, dyn_level, preset.note_hz(frac), tilt_db=bloom_db)

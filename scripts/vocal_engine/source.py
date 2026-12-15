@@ -267,8 +267,23 @@ def _source(f0, sr, rng, reg, breathiness=0.03, phase0=0.0, subharmonic=False, s
         h = max(1, int(round(whistle_hz / float(np.mean(f0)))))
         d = d + whistle_weight * np.sin(2 * np.pi * np.cumsum(f0 * h) / sr)
     if np.any(np.asarray(breathiness) > 0):                       # scalar or per-sample track
-        noise = lfilter([1, -1], [1, -0.7], rng.standard_normal(n))
-        noise = noise * ((1.0 - aspiration_depth) + aspiration_depth * g)
+        aspiration_shape = reg.get('aspiration_shape', 'pulse') if isinstance(reg, dict) else 'pulse'
+        # The pulse-shaped aspiration used to inject raw white noise, which
+        # reads as a harsh digital hush. Shaped aspiration is the same
+        # level but follows the open-phase flow, so the breath swells and
+        # recedes with the voice instead of hissing on top of it. The
+        # `pulse` shape is kept only when a preset asks for it explicitly.
+        if aspiration_shape == 'shaped':
+            noise = lfilter([1, -1], [1, -0.7], rng.standard_normal(n))
+            gate = np.clip(g, 0.0, None)
+            noise = noise * (0.35 + aspiration_depth * gate / (np.mean(gate) + 1e-12))
+        else:
+            # Even in 'pulse' mode, tame the raw white: a one-pole low-pass
+            # at ~6 kHz takes the harsh 10-20 kHz hiss off without changing
+            # the intended breath level.
+            noise = lfilter([1, -1], [1, -0.7], rng.standard_normal(n))
+            noise = one_pole_lp(noise, 6000.0, sr)
+            noise = noise * ((1.0 - aspiration_depth) + aspiration_depth * g)
         d = d + breathiness * noise / (rms(noise) + 1e-12)
     if amp_mod is not None:                                      # level oscillates with the vibrato
         d = d * amp_mod

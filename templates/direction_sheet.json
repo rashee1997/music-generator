@@ -108,6 +108,7 @@
     "choir",
     "bell"
   ],
+  "vocal_casting": "TODO: CHOIR CASTING - which choir belongs to this piece and why. The agent chooses from the 8 styles in references/data/vocal-engine-data/styles.json (tuvan_kargyraa, tuvan_sygyt, bulgarian_chant, nordic_kulning, qawwali_devotional, gregorian_monastic, african_polyphony, classical_choir) and the 10 expression profiles in references/data/vocal-engine-data/expression/*.json (cinematic, devotional, ethereal, gentle, hopeful, intimate, melancholic, mysterious, powerful, reflective), plus the 6 roles in defaults.json phrasing.role_profiles (melody, counter, chord, pad, arp, bass). Name the style + expression + role + voices + formant_scale for every vocal part, and say why that combination fits this brief. Never default to the same aah choir: the same choir in every piece is a failure of direction, not a safe choice. If the piece says 'no choir' or 'choir' in avoid_sounds, write 'none' here and name what you rejected instead.",
   "pulse": "none",
   "tempo_bpm": [
     52,

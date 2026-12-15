@@ -8,6 +8,15 @@ This file governs ALL music generation work in this skill. Read `SKILL.md` after
 **You cannot hear.** The pipeline's numbers and `listen.py` are your ears. The first render is a draft.
 Scripts execute decisions — you make them.
 
+**Choose the choir for this piece.** Every vocal part names a `style`, an
+`expression`, and a `role` (see `references/data/vocal-engine-data/styles.json`
+for 8 styles, `expression/*.json` for 10 expressions, and `defaults.json`
+`phrasing.role_profiles` for 6 roles), sets `voices`/`formant_scale`, and says
+why that combination fits this brief. Never default to the same aah choir:
+the same choir in every cue is a failure of direction, not a safe choice.
+Record the choice and one rejected alternative in the sheet's `vocal_casting`
+field; the preset's own `character` says who sings, how, and why.
+
 > **Environment setup & verification:** Run `python scripts/setup_skill.py` to create `.venv/`, install Python dependencies, auto-install Rust/`wasm32-unknown-unknown` if missing, build both Rust engines (`musicgen_dsp_rs` into `.venv/` and `preview_dsp.wasm` into `mixer-ui/web/wasm/`), and download `sfizz_render` + SFZ libraries into `<skill>/libs/` (gitignored, no symlinks). Run `python scripts/setup_skill.py --check` to verify the environment. See `docs/installation.md`.
 
 ---

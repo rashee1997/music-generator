@@ -23,6 +23,22 @@ Use this skill when:
 - Fixing robotic, flat, or unbalanced music
 - Working with specific cultural styles (Carnatic, Arabic, African, East Asian, etc.)
 
+## Vocal casting: choose the choir for this piece, never reuse one
+
+The vocal engine offers 8 styles (`references/data/vocal-engine-data/styles.json`),
+10 expression profiles (`references/data/vocal-engine-data/expression/*.json`),
+and 6 roles (`phrasing.role_profiles`). Every vocal part in a score names a
+`style`, an `expression`, and a `role` (plus `voices` and `formant_scale`), and
+says *why that combination fits this brief*. A piece that uses the default aah
+choir for every cue is a direction failure: the agent looks at the brief's
+place, language and energy and picks the choir the brief asks for (a monastery
+for a cavernous ritual, a devotional swell for a temple dawn, a hollow hum
+for a desert night — never the same swell in a different key). Record the choice
+and one rejected alternative in the sheet's `vocal_casting` field; the shipped
+preset's own `character` says who sings, how, and why. The gate measures the
+mechanics of whatever was chosen; it does not measure taste, and a green gate
+does not license the same choir everywhere.
+
 ## Stance: compose first, verify second
 
 The engine is deep (physical models, simulated microphone arrays, recorded libraries, hybrid instruments, any bar,

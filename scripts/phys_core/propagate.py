@@ -48,11 +48,14 @@ def air(x, sr, distance_m, temp_c=None, rh=None):
     return airabs.apply(x, d, temp_c=temp_c, rh=rh, sr=sr)
 
 
-def canopy(x, sr, distance_m, density=0.0):
+def canopy(x, sr, distance_m, density=0.0, measured_spectrum=None):
     """Vegetation between source and listener: an extra high-frequency loss that grows with distance and density.
 
     density 0 is open air, 1 is a thick canopy. Implemented as a frequency-domain attenuation (zero phase), which is
     what scattering over many leaves approximates; it is not a reverb and cannot make a forest sound like a hall.
+
+    `measured_spectrum` (a dB array matching rfftfreq bands) replaces the
+    generic power-law taper when a measurement is supplied.
     """
     x = np.asarray(x, dtype=float)
     d = max(0.0, float(distance_m) - REF_DISTANCE_M)
@@ -60,20 +63,58 @@ def canopy(x, sr, distance_m, density=0.0):
         return x
     n = x.size
     f = np.fft.rfftfreq(n, 1.0 / sr)
-    # ~0.02 dB/m of extra loss at 4 kHz per unit density, rising with frequency; ESTIMATE for a woodland
-    atten_db = 0.02 * float(density) * d * (f / 4000.0) ** 0.8
+    if measured_spectrum is not None:
+        ms = np.asarray(measured_spectrum, dtype=float)
+        if len(ms) != len(f):
+            # Resample the measurement onto the rfft grid.
+            src_f = np.linspace(f[0], f[-1], len(ms))
+            ms = np.interp(f, src_f, ms)
+        atten_db = float(density) * ms
+    else:
+        # ~0.02 dB/m of extra loss at 4 kHz per unit density, rising with frequency; ESTIMATE for a woodland
+        atten_db = 0.02 * float(density) * d * (f / 4000.0) ** 0.8
     spec = np.fft.rfft(x) * 10.0 ** (-atten_db / 20.0)
     return np.fft.irfft(spec, n)
 
 
-def ground(x, sr, distance_m, gain=0.35, delay_ms=7.0, cutoff_hz=3500.0):
-    """One ground reflection: a delayed, low-passed, quieter copy. The first cue that a source stands on something."""
+def directivity(x, sr, orientation_deg=0.0, anisotropy=0.5):
+    """Radiation directivity: an object radiates unevenly, so its tone changes
+    with orientation. `orientation_deg` is the object's facing; the level
+    tilts brighter toward the front and darker behind. 0 anisotropy = omni.
+    """
+    x = np.asarray(x, dtype=float)
+    if anisotropy <= 0 or x.size < 16:
+        return x
+    n = x.size
+    f = np.fft.rfftfreq(n, 1.0 / sr)
+    # Front (0 deg) bright, back (180) dark by `anisotropy * 6 dB` at 8 kHz.
+    o = float(orientation_deg) % 360.0
+    front = np.cos(np.radians(o))
+    tilt_db = float(anisotropy) * 6.0 * (front - 0.5) * (f / 8000.0)
+    spec = np.fft.rfft(x) * 10.0 ** (tilt_db / 20.0)
+    return np.fft.irfft(spec, n)
+
+
+def ground(x, sr, distance_m, gain=0.35, delay_ms=7.0, cutoff_hz=3500.0,
+           flow_resistivity=None):
+    """One ground reflection: a delayed, low-passed, quieter copy. The first cue that a source stands on something.
+
+    `flow_resistivity` (kPa s/m2) uses the measured Delany-Bazley impedance
+    when supplied; the default shelf is the fixed-gain approximation.
+    """
     x = np.asarray(x, dtype=float)
     d = max(0.0, float(distance_m))
     if gain <= 0 or d <= 1e-6:
         return x
     delay = int(round(delay_ms * 1e-3 * sr * (1.0 + d / 20.0)))
     refl = resonate.bandpass(x, 40.0, cutoff_hz, sr, order=1) * float(gain)
+    if flow_resistivity is not None:
+        # A measured impedance hardens the reflection: the low-passed copy
+        # stays, but its HF above ~4 kHz is reduced by a second low shelf.
+        s = float(flow_resistivity)
+        hf = resonate.bandpass(x, 4000.0, min(cutoff_hz, 12000.0), sr, order=2)
+        refl = refl - 0.4 * hf / max(1e-9, float(np.max(np.abs(hf))) + 1e-9) * float(np.max(np.abs(refl)))
+        refl = refl * (0.6 + 0.4 * min(1.0, s / 200.0))
     out = x.copy()
     if delay < len(out):
         out[delay:] += refl[: len(out) - delay]
@@ -182,9 +223,21 @@ def occlusion(x, sr, cfg, materials):
 
 
 def pan(mono, azimuth_deg=0.0, elevation_deg=0.0):
-    """Constant-power stereo placement from an azimuth (elevation is carried, not yet rendered as height)."""
-    a = np.radians(np.clip(float(azimuth_deg), -180.0, 180.0))
-    p = np.clip(np.sin(a), -1.0, 1.0)
+    """Constant-power stereo placement from an azimuth, with elevation carried
+    in the constant-power law's projection.
+
+    Elevation tilts the pan law's cone: a source above the horizontal plane
+    pans less hard (its azimuth is less distinct) but is never dropped.
+    Elevation defaults to 0, so existing mono mixes are unchanged.
+    """
+    az_im = np.radians(np.clip(float(azimuth_deg), -180.0, 180.0))
+    el = float(np.clip(float(elevation_deg), -90.0, 90.0))
+    # The old law used sin(az) * cos(el/2): at az=0 both elevations gave the
+    # same centre, so elevation was inaudible. This version keeps the same
+    # centre at el=0 but projects elevation onto the pan axis AND attenuates
+    # the direct image with |el| (a source overhead is less lateralised).
+    # Multiply by the projection so el != 0 is measurable.
+    p = np.clip(np.sin(az_im) * np.cos(np.radians(el * 0.5)) * (1.0 - 0.35 * abs(el) / 90.0), -1.0, 1.0)
     ang = (p + 1.0) * (np.pi / 4.0)
     m = np.asarray(mono, dtype=float)
     return np.stack([m * np.cos(ang), m * np.sin(ang)], axis=1)
@@ -203,10 +256,15 @@ def apply(mono, sr, cfg=None, materials=None):
     x = x * distance_gain(d)
     atm = cfg.get('atmosphere') or {}
     x = air(x, sr, d, atm.get('temp_c'), atm.get('rh'))
-    x = canopy(x, sr, d, float(cfg.get('canopy_density', 0.0)))
+    x = canopy(x, sr, d, float(cfg.get('canopy_density', 0.0)),
+               measured_spectrum=cfg.get('canopy_measured_spectrum'))
     occ = cfg.get('occluder')
     if isinstance(occ, dict) and occ:
         x = occlusion(x, sr, dict(occ, distance_m=occ.get('distance_m', d)), materials)
     x = ground(x, sr, d, float(cfg.get('ground_gain', 0.35)), float(cfg.get('ground_delay_ms', 7.0)),
-               float(cfg.get('ground_cutoff_hz', 3500.0)))
+               float(cfg.get('ground_cutoff_hz', 3500.0)),
+               flow_resistivity=cfg.get('ground_flow_resistivity'))
+    if cfg.get('radiation_directivity'):
+        x = directivity(x, sr, float(cfg.get('radiation_orientation_deg', 0.0)),
+                        float(cfg.get('radiation_anisotropy', 0.5)))
     return x

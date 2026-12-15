@@ -13,6 +13,18 @@ Code: `scripts/vocals.py` (public facade) and `scripts/vocal_engine/`. Data: `re
 Short version for a project: `references/instruments-and-vocals/vocals-and-choirs.md`. Everything here is synthesised from maths: no samples, no
 recordings, no models, no network. Whether it sounds human has **not** been listened to (see section 11).
 
+## Choosing the choir for this piece (read before rendering)
+
+Every vocal part names a `style` (8 styles in
+`references/data/vocal-engine-data/styles.json`), an `expression` (10
+expression profiles in `expression/*.json`), and a `role` (6 roles in
+`defaults.json` `phrasing.role_profiles`), plus `voices` and
+`formant_scale`. The agent says why that combination fits this brief and
+records one rejected alternative in the sheet's `vocal_casting` field. Never
+default to the same aah choir: the same choir in every cue is a direction
+failure. The gate measures the mechanics of whatever was chosen; it does not
+measure taste.
+
 ## 2. Files
 
 | Part | File | Job |

@@ -43,10 +43,10 @@ def render_scene(scene, sr=44100, seed=1, seconds=None):
     out = np.zeros(n)
     for i, act in enumerate(scene.get('timeline') or []):
         out += _action(act, ctx, seed, i, n, 0)
-    az = None
+    az = el = None
     if scene.get('motion'):
         from . import motion
-        out, az = motion.apply(out, sr, scene['motion'])
+        out, az, el = motion.apply(out, sr, scene['motion'])
     prop = scene.get('propagation') or {}
     if isinstance(prop.get('outdoor'), dict):
         # the room engine's outdoor model (ground interference, refraction, turbulence, air, 1/r) replaces the simple
@@ -61,7 +61,7 @@ def render_scene(scene, sr=44100, seed=1, seconds=None):
         out = propagate.apply(out, sr, prop, ctx['materials'])
     out, report = calibrate.apply(out, scene.get('calibration'), sr)
     if az is not None:
-        report = dict(report, motion={'azimuth_deg': az})
+        report = dict(report, motion={'azimuth_deg': az, 'elevation_deg': el})
     return out, report
 
 

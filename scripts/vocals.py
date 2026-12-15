@@ -112,16 +112,33 @@ def _stereo_out(y, like, keep_shape):
     return y.mean(axis=1) if (keep_shape and like.ndim == 1) else y
 
 
-def add_vocal_harmonies(audio, semitones=None, mix=None, sr=44100, dsp=None, keep_shape=False):
-    """Backing harmonies via pitch shift. audio (samples,2) or (samples,). Returns (samples,2) unless keep_shape."""
+def add_vocal_harmonies(audio, semitones=None, mix=None, sr=44100, dsp=None, keep_shape=False,
+                        root=None, scale=None):
+    """Backing harmonies via pitch shift. audio (samples,2) or (samples,). Returns (samples,2) unless keep_shape.
+
+    `root`/`scale` (e.g. root=0 (C), scale='major') makes the harmony in-key
+    with per-note pitch correction; without them the fixed `semitones` are used.
+    """
     import pedalboard as pb
     d = _data.deep_merge(_DEF['dsp'], dsp or {})
-    semitones = d['harmonies']['semitones'] if semitones is None else semitones
     mix = d['harmonies']['mix'] if mix is None else mix
     x = _stereo_in(audio)
     harm = np.zeros_like(x)
-    for semi in semitones:
-        harm += pb.Pedalboard([pb.PitchShift(semitones=semi)])(x, sr) / max(1, len(semitones))
+    if root is not None and scale:
+        from fx_engine.pitchfx import pitch_correct as _pc
+        intervals = d['harmonies'].get('semitones') or [-12, 7]
+        for interval in intervals:
+            shifted = pb.Pedalboard([pb.PitchShift(semitones=float(interval))])(x, sr)
+            p = dict(strength=100.0, mode='natural', root=int(root) % 12, scale=str(scale),
+                     formant_shift_cents=0.0)
+            corrected = _pc(shifted, sr, p, np.random.default_rng(0))
+            harm += corrected / max(1, len(intervals))
+    elif root is not None or scale:
+        raise ValueError('scale-aware harmony needs both root and scale')
+    else:
+        semitones = d['harmonies']['semitones'] if semitones is None else semitones
+        for semi in semitones:
+            harm += pb.Pedalboard([pb.PitchShift(semitones=float(semi))])(x, sr) / max(1, len(semitones))
     return _stereo_out((1.0 - mix) * x + mix * harm, audio, keep_shape)
 
 

@@ -108,12 +108,19 @@ def apply(x, sr, cfg, c=None):
         stack = np.stack(wet)
         y = stack[j, np.arange(n)] * (1.0 - w) + stack[j + 1, np.arange(n)] * w
     az = np.degrees(np.arctan2(p[:, 0], p[:, 1]))
-    return y, az
+    el = np.degrees(np.arcsin(np.clip(p[:, 2] / np.maximum(r, 1e-9), -1.0, 1.0)))
+    return y, az, el
 
 
-def pan(mono, azimuth_deg):
-    """Constant-power stereo placement that follows an azimuth per sample (propagate.pan's law)."""
+def pan(mono, azimuth_deg, elevation_deg=0.0):
+    """Constant-power stereo placement that follows an azimuth per sample (propagate.pan's law).
+
+    Elevation is carried in the pan law's projection; it defaults to 0 so
+    existing callers are unchanged.
+    """
     a = np.radians(np.clip(np.asarray(azimuth_deg, float), -180.0, 180.0))
-    ang = (np.clip(np.sin(a), -1.0, 1.0) + 1.0) * (math.pi / 4.0)
+    el = float(np.clip(float(elevation_deg), -90.0, 90.0)) if np.ndim(elevation_deg) == 0 else np.clip(np.asarray(elevation_deg, float), -90.0, 90.0)
+    p = np.clip(np.sin(a) * np.cos(np.radians(el * 0.5)), -1.0, 1.0)
+    ang = (p + 1.0) * (math.pi / 4.0)
     m = np.asarray(mono, float)
     return np.stack([m * np.cos(ang), m * np.sin(ang)], axis=1)

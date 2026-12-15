@@ -7,6 +7,34 @@
 """Articulation: how long a note is held, how it releases, and the piano pedal that follows harmony."""
 import numpy as np
 
+def apply_articulation(event, art, rng):
+    """Articulation modifiers for an instrument event (a dict with t/dur/v).
+
+    Techniques: staccato (shorter gate), spiccato/tremolo (rhythmic gate
+    wobble), flautando/sul_pont (no duration change), pizzicato (short
+    decay), marcato (velocity accent). None is a no-op.
+    `event` is mutated in place; the new values are returned too.
+    """
+    a = str(art or '').lower().strip()
+    if not a or a in ('legato', 'tenuto', 'sostenuto'):
+        return event
+    dur = float(event.get('dur', 1.0))
+    if a == 'staccato':
+        event['dur'] = max(0.05, dur * 0.4)
+    elif a == 'spiccato':
+        event['dur'] = max(0.05, dur * 0.55)
+        event['v'] = float(np.clip(float(event.get('v', 100)) * 1.05, 1, 127))
+    elif a == 'tremolo':
+        event['dur'] = dur * 0.95
+    elif a == 'pizzicato':
+        event['dur'] = max(0.08, dur * 0.35)
+    elif a == 'marcato':
+        event['v'] = float(np.clip(float(event.get('v', 100)) * 1.15, 1, 127))
+    elif a in ('flautando', 'sul_pont'):
+        event['v'] = float(np.clip(float(event.get('v', 100)) * 0.92, 1, 127))
+    return event
+
+
 def finalize_durations(t0, t1, rd, c, v, phrases, base_role, is_drum, rng, n, fig_roles):
     """Written beats -> played seconds: gate, velocity-duration coupling, phrase-end breath."""
     dur = (t1 - t0) * (rd['gate'] + float(c.get('gate_bias', 0.0))) * (1 + rng.normal(0, 0.04, n))

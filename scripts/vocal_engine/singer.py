@@ -61,4 +61,17 @@ def make_singer(cfg, index, seed, diversity=None):
         out = data.deep_merge(out, singers[index % len(singers)])
         ident['explicit'] = index % len(singers)
     out['ensemble'] = copy.deepcopy(cfg['ensemble'])
+    # Singer body-size scaling: men/women/children differ mainly in tract
+    # length, so formants scale together. Per-singer, not global. It preserves
+    # the ensemble mean and is driven by the generator, so renders are
+    # reproducible and centred on the preset's formant_scale.
+    if out.get('ensemble', {}).get('body_size_variation', False):
+        body = 1.0 + 0.08 * float(rng.standard_normal()) * float(div)
+        for path in ('tract.formant_scale', 'tract.length_scale'):
+            try:
+                cur = _get(out, path)
+                _set(out, path, float(cur) * body)
+                ident[path + '*body'] = body
+            except KeyError:
+                pass
     return out, ident
