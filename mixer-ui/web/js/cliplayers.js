@@ -1,5 +1,6 @@
 // cliplayers.js - a recorded clip's layers as the page reads them: the same list the render applies in order
 // (scripts/clip_layers.py), and the cut that splits a clip in two without moving its sound.
+import { cut as warpCut } from './warpmarkers.js';
 export const TYPES = ['gain', 'reverse', 'normalise', 'varispeed', 'invert', 'stretch'];
 export const LABELS = { gain: 'Gain envelope', reverse: 'Reverse', normalise: 'Normalise', varispeed: 'Varispeed', invert: 'Invert polarity', stretch: 'Time-stretch & pitch' };
 export const MAX_LAYERS = 16;       // the first page; more are allowed, each one more pass over the clip
@@ -83,6 +84,7 @@ function cutPoints(points, lo, hi) {
 export function split(n, atBeat, sec) {
   if (!(atBeat > n.t && atBeat < n.t + n.d)) return null;
   const kw = Object.assign({}, n.kw || {}), layers = kw.layers || [];
+  if (kw.warp) return splitWarped(n, kw, layers, atBeat, sec);
   const r = rate(layers), rev = layers.some((x) => x.type === 'reverse');
   const s0 = sec(n.t), whole = sec(n.t + n.d) - s0, left = sec(atBeat) - s0, a = whole > 0 ? left / whole : 0.5, off = n.off || 0;
   const half = (t, d, offset, lo, hi, keep) => {
@@ -97,5 +99,26 @@ export function split(n, atBeat, sec) {
   const L = half(n.t, atBeat - n.t, lo, 0, a, ['fade_in']);
   const R = half(atBeat, n.t + n.d - atBeat, hi, a, 1, ['fade_out']);
   R.idx = null;                             // the right half is a new clip in the score; the left keeps the original's place
+  return [L, R];
+}
+
+// split() of a clip with warp markers: each half keeps the markers on its side, the right half reads the file from where
+// the warp has reached at the cut. A reversed warped clip is not cut (null). Mirrors clip_layers._split_warped.
+function splitWarped(n, kw, layers, atBeat, sec) {
+  if (layers.some((x) => x.type === 'reverse')) return null;
+  const rel = atBeat - n.t, s0 = sec(n.t), whole = sec(n.t + n.d) - s0, a = whole > 0 ? (sec(atBeat) - s0) / whole : 0.5;
+  const w = warpCut(kw.warp, rel, (b) => sec(n.t + b) - s0), off = n.off || 0;
+  const half = (t, d, offset, lo, hi, keep, ww) => {
+    const k = {};
+    for (const [key, v] of Object.entries(kw)) if (!['fade_in', 'fade_out', 'layers', 'warp'].includes(key)) k[key] = v;
+    for (const f of keep) if (kw[f]) k[f] = +Math.min(kw[f], d / 2).toFixed(4);
+    if (!k.fade_in && !k.fade_out) delete k.fade_shape;
+    if (ww) k.warp = ww;
+    if (layers.length) k.layers = layers.map((ly) => (ly.type === 'gain' ? Object.assign({}, ly, { points: cutPoints(ly.points, lo, hi) }) : Object.assign({}, ly)));
+    return Object.assign({}, n, { t: +t.toFixed(4), d: +d.toFixed(4), off: +Math.max(0, offset).toFixed(4), kw: Object.keys(k).length ? k : null });
+  };
+  const L = half(n.t, rel, off, 0, a, ['fade_in'], w.left);
+  const R = half(atBeat, n.t + n.d - atBeat, off + w.fCut, a, 1, ['fade_out'], w.right);
+  R.idx = null;
   return [L, R];
 }

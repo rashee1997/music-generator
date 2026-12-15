@@ -12,8 +12,8 @@ its fades and its gain, the way a region's processing works in a DAW (Ardour's r
                                                  file is read, so there is at most one and it is applied first
     {"type": "invert"}                           polarity flipped
 
-Pitch shift that keeps the length, and warp markers, need a time-stretch library (signalsmith-stretch is the candidate
-named in the Free DAW plan); until one is bundled they are refused rather than faked.
+Warp markers are not a layer: a clip's `kw.warp` (warp.py) changes how the file is read (a pitch-kept WSOLA stretch
+between markers), and the layers then apply to what was read. split() keeps each half's markers.
 
 Layers render here with numpy only and are kept in a small in-memory cache keyed by the file, the stretch of it and the
 list, so a render that did not touch a clip does not redo its layers.
@@ -128,18 +128,19 @@ def _read(x, off, n, r):
     return at(i0) * (1.0 - fr) + at(i0 + 1) * fr
 
 
-def render(x, off, n, layers, key=None):
+def render(x, off, n, layers, key=None, read=None):
     """(n, 2) float32: the clip's audio from frame `off` of x for n frames, its layers applied in order.
 
-    `key` (the file's identity, e.g. its path, mtime and rate) lets an unchanged clip come from the cache."""
+    `key` (the file's identity, e.g. its path, mtime and rate) lets an unchanged clip come from the cache. `read`, when
+    given, is (cache tag, fn() -> (n, 2) audio) that reads the file in place of the plain read (warp.py: warp markers)."""
     layers = layers or []
     ck = None
     if key is not None:
-        ck = (key, int(off), int(n), json.dumps(layers, sort_keys=True))
+        ck = (key, int(off), int(n), json.dumps(layers, sort_keys=True), read[0] if read else None)
         hit = _CACHE.get(ck)
         if hit is not None:
             return hit
-    y = _read(x, int(off), int(n), rate(layers))
+    y = np.array(read[1](), np.float32, copy=True) if read else _read(x, int(off), int(n), rate(layers))
     for ly in layers:
         kind = ly.get('type')
         if kind == 'gain':
@@ -188,6 +189,8 @@ def split(note, at_beat, sec):
         return None
     kw = dict(note.get('kw') or {})
     layers = kw.get('layers') or []
+    if kw.get('warp'):
+        return _split_warped(note, kw, layers, t, d, at_beat, sec)
     r = rate(layers)
     s0, s1, sa = float(sec(t)), float(sec(t + d)), float(sec(at_beat))
     left_s, whole_s = sa - s0, s1 - s0
@@ -222,3 +225,52 @@ def split(note, at_beat, sec):
     lo_off, hi_off = (off + (whole_s - left_s) * r, off) if rev else (off, off + left_s * r)
     return [half(t, at_beat - t, lo_off, 0.0, a, ('fade_in',)),
             half(at_beat, t + d - at_beat, hi_off, a, 1.0, ('fade_out',))]
+
+
+def _split_warped(note, kw, layers, t, d, at_beat, sec):
+    """split() of a clip with warp markers (warp.py): each half keeps the markers on its side, the right half reads
+    the file from where the warp has reached at the cut. A reversed warped clip is not cut (None)."""
+    import warp
+    if any(ly.get('type') == 'reverse' for ly in layers):
+        return None
+    w = kw['warp']
+    a_rel = at_beat - t
+    s0 = float(sec(t))
+    f_cut = float(warp.file_seconds(w, [a_rel], lambda b: np.array([float(sec(t + float(v))) for v in np.atleast_1d(b)]) - s0)[0])
+    mk = [[float(f), float(b)] for f, b, *_ in (w.get('markers') or [])]
+    left_w = {k: v for k, v in (('markers', [p for p in mk if p[1] < a_rel - 1e-6]), ('source_bpm', w.get('source_bpm'))) if v}
+    right_w = {k: v for k, v in (('markers', [[round(f - f_cut, 5), round(b - a_rel, 5)] for f, b in mk if b > a_rel + 1e-6 and f > f_cut]),
+                                 ('source_bpm', w.get('source_bpm'))) if v}
+    off = float(kw.get('offset_s', 0.0))
+    whole_s = float(sec(t + d)) - s0
+    a = (float(sec(at_beat)) - s0) / whole_s if whole_s > 0 else 0.5
+
+    def half(t0, d0, offset, lo, hi, keep, ww):
+        k = {key: v for key, v in kw.items() if key not in ('fade_in', 'fade_out', 'offset_s', 'layers', 'warp')}
+        for f in keep:
+            if kw.get(f):
+                k[f] = round(min(float(kw[f]), d0 / 2), 4)
+        if not (k.get('fade_in') or k.get('fade_out')):
+            k.pop('fade_shape', None)
+        if offset > 1e-6:
+            k['offset_s'] = round(offset, 4)
+        if ww:
+            k['warp'] = ww
+        if layers:
+            k['layers'] = [dict(ly, points=_cut_points(sorted(ly['points'], key=lambda p: p[0]), lo, hi)) if ly.get('type') == 'gain' else dict(ly)
+                           for ly in layers]
+        out = {key: v for key, v in note.items() if key not in ('t', 'd', 'kw')}
+        out.update(t=round(t0, 4), d=round(d0, 4))
+        if k:
+            out['kw'] = k
+        return out
+
+    return [half(t, a_rel, off, 0.0, a, ('fade_in',), left_w),
+            half(at_beat, t + d - at_beat, off + f_cut, a, 1.0, ('fade_out',), right_w)]
+
+
+def _cut_points(pts, lo, hi):
+    def g(u):
+        return float(np.interp(u, [p[0] for p in pts], [p[1] for p in pts]))
+    inside = [[(p[0] - lo) / (hi - lo), p[1]] for p in pts if lo < p[0] < hi]
+    return [[0.0, round(g(lo), 2)]] + [[round(u, 4), db] for u, db in inside] + [[1.0, round(g(hi), 2)]]

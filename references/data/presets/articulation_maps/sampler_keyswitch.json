@@ -1,0 +1,12 @@
+{
+  "name": "sampler_keyswitch",
+  "description": "A template for a sampled library that switches articulations on keys (SFZ banks with sw_lokey/sw_hikey). The key-switch notes are placeholders: set each to the key your library's manual gives, in a copy under the project's presets/articulation_maps/.",
+  "default": "sustain",
+  "articulations": {
+    "sustain":   {"group": 1, "keyswitch": 24},
+    "staccato":  {"group": 1, "keyswitch": 25, "art": "staccato"},
+    "pizzicato": {"group": 1, "keyswitch": 26, "art": "pizz"},
+    "tremolo":   {"group": 1, "keyswitch": 27, "art": "tremolo"},
+    "legato":    {"group": 1, "keyswitch": 28, "art": "legato"}
+  }
+}

@@ -899,6 +899,23 @@ def _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead):
     return hybrid.mix(parts) if parts else np.zeros((SR // 10, 2), np.float32)
 
 
+def _prepare_editing(tr, tm):
+    """The part as its engine plays it: its comp of its takes (comping.py), then its articulation map's names turned
+    into what the engine plays (articulation_map.py). A part with neither is returned as it is, so it renders exactly
+    as before. Key-switch notes stay only on an SFZ part, the one kind of engine that reads them."""
+    if tr.get('_editing_prepared') or not (tr.get('articulation_map') or (tr.get('takes') and tr.get('comp_regions'))):
+        return tr
+    import articulation_map
+    import comping
+    if comping.plays_comp(tr):
+        tr = dict(tr, notes=comping.compile_track(tr, tm))
+    if tr.get('articulation_map'):
+        tr = articulation_map.resolve(tr)
+        if not _is_sfz_track(tr):
+            tr['notes'] = articulation_map.drop_keyswitch_notes(tr['notes'])
+    return dict(tr, _editing_prepared=True)
+
+
 def render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None):
     """Return stereo float32 stem for one track (list of notes -> audio).
 
@@ -907,6 +924,7 @@ def render_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead=None
     run and a parallel stage would wait on that slot forever instead of reporting the failure.
     """
     try:
+        tr = _prepare_editing(tr, tm)
         if hybrid.is_hybrid(tr.get('instrument')):
             return _apply_variety(tr, _apply_timbre(tr, _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead)), tm, seed)
         split = _register_split(tr)

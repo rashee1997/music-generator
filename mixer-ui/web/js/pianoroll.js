@@ -71,6 +71,7 @@ export function createPianoRoll(el, cb) {
     velMenu(),
     artSel,
     laneSel,
+    h('button', { title: 'The part\'s articulation map, its takes and the comp of them', onclick: () => cb.openLanes && cb.openLanes() }, 'Lanes'),
     h('span', { class: 'grow' }),
     h('span', { class: 'pr-tools seg pr-views' },
       viewBtn('fold', 'Fold', 'Show only the pitches this part uses'),
