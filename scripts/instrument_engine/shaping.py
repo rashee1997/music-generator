@@ -503,60 +503,13 @@ def _varispeed(y, cents):
     return np.interp(pos, np.arange(len(y)), y, right=0.0)
 
 
-def _short_technique(y, articulation, sr, rng):
-    """One note's short technique: staccato/tremolo/flautando/pizz/marcato.
+def _short_technique(y, articulation, sr, rng, f0=None):
+    """One note's short technique, read from references/data/presets/techniques/techniques.json (instrument_engine/techniques.py).
 
-    `articulation` is the note's `art` (or an explicit `technique` override).
-    None and the long names ('legato', 'tenuto', 'sostenuto') are no-ops so
-    existing presets render identically.
+    Kept under this name for callers; a pizzicato is done at the exciter by render_note_v2, so here it changes nothing.
     """
-    a = str(articulation or '').lower().strip()
-    if not a or a in ('legato', 'tenuto', 'sostenuto', 'detached'):
-        return y
-    n = len(y)
-    if n < 16:
-        return y
-    if a == 'staccato':
-        # Attack the note, then stop it in the first half.
-        keep = max(1, int(n * rng.uniform(0.25, 0.4)))
-        out = np.array(y, dtype=float)
-        out[keep:] *= np.linspace(1.0, 0.0, n - keep) ** 2
-        return out
-    if a == 'spiccato':
-        # Repeated short bows: 8-14 Hz tremolo gated by the count.
-        rate = rng.uniform(8.0, 14.0)
-        t = np.arange(n) / float(sr)
-        gate = 0.5 + 0.5 * np.sign(np.sin(2.0 * np.pi * rate * t))
-        return np.asarray(y, dtype=float) * (0.6 + 0.4 * gate)
-    if a == 'tremolo':
-        rate = rng.uniform(10.0, 18.0)
-        t = np.arange(n) / float(sr)
-        trem = 0.7 + 0.3 * np.sin(2.0 * np.pi * rate * t)
-        return np.asarray(y, dtype=float) * trem
-    if a == 'flautando':
-        # Bow over the fingerboard: softer, rounder.
-        from scipy.signal import butter, sosfilt
-        sos = butter(2, 4200.0, btype='low', fs=sr, output='sos')
-        return sosfilt(sos, np.asarray(y, dtype=float)) * 0.9
-    if a == 'sul_pont':
-        # Bow at the bridge: bright, glassy.
-        from scipy.signal import butter, sosfilt
-        sos = butter(2, 6000.0, btype='high', fs=sr, output='sos')
-        return sosfilt(sos, np.asarray(y, dtype=float)) * 0.85
-    if a == 'pizzicato':
-        # Pluck: fast decay, muted tone.
-        keep = max(1, int(n * 0.12))
-        out = np.array(y, dtype=float)
-        decay = np.exp(-np.arange(n - keep) / max(1.0, n * 0.35))
-        out[keep:] *= decay
-        return out * 1.1
-    if a == 'marcato':
-        # Accented attack with a long sustain.
-        out = np.array(y, dtype=float)
-        k = max(1, int(n * 0.15))
-        out[:k] *= np.linspace(1.4, 1.0, k)
-        return out
-    return y
+    from instrument_engine import techniques
+    return techniques.apply(y, articulation, sr, rng, f0=f0)
 
 
 def apply(y, v, midi, vel, gate_s, sr, seed, index, take=0):

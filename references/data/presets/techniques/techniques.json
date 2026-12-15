@@ -1,0 +1,27 @@
+{
+  "name": "techniques",
+  "character": "The short playing techniques of a modelled instrument (instrument/2) as data: what each one does to the note, and why. A note's `art` (or `technique`) names one; any other name, and the long ones (legato, tenuto, sostenuto, detached), leave the note as the model rendered it.",
+  "status": "unverified",
+  "provenance": "Mechanisms from the bowed- and plucked-string literature: the bow-bridge distance sets the upper-partial content of a bowed tone (closer to the bridge is brighter with a weaker fundamental, over the fingerboard is darker; Schelleng 1973; Askenfelt 1989); a pluck is an impulsive excitation of the free string whose partials then decay, not a bowed tone that fades (Fletcher and Rossing ch. 2 and 10); spiccato is one bounced stroke per note. Every number is a starting value, not a measurement of any player: replace it with a measured figure and say where it came from.",
+  "sources": [
+    "Schelleng, J. C., The bowed string and the player, JASA 53(1) 26-41 (1973): bow force and bow-bridge distance limits, and the brighter tone near the bridge",
+    "Askenfelt, A., Measurement of the bowing parameters in violin playing II: bow-bridge distance, dynamic range, and limits of bow force, JASA 86(2) 503-516 (1989)",
+    "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998), ch. 2 (plucked string) and ch. 10 (bowed string)"
+  ],
+  "techniques": {
+    "staccato": {"model": "stroke", "keep_frac": [0.3, 0.45], "attack_ms": 4.0, "release_t60_s": 0.08,
+                 "why": "a stopped stroke: the bow stays on the string and stops it, so the note ends fast (keep_frac and release_t60_s are starting values)"},
+    "spiccato": {"model": "stroke", "stroke_s": [0.06, 0.1], "attack_ms": 2.0, "release_t60_s": 0.15, "accent_db": 1.5, "accent_s": 0.03,
+                 "why": "one bounced stroke: a short contact, then the bow leaves and the string rings briefly (all starting values)"},
+    "tremolo": {"model": "am", "rate_hz": [10.0, 16.0], "depth": 0.35,
+                "why": "fast bow reversals: the level dips at each change of bow direction; the rate is drawn once per note (starting values)"},
+    "flautando": {"model": "tilt", "corner_harmonic": 6, "gain_db": -6.0, "fundamental_db": 0.0,
+                  "why": "bow over the fingerboard: fewer upper partials, fundamental kept (Schelleng 1973; amounts are starting values)"},
+    "sul_pont": {"model": "tilt", "corner_harmonic": 4, "gain_db": 8.0, "fundamental_db": -3.0,
+                 "why": "bow at the bridge: upper partials strong and the fundamental weaker, never removed (Schelleng 1973; Askenfelt 1989; amounts are starting values)"},
+    "pizzicato": {"model": "pluck", "tau": 0.004, "t60_s": 0.9, "t60_at_hz": 220.0, "drop_continuous_noise": true,
+                  "why": "a finger pluck: the bowed exciter is swapped for an impulse (contact time tau) and the string rings with its own decay, T60 following 1/f from t60_at_hz; bow noise has no bow to come from (starting values)"},
+    "marcato": {"model": "accent", "accent_db": 4.0, "accent_s": 0.08,
+                "why": "an accented attack over a held note (starting values)"}
+  }
+}
