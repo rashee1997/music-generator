@@ -641,8 +641,12 @@ def range_problems(where, cfg, slug, ranges):
     return out
 
 
+# the score prefixes whose project-made presets must rest on research: ambience, effects, modelled and layered instruments
+REFERENCE_KINDS = {'env': 'environments', 'sfx': 'sfx', 'synth': 'instruments', 'hybrid': 'hybrids'}
+
+
 def reference_problems(score, project):
-    """Every sound this project made itself (env: and sfx: presets in presets/) must say what real sound it rests on:
+    """Every sound this project made itself (env:, sfx:, synth: and hybrid: presets in presets/) must say what real sound it rests on:
     "sources": [slug, ...] in the preset, and a '## Real-world references: <slug>' section with two URLs and a Licence line.
     'No measurement found: ESTIMATE <reason>' replaces the second URL only: it still cites one source and states the
     estimated range in numbers. A section that still carries research_kb.py's _TODO_ text is not research.
@@ -652,7 +656,7 @@ def reference_problems(score, project):
     refs, out, seen = reference_sections(project), [], set()
     for i, tr in enumerate(score.get('tracks', [])):
         raw = str(tr.get('instrument', ''))
-        kind = 'environments' if raw.startswith('env:') else 'sfx' if raw.startswith('sfx:') else None
+        kind = REFERENCE_KINDS.get(raw.split(':', 1)[0]) if ':' in raw else None
         if kind is None:
             continue
         name = _norm(raw.split(':', 1)[1])
@@ -661,10 +665,19 @@ def reference_problems(score, project):
             continue
         seen.add((kind, name))
         where = f'{kind}/{name}.json'
-        slugs = [_norm(x) for x in cfg.get('sources') or []]
+        if kind in ('instruments', 'hybrids'):
+            # a modelled or layered instrument's `sources` is free text (a book, a page); only the entries that are research
+            # slugs (one word, no spaces) point at a section. An invented sound has no real one to rest on and says so.
+            if cfg.get('invention') is True:
+                continue
+            slugs = [_norm(x) for x in cfg.get('sources') or [] if isinstance(x, str) and x.strip() and ' ' not in x.strip()]
+        else:
+            slugs = [_norm(x) for x in cfg.get('sources') or []]
         if not slugs:
-            out.append(f'{where}: no "sources". Research the real sound, add a "## Real-world references: <slug>" section to '
-                       f'reports/research_<topic>.md (research_kb.py --sounds), and list the slug in "sources"')
+            what = 'no research slug in "sources"' if kind in ('instruments', 'hybrids') else 'no "sources"'
+            out.append(f'{where}: {what}. Research the real sound, add a "## Real-world references: <slug>" section to '
+                       f'reports/research_<topic>.md (research_kb.py --sounds), and list the slug in "sources"'
+                       + (' (or mark an invented instrument "invention": true)' if kind in ('instruments', 'hybrids') else ''))
         played = _played_calls(cfg) if kind == 'environments' else []
         for slug in slugs:
             sec = refs.get(slug)

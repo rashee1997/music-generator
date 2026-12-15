@@ -18,6 +18,7 @@ Two things the engine adds on top of `sound_model`'s numbers, both declared in t
 """
 import numpy as np
 
+import families
 import sound_model
 
 
@@ -59,7 +60,7 @@ def build_exciter(ex, vel_spec, f_note, vel):
             # Guide to Acoustics, ch. 5-6: harmonic amplitude falls faster than 1/n as blowing pressure or bow force
             # drops). So the exponent of the 1/n^rolloff law follows velocity too, and a hard note is measurably
             # brighter rather than just louder. `rolloff` multiplies the 1/n default; 1.0 is the unchanged source.
-            ex['rolloff'] = float(ex.get('rolloff', 1.0)) * (1.0 + 2.0 * b * (1.0 - v))
+            ex['rolloff'] = float(ex.get('rolloff', 1.0)) * (1.0 + float(families.dsp('soft_rolloff_span')) * b * (1.0 - v))
     if kind == 'impact':
         # `tau_at_hz`: above this frequency the contact time follows the period (tau ~ 1/f). A finger, a plectrum or a
         # stick is a fixed width, but the string or note area under it gets shorter as the pitch rises, so the release

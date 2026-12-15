@@ -14,7 +14,7 @@ import math
 import numpy as np
 
 import sound_model
-from instrument_engine import excite, legacy, preset, resonate, schema, shaping
+from instrument_engine import excite, legacy, preset, resonate, schema, shaping, techniques
 
 SR = schema.SR
 
@@ -169,6 +169,10 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
     sustain = preset.is_sustained(p)
     f_note = preset.note_hz(midi)
     voices = preset.voices_for(p, midi)
+    pluck = techniques.plucks(articulation)
+    if pluck:                                      # pizzicato: the string is plucked, not bowed and faded
+        voices = techniques.pluck_voices(voices, pluck)
+        sustain = False
     rings = [resonate.ring_s(resonate.build_chain(v, f_note), v) for v in voices]
     ring = max(rings) if rings else 0.2
     rel = shaping.release_s(p)                     # an amp envelope's release rings past note-off (0 without one)
@@ -211,9 +215,9 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
     peak = float(np.abs(y).max())
     if peak > 0.98:
         y = y * (0.95 / peak)
-    if articulation:
-        rng_technique = np.random.default_rng(np.random.SeedSequence([int(seed) & 0xFFFFFFFF]))
-        y = shaping._short_technique(y, articulation, sr, rng_technique)
+    if articulation and not pluck:
+        rng_technique = np.random.default_rng(np.random.SeedSequence([int(seed) & 0xFFFFFFFF, 53, int(take)]))
+        y = techniques.apply(y, articulation, sr, rng_technique, f0=f_note)
     return _stereo(_ramps(y, attack=attack), pan)
 
 
