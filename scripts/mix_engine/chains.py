@@ -280,6 +280,8 @@ def process_chain(name, x, spec, sr=SR, ctx=None):
     x *= np.float32(10 ** (float(spec.get('gain_db', 0.0)) / 20.0))
     if lanes.get('gain_db'):                             # the score's level lane rides on top of the mixed level
         x *= automation.gain_curve(lanes['gain_db'], len(x), sr)[:, None]
+    if lanes.get('mute'):                                # a mute lane: 1 silences the part, 0 plays it
+        x *= (1.0 - np.clip(automation.sample_curve(lanes['mute'], len(x), sr), 0.0, 1.0)).astype(np.float32)[:, None]
     # macro automation for environment
     if role == 'environment':
         tot_s = len(x) / sr

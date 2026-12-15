@@ -35,7 +35,7 @@ and the WASM preview plays it (`spatial_core::graph`, `preview_dsp.wasm` ABI 10)
 - **No loops.** Outs, sends and keys are all edges; anything that would make a bus hear itself is refused with the
   path ("a loop through A -> B -> A"). Buses run in that order; a score with outs only orders and sounds exactly as
   before the graph (same order, same samples).
-- **How many.** Up to 128 buses: a guard against a runaway score, not a creative cap.
+- **How many.** No limit: each bus with effects is one more pass over the piece, which the render-budget rows count and warn about.
 
 The older `routing[part].duck` (one part turning another down) still works as before.
 

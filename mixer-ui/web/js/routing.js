@@ -42,7 +42,7 @@ const byName = (buses) => Object.fromEntries(buses.map((b) => [b.name, b]));
 // what is wrong, in a few words each (the server's render_plan.problems has the last word)
 export function problems(buses, routing, parts, max = 128) {
   const out = [], B = {}, names = new Set(parts);
-  if (buses.length > max) out.push(`at most ${max} buses`);
+  void max;                            // no bus limit: each bus is one more pass (scripts/render_budget.py)
   for (const b of buses) {
     const n = String(b.name || '').trim();
     if (!n) { out.push('a bus needs a name'); continue; }

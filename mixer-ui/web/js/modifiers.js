@@ -20,8 +20,9 @@ export const TYPE_HELP = {
 export const WAVES = ['sine', 'triangle', 'saw', 'ramp', 'square'];
 export const SYNCS = ['transport', 'note', 'free'];
 export const RATES = ['4', '2', '1', '1/2', '1/2d', '1/4', '1/4d', '1/4t', '1/8', '1/8d', '1/8t', '1/16', '1/16t', '1/32'];
+export const TARGET_RE = /^(mute|send\.[^.\s]+|fx\.\d+\.(params\.)?[A-Za-z_][\w]*)$/;
 export const TARGETS = { gain_db: [-60, 12, 0, 'dB', 'Level'], pan: [-1, 1, 0, '', 'Pan'], send: [0, 2, 1, '×', 'Room send'] };
-export const MAX_MODS = 8;
+export const MAX_MODS = 8;          // the first row; more are allowed (scripts/render_budget.py counts them)
 export const HOP_S = 0.02;
 
 // a repeatable 0..1 for step i of a seed (murmur3's finaliser, as modifiers.py)
@@ -63,7 +64,8 @@ export function withDefaults(m) {
   if (x.type === 'breakpoint') x.points = (x.points && x.points.length) ? x.points.slice().sort((a, b) => a[0] - b[0]) : [[0, -1], [0.5, 1]];
   if (x.type === 'follower') { x.attack_ms = x.attack_ms ?? 10; x.release_ms = x.release_ms ?? 200; x.gain_db = x.gain_db ?? 0; }
   if (x.type === 'tracker') { x.mode = x.mode || 'pitch'; x.low = x.low ?? 36; x.high = x.high ?? 96; }
-  x.targets = (x.targets || []).filter((t) => t && TARGETS[t.param]);
+  // any registry setting can be a target (scripts/params.py): mute, send.<bus>, fx.<i>.<value>; the preview plays the three below
+  x.targets = (x.targets || []).filter((t) => t && (TARGETS[t.param] || TARGET_RE.test(String(t.param))));
   return x;
 }
 
@@ -157,7 +159,7 @@ export function effectiveLanes(o) {
   if (!mods.length && !Object.keys(offs).length) return o.lanes;
   const out = Object.assign({}, o.lanes), dur = Math.max(1, o.duration || 0), n = Math.floor(dur / HOP_S) + 1;
   const notes = (o.notes || []).slice().sort((a, b) => a[0] - b[0]), starts = notes.map((x) => x[0]);
-  const params = new Set([...Object.keys(offs), ...mods.flatMap((m) => m.targets.map((t) => t.param))]);
+  const params = new Set([...Object.keys(offs), ...mods.flatMap((m) => m.targets.map((t) => t.param))].filter((p) => TARGETS[p]));
   const ts = new Float64Array(n), bs = new Float64Array(n);
   for (let k = 0; k < n; k++) { ts[k] = +(k * HOP_S).toFixed(4); bs[k] = o.beatOf(ts[k]); }
   const add = {};

@@ -10,7 +10,7 @@ import { TRANSFORMS, transform as noteTransform } from '../notetools.js';
 import { command, provideState } from '../control.js';
 import { api } from '../api.js';
 import { PANELS, PRESETS } from '../workspace.js';
-import { RANGES, SHAPES, valueAt } from '../automation.js';
+import { RANGES, valueAt } from '../automation.js';
 import * as routekit from '../routing.js';
 import { freshPattern, nextPatternId } from '../patternview.js';
 import { registerPluginCommands } from '../plugins.js';
@@ -301,7 +301,6 @@ export function installCommands(x) {
     args: Object.assign({ type: { type: 'string', required: true, enum: MOD_TYPES }, fields: { type: 'object', desc: 'settings over the type\'s defaults' } }, TRACK),
     run: (a) => {
       const t = track(a.track), list = JSON.parse(JSON.stringify(x.modsOf(t.name)));
-      if (list.length >= 8) throw new Error('a part takes 8 modifiers at most');
       let k = 1; while (list.some((m) => m.id === `${a.type}${k}`)) k++;
       const m = Object.assign(x.freshMod(a.type, `${a.type}${k}`), a.fields || {}, { type: a.type });
       if (list.some((o) => o.id === m.id)) throw new Error(`a modifier "${m.id}" is already on ${t.name}`);
@@ -451,19 +450,7 @@ export function installCommands(x) {
   } });
 
   // ---------------------------------------------------------------------------------------------- automation
-  command('automation.get', { title: 'A part\'s automation lanes in beats ([[beat, value, shape]])', args: TRACK, run: ({ track: n }) => x.lanesBeats(track(n).name) });
-  command('automation.set', { title: 'Draw an automation lane (one undo step); points [[beat, value, shape?]], an empty list removes the lane', args: Object.assign({
-    param: { type: 'string', required: true, enum: Object.keys(RANGES) }, points: { type: 'array', required: true } }, TRACK), run: (a) => {
-    const t = track(a.track), [lo, hi] = RANGES[a.param];
-    const pts = a.points.map((p, i) => {
-      const b = Number(p[0]), v = Number(p[1]), sh = p[2] || 'linear';
-      if (!Number.isFinite(b) || b < 0 || !Number.isFinite(v)) throw new Error(`point ${i + 1}: [beat >= 0, value]`);
-      if (!SHAPES.includes(sh)) throw new Error(`point ${i + 1}: shape must be one of ${SHAPES.join(', ')}`);
-      return [clock().sec(b), Math.max(lo, Math.min(hi, v)), sh];
-    }).sort((p, q) => p[0] - q[0]);
-    x.setLane(t.name, a.param, pts, false); x.timeline().draw();
-    return { track: t.name, param: a.param, points: pts.length };
-  } });
+  // automation.get / automation.set (any lane of a part, bus or the master) live in paramcmds.js, from command-schema.json
 
   // ---------------------------------------------------------------------------------------------- markers
   command('marker.list', { title: 'The score\'s markers', run: () => { need(); return x.markersSec().map((m) => Object.assign({ name: m.name }, where(m.t))); } });
@@ -505,8 +492,9 @@ export function installCommands(x) {
     const t = track(n); x.timeline().setLaneHeight(t.name, px == null ? null : px);
     return x.timeline().lanes().find((r) => r.track === t.name);
   } });
-  command('lane.automation', { title: 'Open or close a part\'s own automation lane', args: { track: { type: 'string' }, param: { type: 'string', enum: ['gain_db', 'pan', 'send', 'off'] } }, run: ({ track: n, param }) => {
-    const t = track(n); x.timeline().toggleAutoLane(t.name, param || 'gain_db');
+  command('lane.automation', { title: 'Open or close a part\'s own automation lane: gain_db, pan, send, mute, send.<bus>, fx.<i>.<value> or off', args: { track: { type: 'string' }, param: { type: 'string' } }, run: ({ track: n, param }) => {
+    const t = track(n);
+    if (param && param !== 'off' && !(RANGES[param] || /^send\.|^fx\.\d+\./.test(param))) throw new Error(`"${param}" is not a lane (param.list shows them)`); x.timeline().toggleAutoLane(t.name, param || 'gain_db');
     return x.timeline().lanes().find((r) => r.track === t.name);
   } });
 
