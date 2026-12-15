@@ -218,6 +218,9 @@ def problems(doc, cfg=None):
         out.append(('FAIL', f'plan.returns: one of {cfg.get("returns")} (or empty, and the experiment answer decides)'))
     if 'voice' in plan and plan.get('voice') not in cfg.get('voice', []):
         out.append(('FAIL', f'plan.voice: one of {cfg.get("voice")}'))
+    if not str(plan.get('mics') or '').strip():
+        out.append(('WARN', 'plan.mics: say in plain words how the piece is miked: which microphones, how many, how far from the '
+                            'players and how high (the score\'s "mics" rig), or "none" and why (references/spatial/mic-rigs.md)'))
     lic = plan.get('output_license')
     try:
         import output_license
@@ -348,7 +351,7 @@ def readable(doc):
             lines.append(f'  {step.get("at")}: {step.get("what")}')
     for label, k in (('The tune is carried by', 'tune_carried_by'), ('Sounds like', 'sound_like'), ('Leaves out', 'avoid'),
                      ('Singing', 'singing'), ('A recorded voice', 'voice'), ('How adventurous', 'experiment'),
-                     ('When the tune comes back', 'returns')):
+                     ('When the tune comes back', 'returns'), ('Microphones', 'mics')):
         if plan.get(k):
             lines.append(f'{label}: {plan[k]}')
     if plan.get('voice') and plan.get('voice') != 'none' and (doc or {}).get('_project'):

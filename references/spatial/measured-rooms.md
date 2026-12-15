@@ -37,6 +37,8 @@ and `REPORT[path]` keeps `t30_s`, `declared_s` and `agrees`; a disagreement over
 `mix.room_rt60` reports it as a row. An IR is a recording, so its decay is a fact the preset has to match — not the other
 way round. Write the measurement into `rt60`, and say in the README beside the file which measurement it came from.
 
+Freely licensed halls you can download for this are listed with their licences in `references/data/acoustics/sources.json` (Detmold SRIR, CC BY 4.0; OpenAIR Jack Lyons Concert Hall, CC BY 4.0). Download them on your own computer, decode with `scripts/helpers/ir_convert.py`, and keep the WAV in the project, not in the skill.
+
 ## 1b. A room built from its box (no recording)
 
 A space can describe the room instead of recording it: `reflections.geometry` (a shoebox, its materials, its

@@ -1,0 +1,15 @@
+{
+  "character": "An invented instrument with no known front: an omni at 1 m that hears every side of it equally, an omni over the stage and one in the room.",
+  "space": "scoring_stage",
+  "reference_m": 1.0,
+  "source_radius_m": 0.4,
+  "directivity_floor_db": -6.0,
+  "room_db": -20.0,
+  "align_to": "stage",
+  "mics": [
+    {"name": "spot", "distance_m": 1.0, "azimuth_deg": 0.0, "gain_db": 0.0, "room_gain_db": -6.0, "capsule": "omni"},
+    {"name": "stage", "distance_m": 3.5, "azimuth_deg": -20.0, "gain_db": 4.0, "room_gain_db": 0.0, "capsule": "omni"},
+    {"name": "room", "distance_m": 8.0, "azimuth_deg": 35.0, "gain_db": 7.0, "room_gain_db": 3.0, "capsule": "omni"}
+  ],
+  "provenance": "Default for invented instruments (\"invention\": true); matches the `invented` spot in the mic_rigs presets. Starting values, not a measurement."
+}

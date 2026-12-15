@@ -178,7 +178,16 @@ def mix_stems(score, stems, sr=SR, ctx=None, bus=None):
     processed = {}
     own_bus, bus = _hoa_bus(score, bus, sr)
     is_stereo_stage = False
-    if own_bus is None and bus is None and mix_schema.section(mx, 'stereo_stage').get('enabled'):
+    rig = None
+    if own_bus is None and bus is None:
+        from .mic_rig import rig_from_score
+        rig = rig_from_score(score, mx)                # the score chose a microphone rig: the scoring stage
+    if rig is not None:
+        from .mic_rig import MicRigBus
+        own_bus = bus = MicRigBus(mx, _space(), sr, rig)
+        is_stereo_stage = True
+        print(f'  [mix] scoring stage: mic rig {rig.get("name")}')
+    elif own_bus is None and bus is None and mix_schema.section(mx, 'stereo_stage').get('enabled'):
         from .stereo_stage import StereoStageBus
         own_bus = bus = StereoStageBus(mx, _space(), sr)
         is_stereo_stage = True

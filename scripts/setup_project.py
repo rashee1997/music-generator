@@ -448,6 +448,9 @@ def scaffold_project(proj_path, title="New Composition", ambience=False, genre=N
         "mode": "dorian",
         "space": f"{slug}_room",
         "mix_preset": f"{slug}_mix",
+        # how the piece is miked (scripts/mics_gate.py): pick a mic_rigs preset and say why, or "mics": false with a
+        # "mics_reason". CHOOSE stops the preflight until the choice is made (references/spatial/mic-rigs.md)
+        "mics": {"rig": "CHOOSE", "why": ""},
         "piece_type": slug,          # the project's own gate profile (presets/gate/<slug>.json): a project is judged by it, never by a shipped one
         "dynamics": [[0.0, 0.4], [8.0, 0.5], [16.0, 0.7], [24.0, 0.9], [28.0, 0.75], [32.0, 0.4]],
         "ritard": 0.35,

@@ -1,0 +1,31 @@
+{
+  "_what": "Every outside source the scoring stage, the microphone models and the rigs are built from, with its licence as read on the source's own page. Measured impulse responses are listed for fetching on your own computer; none are shipped in the repo.",
+  "measured_rooms": [
+    {
+      "name": "Detmold spatial room impulse responses (Konzerthaus, Brahmssaal, Sommertheater)",
+      "url": "https://zenodo.org/record/4007388",
+      "licence": "CC BY 4.0 (Creative Commons Attribution 4.0 International), as stated on the Zenodo record",
+      "credit": "Detmold University of Music, Erich Thienhaus Institute: Detmold SRIR database, Zenodo 4007388",
+      "notes": "Konzerthaus about 600 seats. Set A single sources, Set B wave-field orchestra, Set C a loudspeaker orchestra recorded with a dummy head and an 8-capsule array. The archive is about 986 MB. The repo's antigravity_vsco project already uses a Konzerthaus response from the companion record Zenodo 4116247 (same licence)."
+    },
+    {
+      "name": "OpenAIR: Jack Lyons Concert Hall, University of York",
+      "url": "https://openair.hosted.york.ac.uk/?p=571",
+      "licence": "CC BY 4.0 (Creative Commons Attribution 4.0 International License), as stated on the OpenAIR page",
+      "credit": "OpenAIR library, Audiolab, University of York: Jack Lyons Concert Hall",
+      "notes": "A hexagonal hall of up to 350 seats. Four B-format responses, one at the conductor's position. Source Genelec 8130A, receiver Soundfield ST450."
+    }
+  ],
+  "microphones": [
+    {"name": "Neumann M 150 Tube (the modern M 50)", "url": "https://www.neumann.com/en-ae/products/microphones/m-150-tube", "use": "neumann_m50 model: capsule in a 40 mm sphere, directional in the highs, rising above 1 kHz, 20 Hz-20 kHz, 15 dB-A", "licence": "manufacturer's published specifications, quoted as facts"},
+    {"name": "Schoeps MK 2S", "url": "https://schoeps.de/en/products/colette/capsules/omnis/mk-2s", "use": "schoeps_mk2s model: omni with a slight frontal lift, for A/B, tree and room use, 20 Hz-29 kHz, 14 mV/Pa, 12 dB-A", "licence": "manufacturer's published specifications, quoted as facts"}
+  ],
+  "rigs_and_stages": [
+    {"name": "Decca tree", "url": "https://en.wikipedia.org/wiki/Decca_tree", "use": "tree height 3-3.6 m (3.2 m), pair spacing, outriggers about 6 m apart at tree height", "licence": "Wikipedia text is CC BY-SA 4.0; only facts are used, no text copied"},
+    {"name": "AIR Lyndhurst (D. Harries, Institute of Acoustics)", "url": "https://www.ioa.org.uk", "use": "main hall of about 500 square metres sizes the scoring_stage floor", "licence": "facts from a published paper"}
+  ],
+  "not_checked": [
+    "No impulse response was downloaded or listened to: the hosts could not be reached from where this was built.",
+    "Polar band shares, shelf sizes, gains, aim angles, the stage height and rt60, and every seat are starting values, marked as such in each preset."
+  ]
+}

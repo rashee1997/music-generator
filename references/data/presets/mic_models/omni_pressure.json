@@ -1,0 +1,13 @@
+{
+  "name": "omni_pressure",
+  "character": "An ideal pressure omni: the same level from every direction at every frequency. Use it for an invented or hybrid instrument whose body has no front.",
+  "kind": "first_order",
+  "bands": [
+    {"upto_hz": 1000, "omni": 1.0},
+    {"upto_hz": 4000, "omni": 1.0},
+    {"upto_hz": null, "omni": 1.0}
+  ],
+  "on_axis_shelf": {"hz": 8000, "db": 0.0},
+  "sources": ["First-order polar patterns, A = 1 for an omni (standard result)."],
+  "status": "An ideal pattern: a real small omni turns slightly directional in the top octave."
+}

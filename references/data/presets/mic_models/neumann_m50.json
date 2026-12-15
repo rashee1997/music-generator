@@ -1,0 +1,22 @@
+{
+  "name": "neumann_m50",
+  "character": "The Decca tree microphone: a small pressure capsule flush in a 40 mm sphere, omni in the lows and gradually directional in the highs, with a rising on-axis response above 1 kHz.",
+  "kind": "pressure_sphere",
+  "bands": [
+    {"upto_hz": 1000, "omni": 1.0},
+    {"upto_hz": 4000, "omni": 0.8},
+    {"upto_hz": null, "omni": 0.55}
+  ],
+  "on_axis_shelf": {"hz": 4000, "db": 3.0},
+  "facts": {
+    "capsule_mm": 12,
+    "sphere_mm": 40,
+    "frequency_range_hz": [20, 20000],
+    "self_noise_dba": 15
+  },
+  "sources": [
+    "Neumann M 150 Tube product page (the modern M 50): 12 mm pressure capsule flush-mounted in a 40 mm sphere, omni that becomes gradually more directional at higher frequencies, gradually rising sensitivity above 1 kHz, 20 Hz-20 kHz, 15 dB-A self-noise. https://www.neumann.com/en-ae/products/microphones/m-150-tube",
+    "Wikipedia, Decca tree: the Neumann M 50 is the traditional tree microphone. https://en.wikipedia.org/wiki/Decca_tree"
+  ],
+  "status": "The capsule and sphere sizes, range and noise are published facts. The band omni shares and the 3 dB shelf are starting values derived from sphere diffraction (ka = 1 for a 40 mm sphere is about 2.7 kHz, and on-axis pressure on a rigid sphere rises towards +6 dB well above it); Neumann publishes the polar plot only as an image, which was not read."
+}

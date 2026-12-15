@@ -1,0 +1,55 @@
+{
+  "name": "scoring_stage",
+  "kind": "spaces",
+  "character": "a large film scoring stage: a wide hall with a wooden floor and hard walls, sized to the main hall at AIR Lyndhurst, with the orchestra seated in it and the microphones hung over the conductor (use with a mic_rigs preset)",
+  "room": {
+    "rt60": 2.0,
+    "pre_delay_ms": 18,
+    "hf_decay": 0.6,
+    "early_level": 0.3
+  },
+  "distance": {
+    "ref_m": 5.0,
+    "falloff": 0.12,
+    "air_damping": 0.3,
+    "min_cutoff_hz": 4500,
+    "reverb_exponent": 0.6,
+    "pre_delay_law": {"base_ms": 12.0, "per_m": 1.5, "max_ms": 25.0}
+  },
+  "binaural": {"bed": false, "spot": false},
+  "reflections": {
+    "path_physics": true,
+    "ref_m": 5.0,
+    "geometry": {
+      "width_m": 26.0,
+      "depth_m": 19.0,
+      "height_m": 14.0,
+      "listener": {"x": 13.0, "y": 3.5, "z": 3.2},
+      "materials": {"floor": "wood", "ceiling": "plaster", "walls": "plaster"},
+      "material_set": "room_materials",
+      "absorbers": [{"surface": "audience", "area_m2": 300.0}],
+      "max_order": 2,
+      "max_taps": 10,
+      "min_level_db": -32.0
+    },
+    "late": {
+      "enabled": true,
+      "rt60_s": "auto",
+      "pre_delay_ms": "auto",
+      "hf_decay": 0.6,
+      "level_db": "auto",
+      "offset_db": 0.0,
+      "count": 8,
+      "spread_deg": 70.0,
+      "rise_s": 0.03,
+      "seed": 17,
+      "bands_hz": [125, 250, 500, 1000, 2000, 4000, 8000]
+    }
+  },
+  "measured_ir_option": "To hear a real hall instead of the modelled box, add a `room.ir` block with a freely licensed measured response fetched on your own computer (references/data/acoustics/sources.json lists them with their licences; references/spatial/measured-rooms.md has the steps). The IR files are not shipped.",
+  "sources": [
+    "Floor of about 26 x 19 m (about 494 square metres) sized to the roughly 500 square metre main hall at AIR Lyndhurst (D. Harries, Institute of Acoustics paper). https://www.ioa.org.uk",
+    "The listener sits at the Decca tree, 3.2 m above the podium (Wikipedia, Decca tree). https://en.wikipedia.org/wiki/Decca_tree"
+  ],
+  "status": "The floor area follows the cited figure. The height, the materials, the orchestra's absorbing area and the 2.0 s rt60 are starting values; no published reverberation time for the stage was found."
+}
