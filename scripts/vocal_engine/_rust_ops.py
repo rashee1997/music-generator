@@ -1,9 +1,11 @@
-"""_rust_ops - optional bridge to the `musicgen_dsp_rs` singing-source kernels.
+"""_rust_ops - bridge to the `musicgen_dsp_rs` singing-source kernels.
 
-Mirrors `spatial_hrtf/_rust_ops.py`: the Rust extension is optional. Every
+The installed Rust extension is the preferred vocal-source path, enabled with
+`MUSICGEN_RUST=1` (mirroring the mixing engine's `MUSICGEN_RUST_MIX`). Every
 wrapper returns None when the extension is absent, the call fails, or
-MUSICGEN_NO_RUST / MUSICGEN_NO_JIT forces the pure-Python twin, so the engine
-runs bit-for-bit the same algorithms without Rust and nothing fails on import.
+MUSICGEN_NO_RUST / MUSICGEN_NO_JIT forces the pure-Python twin. The force-off
+switches still win. `setup_skill.py --check` reports whether the expected
+extension is installed.
 
 Python keeps every decision; these only run per-sample arithmetic. The Python
 reference lives next to the caller (e.g. source.pulse) and is the parity twin.
@@ -15,7 +17,13 @@ _TRIED = False
 
 
 def _disabled():
-    return bool(os.environ.get("MUSICGEN_NO_RUST") or os.environ.get("MUSICGEN_NO_JIT"))
+    if str(os.environ.get("MUSICGEN_NO_RUST", "")).strip() or str(
+        os.environ.get("MUSICGEN_NO_JIT", "")
+    ).strip():
+        return True
+    return str(os.environ.get("MUSICGEN_RUST", "")).strip().lower() not in (
+        "1", "true", "yes",
+    )
 
 
 def ext():

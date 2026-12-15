@@ -46,7 +46,12 @@
   },
   "breathing": {
     "inhale_gain": 0.16,
-    "release_breath_gain": 0.06
+    "release_breath_gain": 0.06,
+    "_about": "The hum phrases are written 10-12 s; the shipped 7 s capacity collapsed the pressure mid-note (the swell.phasing 39 dB drop). Capacity covers the longest phrase, and the exhaustion fall is gentler so a long hum fades instead of folding.",
+    "capacity_s": 15.0,
+    "exhaust_start": 0.82,
+    "exhaust_breath": 1.4,
+    "pressure_drop_db": 1.5
   },
   "consonants": {
     "softness_db": -7.0,
