@@ -29,7 +29,7 @@
       "gain_db": [-60, 12, 0, "dB"], "pan": [-1, 1, 0, ""], "send": [0, 2, 1, "x"], "mute": [0, 1, 0, "on above 0.5"],
       "send.<bus>": [-60, 12, 0, "dB on top of the send's level"],
       "fx.<i>.<value>": "value <value> of effect <i> (0-based) of the part's render chain (preset fx, then the mix's fx); range from the effect library",
-      "fx.<i>.params.<name>": "a value inside a pedalboard or external VST3 effect's params; no range is known",
+      "fx.<i>.params.<name>": "a value inside a pedalboard, external, vst3 (0..1) or clap (the plugin's own units) effect's params; no range is checked here",
       "inst.macro.<name>": "a synth macro (synth: parts; read note by note)",
       "inst.<dotted key>": "any numeric preset key of a synth (synth: parts; read note by note)"
     },
