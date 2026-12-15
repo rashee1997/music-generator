@@ -1504,6 +1504,22 @@ body.copilot-open #studio, body.copilot-open #stagewrap.fs { right: var(--copilo
 #copilot .cp-actions { display: flex; gap: 6px; align-items: center; }
 .cp-args { max-height: 240px; overflow: auto; background: var(--well); padding: 6px; border-radius: var(--radius); font-size: var(--fs-xs); }
 .cp-plan-text { white-space: pre-wrap; max-height: 50vh; overflow: auto; background: var(--well); padding: 8px; border-radius: var(--radius); font-size: var(--fs-sm, 13px); line-height: 1.45; }
+/* the agent panel's autonomy dial, checklist, reasons and change sets (copilot.js, agentbridge.js) */
+#copilot .cp-mode { font-size: var(--fs-xs); padding: 2px 4px; }
+#copilot .cp-why { font-family: inherit; color: var(--text); font-size: var(--fs-xs); margin: 2px 0 0 14px; }
+#copilot .cp-why.bad { color: var(--bad); }
+#copilot .cp-step.staged .cp-mark { color: var(--warn); }
+#copilot .cp-checklist { list-style: none; margin: 0; padding: 6px 8px; background: var(--well); border-radius: var(--radius); font-size: var(--fs-sm); display: flex; flex-direction: column; gap: 2px; }
+#copilot .cp-ck.done { color: var(--sub); text-decoration: line-through; }
+#copilot .cp-ck.doing { color: var(--accent-text); font-weight: 600; }
+#copilot .cp-ck.skipped { color: var(--sub); }
+#copilot .cp-changeset { border: 1px solid var(--accent); border-radius: var(--radius-lg); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+#copilot .cp-changeset.discarded, #copilot .cp-changeset.undone { border-color: var(--line); opacity: .8; }
+#copilot .cp-change-head { font-weight: 600; font-size: var(--fs-sm); }
+#copilot .cp-changes { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); }
+#copilot .cp-change code { display: block; font-size: var(--fs-xs); color: var(--sub); overflow-wrap: anywhere; margin-left: 20px; }
+#copilot .cp-change.danger b { color: var(--warn); }
+#copilot .cp-change.bad b { color: var(--bad); }
 @media (max-width: 900px) { :root { --copilot-w: 100vw; } body.copilot-open { padding-right: 0; } }
 
 /* the project manifest editor (schemaform.js), the output licence chooser (licensechooser.js) and the folder browser

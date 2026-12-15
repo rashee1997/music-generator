@@ -748,6 +748,9 @@ def get(parts, q):
         return settings()
     if parts == ['rules']:
         return rules(q)
+    if len(parts) == 2 and parts[0] == 'project':          # the project's files for the agent panel (agentctx.py)
+        import agentctx
+        return agentctx.project_context(parts[1], q)
     raise KeyError('no such co-pilot route')
 
 

@@ -167,6 +167,8 @@ Routes
   POST /api/copilot/models                 {provider?, base_url?}: the models the service lists
   POST /api/copilot/chat                   {messages, tools, system?}: the model's next turn (OpenAI-style, Anthropic or Gemini)
   GET  /api/copilot/rules[?file=&heading=&search=&offset=]   AGENTS.md, SKILL.md, CHECKLIST.md and references/, read-only
+  GET  /api/copilot/project/<pid>[?part=&file=&offset=]   the project's plan sheet, direction, research notes, presets,
+                                              STATUS.md and quality report for the agent panel, read-only (agentctx.py)
   GET  /<file>                             the page, from mixer-ui/web/ (unless --api-only)
 """
 import argparse

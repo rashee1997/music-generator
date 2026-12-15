@@ -18,20 +18,36 @@
 //                refused (the server's plan_gate.hold, the same check pipeline.py's plan gate makes before a render),
 //                and every save of the plan rewrites direction/plan_sheet.md, the page the person reads
 //   on screen    a command opens the tab or designer it belongs to before it runs, so the person sees the change
-//   safety       every edit is an undo step ("Undo this reply" steps back over all of a reply's edits); a command
-//                marked danger (save, render, placing a new part, a designer's save) asks first unless the person
-//                turned that off; ui.click / ui.set are not offered (they could press Save without asking)
+//   the project  project_files reads the whole project for the agent (mixer-ui/api/agentctx.py): the plan sheet the
+//                person approved, the direction documents, the research notes, the presets, STATUS.md and the latest
+//                quality report (reports/ci_report.json); read-only
+//   the steps    the agent can post its own checklist (the steps tool), drawn live at the top of its reply; each
+//                command shows as a line with its reason ("why") and its result
+//   autonomy     the dial in the panel's header: Suggest (reads only, nothing changes), Review (every change is
+//                staged as a change set the person reads, ticks and applies or discards), Ask (changes run, a danger
+//                command asks first) and Auto (no asks). The commands go through agentbridge.js, the adapter that
+//                will switch to the phase-1 JSON command layer once it is merged
+//   safety       every edit is an undo step ("Undo this reply" steps back over all of a reply's edits; an applied
+//                change set gets its own undo); ui.click / ui.set reach any control on the page, so they run only in
+//                Review (staged, seen before they run) and Auto (the person chose no asks)
 //
 // The chat is kept per project in localStorage (no keys in it). Alt+I or the Co-pilot button opens the panel.
 import { api } from './api.js';
 import * as control from './control.js';
+import * as bridge from './agentbridge.js';
 import { h } from './strip.js';
 import { choose, toast } from './ui.js';
 
 const STORE = 'copilot.';
 const MAX_RESULT = 12000;              // characters of a tool result kept in the conversation
 const MAX_CONVO = 350000;              // characters of conversation sent; older tool results are shortened first
-const BLOCKED = new Set(['ui.click', 'ui.set']);            // they press any button, Save included, past the danger ask
+const MODES = { suggest: 'Suggest', review: 'Review', ask: 'Ask', auto: 'Auto' };   // the autonomy dial
+const MODE_HINT = {
+  suggest: 'Suggest: it reads the project and says what it would do; nothing changes',
+  review: 'Review: every change is staged; you read, tick and apply it (it can then reach any control on the page)',
+  ask: 'Ask: changes run at once; saving, rendering and placing new parts ask first',
+  auto: 'Auto: changes run at once with no asks, page controls included',
+};
 const ASK_ANYWAY = new Set(['edit.clear_history']);          // not marked danger, but it takes the undo away
 // a command's group -> the bottom-panel tab that shows it
 const TAB_OF = { mod: 'mods', macro: 'mods', pattern: 'pattern', chord: 'pattern', bus: 'mixer', route: 'mixer', send: 'mixer',
@@ -39,16 +55,22 @@ const TAB_OF = { mod: 'mods', macro: 'mods', pattern: 'pattern', chord: 'pattern
   editor: 'editor', notes: 'editor', clip: 'editor', lane: 'editor' };
 // commands that write notes, place a new part or render: held while the project's plan waits for the person's yes
 const NEEDS_PLAN = /^(notes\.(set|transform)|pattern\.(add|set)|chord\.(set|replace)|browser\.place|project\.render|render\.add)$/;
-const READS = /\.(list|get|state|values|history|names|queue|jobs|where|lanes|layers\.list|catalog)$/;
-const CONTEXT_PARTS = ['project', 'parts', 'markers', 'chords', 'patterns', 'buses', 'mods', 'macros', 'render', 'history', 'layout', 'studio', 'qa'];
+const READS = bridge.READS;
+const CONTEXT_PARTS = ['project', 'parts', 'markers', 'chords', 'patterns', 'buses', 'mods', 'macros', 'render', 'history', 'layout', 'studio', 'qa', 'files'];
+const FILE_PARTS = ['plan', 'direction', 'research', 'presets', 'status', 'gate'];
 
 const TOOLS = [
-  { name: 'mixer_context', description: 'The project open in the mixer as it is now: project (name, tempo, key, length, unsaved edits), parts (every part with its level, pan, mute, bus, preset), markers (the form: sections and cue points), chords, patterns, buses and routing, mods and macros (modulation), render (the render window and queue), history (the undo steps), layout (open panels), studio (the designers and what they edit) and qa (the latest quality report: the gate\'s failing and warning rows with their root causes). Ask for the parts you need; all of them by default.',
+  { name: 'mixer_context', description: 'The project open in the mixer as it is now: project (name, tempo, key, length, unsaved edits), parts (every part with its level, pan, mute, bus, preset), markers (the form: sections and cue points), chords, patterns, buses and routing, mods and macros (modulation), render (the render window and queue), history (the undo steps), layout (open panels), studio (the designers and what they edit), qa (the latest quality report: the gate\'s failing and warning rows with their root causes) and files (the project\'s plan sheet, direction documents, research notes, presets and STATUS.md, short; project_files reads them whole). Ask for the parts you need; all of them by default.',
     parameters: { type: 'object', properties: { include: { type: 'array', items: { type: 'string', enum: CONTEXT_PARTS }, description: 'which parts of the context; leave out for all' } } } },
-  { name: 'list_commands', description: 'The mixer\'s commands with their arguments (name, title, args {type, desc, required, enum, default}, danger). Give a group (track, notes, chord, pattern, marker, bus, route, send, mod, macro, automation, lane, clip, editor, timeline, instruments, library, browser, sfx, render, project, studio, panel, layout, transport, loop, edit, console, monitor, spatial, mix) or leave out for the list of groups.',
+  { name: 'list_commands', description: 'The mixer\'s commands with their arguments (name, title, args {type, desc, required, enum, default}, danger). Give a group (track, notes, chord, pattern, marker, bus, route, send, mod, macro, automation, lane, clip, editor, timeline, instruments, library, browser, sfx, render, project, studio, panel, layout, transport, loop, edit, console, monitor, spatial, mix) or leave out for the list of groups (and the commands still pending, reached through ui.elements + ui.click / ui.set).',
     parameters: { type: 'object', properties: { group: { type: 'string', description: 'a command group' } } } },
-  { name: 'run_command', description: 'Run one mixer command, exactly as its button would. Returns its result or its error. Every edit is an undo step. A danger command may be refused by the person: then do not try another way to do the same thing.',
-    parameters: { type: 'object', properties: { name: { type: 'string', description: 'the command, e.g. track.set' }, args: { type: 'object', description: 'its arguments as list_commands gives them' } }, required: ['name'] } },
+  { name: 'run_command', description: 'Run one mixer command, exactly as its button would. Returns its result or its error. Every edit is an undo step. In Review mode a change is staged, not run: the result says staged, and the person applies the set after your answer. ui.click and ui.set reach any control on the page (ui.elements lists them). A refused step stays refused: do not try another way to do the same thing.',
+    parameters: { type: 'object', properties: { name: { type: 'string', description: 'the command, e.g. track.set' }, args: { type: 'object', description: 'its arguments as list_commands gives them' },
+      why: { type: 'string', description: 'one short line the person reads: why this step, tied to their request or the plan' } }, required: ['name'] } },
+  { name: 'project_files', description: 'The project\'s own files, read-only: with no arguments an overview (plan: the plan sheet the person approved; direction: the direction documents; research: the research notes with their headings; presets: the preset files by kind; status: STATUS.md; gate: the latest quality report\'s failing and warning rows). part gives one section; file gives one .md or .json file whole (pass offset for the next part of a long one).',
+    parameters: { type: 'object', properties: { part: { type: 'string', enum: FILE_PARTS }, file: { type: 'string', description: 'a path inside the project, e.g. reports/research_brief.md' }, offset: { type: 'number' } } } },
+  { name: 'steps', description: 'Show the person your plan for this request as a short checklist, and update it as you go (send the whole list each time). Use it for any request of three steps or more.',
+    parameters: { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { text: { type: 'string' }, status: { type: 'string', enum: ['todo', 'doing', 'done', 'skipped'] } }, required: ['text'] } } }, required: ['items'] } },
   { name: 'read_rules', description: 'Read the skill\'s rules: with no file, the files and their headings; with file (AGENTS.md, SKILL.md, CHECKLIST.md, or a .md under references/, knowledgebase/ or docs/), its text, or one section by heading, or the lines matching search. Long text comes in parts: pass offset for the next one.',
     parameters: { type: 'object', properties: { file: { type: 'string' }, heading: { type: 'string' }, search: { type: 'string' }, offset: { type: 'number' } } } },
   { name: 'plan', description: 'The project\'s plan (direction/plan.json, references/workflow/intake.md): what the piece will do, in everyday words, agreed with the person before any note is written. action show: the plan, its status (missing, draft, changed, approved, skipped), its problems and the text the person reads. action propose: write the plan from your questions and their answers, then the page shows it to the person with Approve, Change and Skip buttons and returns their answer; theory words they did not use come back as warnings to rewrite. action sketch: after you rendered the tune, bass and chords alone, ask the person whether it is the tune; returns go or change. You never approve a plan yourself.',
@@ -76,6 +98,7 @@ export function createCopilot({ studio } = {}) {
   let open = localStorage.getItem(`${STORE}open`) === '1';
   let pid = null, messages = [], busy = null, allowAll = false, settings = null;
   const askDanger = () => localStorage.getItem(`${STORE}ask`) !== '0';
+  const mode = () => { const m = localStorage.getItem(`${STORE}mode`); return MODES[m] ? m : (askDanger() ? 'ask' : 'auto'); };
   const maxSteps = () => Math.max(1, Math.min(200, Number(localStorage.getItem(`${STORE}steps`)) || 40));
 
   // ------------------------------------------------------------------------------------------------ the panel
@@ -87,9 +110,18 @@ export function createCopilot({ studio } = {}) {
   const setBtn = h('button', { id: 'copilot-settings-btn', title: 'Model, key and how the co-pilot asks' }, 'Settings');
   const newBtn = h('button', { id: 'copilot-new', title: 'Start a new chat (the edits stay; undo them from the history)' }, 'New chat');
   const closeBtn = h('button', { class: 'cp-x', title: 'Close (Alt+I)' }, '×');
+  const dial = h('select', { id: 'copilot-mode', class: 'cp-mode', title: MODE_HINT[mode()], 'aria-label': 'How much the agent may do on its own' },
+    ...Object.entries(MODES).map(([v, label]) => h('option', { value: v }, label)));
+  dial.value = mode();
+  dial.addEventListener('change', () => setMode(dial.value));
+  function setMode(m) {
+    if (!MODES[m]) throw new Error(`mode must be one of ${Object.keys(MODES).join(', ')}`);
+    localStorage.setItem(`${STORE}mode`, m); dial.value = m; dial.title = MODE_HINT[m];
+    return m;
+  }
   const form = h('div', { class: 'cp-settings', hidden: true });
   const el = h('aside', { id: 'copilot', hidden: true, 'aria-label': 'AI co-pilot' },
-    h('header', { class: 'cp-head' }, h('b', {}, 'Co-pilot'), who, h('span', { class: 'grow' }), newBtn, setBtn, closeBtn),
+    h('header', { class: 'cp-head' }, h('b', {}, 'Co-pilot'), who, h('span', { class: 'grow' }), dial, newBtn, setBtn, closeBtn),
     form, log,
     h('div', { class: 'cp-input' }, input, h('div', { class: 'cp-actions' }, h('span', { class: 'grow' }), stopBtn, sendBtn)));
   document.body.append(el);
@@ -145,17 +177,51 @@ export function createCopilot({ studio } = {}) {
       const parts = [];
       if (m.content) parts.push(h('div', { class: 'cp-msg cp-bot' }, esc(m.content)));
       for (const c of m.tool_calls || []) {
+        if (c.name === 'steps') { parts.push(checklist((c.args || {}).items)); continue; }
         const res = messages.find((x) => x.role === 'tool' && x.tool_call_id === c.id);
         const label = c.name === 'run_command' ? `${(c.args || {}).name || '?'} ${json((c.args || {}).args || {})}` : `${c.name} ${json(c.args || {})}`;
-        const mark = !res ? '…' : res.is_error ? '✗' : '✓';
-        parts.push(h('details', { class: `cp-step${res && res.is_error ? ' bad' : ''}` },
+        const staged = res && !res.is_error && /^\{"staged":true/.test(res.content || '');
+        const mark = !res ? '…' : res.is_error ? '✗' : staged ? '◌' : '✓';
+        const why = c.name === 'run_command' && (c.args || {}).why;
+        parts.push(h('details', { class: `cp-step${res && res.is_error ? ' bad' : ''}${staged ? ' staged' : ''}` },
           h('summary', {}, h('span', { class: 'cp-mark' }, mark), ' ', label.length > 140 ? `${label.slice(0, 137)}…` : label),
+          why ? h('div', { class: 'cp-why' }, esc(why)) : '',
           h('pre', {}, res ? clip(esc(res.content), 4000) : 'running…')));
       }
       return parts;
     }
+    if (m.role === 'changes') return changeCard(m);
     if (m.role === 'note') return h('div', { class: `cp-note${m.bad ? ' bad' : ''}` }, esc(m.content), ...(m.undo ? [' ', undoButton(m)] : []));
     return [];
+  }
+  function checklist(items) {
+    const icon = { done: '✓', doing: '▸', skipped: '–', todo: '○' };
+    return h('ol', { class: 'cp-checklist', 'aria-label': 'The agent\'s steps' },
+      ...(Array.isArray(items) ? items : []).map((it) => h('li', { class: `cp-ck ${it.status || 'todo'}` }, h('span', { class: 'cp-mark' }, icon[it.status] || '○'), ' ', esc(it.text))));
+  }
+  // a staged change set (Review mode): every step with its reason, ticked by default, Apply or Discard
+  function changeCard(m) {
+    const done = m.status !== 'pending';
+    const rows = m.steps.map((st, i) => {
+      const d = bridge.describe(st.name);
+      const box = h('input', { type: 'checkbox', checked: st.on !== false, disabled: done, 'aria-label': `Include step ${i + 1}` });
+      box.addEventListener('change', () => { st.on = box.checked; persist(); });
+      const mark = st.result ? (st.result.ok ? '✓' : '✗') : '';
+      return h('li', { class: `cp-change${st.result && !st.result.ok ? ' bad' : ''}${d && (d.danger || d.ui) ? ' danger' : ''}` },
+        h('label', {}, box, ' ', h('b', {}, d ? d.title : st.name), mark ? ` ${mark}` : ''),
+        st.why ? h('div', { class: 'cp-why' }, esc(st.why)) : '',
+        h('code', {}, `${st.name} ${clip(json(st.args || {}), 300)}`),
+        st.result && !st.result.ok ? h('div', { class: 'cp-why bad' }, esc(st.result.error)) : '');
+    });
+    const head = done ? (m.status === 'applied' ? `Applied ${m.steps.filter((x) => x.result && x.result.ok).length} of ${m.steps.length} changes` : 'Discarded; nothing changed')
+      : `${m.steps.length} change${m.steps.length > 1 ? 's' : ''} to review`;
+    const kids = [h('div', { class: 'cp-change-head' }, head), h('ol', { class: 'cp-changes' }, ...rows)];
+    if (!done) {
+      kids.push(h('div', { class: 'cp-actions' }, h('span', { class: 'grow' }),
+        h('button', { class: 'cp-discard', onclick: () => discardChanges(m) }, 'Discard'),
+        h('button', { class: 'primary cp-apply', onclick: () => applyChanges(m).catch((e) => toast(e.message, true)) }, 'Apply ticked')));
+    } else if (m.undo) kids.push(h('div', { class: 'cp-actions' }, undoButton(m)));
+    return h('div', { class: `cp-changeset ${m.status}` }, ...kids);
   }
   function undoButton(m) {
     return h('button', { class: 'cp-undo', title: 'Step back over every edit of this reply (the undo history keeps them for Redo)', onclick: () => undoReply(m) },
@@ -198,7 +264,7 @@ export function createCopilot({ studio } = {}) {
     const mode = h('select', { id: 'copilot-toolmode' }, h('option', { value: 'native' }, 'Tool calls (the service\'s own)'), h('option', { value: 'text' }, 'Tool calls in text (for models without them)'));
     mode.value = S.tool_mode;
     const steps = h('input', { id: 'copilot-steps', type: 'number', min: 1, max: 200, value: maxSteps() });
-    const ask = h('input', { id: 'copilot-ask', type: 'checkbox' }); ask.checked = askDanger();
+    const ask = h('select', { id: 'copilot-ask' }, ...Object.entries(MODE_HINT).map(([v, t]) => h('option', { value: v }, t))); ask.value = mode();
     const save = h('button', { class: 'primary', id: 'copilot-save' }, 'Save settings');
     const note = h('p', { class: 'sub cp-keynote' });
     const keyNote = () => {
@@ -229,7 +295,7 @@ export function createCopilot({ studio } = {}) {
         settings = await api.copilot.saveSettings(body);
         key.value = '';
         localStorage.setItem(`${STORE}steps`, String(Math.max(1, Math.min(200, Number(steps.value) || 40))));
-        localStorage.setItem(`${STORE}ask`, ask.checked ? '1' : '0');
+        setMode(ask.value);
         toast('Co-pilot settings saved'); form.hidden = true; refreshSettings();
       } catch (e) { toast(e.message, true); }
       save.disabled = false;
@@ -238,7 +304,7 @@ export function createCopilot({ studio } = {}) {
     form.replaceChildren(
       row('Service', prov), row('Address', base), row('Model', model, listBtn, models), row('API key', key, clearKey), row('Tools', mode),
       row('Most steps per reply', steps),
-      h('label', { class: 'cp-check' }, ask, ' Ask me before it saves, renders, places a new part or saves a design'),
+      row('How much it does alone', ask),
       note, h('div', { class: 'cp-actions' }, h('span', { class: 'grow' }), save));
   }
 
@@ -260,17 +326,16 @@ export function createCopilot({ studio } = {}) {
     if (want.has('history')) { const hist = await tryRun('edit.history'); out.history = hist && hist.undo ? { undo: hist.undo.slice(0, 20), redo_steps: (hist.redo || []).length, unsaved: hist.unsaved } : hist; }
     if (want.has('layout')) out.layout = s.layout;
     if (want.has('studio')) out.studio = await tryRun('studio.state');
+    if (want.has('files')) {
+      try { const f = await api.copilot.project(s.project.id); out.files = { plan: f.plan, research: (f.research || []).map((r) => ({ file: r.file, headings: r.headings })), presets: f.presets, direction: f.direction, status: f.status ? f.status.slice(0, 1500) : null }; } catch (e) { out.files = { error: e.message }; }
+    }
     if (want.has('qa')) {
       try { out.qa = await api.gate(s.project.id); } catch (e) { out.qa = { error: e.message, note: 'no quality report yet: it comes with a render (project.render or render.add)' }; }
     }
     return out;
   }
 
-  function groups() {
-    const by = {};
-    for (const c of control.list()) if (!BLOCKED.has(c.name) && c.group !== 'copilot') (by[c.group] = by[c.group] || []).push(c.name.split('.').slice(1).join('.'));
-    return by;
-  }
+  function groups() { return bridge.groups().groups; }
 
   async function showFor(name) {
     if (READS.test(name)) return;
@@ -281,11 +346,12 @@ export function createCopilot({ studio } = {}) {
     } catch { /* showing the tab is a courtesy */ }
   }
 
-  async function confirmDanger(name, args) {
-    if (!askDanger() || allowAll) return true;
-    const cmd = control.list().find((c) => c.name === name);
+  async function confirmDanger(name, args, why) {
+    if (allowAll) return true;
+    const cmd = bridge.describe(name);
     const r = await choose('The co-pilot asks', h('div', {},
       h('p', {}, `It wants to run "${cmd ? cmd.title : name}" (${name}).`),
+      why ? h('p', {}, `Why: ${why}`) : '',
       h('pre', { class: 'cp-args' }, clip(JSON.stringify(args || {}, null, 2), 1500)),
       h('p', { class: 'sub' }, 'This writes files or starts a job, so it asks first.')), [
       { label: 'Skip', value: 'no' }, { label: 'Allow all in this chat', value: 'all' }, { label: 'Allow', value: 'yes', primary: true }]);
@@ -298,8 +364,11 @@ export function createCopilot({ studio } = {}) {
     switch (call.name) {
       case 'mixer_context': return context(a.include);
       case 'list_commands': {
-        if (!a.group) return { groups: groups(), note: 'list_commands {group} gives each command\'s arguments' };
-        const cmds = control.list(a.group).filter((c) => !BLOCKED.has(c.name));
+        if (!a.group) {
+          const g = bridge.groups();
+          return { groups: g.groups, pending: g.pending, note: 'list_commands {group} gives each command\'s arguments. A pending command is not there yet: ui.elements lists the page\'s controls and ui.click / ui.set use them.' };
+        }
+        const cmds = bridge.list(a.group);
         if (!cmds.length) throw new Error(`no command group "${a.group}" (groups: ${Object.keys(groups()).join(', ')})`);
         return cmds.map(({ name, title, args, danger }) => (danger ? { name, title, args, danger } : { name, title, args }));
       }
@@ -307,19 +376,27 @@ export function createCopilot({ studio } = {}) {
         const name = String(a.name || '');
         let args = a.args;
         if (typeof args === 'string') { try { args = JSON.parse(args); } catch { throw new Error('args must be an object'); } }
-        if (BLOCKED.has(name) || name.startsWith('copilot.')) throw new Error(`${name} is not open to the co-pilot: use the command that does the job (list_commands)`);
-        if (!control.has(name)) throw new Error(`no command "${name}": list_commands shows them`);
+        if (name.startsWith('copilot.')) throw new Error(`${name} is not open to the co-pilot: use the command that does the job (list_commands)`);
+        if (!bridge.has(name)) return bridge.run(name, args);          // throws: unknown, or pending (reach it through ui.*)
+        const d = bridge.describe(name), m = mode();
+        if (d.ui && (m === 'ask' || m === 'suggest')) {
+          throw new Error(`${name} is not open to the co-pilot in ${MODES[m]} mode: use the command that does the job (list_commands); in Review mode it can be staged for the person to apply`);
+        }
+        if (d.writes && m === 'suggest') return { refused: true, note: 'The panel is in Suggest mode, so nothing changes. Say in your answer which command and arguments you would run, and why.' };
         if (NEEDS_PLAN.test(name)) {
           const held = await planHold();
           if (held) return { refused: true, note: held };
         }
-        const cmd = control.list().find((c) => c.name === name);
-        if ((cmd.danger || ASK_ANYWAY.has(name)) && !(await confirmDanger(name, args))) {
+        if (d.writes && m === 'review') {
+          busy.staged.push({ name, args: args || {}, why: a.why ? String(a.why) : '' });
+          return { staged: true, step: busy.staged.length, note: 'Staged for the person to review; it runs only when they press Apply. Stage the rest, then answer with a short summary of the change set. Do not read back a staged value: it has not changed yet.' };
+        }
+        if (m === 'ask' && (d.danger || ASK_ANYWAY.has(name)) && !(await confirmDanger(name, args, a.why))) {
           return { refused: true, note: 'The person said no to this step. Do not do it another way; say what you would have done and carry on with the rest.' };
         }
         await showFor(name);
         if (signal.aborted) throw new DOMException('stopped', 'AbortError');
-        return control.run(name, args || {});
+        return bridge.run(name, args || {});
       }
       case 'read_rules': {
         const q = new URLSearchParams();
@@ -327,6 +404,14 @@ export function createCopilot({ studio } = {}) {
         return api.copilot.rules(q.toString());
       }
       case 'plan': return planTool(a);
+      case 'project_files': {
+        const p = projectState();
+        if (!p) throw new Error('no project is open: project.list and project.open open one');
+        const q = new URLSearchParams();
+        for (const k of ['part', 'file', 'offset']) if (a[k] != null && a[k] !== '') q.set(k, String(a[k]));
+        return api.copilot.project(p.id, q.toString());
+      }
+      case 'steps': return { shown: true, items: Array.isArray(a.items) ? a.items.length : 0 };
       case 'wait': {
         const s = Math.max(0, Math.min(60, Number(a.seconds) || 0));
         status(`Waiting ${s} s…`);
@@ -397,8 +482,10 @@ export function createCopilot({ studio } = {}) {
   // ------------------------------------------------------------------------------------------------ the loop
   // the conversation sent: the newest whole, older tool results shortened, then the oldest turns dropped
   function outgoing() {
-    let msgs = messages.filter((m) => m.role !== 'note').map((m) => {
-      const c = Object.assign({}, m); delete c.at; return c;
+    let msgs = messages.filter((m) => m.role !== 'note' && m.role !== 'changes').map((m) => {
+      const c = Object.assign({}, m); delete c.at;
+      if (c.extra) { c.content = `${c.content}\n\n(${c.extra})`; delete c.extra; }
+      return c;
     });
     let size = json(msgs).length;
     for (let i = 0; i < msgs.length && size > MAX_CONVO; i++) {
@@ -428,6 +515,8 @@ export function createCopilot({ studio } = {}) {
       `The page: ${p ? `project "${p.name}" (id ${p.id}) is open` : 'no project is open'}.`,
       sv ? `Its designers (studio.open {view}): ${sv}.` : '',
       'Bottom-panel tabs (panel.open {panel}): browser, instruments, editor, mixer, fx, pattern, mods, render, spectrum, picture, spotting.',
+      `Autonomy: ${MODE_HINT[mode()]}.`,
+      'Work from the whole project: mixer_context for the page, project_files for the plan sheet, research notes, presets and the quality report. Give each change a why. Post a steps checklist for any request of three steps or more.',
     ].filter(Boolean).join('\n');
   }
 
@@ -439,9 +528,11 @@ export function createCopilot({ studio } = {}) {
     text = String(text || '').trim();
     if (!text) return null;
     const ctl = new AbortController();
-    busy = ctl; busy.status = 'Thinking…';
+    busy = ctl; busy.status = 'Thinking…'; busy.staged = [];
     const startProject = pid, before = undoCount();
-    messages.push({ role: 'user', content: text, at: Date.now() });
+    const u = { role: 'user', content: text, at: Date.now() };
+    if (report.length) { u.extra = `The panel since your last answer: ${report.join(' ')}`; report.length = 0; }
+    messages.push(u);
     persist(); draw();
     let answer = null, steps = 0;
     try {
@@ -476,9 +567,46 @@ export function createCopilot({ studio } = {}) {
     } finally {
       const after = undoCount(), n = pid === startProject ? Math.max(0, after - before) : 0;
       if (n) messages.push({ role: 'note', content: `${n} edit${n > 1 ? 's' : ''} in the undo history.`, undo: { steps: n, at: after } });
+      if (busy.staged.length && pid === startProject) messages.push({ role: 'changes', status: 'pending', steps: busy.staged, at: Date.now() });
       busy = null; persist(); draw();
     }
     return answer;
+  }
+
+  // ------------------------------------------------------------------------------------------------ change sets
+  const report = [];                     // what the person did with a change set, told to the agent with their next message
+  const pendingSet = () => [...messages].reverse().find((m) => m.role === 'changes' && m.status === 'pending') || null;
+  async function applyChanges(m) {
+    if (busy) throw new Error('the co-pilot is still working');
+    if (!m || m.status !== 'pending') throw new Error('no change set waits to be applied');
+    const before = undoCount();
+    busy = new AbortController(); busy.status = 'Applying…'; busy.staged = []; draw();
+    try {
+      for (const st of m.steps) {
+        if (st.on === false) { st.result = null; continue; }
+        try {
+          await showFor(st.name);
+          st.result = { ok: true, value: await bridge.run(st.name, st.args) };
+        } catch (e) { st.result = { ok: false, error: String((e && e.message) || e) }; }
+      }
+    } finally { busy = null; }
+    const n = Math.max(0, undoCount() - before);
+    m.status = 'applied';
+    if (n) m.undo = { steps: n, at: undoCount() };
+    const ok = m.steps.filter((x) => x.result && x.result.ok).map((x) => x.name);
+    const bad = m.steps.filter((x) => x.result && !x.result.ok).map((x) => `${x.name} (${x.result.error})`);
+    const off = m.steps.filter((x) => x.on === false).map((x) => x.name);
+    report.push(`The person applied ${ok.length} staged change${ok.length === 1 ? '' : 's'}${ok.length ? `: ${ok.join(', ')}` : ''}.`
+      + (off.length ? ` They left out: ${off.join(', ')}.` : '') + (bad.length ? ` Failed: ${bad.join('; ')}.` : ''));
+    persist(); draw();
+    return { applied: ok.length, failed: bad.length, skipped: off.length, undo_steps: n };
+  }
+  function discardChanges(m) {
+    if (!m || m.status !== 'pending') throw new Error('no change set waits');
+    m.status = 'discarded';
+    report.push(`The person discarded the ${m.steps.length} staged change${m.steps.length === 1 ? '' : 's'}; nothing changed.`);
+    persist(); draw();
+    return { discarded: m.steps.length };
   }
 
   async function undoReply(m) {
@@ -489,7 +617,7 @@ export function createCopilot({ studio } = {}) {
         { label: 'Keep', value: false }, { label: `Undo ${m.undo.steps} steps`, value: true, danger: true }]);
       if (!r) return;
     }
-    try { await control.run('edit.jump', { steps: -m.undo.steps }); m.content = `Undid ${m.undo.steps} step${m.undo.steps > 1 ? 's' : ''} (Redo brings them back).`; delete m.undo; persist(); draw(); } catch (e) { toast(e.message, true); }
+    try { await control.run('edit.jump', { steps: -m.undo.steps }); if (m.role === 'changes') m.status = 'undone'; m.content = `Undid ${m.undo.steps} step${m.undo.steps > 1 ? 's' : ''} (Redo brings them back).`; delete m.undo; persist(); draw(); } catch (e) { toast(e.message, true); }
   }
 
   function submit() {
@@ -505,9 +633,18 @@ export function createCopilot({ studio } = {}) {
   control.command('copilot.ask', { title: 'Ask the co-pilot something; returns its answer when it is done', group: 'copilot', args: { text: { type: 'string', required: true } },
     run: async ({ text }) => { if (!open) show(true); return { answer: await ask(text) }; } });
   control.command('copilot.stop', { title: 'Stop the co-pilot after the step running now', group: 'copilot', run: () => { if (busy) busy.abort(); return { stopped: true }; } });
+  control.command('copilot.mode', { title: 'Set how much the co-pilot may do on its own (suggest, review, ask, auto)', group: 'copilot',
+    args: { mode: { type: 'string', enum: Object.keys(MODES), desc: 'leave out to read it' } },
+    run: ({ mode: m }) => ({ mode: m ? setMode(m) : mode() }) });
+  control.command('copilot.changes', { title: 'The change set waiting for review, if any', group: 'copilot',
+    run: () => { const m = pendingSet(); return m ? { steps: m.steps.map(({ name, args, why, on }) => ({ name, args, why, on: on !== false })) } : { steps: [] }; } });
+  control.command('copilot.apply', { title: 'Apply the waiting change set (its ticked steps)', group: 'copilot',
+    args: { skip: { type: 'array', desc: 'step numbers (1 = first) to leave out' } },
+    run: ({ skip }) => { const m = pendingSet(); if (m && Array.isArray(skip)) for (const i of skip) if (m.steps[i - 1]) m.steps[i - 1].on = false; return applyChanges(m); } });
+  control.command('copilot.discard', { title: 'Discard the waiting change set', group: 'copilot', run: () => discardChanges(pendingSet()) });
   control.command('copilot.state', { title: 'The co-pilot: open, working, the model, the chat', group: 'copilot', run: () => ({
-    open, working: !!busy, model: settings ? { provider: settings.provider, model: settings.model, ready: settings.ready } : null,
-    messages: messages.map((m) => ({ role: m.role, content: m.content, tool_calls: m.tool_calls, is_error: m.is_error })),
+    open, working: !!busy, mode: mode(), model: settings ? { provider: settings.provider, model: settings.model, ready: settings.ready } : null,
+    messages: messages.map((m) => ({ role: m.role, content: m.content, tool_calls: m.tool_calls, is_error: m.is_error, status: m.status, steps: m.steps })),
   }) });
   control.command('copilot.clear', { title: 'Start a new co-pilot chat (the edits stay)', group: 'copilot', run: () => { if (busy) busy.abort(); messages = []; persist(); draw(); return { messages: 0 }; } });
 
