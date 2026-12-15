@@ -2299,8 +2299,14 @@ def swell_phasing_rows(score, stems, gp, out, sr=44100):
             for j in range(i + 5, min(n_frames, i + 24)):
                 if db[j] - db[i] < 6.0:
                     continue
-                expected = np.linspace(db[i], db[j], j - i + 1)
-                dip = float(np.max(expected - db[i:j + 1]))
+                win = db[i:j + 1]
+                # A rest between notes is near-silence, not a comb-filter dip: a window that
+                # passes through the -55 dBFS floor (the same floor a silent start uses) is not
+                # a phasing measurement, so it is skipped rather than scored as a huge drop.
+                if win.min() < -55.0:
+                    continue
+                expected = np.linspace(db[i], db[j], len(win))
+                dip = float(np.max(expected - win))
                 if dip > worst_dip:
                     worst_dip = dip
                     worst_name = name
