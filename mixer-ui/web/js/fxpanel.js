@@ -77,13 +77,15 @@ export function createFxPanel(el, cb) {
       h('span', { class: 'ct' }, raw || (n ? `${n} fx` : 'dry')));
     }));
     const lib = state.chains || [];
-    const own = lib.filter((c) => c.origin === 'project'), shipped = lib.filter((c) => c.origin === 'shipped');
+    const own = lib.filter((c) => c.origin === 'project'), shipped = lib.filter((c) => c.origin === 'shipped'), mine = lib.filter((c) => c.origin === 'library');
     const chainBtn = (c) => h('button', { class: 'fxp-chain', title: c.character, onclick: () => startFrom(c) },
       h('b', {}, c.name.replace(/_/g, ' ')), h('span', {}, c.character));
     left.replaceChildren(
       h('div', { class: 'ds-h' }, 'Parts'), parts,
       h('div', { class: 'ds-h' }, `This project's chains (${own.length})`),
       own.length ? h('div', { class: 'fxp-chains' }, ...own.map(chainBtn)) : h('div', { class: 'fxp-hint' }, 'None yet. Build one in the rack and save it.'),
+      mine.length ? h('div', { class: 'ds-h' }, `My library (${mine.length})`) : '',
+      mine.length ? h('div', { class: 'fxp-chains' }, ...mine.map(chainBtn)) : '',
       h('details', { class: 'fxp-ship' }, h('summary', {}, `Shipped starting points (${shipped.length})`),
         h('div', { class: 'fxp-hint' }, 'Loading one copies it into the rack, timed to the segment. Save it under its own name, with your own character.'),
         h('div', { class: 'fxp-chains' }, ...shipped.map(chainBtn))));
@@ -243,7 +245,8 @@ export function createFxPanel(el, cb) {
         h('textarea', { rows: 2, value: state.character, oninput: (e) => { state.character = e.target.value; } })),
       h('label', { class: 'chk' }, h('input', { type: 'checkbox', checked: state.assign, onchange: (e) => { state.assign = e.target.checked; } }), `play it on ${t.name} (mix preset fx)`),
       h('div', { class: 'ds-row' },
-        h('button', { class: 'primary', onclick: saveChain }, 'Save chain'),
+        h('button', { class: 'primary', onclick: () => saveChain() }, 'Save chain'),
+        h('button', { title: 'Save the chain to your own library (~/.config/music-generator/presets/fx/), read by every project. No part is changed.', onclick: () => saveChain('library') }, 'Save to my library'),
         h('button', { title: 'Put this rack on the part in the session (the main mix plays its browser approximation; Save in the bar writes it)', onclick: () => cb.applyToPart(t, state.chain.filter((x) => !x._bypass).map(strip)) }, 'Use in mix')),
       state.from && !(state.chains || []).some((c) => c.name === state.from && c.origin === 'project')
         ? h('div', { class: 'fxp-hint' }, `Started from the shipped "${state.from}": it is saved as a copy under your name and character, never in place.`) : '');
@@ -364,24 +367,25 @@ export function createFxPanel(el, cb) {
       else drawRight();
     }, AUTO_MS);
   }
-  async function saveChain() {
+  async function saveChain(to) {
     const t = tr();
+    const where = to === 'library' ? 'library' : 'project';
     try {
-      // the chain this panel opened is replaced in place; another project chain of the typed name is only replaced on a yes
-      const own = (state.chains || []).some((c) => c.name === state.name && c.origin === 'project');
-      let overwrite = own && state.from === state.name;
+      // the chain this panel opened is replaced in place; another chain of the typed name is only replaced on a yes
+      const own = (state.chains || []).some((c) => c.name === state.name && c.origin === where);
+      let overwrite = own && state.from === state.name && !to;
       if (own && !overwrite) {
-        overwrite = !!(await choose('Replace the chain?', `The project already has a chain named "${state.name}". Replace it? The old file is backed up to .ui_backups/.`,
+        overwrite = !!(await choose('Replace the chain?', `${to ? 'Your library' : 'The project'} already has a chain named "${state.name}". Replace it? The old file is backed up to .ui_backups/.`,
           [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]));
         if (!overwrite) return;
       }
       const r = await api.fx.save(cb.pid(), { name: state.name, character: state.character, chain: state.chain.filter((x) => !x._bypass).map(strip),
-        derived_from: state.from && state.from !== state.name ? state.from : undefined, assign: state.assign ? t.name : undefined, overwrite });
-      state.from = state.name;
-      cb.toast(`Saved ${r.file}${state.assign ? ` · ${t.name} plays it` : ''}`);
+        derived_from: state.from && state.from !== state.name ? state.from : undefined, assign: state.assign && !to ? t.name : undefined, overwrite, to });
+      if (!to) state.from = state.name;
+      cb.toast(`Saved ${r.file}${state.assign && !to ? ` · ${t.name} plays it` : ''}`);
       state.dirty = false;
       state.chains = (await api.fx.chains(cb.pid())).chains; state.chains.pid = cb.pid();
-      if (state.assign) await cb.onSaved(t.name);
+      if (state.assign && !to) await cb.onSaved(t.name);
       draw();
     } catch (e) { state.problems = (e.data && e.data.problems) || String(e.message || e).split('; '); drawRight(); }
   }

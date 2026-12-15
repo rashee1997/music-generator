@@ -127,6 +127,7 @@ Complete every step and tick it in `<project>/STATUS.md`. Do not skip ahead.
       --project <dir>`, fill its elements from the researched recording (pitch contour, lengths, pulse rate), then
       play it from an environment layer with `"primitive": "animal_call", "call": "<name>"`.
       `references/spatial/environments-as-presets.md`, section on calls.
+- [ ] **5.4b** A preset from the user's library (`presets.py list --project <dir>` shows `library`) is copied into the project before the final render: `python scripts/presets.py to-project <kind> <name> --project <dir>` (`references/workflow/preset-library.md`).
 - [ ] **5.5** For ambience/env/sfx: follow physical scene rules or layers. Every owned preset must have `"sources"`. Validate with `presets.py validate`.
 - [ ] **5.6** For SFZ (only if requested): follow Section 3b exactly (patch per articulation, controller matched to the
       patch family, a written dynamics arc, no expectation of per-note vibrato, and on the CPU path no crossfade, glide or

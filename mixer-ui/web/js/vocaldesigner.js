@@ -565,7 +565,7 @@ export function createVocalDesigner(cb) {
     const kids = [sel('Then', () => then, (v) => { then = v; drawRight(); }, opts)];
     if (then === 'assign') kids.push(sel('Part', () => assignTo, (v) => { assignTo = v; }, cat.tracks.map((t) => [t.name, `${t.name} (${t.instrument})`])));
     if (then === 'add') kids.push(text('Part name', () => newPart.name, (v) => { newPart.name = v.trim(); }), sel('Role', () => newPart.role, (v) => { newPart.role = v; }, ['melody', 'lead', 'counter', 'pad', 'chord', 'texture', 'drone']));
-    kids.push(h('div', { class: 'note' }, `presets/vocals/${P.name || '<name>'}.json in this project; a file it replaces is backed up to .ui_backups/.`));
+    kids.push(h('div', { class: 'note' }, `presets/vocals/${P.name || '<name>'}.json in this project; a file it replaces is backed up to .ui_backups/.`), h('div', { class: 'row' }, h('button', { title: 'Save this voice to your own library (~/.config/music-generator/presets/), read by every project. The score is not changed.', onclick: () => save(false, 'library') }, 'Save to my library')));
     return card('Save', kids);
   }
   function rawJson() {
@@ -575,12 +575,12 @@ export function createVocalDesigner(cb) {
       h('button', { onclick: () => { ta.value = JSON.stringify(P, null, 2); ta.classList.remove('bad'); } }, 'Refresh')));
   }
 
-  async function save(overwrite) {
+  async function save(overwrite, to) {
     if (!P) return false;
-    const mine = openedAs && openedAs === P.name && V.presets.some((e) => e.name === P.name && e.origin === 'project');
-    const body = { kind: 'vocal', preset: P, overwrite: overwrite || mine };
-    if (then === 'assign' && assignTo) body.assign = assignTo;
-    if (then === 'add') body.add_track = { name: newPart.name, role: newPart.role };
+    const mine = !to && openedAs && openedAs === P.name && V.presets.some((e) => e.name === P.name && e.origin === 'project');
+    const body = { kind: 'vocal', preset: P, overwrite: overwrite || mine, to };
+    if (!to && then === 'assign' && assignTo) body.assign = assignTo;
+    if (!to && then === 'add') body.add_track = { name: newPart.name, role: newPart.role };
     try {
       const r = await api.design.save(cb.pid(), body);
       saved = JSON.stringify(P); openedAs = P.name; isNew = false;
@@ -589,9 +589,9 @@ export function createVocalDesigner(cb) {
       await cb.onSaved(r, body.assign || body.add_track ? body : { assign: P.name });
       return true;
     } catch (e) {
-      if ((e.data && e.data.exists) || /exists in this project/.test(e.message)) {
+      if ((e.data && e.data.exists) || /exists in (this project|your library)/.test(e.message)) {
         const ok = await choose('Replace the voice?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`, [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }]);
-        return ok ? save(true) : false;
+        return ok ? save(true, to) : false;
       }
       cb.toast(e.message, true); return false;
     }

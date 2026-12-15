@@ -152,7 +152,7 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `gate_profiles.py` | gate profiles: `list`, `rows`, `explain`, `new`, `check` |
 | `intent.py` | the intent vocabulary: `check`, `list`, `explain <word>`, `resolve "<free text>"` |
 | `roles.py` | the one role vocabulary (`python scripts/roles.py` prints it) |
-| `presets.py` | `list`, `show`, `validate`, `scaffold`, `ingest` |
+| `presets.py` | `list` (with each preset's origin: shipped / library / project), `show`, `validate`, `scaffold`, `ingest`, `to-project` and `to-library` (copy a preset between the project and the user's preset library, [`references/workflow/preset-library.md`](references/workflow/preset-library.md)) |
 | `direct.py` | director edits on a score: pulse, lines, arcs, gains, tempo |
 | `motivic.py` | theme transforms, development plans and motif economy (`--list`, `--plan`, `--json`) |
 | `variation.py` | the variation engine: measures exact bar copies per part and varies the later returns at the plan's level (`measure`, `vary`, `check`); row `variation.repeats` |
@@ -300,6 +300,7 @@ exists so the agent can decide values, not so it can be quoted.
 ## Key Principles
 
 - **Modular**: Sound/space in `presets/`, notes in `scores/`, intent in `direction/`. No monolithic scripts.
+- **Three preset layers**: shipped, then the user's library (`~/.config/music-generator/presets/`, `MUSICGEN_USER_PRESETS`), then the project. A delivered piece copies the library presets it plays into the project first (`presets.py to-project`), see [`references/workflow/preset-library.md`](references/workflow/preset-library.md).
 - **One vocabulary**: a track's `role` is a function from `scripts/roles.py`; synonyms live in its alias table only.
 - **Declare the subject**: `piece_type` and `focus` say what the piece is, and `focus.declared` holds the promise.
 - **Research-driven**: Every custom instrument/vocal/culture needs KB research citations.

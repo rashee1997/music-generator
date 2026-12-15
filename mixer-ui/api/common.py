@@ -158,6 +158,15 @@ def _backup_rel(path, pdir):
     return rel
 
 
+def preset_root(pdir, body):
+    """Where a UI save writes a preset: the project's presets/ or, with "to": "library", the user's preset library
+    (presets.user_dir(), read by every project). Returns (root, label for messages)."""
+    if (body or {}).get('to') == 'library':
+        import presets
+        return presets.user_dir(), 'your library'
+    return os.path.join(pdir, 'presets'), 'this project'
+
+
 def write_all(pdir, files):
     """Write several JSON files as one save: every file is backed up, then written to a temporary file next to it; only
     when all of them are written are they moved into place. If moving one fails, the ones already moved are restored from

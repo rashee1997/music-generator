@@ -3,7 +3,8 @@
     catalog(pid)                        every kind (presets.KINDS), its presets, where each comes from (shipped / project)
     open(pid, kind, name)               the merged preset, its origin, whether this page may write it, its check
     check(pid, kind, name, preset)      presets.preset_problems on the preset as it would be merged into the project
-    save(pid, body)                     presets/<kind>/<name>.json in the project (the old file backed up)
+    save(pid, body)                     presets/<kind>/<name>.json in the project, or with "to": "library" in the
+                                        user's preset library (presets.user_dir()); the old file backed up
     preview(pid, body)                  WAV bytes: the preset heard through the engine (see PREVIEW)
 
 A shipped preset is never written: saving it writes the project's own file of that name, which presets.load lays
@@ -18,7 +19,7 @@ import re
 import shutil
 import tempfile
 
-from common import ENGINE_LOCK, _load_json, _show, write_all
+from common import ENGINE_LOCK, _load_json, _show, preset_root, write_all
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{0,47}$')
@@ -51,8 +52,9 @@ def _with(pdir, fn, extra=None):
 
 
 def _origin(p, pdir):
-    src = os.path.abspath(str(p.get('_source') or ''))
-    return 'project' if src.startswith(os.path.abspath(pdir) + os.sep) else 'shipped'
+    """'shipped', 'library' (the user's preset library) or 'project'."""
+    import presets
+    return presets.origin((p or {}).get('_source'), pdir)
 
 
 def _summary(p):
@@ -209,11 +211,17 @@ def save(pid, body):
         cur = _with(pdir, lambda: presets.load('fx').get(name))
         if cur is not None and _origin(cur, pdir) == 'shipped':
             raise ValueError('a shipped fx chain is a starting point: save it under a name of this project (AGENTS.md section 1)')
+    if body.get('to') == 'library' and presets.is_shipped(kind, name):
+        raise ValueError(f'"{name}" is a shipped {kind} preset: the library never overrides a shipped name; save it under a new name')
     probs = check(pid, dict(kind=kind, name=name, preset=preset))['problems']
     if probs and not body.get('force'):
         return dict(ok=False, can_force=True, problems=probs)
-    path = os.path.join(pdir, 'presets', _kind_dir(kind), name + '.json')
-    if not body.get('overwrite'):
+    root, where = preset_root(pdir, body)
+    path = os.path.join(root, _kind_dir(kind), name + '.json')
+    if body.get('to') == 'library':
+        if os.path.exists(path) and not body.get('overwrite'):
+            return dict(ok=False, exists=True, problems=[f'presets/{_kind_dir(kind)}/{name}.json exists in {where}: replace it?'])
+    elif not body.get('overwrite'):
         if os.path.exists(path) and src != name:
             return dict(ok=False, exists=True,
                         problems=[f'presets/{_kind_dir(kind)}/{name}.json exists in this project: replace it?'])
@@ -225,7 +233,8 @@ def save(pid, body):
                                       'every part of this project that plays it changes'])
     with ENGINE_LOCK:
         saved = write_all(pdir, {path: dict(_clean(preset), name=name)})
-    return dict(ok=True, kind=kind, name=name, file=_show(path, pdir).replace('\\', '/'), backup=saved, problems=probs)
+    return dict(ok=True, kind=kind, name=name, file=_show(path, pdir).replace('\\', '/'), backup=saved, problems=probs,
+                origin='library' if body.get('to') == 'library' else 'project')
 
 
 # ------------------------------------------------------------------------------------------------ preview

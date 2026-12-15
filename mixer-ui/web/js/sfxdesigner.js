@@ -87,16 +87,20 @@ export function createSfxDesigner(cb) {
     name = n; draw(); cb.update(); if (live) hear();
   }
 
-  async function save() {
+  async function save(opts = {}) {
     if (!P || !name) return false;
     try {
-      const r = await api.presets.save(pid, { kind: 'sfx', name, preset: P, from: cur || name });
+      const r = await api.presets.save(pid, { kind: 'sfx', name, preset: P, from: cur || name, ...opts });
       problems = r.problems || []; toast(`Saved ${r.file}${r.backup ? ` (old file in ${r.backup})` : ''}`);
       cat = await api.sfx.catalog(pid);
       cur = name; fresh = false; saved = JSON.stringify(P); draw(); cb.update();
       if (cb.onSaved) cb.onSaved(name);
       return true;
-    } catch (e) { toast(e.message, true); return false; }
+    } catch (e) {
+      if (e.data && e.data.exists && opts.to === 'library' && await choose('Replace the preset?', h('p', {}, `${e.message} The old file is backed up.`),
+        [{ label: 'Cancel', value: false }, { label: 'Replace', value: true, primary: true }])) return save({ ...opts, overwrite: true });
+      toast(e.message, true); return false;
+    }
   }
 
   function changed(redraw) {
@@ -177,7 +181,8 @@ export function createSfxDesigner(cb) {
     nm.addEventListener('keydown', (e) => e.stopPropagation());
     const way = wayOf(P);
     const head = h('div', { class: 'pz-head' }, h('span', { class: 'pz-kind' }, 'sfx'), nm,
-      h('span', { class: 'sx-way' }, ...WAYS.map(([w, l, t]) => h('span', { class: `sx-w${w === way ? ' on' : ''}`, title: t }, l))));
+      h('span', { class: 'sx-way' }, ...WAYS.map(([w, l, t]) => h('span', { class: `sx-w${w === way ? ' on' : ''}`, title: t }, l))),
+      h('button', { class: 'ds-x', title: 'Save this effect to your own library (~/.config/music-generator/presets/sfx/), read by every project', onclick: () => save({ to: 'library' }) }, 'Save to my library'));
     const level = h('div', { class: 'sx-level' }, ...LEVEL.map(([k, l, lo, hi, st]) => h('label', {}, l, ' ',
       num(P[k], lo, hi, st, (v) => { if (v == null) delete P[k]; else P[k] = v; changed(false); }))));
     mid.replaceChildren(head, level, wayEditor(way), spaceEditor(),

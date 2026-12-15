@@ -555,7 +555,7 @@ export function createDesigner(el, cb) {
     const n = status.problems.length + status.rules.length;
     stat.replaceChildren(n ? h('div', { class: 'ds-bad' }, `${n} to fix before saving`) : h('div', { class: 'ds-ok' }, '✓ The engine accepts this design'),
       ...status.problems.map((p) => h('div', { class: 'ds-p' }, p)), ...status.rules.map((p) => h('div', { class: 'ds-r' }, p)));
-    saveBtn.disabled = !!n || !P;
+    saveBtn.disabled = libBtn.disabled = !!n || !P;
     cb.update();
   }
 
@@ -756,10 +756,11 @@ export function createDesigner(el, cb) {
       : then.value === 'add' ? [h('div', { class: 'ds-row' }, newName, newRole), h('div', { class: 'note' }, 'An empty part: write its notes in the Editor, then render.')] : []));
   }
   const saveBtn = h('button', { class: 'primary', disabled: true, onclick: () => doSave(false) }, 'Save to this project');
-  async function doSave(overwrite) {
-    const body = { kind, preset: P, overwrite };
-    if (then.value === 'assign') body.assign = partSel.value;
-    if (then.value === 'add') body.add_track = { name: newName.value.trim(), role: newRole.value };
+  const libBtn = h('button', { disabled: true, title: 'Save this instrument to your own library (~/.config/music-generator/presets/), read by every project. The score is not changed.', onclick: () => doSave(false, 'library') }, 'Save to my library');
+  async function doSave(overwrite, to) {
+    const body = { kind, preset: P, overwrite, to };
+    if (!to && then.value === 'assign') body.assign = partSel.value;
+    if (!to && then.value === 'add') body.add_track = { name: newName.value.trim(), role: newRole.value };
     try {
       const r = await api.design.save(cb.pid(), body);
       cb.toast(`Saved ${r.instrument}: ${r.written.join(', ')}${r.note ? ` — ${r.note}` : ''}`);
@@ -767,7 +768,7 @@ export function createDesigner(el, cb) {
       cat = null; await cb.onSaved(r, body); await ensure();
       return true;
     } catch (e) {
-      if (/exists in this project/.test(e.message) && await cb.confirm('Replace the instrument?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`)) return doSave(true);
+      if (/exists in (this project|your library)/.test(e.message) && await cb.confirm('Replace the instrument?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`)) return doSave(true, to);
       cb.toast(e.message, true);
       return false;
     }
@@ -784,7 +785,7 @@ export function createDesigner(el, cb) {
       kbWrap, h('div', { class: 'note' }, 'Keys A W S E D F T G Y H U J K play from the pitch above; Z / X shift an octave; Space plays the phrase or stops everything.'),
       view, readout,
       h('div', { class: 'ds-h' }, 'Takes'), takesBox,
-      h('div', { class: 'ds-h' }, 'Save'), then, thenBox, saveBtn,
+      h('div', { class: 'ds-h' }, 'Save'), then, thenBox, h('div', { class: 'ds-row' }, saveBtn, libBtn),
       h('div', { class: 'note' }, kind === 'hybrid' ? 'Written to presets/hybrids/<name>.json, played as hybrid:<name>.' : 'Written to presets/instruments/<name>.json, played as synth:<name>.'));
     drawStatus();
   }

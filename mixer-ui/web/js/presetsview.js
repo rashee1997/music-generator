@@ -15,6 +15,8 @@ import { treeForm } from './treeform.js';
 import { expressiveView } from './expressive.js';
 import { seg } from './synthkit.js';
 
+const ORIGIN = { project: 'the project\'s own', library: 'from your library: every project reads it', shipped: 'shipped: saving writes a project copy' };
+
 const PHRASES = [['melody', 'melody'], ['chord', 'chords'], ['low', 'bass line'], ['long', 'one long note'], ['drum', 'drum pattern']];
 
 export function createPresetsView(cb) {
@@ -77,7 +79,7 @@ export function createPresetsView(cb) {
       const r = await api.presets.save(pid, { kind: cur.kind, name, preset: P, from: cur.name, ...opts });
       problems = r.problems; toast(`Saved ${r.file}${r.backup ? ` (old file in ${r.backup})` : ''}${r.problems && r.problems.length ? ` with ${r.problems.length} engine problem(s)` : ''}`, !!(r.problems && r.problems.length));
       cat = await api.presets.catalog(pid);
-      cur = Object.assign(cur, { name, origin: 'project', source: r.file });
+      cur = Object.assign(cur, { name, origin: r.origin || 'project', source: r.file });
       saved = JSON.stringify(P); draw(); cb.update();
       if (cb.onSaved) cb.onSaved(cur.kind, name);
       return true;
@@ -91,7 +93,7 @@ export function createPresetsView(cb) {
         return go ? save(Object.assign({}, opts, { force: true })) : false;
       }
       if (d.exists) {
-        const go = await choose(d.shadows ? 'Override a shipped preset?' : 'Replace the preset?', h('p', {}, `${(d.problems || [e.message]).join(' ')}${d.shadows ? '' : ' The old file is backed up to .ui_backups/.'}`),
+        const go = await choose(d.shadows ? 'Override a shipped preset?' : 'Replace the preset?', h('p', {}, `${(d.problems || [e.message]).join(' ')}${d.shadows ? '' : ' The old file is backed up to the project\'s .ui_backups/.'}`),
           [{ label: 'Cancel', value: false }, { label: d.shadows ? 'Make the override' : 'Replace', value: true, primary: true }]);
         return go ? save(Object.assign({}, opts, { overwrite: true })) : false;
       }
@@ -160,7 +162,7 @@ export function createPresetsView(cb) {
           if (q && !(`${k} ${it.name} ${it.summary}`.toLowerCase().includes(q))) continue;
           const on = cur && cur.kind === k && cur.name === it.name;
           rows.push(h('button', { class: `rd-item${on ? ' on' : ''}`, title: it.summary, onclick: () => pick(k, it.name) },
-            h('b', {}, h('span', { class: `pz-o ${it.origin}`, title: it.origin === 'project' ? 'the project\'s own' : 'shipped: saving writes a project copy' }, it.origin === 'project' ? '●' : '○'), ' ', it.name,
+            h('b', {}, h('span', { class: `pz-o ${it.origin}`, title: ORIGIN[it.origin] || ORIGIN.shipped }, it.origin === 'project' ? '●' : it.origin === 'library' ? '◆' : '○'), ' ', it.name,
               on && view.dirty() ? h('span', { class: 'rd-star' }, ' ●') : '', q ? h('span', { class: 'sub' }, `  ${k}`) : ''),
             it.summary ? h('span', { class: 'sub' }, it.summary) : ''));
         }
@@ -184,8 +186,9 @@ export function createPresetsView(cb) {
     nm.addEventListener('keydown', (e) => e.stopPropagation());
     const head = h('div', { class: 'pz-head' },
       h('span', { class: 'pz-kind' }, cur.kind), nm,
-      h('span', { class: `pz-orig ${cur.origin}` }, cur.origin === 'project' ? 'project' : 'shipped · saving makes a project copy'),
+      h('span', { class: `pz-orig ${cur.origin}`, title: ORIGIN[cur.origin] || ORIGIN.shipped }, cur.origin === 'project' ? 'project' : cur.origin === 'library' ? 'my library' : 'shipped · saving makes a project copy'),
       h('span', { class: 'grow' }),
+      ro ? '' : h('button', { class: 'ds-x', title: 'Save this preset to your own library (~/.config/music-generator/presets/), read by every project. A shipped name is never taken.', onclick: () => save({ to: 'library' }) }, 'Save to my library'),
       cur.designer && cb.openDesigner ? h('button', { class: 'ds-x', title: 'The full designer of this kind', onclick: () => cb.openDesigner(cur.designer, cur.name) }, 'Open in designer') : '',
       seg([['knobs', '◎ Rack'], ['form', '☰ Form'], ['json', '{ } JSON']], raw ? 'json' : look, (v) => { raw = v === 'json'; if (!raw) { look = v; localStorage.setItem('presets.look', v); } drawMid(); },
         'Rack: every number a knob (the engine\'s range where it documents one). Form: every value as a field. JSON: the file'));

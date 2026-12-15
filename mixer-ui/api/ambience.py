@@ -24,7 +24,7 @@ import re
 import threading
 import uuid
 
-from common import _load_json, _show, load_json_strict, write_all
+from common import _load_json, _show, load_json_strict, preset_root, write_all
 from designer import _with_project
 from projects import pick_score, project_dir
 
@@ -38,8 +38,9 @@ KEEP = 16
 
 
 def _origin(p, pdir):
-    src = os.path.abspath(str((p or {}).get('_source') or ''))
-    return 'project' if src.startswith(os.path.abspath(pdir) + os.sep) else 'shipped'
+    """'shipped', 'library' (the user's preset library) or 'project'."""
+    import presets
+    return presets.origin((p or {}).get('_source'), pdir)
 
 
 def _form(p):
@@ -285,18 +286,15 @@ def save(pid, body):
         return dict(ok=False, problems=res['problems'] + res['rules'])
     name = p['name']
 
-    def shipped():
-        import presets
-        from common import ENGINE_LOCK
-        with ENGINE_LOCK:
-            presets.reset_projects()
-            return isinstance(presets.exact('environments', name), dict)
-    if shipped():
+    import presets
+    if presets.is_shipped('environments', name):
         return dict(ok=False, problems=[f'"{name}" is a shipped environment: save yours under a new name'])
-    path = os.path.join(pdir, 'presets', 'environments', name + '.json')
+    root, where = preset_root(pdir, body)
+    path = os.path.join(root, 'environments', name + '.json')
     if os.path.exists(path) and not body.get('overwrite'):
-        return dict(ok=False, exists=True, problems=[f'presets/environments/{name}.json exists in this project'])
-    assign, add = body.get('assign'), body.get('add_track')
+        return dict(ok=False, exists=True, problems=[f'presets/environments/{name}.json exists in {where}'])
+    lib = body.get('to') == 'library'                # a library save writes the preset alone, never a score
+    assign, add = (None, None) if lib else (body.get('assign'), body.get('add_track'))
     score_path = None
     if assign or add:
         score_path, _ = pick_score(pdir, body.get('score'))
