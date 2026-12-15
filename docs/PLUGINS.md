@@ -309,8 +309,89 @@ Every analyzer's report has `checks: [{id, label, value, unit, limit, passed, ad
 failed advisory check is something to look at, not a failure. None of them is the quality gate: the gate still decides
 a render.
 
+## Open-source VST3 and CLAP plugins
+
+Besides MGP plugins, a score can play and process real **VST3** and **CLAP** plugins. Two hosts do it, both offline
+(no window, no audio device), both driven only by JSON:
+
+| Format | Host | Values | Install |
+|---|---|---|---|
+| VST3 | [DawDreamer](https://github.com/DBraun/DawDreamer) 0.9 (GPLv3), `scripts/vst3_host.py` | normalised 0..1, by name or `#<index>` | `pip install dawdreamer` |
+| CLAP | [clack-host](https://github.com/prokopyl/clack) 0.2 (MIT/Apache-2.0) in the Rust engine, `scripts/rust_engine/src/clap_host.rs`, wrapped by `scripts/clap_host.py` | the plugin's own units, by name, `module/name` or `#<id>` | rebuild `scripts/rust_engine` (the `clap` feature is on by default) |
+
+Why DawDreamer for VST3 and not Pedalboard: DawDreamer automates any parameter sample by sample from an array,
+plays MIDI notes into instruments, and saves and loads plugin state; Pedalboard can only set a value between blocks.
+Pedalboard keeps its built-in effects (`pedalboard`) and old projects' `external` entries, unchanged. A browser
+(WebAssembly) build cannot load a compiled VST3 or CLAP binary, so both hosts run in the render, not in the page.
+
+### The catalog: downloaded only when a project uses it
+
+`references/plugins/open-source-plugins.json` lists open-source plugins by name, version, licence, homepage, formats,
+the official release file for each OS and its SHA-256. Nothing is bundled. `scripts/plugin_fetch.py` downloads a
+plugin the first time a render (or the Plugins tab's Download button) needs it, checks the checksum, unpacks it with
+path checks into a per-user cache (`%LOCALAPPDATA%\music-generator\plugin-cache` on Windows,
+`~/Library/Caches/music-generator/plugins` on macOS, `~/.cache/music-generator/plugins` on Linux; override with
+`MUSICGEN_PLUGIN_CACHE`), and never runs an installer: a package that only ships an installer is saved for you to run.
+`MUSICGEN_PLUGIN_OFFLINE=1` stops every download.
+
+| id | Plugin | Kind | Formats | Licence |
+|---|---|---|---|---|
+| `surge-xt` | Surge XT 1.3.4 (and Surge XT Effects) | instrument + effects | VST3, CLAP | GPL-3.0-or-later |
+| `dexed` | Dexed 1.0.1 (DX7 FM) | instrument | VST3, CLAP | GPL-3.0-or-later |
+| `ob-xf` | OB-Xf 1.0.3 (Oberheim-style poly) | instrument | VST3, CLAP | GPL-3.0-or-later |
+| `six-sines` | Six Sines 1.2.1 (FM, per-note modulation) | instrument | VST3, CLAP | MIT |
+| `dragonfly-reverb` | Dragonfly Hall / Room / Plate / Early Reflections 3.2.10 | effect | VST3, CLAP | GPL-3.0-or-later |
+| `airwindows-consolidated` | Airwindows Consolidated (rolling release) | effects | VST3, CLAP | MIT |
+| `chow-tape-model` | CHOW Tape Model 2.11.4 (installer only) | effect | VST3, CLAP | BSD-3-Clause |
+
+```
+python scripts/plugin_fetch.py list                      # the catalog, licences, what is already here
+python scripts/plugin_fetch.py fetch surge-xt dexed      # download and check now
+python scripts/plugin_fetch.py path surge-xt --format clap
+python scripts/vst3_host.py params dragonfly-reverb/DragonflyHallReverb
+python scripts/clap_host.py params surge-xt
+```
+
+A reference is `<id>` (the first bundle) or `<id>/<bundle>` (`dragonfly-reverb/DragonflyPlateReverb`). A file on this
+machine works too (`"path"`). Plugins already in the system VST3 / CLAP folders, or in `MUSICGEN_VST3_PATH` /
+`MUSICGEN_CLAP_PATH`, are found before anything is downloaded.
+
+### As an effect
+
+```json
+{"type": "clap", "plugin": "dragonfly-reverb/DragonflyHallReverb",
+ "params": {"Size": 30, "Late Level": 25},
+ "automate_params": {"Late Level": [[0, 10], [0.8, 40], [1, 20]]},
+ "state": "plugin_states/hall.bin", "start_s": 12, "end_s": 40}
+```
+
+`vst3` takes the same keys with 0..1 values. `automate_params` lanes are fractions of the stem (like `external`) and
+sample-accurate; the chain's ordinary `automate` with `params.<name>` works too. `clap_id` picks one plugin of a CLAP
+bundle that holds several.
+
+### As an instrument
+
+```json
+{"name": "lead", "role": "melody", "instrument": "clap:surge-xt",
+ "plugin": {"params": {"#12": 0.4}, "automate": {"Filter 1 Cutoff": [[0, 40], [16, 90]]},
+            "state": "plugin_states/lead.bin", "tail_s": 3},
+ "notes": [{"t": 0, "d": 2, "p": 60, "v": 90, "mod": {"Filter 1 Cutoff": [[0, 0], [1.5, 24]]}}]}
+```
+
+Notes are humanised like any track and played as MIDI (`vst3:`) or CLAP note events (`clap:`). Instrument lanes are
+in seconds. `mod` on a note is CLAP per-note modulation (offsets in the plugin's units, seconds from the note's start);
+plugins without it ignore it. Cents (`c`) are not sent to plugins.
+
+### Repeatable renders
+
+`state` is a file in the project. The first render writes the plugin's state there; every later render loads it before
+the JSON's `params`, so the same score gives the same sound. Delete the file to take a new state. The render report
+records each plugin instrument's catalog id, version, licence and checksum (`plugin` field).
+
 ## Sources of the ideas
 
 - Web Audio Modules 2.0, its descriptor and parameter info: https://www.github.com/webaudiomodules/api
 - CLAP, its plugin lifecycle and parameter model: https://github.com/free-audio/clap
+- clack, the Rust CLAP host and plugin crates: https://github.com/prokopyl/clack
+- DawDreamer, offline VST3 hosting with sample-accurate automation: https://github.com/DBraun/DawDreamer
 - WebCLAP, CLAP compiled to WebAssembly for browser and native hosts: https://github.com/WebCLAP

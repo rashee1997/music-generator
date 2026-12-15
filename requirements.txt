@@ -55,3 +55,7 @@ numba>=0.60
 # needs nothing beyond numpy and soundfile; sfz_render.py tries pysfizz only when the built-in engine cannot play a patch.
 # The SF2/GM path never needs either.
 pysfizz==0.1.3
+
+# Optional VST3 hosting (scripts/vst3_host.py, docs/PLUGINS.md): DawDreamer is GPLv3. Without it a `vst3` effect or a
+# `vst3:` track stops with a message; everything else renders. CLAP plugins need no Python package (Rust engine).
+# dawdreamer==0.9.0

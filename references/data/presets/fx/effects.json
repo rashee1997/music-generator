@@ -586,6 +586,71 @@
         }
       }
     },
+    "vst3": {
+      "character": "A VST3 effect hosted by DawDreamer: an open-source catalog plugin fetched on demand, or a file on this machine. Sample-accurate automation and saved state. Needs pip install dawdreamer.",
+      "params": {
+        "plugin": {
+          "default": null,
+          "type": "string",
+          "text": "a catalog plugin, \"<id>\" or \"<id>/<bundle>\" (python scripts/plugin_fetch.py list); downloaded and checksum-checked on first use"
+        },
+        "path": {
+          "default": null,
+          "type": "string",
+          "text": "or a .vst3 on this machine"
+        },
+        "params": {
+          "default": {},
+          "type": "object",
+          "text": "parameters by name or \"#<index>\", values 0..1 (normalised)"
+        },
+        "automate_params": {
+          "default": {},
+          "type": "object",
+          "text": "parameters that move while it plays: {\"from\", \"to\"} or [[fraction of the stem, value], ...], values 0..1 (normalised); sample-accurate"
+        },
+        "state": {
+          "default": null,
+          "type": "string",
+          "text": "a state file in the project: loaded when it exists, written after the first render (repeatable renders)"
+        }
+      }
+    },
+    "clap": {
+      "character": "A CLAP effect hosted by the Rust engine (clack-host): an open-source catalog plugin fetched on demand, or a file. Values in the plugin's own units, stable parameter ids, saved state.",
+      "params": {
+        "plugin": {
+          "default": null,
+          "type": "string",
+          "text": "a catalog plugin, \"<id>\" or \"<id>/<bundle>\" (python scripts/plugin_fetch.py list); downloaded and checksum-checked on first use"
+        },
+        "path": {
+          "default": null,
+          "type": "string",
+          "text": "or a .clap on this machine"
+        },
+        "params": {
+          "default": {},
+          "type": "object",
+          "text": "parameters by name or \"#<id>\", in the plugin's own units (python scripts/clap_host.py params <plugin>)"
+        },
+        "automate_params": {
+          "default": {},
+          "type": "object",
+          "text": "parameters that move while it plays: {\"from\", \"to\"} or [[fraction of the stem, value], ...], in the plugin's own units (python scripts/clap_host.py params <plugin>); sample-accurate"
+        },
+        "state": {
+          "default": null,
+          "type": "string",
+          "text": "a state file in the project: loaded when it exists, written after the first render (repeatable renders)"
+        },
+        "clap_id": {
+          "default": null,
+          "type": "string",
+          "text": "which plugin of a bundle that holds several (its CLAP id); the first when null"
+        }
+      }
+    },
     "air": {
       "character": "Air exciter: adds harmonics above a corner from the band that exists, for samples that hold nothing above 8 kHz. It creates content; it is not an EQ, and it is measured by realism.air.",
       "params": {

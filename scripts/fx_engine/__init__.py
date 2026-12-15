@@ -71,6 +71,8 @@ EFFECTS = {
     'ping_delay': (mixfx.ping_delay, 'ranged', None),
     'pedalboard': (host.pedalboard, 'ranged', None),
     'external': (host.external, 'ranged', None),
+    'vst3': (host.vst3, 'ranged', None),
+    'clap': (host.clap, 'ranged', None),
     'reverb': (genericfx.reverb, 'ranged', None),
     'delay': (genericfx.delay, 'ranged', None),
     'chorus': (genericfx.chorus, 'ranged', None),

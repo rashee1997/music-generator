@@ -258,6 +258,8 @@ def normalise(chain):
             problems.append(f'{label}: end_s ({e}) must be after start_s ({s})')
         if kind == 'pedalboard' and not values.get('plugin'):
             problems.append(f'{label}: "plugin" is required')
+        if kind in ('vst3', 'clap'):
+            problems += _plugin_ref_problems(label, kind, values)
         if kind == 'external':
             path = values.get('path')
             if not path:
@@ -266,6 +268,22 @@ def normalise(chain):
                 problems.append(f'{label}: the plugin file {path!r} does not exist')
         out.append(dict(type=kind, params=values))
     return out, problems
+
+
+def _plugin_ref_problems(label, kind, values):
+    """A `vst3` / `clap` entry names a catalog plugin (`plugin`) or a file (`path`), one of them."""
+    ref, path = values.get('plugin'), values.get('path')
+    if bool(ref) == bool(path):
+        return [f'{label}: give "plugin" (a catalog id, python scripts/plugin_fetch.py list) or "path", one of them']
+    if path:
+        return [] if os.path.exists(os.path.expanduser(str(path))) else [f'{label}: the plugin {path!r} does not exist']
+    import plugin_fetch
+    pid, _bundle = plugin_fetch.split_ref(ref)
+    if pid not in plugin_fetch.entries():
+        return [f'{label}: {ref!r} is not in the plugin catalog (python scripts/plugin_fetch.py list)']
+    if kind not in (plugin_fetch.entries()[pid].get('bundles') or {}):
+        return [f'{label}: {ref!r} has no {kind.upper()} build']
+    return []
 
 
 def problems(chain):

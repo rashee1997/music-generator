@@ -108,3 +108,15 @@ def external(x, sr, p, rng):
         z = plugin.process(blk, sr, reset=False).T
         out[i:i + len(z)] = z[:len(out) - i]
     return out
+
+
+def vst3(x, sr, p, rng):
+    """A VST3 effect hosted by DawDreamer (scripts/vst3_host.py): a catalog plugin fetched on demand or a file."""
+    import vst3_host
+    return vst3_host.fx(core.stereo(x), sr, p, rng)
+
+
+def clap(x, sr, p, rng):
+    """A CLAP effect hosted by the Rust engine's clack-host (scripts/clap_host.py)."""
+    import clap_host
+    return clap_host.fx(core.stereo(x), sr, p, rng)

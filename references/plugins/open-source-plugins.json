@@ -1,0 +1,128 @@
+{
+  "format": "mg-plugin-catalog",
+  "format_version": 1,
+  "about": "Open-source VST3 and CLAP plugins that scripts/plugin_fetch.py downloads only when a project uses one. Nothing here is bundled: each build is fetched from the project's own official release, checked against the SHA-256 pinned here, and kept in a per-user cache. Checksums were computed on 2026-12-15 from the files at these addresses. A build marked \"installer\" is downloaded and checked, never run: you install it yourself. docs/PLUGINS.md, \"Open-source VST3 and CLAP plugins\".",
+  "plugins": [
+    {
+      "id": "surge-xt",
+      "name": "Surge XT",
+      "vendor": "Surge Synth Team",
+      "kind": "instrument",
+      "version": "1.3.4",
+      "licence": "GPL-3.0-or-later",
+      "homepage": "https://surge-synth-team.org/surge-xt/",
+      "source": "https://github.com/surge-synthesizer/surge",
+      "summary": "Hybrid subtractive, wavetable and FM synthesiser with a large factory library; 'Surge XT Effects' is its effect section as a separate plugin.",
+      "bundles": {"vst3": ["Surge XT", "Surge XT Effects"], "clap": ["Surge XT", "Surge XT Effects"]},
+      "builds": {
+        "windows-x64": {"url": "https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.4/surge-xt-win64-1.3.4-pluginsonly.zip", "archive": "zip", "size": 49093875, "sha256": "564e162c560af07ad4ed47fe1bfcd827cf97a575de30d06c48249aad2e7c35e6"},
+        "macos": {"url": "https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.4/surge-xt-macos-1.3.4-pluginsonly.zip", "archive": "zip", "size": 186958216, "sha256": "37d8d809693adc86587b7bc75a2384fc4e905f259aa9b9a21777749d36fbf8aa"},
+        "linux-x64": {"url": "https://github.com/surge-synthesizer/releases-xt/releases/download/1.3.4/surge-xt-linux-1.3.4-pluginsonly.tar.gz", "archive": "tar.gz", "size": 97294804, "sha256": "dd431b75f5fa197c4bffa6ca27ca46970f0a94c834119bb1db7decdeec4c28db"}
+      }
+    },
+    {
+      "id": "dexed",
+      "name": "Dexed",
+      "vendor": "Digital Suburban",
+      "kind": "instrument",
+      "version": "1.0.1",
+      "licence": "GPL-3.0-or-later",
+      "homepage": "https://asb2m10.github.io/dexed/",
+      "source": "https://github.com/asb2m10/dexed",
+      "summary": "Six-operator FM synthesiser modelled on the Yamaha DX7; loads DX7 cartridges (.syx).",
+      "bundles": {"vst3": ["Dexed"], "clap": ["Dexed"]},
+      "builds": {
+        "windows-x64": {"url": "https://github.com/asb2m10/dexed/releases/download/v1.0.1/Dexed-1.0.1-win.zip", "archive": "zip", "size": 9742538, "sha256": "1f118445f2c5c411636bb41ddf8b456db09af74cd38f9ede8a93a01020505f05"},
+        "macos": {"url": "https://github.com/asb2m10/dexed/releases/download/v1.0.1/Dexed-1.0.1-macOS.zip", "archive": "zip", "size": 16939688, "sha256": "4269448bc1312424cafd29aff615d891bc5905ebfc54b42ce70c56b9b10dc401"},
+        "linux-x64": {"url": "https://github.com/asb2m10/dexed/releases/download/v1.0.1/Dexed-1.0.1-lnx.zip", "archive": "zip", "size": 7725160, "sha256": "2bac3d0c4237e8c22c4274b6d5b59fe6329fcae72864f81b5830393eff354fc1"}
+      }
+    },
+    {
+      "id": "ob-xf",
+      "name": "OB-Xf",
+      "vendor": "Surge Synth Team",
+      "kind": "instrument",
+      "version": "1.0.3",
+      "licence": "GPL-3.0-or-later",
+      "homepage": "https://github.com/surge-synthesizer/OB-Xf",
+      "source": "https://github.com/surge-synthesizer/OB-Xf",
+      "summary": "Polyphonic virtual-analogue synthesiser after the Oberheim OB-X, OB-Xa and OB-8.",
+      "bundles": {"vst3": ["OB-Xf"], "clap": ["OB-Xf"]},
+      "builds": {
+        "windows-x64": {"url": "https://github.com/surge-synthesizer/OB-Xf/releases/download/v1.0.3/ob-xf-Windows-v1.0.3.zip", "archive": "zip", "size": 9222959, "sha256": "149fda0649daf8a3aa0851801f92515f0dbf6203acf33c0edc7d3c445e80b1e7"},
+        "macos": {"url": "https://github.com/surge-synthesizer/OB-Xf/releases/download/v1.0.3/ob-xf-macOS-v1.0.3.dmg", "archive": "installer", "size": 60657850, "sha256": "e6f52f453c476dfafbd3225b80c5c3ec341ec20be5748c6f70c01cef14e7e7a8"},
+        "linux-x64": {"url": "https://github.com/surge-synthesizer/OB-Xf/releases/download/v1.0.3/ob-xf-Linux-v1.0.3.zip", "archive": "zip", "size": 21867343, "sha256": "72b60c83cf6426337031df744c34a047104a9d95f1feaf6cd048ecfa39f74c96"}
+      }
+    },
+    {
+      "id": "six-sines",
+      "name": "Six Sines",
+      "vendor": "Baconpaul",
+      "kind": "instrument",
+      "version": "1.2.1",
+      "licence": "MIT",
+      "homepage": "https://github.com/baconpaul/six-sines",
+      "source": "https://github.com/baconpaul/six-sines",
+      "summary": "Six-operator phase-modulation synthesiser with deep per-voice modulation; CLAP-first, so per-note parameter modulation works.",
+      "bundles": {"vst3": ["Six Sines"], "clap": ["Six Sines"]},
+      "builds": {
+        "windows-x64": {"url": "https://github.com/baconpaul/six-sines/releases/download/v1.2.1/six-sines-Windows-2026-07-20-18ecb36.zip", "archive": "zip", "size": 22398434, "sha256": "9f7c7fa5cb1c5e11b53c0a9306ee443149cc7bc0a109380dbbe1578f3a7b6e5d"},
+        "macos": {"url": "https://github.com/baconpaul/six-sines/releases/download/v1.2.1/six-sines-macOS-2026-07-20-18ecb36.dmg", "archive": "installer", "size": 63165016, "sha256": "2da3de486551da88e06162a90ef917019c46a25c01d1ec0cdf5e0416b7394d6c"},
+        "linux-x64": {"url": "https://github.com/baconpaul/six-sines/releases/download/v1.2.1/six-sines-Linux-2026-07-20-18ecb36.zip", "archive": "zip", "size": 28862299, "sha256": "9b5353eebfec3e462c80ed8c0f53c965e6262bb38537518159cce71de7eace41"}
+      }
+    },
+    {
+      "id": "dragonfly-reverb",
+      "name": "Dragonfly Reverb",
+      "vendor": "Michael Willis",
+      "kind": "effect",
+      "version": "3.2.10",
+      "licence": "GPL-3.0-or-later",
+      "homepage": "https://michaelwillis.github.io/dragonfly-reverb/",
+      "source": "https://github.com/michaelwillis/dragonfly-reverb",
+      "summary": "Four algorithmic reverbs: Hall, Room, Plate and Early Reflections.",
+      "bundles": {"vst3": ["DragonflyHallReverb", "DragonflyRoomReverb", "DragonflyPlateReverb", "DragonflyEarlyReflections"],
+                  "clap": ["DragonflyHallReverb", "DragonflyRoomReverb", "DragonflyPlateReverb", "DragonflyEarlyReflections"]},
+      "builds": {
+        "windows-x64": {"url": "https://github.com/michaelwillis/dragonfly-reverb/releases/download/3.2.10/dragonfly-reverb-3.2.10-win64.zip", "archive": "zip", "size": 22447365, "sha256": "ca5f35f9dcd9a33f06490d3c92f04061a1a798cb81257d5ca5851bdda0824c66"},
+        "macos": {"url": "https://github.com/michaelwillis/dragonfly-reverb/releases/download/3.2.10/dragonfly-reverb-3.2.10-macos-universal.dmg", "archive": "installer", "size": 24954281, "sha256": "e0b854b92a4e51ce5851320fb1a9f91ab1a4309f997de070e175b3e5cab4adaf"},
+        "linux-x64": {"url": "https://github.com/michaelwillis/dragonfly-reverb/releases/download/3.2.10/dragonfly-reverb-3.2.10-linux-x86_64.tar.xz", "archive": "tar.xz", "size": 2267368, "sha256": "59f1593120de82e31dd194e2ab1536af14fec2b3ec6ec45abf6d9c8ac02ef430"}
+      }
+    },
+    {
+      "id": "airwindows-consolidated",
+      "name": "Airwindows Consolidated",
+      "vendor": "Airwindows / Baconpaul",
+      "kind": "effect",
+      "version": "2026-12-13-c20efdd",
+      "licence": "MIT",
+      "homepage": "https://www.airwindows.com/",
+      "source": "https://github.com/baconpaul/airwin2rack",
+      "summary": "Every Airwindows effect (consoles, tape, saturation, reverbs, EQs, dynamics) in one plugin; pick the effect by its parameter.",
+      "rolling": true,
+      "bundles": {"vst3": ["Airwindows Consolidated"], "clap": ["Airwindows Consolidated"]},
+      "builds": {
+        "windows-x64": {"url": "https://github.com/baconpaul/airwin2rack/releases/download/DAWPlugin/AirwindowsConsolidated-2026-12-13-c20efdd-Windows.zip", "archive": "zip", "size": 14056613, "sha256": "2b6dc729d352f5217391a45d8769ae7f2a66ce2348cef20677513f54f53eff4d"},
+        "macos": {"url": "https://github.com/baconpaul/airwin2rack/releases/download/DAWPlugin/airwindows-consolidated-macOS-2026-12-13-c20efdd.dmg", "archive": "installer", "size": 51967554, "sha256": "41a82991d637795aed65d227e104225eb9159b8b9b5e7c6b66b83cd33b1bb17f"},
+        "linux-x64": {"url": "https://github.com/baconpaul/airwin2rack/releases/download/DAWPlugin/AirwindowsConsolidated-2026-12-13-c20efdd-Linux.zip", "archive": "zip", "size": 34198148, "sha256": "6a3d307445bb05f7f91b5a9b2bd2f0b34c2688a1402fcc3e384b98e7ca127868"}
+      }
+    },
+    {
+      "id": "chow-tape-model",
+      "name": "CHOW Tape Model",
+      "vendor": "chowdsp",
+      "kind": "effect",
+      "version": "2.11.4",
+      "licence": "BSD-3-Clause",
+      "homepage": "https://chowdsp.com/products.html",
+      "source": "https://github.com/jatinchowdhury18/AnalogTapeModel",
+      "summary": "Physical model of reel-to-reel tape: hysteresis, wow and flutter, loss and degradation.",
+      "bundles": {"vst3": ["CHOWTapeModel"], "clap": ["CHOWTapeModel"]},
+      "builds": {
+        "windows-x64": {"url": "https://github.com/jatinchowdhury18/AnalogTapeModel/releases/download/v2.11.4/ChowTapeModel-Win-64bit-2.11.4.exe", "archive": "installer", "size": 10646528, "sha256": "8ba6e91196067244837877d9ca4a8e4a1f5bfad60cf33fa699c8a5b41f1211bf"},
+        "macos": {"url": "https://github.com/jatinchowdhury18/AnalogTapeModel/releases/download/v2.11.4/ChowTapeModel-Mac-2.11.4.dmg", "archive": "installer", "size": 28745196, "sha256": "9b37e2b6cb6c0a839ee9c65e1a958834ca647b3edfc4bd144115c483b4d64f82"},
+        "linux-x64": {"url": "https://github.com/jatinchowdhury18/AnalogTapeModel/releases/download/v2.11.4/ChowTapeModel-Linux-x64-2.11.4.deb", "archive": "installer", "size": 5112948, "sha256": "71aaae1c454ac83ac16b248d4cc99c12bf6d11452a87376fcb6b1e79060e3a5c"}
+      }
+    }
+  ]
+}
