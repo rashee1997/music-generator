@@ -1505,6 +1505,10 @@
       "settle_ms": 130.0,
       "drift_ref_s": 2.5,
       "long_note_drift": 0.02,
+      "formant_wander_hz": 0.0,
+      "formant_wander_rate_hz": 0.18,
+      "formant_wander_f1_scale": 0.4,
+      "nasal_onset_glide_scale": 0.15,
       "neutral": [
         500.0,
         1500.0,

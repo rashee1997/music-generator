@@ -744,7 +744,19 @@
           "type": "object"
         },
         "formants": {
-          "type": "object"
+          "type": "object",
+          "description": "formant articulation and long-note life: onset_glide/settle_ms (the schwa-like tract an attack glides from), diphthong_ms, coarticulation, long_note_drift toward neutral, and slow bidirectional formant_wander_hz on F1/F2 for held notes (0 = frozen filter, the old render; 30-60 Hz is the measured living-tract range)",
+          "properties": {
+            "onset_glide": { "type": "number", "minimum": 0, "maximum": 1 },
+            "settle_ms": { "type": "number", "minimum": 0, "maximum": 500 },
+            "drift_ref_s": { "type": "number", "minimum": 0.5 },
+            "long_note_drift": { "type": "number", "minimum": 0, "maximum": 1 },
+            "formant_wander_hz": { "type": "number", "minimum": 0, "maximum": 120, "description": "slow independent F1/F2 wander amplitude on notes longer than drift_ref_s; 0 preserves the static-filter render, 30-60 Hz sounds like a living singer" },
+            "formant_wander_rate_hz": { "type": "number", "minimum": 0.02, "maximum": 1.0 },
+            "formant_wander_f1_scale": { "type": "number", "minimum": 0, "maximum": 1, "description": "F1 wander as a fraction of F2 wander; low F1 (Hmm/Hoo) needs ~0.4x so +/-50 Hz does not become a wah wobble, and F1 is clamped above f0" },
+            "nasal_onset_glide_scale": { "type": "number", "minimum": 0, "maximum": 1, "description": "onset_glide multiplier for hum/m notes so a closed-lip nasal does not get an open-schwa uh-mmm transient; ~0.15" }
+          },
+          "additionalProperties": true
         }
       },
       "additionalProperties": true

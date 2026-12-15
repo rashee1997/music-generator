@@ -32,7 +32,8 @@ def cycles(f0, sr, phase0=0.0):
     return phase0 + np.cumsum(np.maximum(f0, 20.0)) / sr
 
 
-def pulse(phi, oq, sq, closure):
+def _pulse_numpy(phi, oq, sq, closure):
+    """Reference twin of the Rust vocal::glottal_pulse_f64 kernel."""
     oq = np.clip(oq, 0.05, 0.98)
     sq = np.clip(sq, 0.3, 6.0)
     closure = np.clip(closure, 0.0, 1.0)
@@ -43,6 +44,22 @@ def pulse(phi, oq, sq, closure):
     fall = (1.0 - closure) * np.cos(0.5 * np.pi * x) + closure * 0.5 * (1.0 + np.cos(np.pi * x))
     g = np.where(phi < tp, rise, np.where(phi < oq, fall, 0.0))
     return g
+
+
+def pulse(phi, oq, sq, closure):
+    """Glottal waveshaper; Rust kernel with the numpy twin as fallback."""
+    phi = np.asarray(phi, dtype=float)
+    if phi.ndim == 0:
+        from . import _rust_ops
+        r = _rust_ops.glottal_pulse(phi.reshape(1), oq, sq, closure)
+        if r is not None:
+            return float(r[0])
+        return float(_pulse_numpy(phi, oq, sq, closure))
+    from . import _rust_ops
+    r = _rust_ops.glottal_pulse(phi, oq, sq, closure)
+    if r is not None:
+        return r
+    return _pulse_numpy(phi, oq, sq, closure)
 
 
 LF_RD = (0.3, 2.7)          # the range Fant's regressions cover: 0.3 pressed, about 1 modal, 2.7 breathy

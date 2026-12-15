@@ -850,25 +850,70 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
                                  max(4, int(float(FH.get('diphthong_ms', 150.0)) * 1e-3 * sr)))
     else:
         F_track = step_curve(n, Fn[0], vsteps) if not np.allclose(np.diff(np.array(Fn), axis=0), 0) else Fn[0]
-    if amt > 0 and float(FH.get('onset_glide', 0.0)) > 0:
+    # Long-note formant life, all gated by phrasing amount (0 = the old static-filter render).
+    # Onset glide shapes an open vowel out of a schwa-like start; a hum phrase starts on its closed
+    # nasal tract, so it gets no open-schwa glide (the "uh-mmm" transient). Per-note m in a sung line
+    # is only scaled down, not removed (nasal_onset_glide_scale).
+    onset_g = float(FH.get('onset_glide', 0.0)) if (amt > 0 and not hum) else 0.0
+    drift_amt = float(FH.get('long_note_drift', 0.0)) if amt > 0 else 0.0
+    wander_hz = float(FH.get('formant_wander_hz', 0.0)) if amt > 0 else 0.0
+    drift_ref = float(FH.get('drift_ref_s', 1e9))
+    nasal_glide_scale = float(FH.get('nasal_onset_glide_scale', 0.15))
+    f1_scale_cfg = float(FH.get('formant_wander_f1_scale', 0.4))
+
+    if onset_g > 0 or drift_amt > 0 or wander_hz > 0:
         F_track = np.asarray(F_track, dtype=float)
         if F_track.ndim == 1:                              # a frozen vowel still articulates its onset
             F_track = np.repeat(F_track[:, None], n, axis=1)
-        settle = max(int(float(FH.get('settle_ms', 130.0)) * 1e-3 * sr), 8)
-        for i in range(k):
-            a0 = s[i]
-            m = min(settle, n - a0)
-            if m <= 4:
-                continue
-            neutral = _neutral_formants(notes[i], cfg, FH, Fn[i])
-            ref = Fn[i - 1] if i > 0 else neutral
-            ramp = np.exp(-np.arange(m) / (0.35 * m))
-            F_track[:, a0:a0 + m] += amt * float(FH['onset_glide']) * (ref - Fn[i])[:, None] * ramp[None, :]
-            if dur_s[i] > float(FH.get('drift_ref_s', 1e9)):   # a very long note is not a frozen filter
-                ln = min(e_[i] - a0, n - a0)
-                drift = np.linspace(0.0, 1.0, ln) ** 2
-                F_track[:, a0:a0 + ln] += amt * float(FH.get('long_note_drift', 0.0)) \
-                    * (neutral - Fn[i])[:, None] * drift[None, :]
+
+        if onset_g > 0:
+            settle = max(int(float(FH.get('settle_ms', 130.0)) * 1e-3 * sr), 8)
+            for i in range(k):
+                a0 = s[i]
+                m = min(settle, n - a0)
+                if m <= 4:
+                    continue
+                neutral = _neutral_formants(notes[i], cfg, FH, Fn[i])
+                is_nasal = str(notes[i].get('vowel', '')).lower() == 'm'
+                g_amt = onset_g * (nasal_glide_scale if is_nasal else 1.0)
+                if g_amt <= 0.0:
+                    continue
+                ref = neutral if (i == 0 or connected[i - 1]) else Fn[i - 1]
+                ramp = np.exp(-np.arange(m) / (0.35 * m))
+                F_track[:, a0:a0 + m] += amt * g_amt * (ref - Fn[i])[:, None] * ramp[None, :]
+
+        if drift_amt > 0:
+            for i in range(k):
+                if dur_s[i] > drift_ref:
+                    a0 = s[i]
+                    ln = min(e_[i] - a0, n - a0)
+                    if ln <= 4:
+                        continue
+                    neutral = _neutral_formants(notes[i], cfg, FH, Fn[i])
+                    delta = amt * drift_amt * (neutral - Fn[i])
+                    F_track[:, a0:a0 + ln] += delta[:, None] * (np.linspace(0.0, 1.0, ln) ** 2)[None, :]
+                    hi = s[i + 1] if i + 1 < k else n
+                    if hi > a0 + ln:
+                        F_track[:, a0 + ln:hi] += delta[:, None]
+
+        # Slow bidirectional formant wander: a held note is not a frozen filter. A global mask fades
+        # the walks in after drift_ref and out toward each release. F1 excursion is scaled down for
+        # low vowels/hums so +/-50 Hz does not become a "wah" wobble, and F2 stays above F1.
+        if wander_hz > 0 and F_track.shape[0] >= 2:
+            w_mask = np.zeros(n)
+            for i in range(k):
+                if dur_s[i] > drift_ref:
+                    a0 = s[i]
+                    ln = min(e_[i] - a0, n - a0)
+                    if ln > 8:
+                        fade_in = np.clip((np.arange(ln) / sr - 0.3 * drift_ref) / 0.5, 0.0, 1.0)
+                        w_mask[a0:a0 + ln] = fade_in * np.sin(np.pi * np.linspace(0.05, 0.95, ln))
+            if np.any(w_mask):
+                w1 = smooth_noise(rng, n, sr, float(FH.get('formant_wander_rate_hz', 0.42)))
+                w2 = smooth_noise(rng, n, sr, 0.55)
+                f1_scale = (0.25 if hum else f1_scale_cfg)
+                F_track[0] = np.maximum(F_track[0] + amt * f1_scale * wander_hz * w_mask * w1, 80.0)
+                F_track[1] = np.maximum(F_track[1] + amt * wander_hz * w_mask * w2, F_track[0] + 50.0)
     # ---- formant tuning and formant vibrato (a real singer moves F1 toward f0 and lets the vibrato reach the tract)
     F_track = np.asarray(F_track, dtype=float)
     if F_track.ndim == 1:                              # per-sample track: a frozen vowel is still one formant set
