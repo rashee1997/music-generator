@@ -14,6 +14,8 @@ Length in seconds equals bars times 240 divided by BPM. At 118 BPM, 120 bars is 
 
 ## Pop form
 
+The bar counts for pop and hip-hop/trap forms are in `references/data/presets/production/production.json` under `song_forms_bars_starting_values`. Read the starting values from there.
+
 | Section | Bars | Energy |
 |---|---|---|
 | Intro | 8 | low. One layer, the hook idea in soft form. |

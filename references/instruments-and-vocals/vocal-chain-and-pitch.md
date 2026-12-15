@@ -74,6 +74,8 @@ Ratio equals `2^(semitones/12)`. Cents equals `1200 * log2(ratio)`. 12 semitones
 
 ## Formant recipes
 
+The pitch and formant recipes and retune speeds are in `references/data/presets/production/production.json` under `pitch_and_formant_recipes`. Read the starting values from there.
+
 Pitch moves the note. Formants carry the vowel and the body size. Hold formants to keep the same vowel at a higher note. Move formants with pitch for chipmunk or monster.
 
 | Goal | Pitch | Formant | Note |

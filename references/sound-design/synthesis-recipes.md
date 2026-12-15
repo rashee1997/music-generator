@@ -69,6 +69,8 @@ LFO rate in Hz from tempo: Hz equals BPM divided by 60, times beats per cycle. A
 
 ## Patch recipes
 
+The starting values for each patch are in `references/data/presets/production/production.json` under `synthesis_recipes`. Read them from there before you write the preset. The table below is the summary.
+
 | Patch | Oscillators | Filter | Envelope | Modulation | FX |
 |---|---|---|---|---|---|
 | Supersaw | 7 saws, detune +-15 to 30 cents, spread 100% | low-pass 24 at 8-12 kHz, high-pass 150 Hz | attack 0-10 ms, sustain 100%, release 300 ms | unison 7, random phase | chorus, reverb, sidechain |

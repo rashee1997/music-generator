@@ -27,6 +27,8 @@ Build from the bottom up. Each layer has one job.
 
 ## Groove patterns
 
+The starting patterns (boom bap 90, trap 140, house 124) are in `references/data/presets/production/production.json` under `groove_patterns`. Read them from there.
+
 | Pattern | Tempo starting value | Kick | Snare | Hat | Bass |
 |---|---|---|---|---|---|
 | Boom bap | 90 BPM, swing 55-62% | pattern with ghost notes | beats 2 and 4 | 8ths with swing | root movement, locks to the kick |

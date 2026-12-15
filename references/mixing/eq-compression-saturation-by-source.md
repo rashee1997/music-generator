@@ -14,6 +14,8 @@ Every number on this page is a starting value. Move by ear and by measurement fr
 
 ## EQ: problem and fix
 
+The by-source EQ starting values (kick, snare, lead vocal, bass, acoustic guitar) are also in `references/data/presets/production/production.json` under `eq_by_source_starting_values`. Read them from there when you write a preset.
+
 | You hear | Band | Move |
 |---|---|---|
 | Rumble, plosives | 20-80 Hz | high-pass filter, fix pops with clip gain first |

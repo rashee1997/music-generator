@@ -195,7 +195,7 @@ from this file. Keep `<project>/STATUS.md` ticked as you go. The shape is:
 | 6 Gate profile | the piece's own profile (never a shipped one) | `python scripts/gate_profiles.py new <name> --from <closest> --project <dir>` |
 | 7 Score | notes, roles, no inline EQ | `python scripts/preflight_lint.py <score> <dir>` |
 | 8 Render & iterate | certify, or find the cause of a failure | `python scripts/pipeline.py <score> --project <dir> --max-attempts 5` |
-| 9 Deliver | versions, tags, arc, expression, director's review, lessons | `python scripts/helpers/version_manager.py list --project <dir>` |
+| 9 Deliver | versions, tags, low end (advisory, `low_end_check.py`), arc, expression, director's review, lessons | `python scripts/helpers/version_manager.py list --project <dir>` |
 
 Three rules survive the move because they are not procedural:
 
