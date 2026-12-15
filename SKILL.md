@@ -186,6 +186,8 @@ One line each; every path is under `scripts/` unless it says otherwise.
 | `helpers/version_manager.py` | the delivery record (`list --project <dir>`) |
 | `helpers/ingest_metadata.py` | rewrite the tags beside a master |
 | `helpers/compress_mp3.py` | manual MP3 encode of a certified version |
+| `theory_tables.py` | build and check the theory tables (`references/data/presets/theory/theory.json`) from formulas; `--check` fails on a hand edit |
+| `low_end_check.py` | advisory low-end check on a stereo master: mono ratio and side level in the 20-120 Hz band; reports only, never fails a render |
 
 ## Delivery metadata and versions
 
@@ -321,6 +323,16 @@ exists so the agent can decide values, not so it can be quoted.
 | A world instrument (sitar, oud, kora, taiko...) | [`knowledgebase/world_instruments_db.md`](knowledgebase/world_instruments_db.md), `scripts/helpers/validate_world_instruments.py` (`--list`, `--scaffold <id>`), [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md) |
 | A default instrument or 4/4 chosen by habit | [`references/instruments-and-vocals/virtual-instruments.md`](references/instruments-and-vocals/virtual-instruments.md), [`references/workflow/music-direction.md`](references/workflow/music-direction.md) section 2.14, [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md) |
 | Theme development, form, counterpoint, harmony, meter | [`references/scoring/thematic-development.md`](references/scoring/thematic-development.md), [`references/scoring/theme-variation.md`](references/scoring/theme-variation.md), [`references/scoring/counterpoint.md`](references/scoring/counterpoint.md), [`references/scoring/harmonic-function.md`](references/scoring/harmonic-function.md), [`references/scoring/form-and-hook.md`](references/scoring/form-and-hook.md), [`references/workflow/meter-and-tempo.md`](references/workflow/meter-and-tempo.md), `scripts/features_report.py` |
+| Scales, chords, keys, modes for any key | [`references/theory/scales-chords-and-keys.md`](references/theory/scales-chords-and-keys.md), `scripts/theory_tables.py` (builds and checks `references/data/presets/theory/theory.json` from formulas) |
+| Note values, swing, tempo words, dynamics to velocity | [`references/theory/rhythm-note-values-and-tempo.md`](references/theory/rhythm-note-values-and-tempo.md) |
+| EQ, compression, saturation starting settings by source | [`references/mixing/eq-compression-saturation-by-source.md`](references/mixing/eq-compression-saturation-by-source.md) |
+| Pan law, mid/side, Haas delay, mono check, width by band | [`references/mixing/stereo-panning-and-width.md`](references/mixing/stereo-panning-and-width.md), `scripts/low_end_check.py` (advisory, not a gate row) |
+| Delay and reverb times by BPM, sample rate and bit depth maths | [`references/mixing/delay-reverb-time-by-bpm.md`](references/mixing/delay-reverb-time-by-bpm.md) |
+| Synth patch recipes (supersaw, Reese, wobble, pluck, pad, 808) | [`references/sound-design/synthesis-recipes.md`](references/sound-design/synthesis-recipes.md), `references/data/presets/production/production.json` |
+| Groove patterns, 808 design, drum layering | [`references/scoring/groove-808-and-drums.md`](references/scoring/groove-808-and-drums.md) |
+| Vocal chain order, settings by style, pitch and formant recipes | [`references/instruments-and-vocals/vocal-chain-and-pitch.md`](references/instruments-and-vocals/vocal-chain-and-pitch.md) |
+| Pop and hip-hop forms in bars, arrangement energy | [`references/scoring/song-form-and-arrangement-energy.md`](references/scoring/song-form-and-arrangement-energy.md) |
+| Microphone patterns and placement for recorded parts and mic arrays | [`references/instruments-and-vocals/microphones-for-recorded-parts.md`](references/instruments-and-vocals/microphones-for-recorded-parts.md) |
 | Notation, MIDI, DAW handoff | [`references/workflow/notation-and-midi.md`](references/workflow/notation-and-midi.md), `scripts/notation_export.py` |
 | DAW session export | [`references/workflow/daw-project-export.md`](references/workflow/daw-project-export.md), `scripts/daw_export.py` (map: `references/data/presets/daw/export.json`) |
 | Game/adaptive delivery | [`references/workflow/delivery-adaptive.md`](references/workflow/delivery-adaptive.md), `scripts/adaptive_export.py` |
