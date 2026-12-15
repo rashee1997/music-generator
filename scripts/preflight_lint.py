@@ -927,6 +927,8 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += choir_layer_rows(score, lookup)
     import mics_gate
     rows += mics_gate.rows(score)
+    import spatial_choice_gate
+    rows += spatial_choice_gate.rows(score)
     import film_sections
     rows += film_sections.rows(score)
     rows += performance_rows(score, lookup)

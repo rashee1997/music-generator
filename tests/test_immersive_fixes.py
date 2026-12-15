@@ -14,6 +14,7 @@ SCRIPTS = ROOT / 'scripts'
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
+import spatial_choice_gate as scg  # noqa: E402
 from spatial_engine import adm, iamf, pan  # noqa: E402
 
 SR = 48000
@@ -42,6 +43,38 @@ class OptIn(unittest.TestCase):
         self.assertFalse(placement.head_filtered(part('environment'), hp))     # ambience stays off by default
         self.assertTrue(placement.head_filtered(part('environment', binaural=True), hp))   # unless it asks
         self.assertFalse(placement.head_filtered(part('pad', binaural=False), hp))
+        self.assertTrue(placement.head_filtered(part('bass', binaural=True), hp))         # the part's choice wins
+        self.assertFalse(placement.head_filtered(part('pad', binaural='CHOOSE'), imm))
+
+
+class Choice(unittest.TestCase):
+    PLACED = staticmethod(lambda tr: dict(azimuth=30.0, elevation=10.0, distance=2.0))
+
+    def _rows(self, *tracks):
+        return scg.rows(dict(tracks=list(tracks)), preset_spatial=self.PLACED)
+
+    def test_older_project_warns_and_keeps_the_default(self):
+        (row,) = self._rows(dict(name='a'), dict(name='b'))
+        self.assertEqual(row[0], 'WARN')
+
+    def test_every_part_chooses_with_a_reason(self):
+        ok = self._rows(dict(name='wind', binaural=True, binaural_why='ambience wraps the listener'),
+                        dict(name='bass', binaural=False, binaural_why='low end stays centred and solid'))
+        self.assertEqual(ok[0][0], 'PASS')
+        self.assertIn('wind', ok[0][2])
+        for bad in (dict(name='b', binaural='CHOOSE', binaural_why=''),
+                    dict(name='b', binaural=True),                       # no reason
+                    dict(name='b')):                                     # no choice once another part chose
+            rows = self._rows(dict(name='a', binaural=False, binaural_why='centred lead'), bad)
+            self.assertEqual(rows[0][0], 'FAIL', bad)
+
+    def test_impossible_placement_fails_only_for_a_3d_part(self):
+        far = dict(name='x', spatial=dict(azimuth=270.0, distance=0.0), binaural_why='a mover')
+        self.assertEqual(self._rows(dict(far, binaural=True))[0][0], 'FAIL')
+        self.assertEqual(self._rows(dict(far, binaural=False))[0][0], 'PASS')
+
+    def test_unplaced_parts_are_not_asked(self):
+        self.assertEqual(scg.rows(dict(tracks=[dict(name='a')]), preset_spatial=lambda tr: {}), [])
 
 
 class StereoPair(unittest.TestCase):

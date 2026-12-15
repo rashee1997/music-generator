@@ -53,14 +53,16 @@ def headphone_render(imm):
 def head_filtered(spec, imm=None):
     """Whether a placed part goes through the per-part head filters on this render.
 
-    Immersive on: only on the headphone render, and opt-in by role there. A part whose `spatial.binaural` is true
-    (or "analytic") or that moves is filtered; a `kind: bed` part and the roles in `immersive.binaural_off_roles`
-    (bass, drums, lead vocal, drones, environment by default) are not, unless they ask; everything else is. Beds and
-    centred parts stay out of binaural in Atmos music practice because the filters cost them punch and tone.
+    Immersive on: only on the headphone render, and there the piece decides per part. The author's choice
+    (`binaural` true/"analytic"/false on the track or in its `spatial`, with a `binaural_why`; checked by
+    preflight.spatial_3d) is followed. A moving part is filtered. A part with no choice (an older project) keeps a
+    default: a `kind: bed` part and the roles in `immersive.binaural_off_roles` stay out, everything else goes in.
     Immersive off: the author's own `binaural` flag, as before."""
     sp = spec.get('spatial') or {}
     traj = sp.get('trajectory')
     want = sp.get('binaural')
+    if isinstance(want, str) and want.upper() == 'CHOOSE':   # not chosen yet: the preflight stops a new piece here
+        want = None
     if imm:
         if not headphone_render(imm) or want is False:
             return False
@@ -256,6 +258,9 @@ def default_spec(tr):
         if not tr.get('role'):
             d['role'] = 'vocal'
     d.update({k: tr[k] for k in ('role',) + passthrough if k in tr and tr[k] is not None})
+    if d.get('spatial') and (isinstance(tr.get('binaural'), bool) or tr.get('binaural') == 'analytic'):
+        # the track's own 3D choice (preflight.spatial_3d) wins over its preset's, without replacing the placement
+        d['spatial'] = dict(d.get('spatial') or {}, binaural=tr['binaural'])
     if d.get('fx'):
         # the chain, written out with every parameter: a named chain preset or a library default that changes then changes the
         # spec, and with it the processed-stem cache key. An invalid chain raises here, naming each problem.
