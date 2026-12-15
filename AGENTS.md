@@ -36,7 +36,10 @@ So, out of the box:
    `python scripts/plan_gate.py check <dir>`). Every save writes `direction/plan_sheet.md`: that sheet is what you show
    them, and it is required. `pipeline.py` refuses to render a project whose plan is missing, a draft, or changed after
    the yes, and the gate checks the master against the plan (`plan.approved`, `plan.length`, `plan.singing`). This
-   holds for Claude Code, Codex and the mixer's co-pilot alike: there is one render path. Two prompts are not a plan. A person who does not know music theory
+   holds for Claude Code, Codex and the mixer's co-pilot alike: there is one render path. The co-pilot works from the
+   whole project (its `project_files` tool reads the plan sheet, research notes, presets and quality report) and the
+   person sets how much it does alone (Suggest, Review, Ask, Auto in `docs/MIXER-UI.md`); in Review every change waits
+   in a change set they apply. Two prompts are not a plan. A person who does not know music theory
    can still say "slower", "sadder", "more like this reference": the plan is how they find out what you understood
    before the render, not after it. A small edit (a level, a note, a swap) is yours to decide and state.
    The plan also asks which **output licence** the audio goes out under (all eight choices in plain words,
