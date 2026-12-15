@@ -25,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-KEEP_SCORE = ('bpm', 'ts', 'meter_plan', 'key', 'mode', 'seed', 'humanize', 'space', 'mix_preset', 'piece_type', 'plan', 'mics', 'mics_reason')
+KEEP_SCORE = ('bpm', 'ts', 'meter_plan', 'key', 'mode', 'seed', 'humanize', 'space', 'mix_preset', 'piece_type', 'plan', 'mics', 'mics_reason', 'sections_omitted')
 
 
 def config():

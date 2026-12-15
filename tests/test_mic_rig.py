@@ -83,5 +83,16 @@ class BusTest(unittest.TestCase):
         np.testing.assert_allclose(bus.result(), x)
 
 
+class FilmSectionsTest(unittest.TestCase):
+    def test_missing_family_only_warns(self):
+        import film_sections
+        s = {'piece_type': 'cinematic', 'tracks': [{'instrument': i} for i in ('violin', 'cello', 'horn', 'timpani')]}
+        rows = film_sections.rows(s)
+        self.assertEqual([r[0] for r in rows], ['WARN'])
+        s['sections_omitted'] = {'woodwinds': 'a brass and string fanfare'}
+        self.assertEqual([r[0] for r in film_sections.rows(s)], ['PASS'])
+        self.assertEqual(film_sections.rows({'tracks': [{'instrument': 'synth_pad'}]}), [])
+
+
 if __name__ == '__main__':
     unittest.main()
