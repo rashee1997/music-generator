@@ -19,6 +19,11 @@ def table():
     return _CACHE['doc']
 
 
+def dsp(key):
+    """A shared number from the `dsp` block of families.json (noise bands, transient band, tilt corner ...)."""
+    return table()['dsp'][key]
+
+
 def names():
     return list(table()['families'])
 
