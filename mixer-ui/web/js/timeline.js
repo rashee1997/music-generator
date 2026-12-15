@@ -133,7 +133,7 @@ export function createTimeline(wrap, cb) {
   const fxBtn = togBtn('fx', 'FX', 'Show or hide the FX lane: every timed effect treatment of every part');
   const autoBtn = h('button', { class: 'tl-tog', title: 'Show and draw each part\'s automation: click adds a point, drag moves it, right-click deletes it, Alt+click changes the shape of the curve that leaves it. Saved in the score in beats; plays now and in the render', onclick: () => { autoOn = !autoOn; autoBtn.classList.toggle('on', autoOn); autoSel.hidden = !autoOn; shapeSel.hidden = !autoOn; drawLanes(); } }, '∿ Auto');
   const autoSel = h('select', { class: 'tl-snap', hidden: true, title: 'Which lane to show and draw', onchange: (e) => { autoParam = e.target.value; drawLanes(); } },
-    h('option', { value: 'gain_db' }, 'Auto: Level (dB)'), h('option', { value: 'send' }, 'Auto: Room send'), h('option', { value: 'pan' }, 'Auto: Pan'));
+    h('option', { value: 'gain_db' }, 'Auto: Level (dB)'), h('option', { value: 'send' }, 'Auto: Room send'), h('option', { value: 'pan' }, 'Auto: Pan'), h('option', { value: 'mute' }, 'Auto: Mute (render)'));
   const shapeSel = h('select', { class: 'tl-snap', hidden: true, title: 'The curve a new point starts (Alt+click a point to change its own)', onchange: (e) => { autoShape = e.target.value; } },
     ...SHAPES.map((k) => h('option', { value: k }, `Curve: ${SHAPE_LABEL[k]}`)));
   const curvesBtn = h('button', { title: 'Edit tempo_points (rubato/accel) and dynamics curve', onclick: () => cb.onOpenCurves && cb.onOpenCurves() }, '〰 Curves');
@@ -686,7 +686,7 @@ export function createTimeline(wrap, cb) {
   // one automation curve of `param` drawn in the band y0..y0+hh (an overlay on the clip lane, or its own lane)
   function drawAuto(g, t, param, y0, hh, w, P, own) {
     const pts = cb.automationOf(t, param) || [];
-    const [lo, hi, mid] = AUTO_RANGES[param] || [0, 1, 0.5];
+    const [lo, hi, mid] = (cb.rangeOf && cb.rangeOf(t, param)) || AUTO_RANGES[param] || [0, 1, 0.5];
     const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
     g.strokeStyle = 'rgba(62,224,161,0.25)'; g.setLineDash([2, 3]);           // where the lane leaves the mix as it is
     g.beginPath(); g.moveTo(0, ay(mid)); g.lineTo(w, ay(mid)); g.stroke(); g.setLineDash([]);
@@ -821,7 +821,7 @@ export function createTimeline(wrap, cb) {
   // a press on an automation curve of `param` drawn in the band y0..y0+hh: add, drag, remove (right) or reshape (Alt)
   function autoDown(ev, t, param, y0, hh, x, y) {
     if (!cb.automationOf) return false;
-    const [lo, hi] = AUTO_RANGES[param] || [0, 1];
+    const [lo, hi] = (cb.rangeOf && cb.rangeOf(t, param)) || AUTO_RANGES[param] || [0, 1];
     const pts = (cb.automationOf(t, param) || []).map((p) => p.slice());
     const ay = (val) => y0 + hh - 3 - Math.max(0, Math.min(1, (val - lo) / (hi - lo))) * (hh - 6);
     const valAt = (yy) => +(lo + (1 - Math.max(0, Math.min(1, (yy - (y0 + 3)) / Math.max(1, hh - 6)))) * (hi - lo)).toFixed(param === 'gain_db' ? 1 : 2);

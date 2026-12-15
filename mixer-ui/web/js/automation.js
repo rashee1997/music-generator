@@ -4,8 +4,27 @@
 
 export const SHAPES = ['linear', 'exp', 'log', 's', 'step'];
 export const SHAPE_LABEL = { linear: 'Linear', exp: 'Swell (slow start)', log: 'Fast start', s: 'Ease (S)', step: 'Step (hold)' };
-// [low, high, neutral, unit] of each lane the page edits (fx lanes are edited in the effect's own panel)
-export const RANGES = { gain_db: [-24, 12, 0, 'dB'], pan: [-1, 1, 0, ''], send: [0, 2, 1, '×'] };
+// [low, high, neutral, unit] of each lane the page draws. The render takes any setting of scripts/params.py
+// (fx.<i>.<value>, send.<bus>, mute, bus:<name> and master owners, inst.* on synth parts); the page plays level, pan
+// and send, and draws any other lane by the range rangeOf() gives it.
+export const RANGES = { gain_db: [-24, 12, 0, 'dB'], pan: [-1, 1, 0, ''], send: [0, 2, 1, '×'], mute: [0, 1, 0, ''] };
+export const PLAYED = ['gain_db', 'pan', 'send'];
+const SEND_RANGE = [-60, 12, 0, 'dB'];
+
+// [low, high, neutral, unit] of any lane: `chain` is the owner's fx chain, `lib` the effect library (st.lib)
+export function rangeOf(param, chain, lib) {
+  if (RANGES[param]) return RANGES[param];
+  if (/^send\./.test(param)) return SEND_RANGE;
+  const m = /^fx\.(\d+)\.([A-Za-z_]\w*)$/.exec(param);
+  if (m && chain && chain[+m[1]] && lib && lib.effects) {
+    const step = chain[+m[1]], meta = ((lib.effects[step.type] || {}).params || {})[m[2]];
+    if (meta && meta.min != null && meta.max != null) {
+      const cur = step[m[2]] ?? meta.default;
+      return [+meta.min, +meta.max, Number.isFinite(+cur) ? +cur : +meta.min, meta.unit || ''];
+    }
+  }
+  return null;
+}
 const EXP_K = 3;
 
 export function shape(u, kind) {

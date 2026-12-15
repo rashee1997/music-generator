@@ -189,7 +189,15 @@ def master_chain(x, m, sr=SR, ctx=None, width=True):
     x = _run(pb.Pedalboard(chain), x, sr)
     if mm.get('fx'):                                      # the master's own effects chain (parallel compression, saturation, width ...)
         import fx_engine
-        x = fx_engine.apply(x, sr, mm['fx'], seed=7)
+        chain = mm['fx']
+        from .core import STATE as _ST
+        ml = (_ST.get('owner_lanes') or {}).get('master') or {}
+        if any(k.startswith('fx.') for k in ml):           # the score moves a master effect over the piece
+            import automation
+            chain, bad = automation.fx_chain_with_lanes(chain, ml, len(x) / float(sr))
+            if bad:
+                raise ValueError('master automation: ' + '; '.join(bad))
+        x = fx_engine.apply(x, sr, chain, seed=7)
     if rests and mm.get('rest_dip'):
         dip = rest_gain(len(x), sr, rests, **mm['rest_dip'])
         if dip is not None:

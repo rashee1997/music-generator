@@ -6,7 +6,7 @@
 // the page's: 'play' and 'seek' carry the same sample position and start time the preview worklet gets.
 // No allocations in process() beyond the telemetry message.
 
-const ABI = 7;
+const ABI = 10;
 const CHUNKS_PER_QUANTUM = 8;
 
 class MusicgenProgramWorklet extends AudioWorkletProcessor {

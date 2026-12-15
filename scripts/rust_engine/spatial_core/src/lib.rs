@@ -26,5 +26,6 @@ pub mod conv;
 pub mod decor;
 pub mod dvf;
 pub mod fft;
+pub mod graph;
 pub mod hrtf;
 pub mod sh;

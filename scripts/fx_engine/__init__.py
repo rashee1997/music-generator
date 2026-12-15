@@ -32,6 +32,8 @@ An effect has a range (`start_s` .. `end_s`, with raised-cosine edges of `edge_m
 result over the stem and is blended in only inside its range; a "timed" one (tape_stop) owns its own timing. Effects are
 deterministic: the same chain, stem and seed give the same samples.
 """
+import functools
+
 import numpy as np
 
 from . import core, genericfx, host, mixfx, modfx, pitchfx, spacefx, spec, timefx
@@ -135,7 +137,10 @@ def _automated(fn, y, sr, p, rng):
         for key, spec_ in auto.items():
             pts = spec_mod.automation_points(spec_)
             curve = spec_.get('curve', 'linear') if isinstance(spec_, dict) else 'linear'
-            q[key] = _value_at(pts, frac, curve)
+            if key.startswith('params.'):               # a plugin's own value (pedalboard / external)
+                q['params'] = dict(q.get('params') or {}, **{key[len('params.'):]: _value_at(pts, frac, curve)})
+            else:
+                q[key] = _value_at(pts, frac, curve)
         lo, hi = max(i0, a - xf), min(i1, b + xf)
         seg = fn(y, sr, dict(q, start_s=lo / sr, end_s=hi / sr), rng)
         w = core.range_mask(n, lo, hi, xf)
@@ -155,20 +160,61 @@ def _plugin_effect(kind):
     return fn, 'ranged', None
 
 
-def apply(x, sr, chain, seed=0):
+KEYED_DYNAMICS = ('compressor', 'gate', 'parallel_comp', 'upward_comp')   # render_plan.KEYED_DYNAMICS
+
+
+def _key_signal(keys, name, n):
+    """The named key as (n, 2) float32, cut or padded with silence to the effect's length; ValueError if unknown."""
+    if keys is None:
+        raise ValueError(f'sidechain "{name}": this chain has no key inputs here (a key needs the routing graph)')
+    k = keys(name) if callable(keys) else keys.get(name)
+    if k is None:
+        raise ValueError(f'sidechain "{name}" is not a part or a bus of this mix')
+    k = core.stereo(np.asarray(k, dtype=np.float32))
+    if len(k) >= n:
+        return k[:n]
+    return np.pad(k, ((0, n - len(k)), (0, 0)))
+
+
+def key_duck_gain(key, sr, depth_db):
+    """The wet gain of an effect keyed by `key` (render_plan: any effect that is not a compressor or a gate): a peak
+    follower on the key (5 ms up, 150 ms down) maps -40..-10 dBFS onto 0..1 of `depth_db`. The preview runs the same law
+    (spatial_core::graph::KeyedDyn::duck)."""
+    mono = np.max(np.abs(key), axis=1).astype(np.float64)
+    env = mixfx._ctrl_env(mono, sr, 5.0, 150.0)
+    lvl = 20.0 * np.log10(np.maximum(env, 1e-9))
+    depth = np.clip((lvl + 40.0) / 30.0, 0.0, 1.0)
+    return (10.0 ** (float(depth_db) * depth / 20.0)).astype(np.float32)
+
+
+def apply(x, sr, chain, seed=0, keys=None):
     """`x` through the chain. Returns (n, 2) float32. An empty or missing chain returns the input as float32 (n, 2). A
-    non-finite result raises ValueError naming the effect that made it."""
+    non-finite result raises ValueError naming the effect that made it.
+
+    `keys` (a callable or a dict, name -> signal) feeds the steps that name a `sidechain`: a compressor, gate,
+    parallel or upward compressor hears the key instead of its input; any other effect has its wet ducked under the key
+    by `sidechain_db` (key_duck_gain)."""
     y = core.stereo(x)
     if not chain or len(y) == 0:
         return y
     from . import containers, modulators
     for i, raw_step in enumerate(chain):
         if isinstance(raw_step, dict) and str(raw_step.get('type') or '').lower() in ('multiband', 'mid_side', 'layer', 'spectral_split'):
-            out = containers.apply_container(raw_step, y, sr, apply, seed=seed + i * 97)
+            out = containers.apply_container(raw_step, y, sr, functools.partial(apply, keys=keys) if keys is not None else apply, seed=seed + i * 97)
             y = np.ascontiguousarray(out, dtype=np.float32)
             continue
+        sc = raw_step.get('sidechain') if isinstance(raw_step, dict) else None
+        if sc:
+            raw_step = {k: v for k, v in raw_step.items() if k not in spec.SIDECHAIN_KEYS}
         resolved = spec.resolve([raw_step])[0]
         kind, p = resolved['type'], resolved['params']
+        key = wet_gain = None
+        if sc:
+            key = _key_signal(keys, str(sc), len(y))
+            if kind in KEYED_DYNAMICS:
+                p = dict(p, _key=key)
+            else:
+                wet_gain = key_duck_gain(key, sr, float(chain[i].get('sidechain_db', -12.0)))
         if isinstance(raw_step, dict) and raw_step.get('modulators'):
             p = modulators.apply_modulators(dict(p, modulators=raw_step['modulators']), y, sr, seed=seed + i * 53)
         fn, mode, window = EFFECTS[kind] if kind in EFFECTS else _plugin_effect(kind)
@@ -182,6 +228,8 @@ def apply(x, sr, chain, seed=0):
             i0, i1 = window(p, n, sr) if window else core.span(p, n, sr)
             mask = core.range_mask(n, i0, i1, int(round(float(p['edge_ms']) * sr / 1000.0)))
             out = y + mask[:, None] * (out - y)
+        if wet_gain is not None:
+            out = y + wet_gain[:, None] * (out - y)
         out = y + np.float32(p['mix']) * (out - y)
         if not np.isfinite(out).all():
             raise ValueError(f'fx[{i}] {kind}: produced non-finite samples (check its parameters)')

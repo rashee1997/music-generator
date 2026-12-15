@@ -23,7 +23,7 @@ import json
 import numpy as np
 
 TYPES = ('gain', 'reverse', 'normalise', 'varispeed', 'invert', 'stretch')
-MAX_LAYERS = 16
+MAX_LAYERS = 16                   # more are allowed: each layer is one more pass over the clip (render_budget.py)
 MAX_POINTS = 64
 _CACHE = {}
 _CACHE_BYTES = 256 * 1024 * 1024
@@ -35,8 +35,6 @@ def problems(layers, where='layers'):
         return []
     if not isinstance(layers, list):
         return [f'{where}: a list of layers']
-    if len(layers) > MAX_LAYERS:
-        return [f'{where}: at most {MAX_LAYERS} layers']
     out, speeds = [], 0
     for i, ly in enumerate(layers):
         at = f'{where}[{i}]'

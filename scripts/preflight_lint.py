@@ -615,6 +615,8 @@ def automation_rows(score, lookup):
     tracks = {str(t.get('name') or t.get('instrument')): t for t in score.get('tracks') or [] if isinstance(t, dict)}
 
     def fx_of(tname):
+        if str(tname) == 'master' or str(tname).startswith('bus:'):
+            return None                     # a bus's chain is in the score (automation.problems reads it); the master's in the mix preset
         t = tracks.get(str(tname)) or {}
         kind, name = _kind_name(t)
         over = ((score.get('mix') or {}).get('tracks') or {}).get(str(tname)) or {}
@@ -639,6 +641,13 @@ def automation_rows(score, lookup):
     n = sum(len(p) for p in lanes.values())
     out.append(('PASS', 'preflight.automation', f'{n} lane(s) on {len(lanes)} part(s) are valid'))
     return out
+
+
+def budget_rows(score):
+    """`preflight.budget`: what the score asks of the CPU beyond the page's first rows (render_budget.py). Never a FAIL:
+    more buses, modifiers, patterns or layers are allowed, they only cost render time."""
+    import render_budget
+    return render_budget.rows(score)
 
 
 def modifier_rows(score):
@@ -918,6 +927,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += clock_rows(score)
     rows += automation_rows(score, lookup)
     rows += modifier_rows(score)
+    rows += budget_rows(score)
     rows += routing_rows(score)
     rows += pattern_rows(score)
     rows += clip_rows(score, project_dir)

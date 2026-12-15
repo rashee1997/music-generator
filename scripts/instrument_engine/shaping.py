@@ -90,6 +90,7 @@ VIBRATO = {
     'am_db': (0.0, 0.0, 12.0, 'dB', 'Level wobble', 'Loudness moving with the pitch'),
 }
 SHAPING_KEYS = set(VOICE) | {'amp', 'filter', 'lfos', 'mods'}
+# LFOs are two by design (sources lfo1 and lfo2); the other three are the designer's first page, not limits
 MAX_LFOS, MAX_MODS, MAX_MACROS, MAX_MACRO_TARGETS = 2, 8, 8, 8
 
 # What the exciter and resonator keys mean, for the page. The ranges themselves stay in sound_model's tables.
@@ -253,8 +254,8 @@ def voice_problems(v, where):
                 _bounded(w, {k: x for k, x in lf.items() if k != 'shape' and not (k == 'phase' and x is None)}, LFO, out)
     mods = v.get('mods')
     if mods is not None:
-        if not isinstance(mods, list) or len(mods) > MAX_MODS:
-            out.append(f'{where}.mods must be a list of at most {MAX_MODS} routings')
+        if not isinstance(mods, list):
+            out.append(f'{where}.mods must be a list of routings')
         else:
             n_lfo = len(lfos) if isinstance(lfos, list) else 0
             for i, m in enumerate(mods):
@@ -319,8 +320,8 @@ def macro_problems(p):
     ms = p.get('macros')
     if ms is None:
         return out
-    if not isinstance(ms, list) or len(ms) > MAX_MACROS:
-        return [f'macros must be a list of at most {MAX_MACROS} macros']
+    if not isinstance(ms, list):
+        return ['macros must be a list of macros']
     names = set()
     for i, m in enumerate(ms):
         w = f'macros[{i}]'
@@ -333,8 +334,8 @@ def macro_problems(p):
         if not (_num(m.get('value')) and 0.0 <= m['value'] <= 1.0):
             out.append(f'{w}.value must be from 0 to 1')
         ts = m.get('targets')
-        if not isinstance(ts, list) or len(ts) > MAX_MACRO_TARGETS:
-            out.append(f'{w}.targets must be a list of at most {MAX_MACRO_TARGETS} {{path, min, max}}')
+        if not isinstance(ts, list):
+            out.append(f'{w}.targets must be a list of {{path, min, max}}')
             continue
         for j, t in enumerate(ts):
             tw = f'{w}.targets[{j}]'

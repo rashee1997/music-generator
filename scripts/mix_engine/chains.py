@@ -269,7 +269,7 @@ def process_chain(name, x, spec, sr=SR, ctx=None):
             fx_chain, bad = automation.fx_chain_with_lanes(fx_chain, lanes, len(x) / float(sr))
             if bad:
                 raise ValueError(f'track "{name}" automation: ' + '; '.join(bad))
-        x = fx_engine.apply(x, sr, fx_chain, seed=zlib.crc32(str(name).encode('utf-8')))
+        x = fx_engine.apply(x, sr, fx_chain, seed=zlib.crc32(str(name).encode('utf-8')), keys=spec.get('_sc_keys'))
     elif any(k.startswith('fx.') for k in lanes):
         raise ValueError(f'track "{name}" automation: fx lanes need an fx chain on the part')
 
@@ -280,6 +280,8 @@ def process_chain(name, x, spec, sr=SR, ctx=None):
     x *= np.float32(10 ** (float(spec.get('gain_db', 0.0)) / 20.0))
     if lanes.get('gain_db'):                             # the score's level lane rides on top of the mixed level
         x *= automation.gain_curve(lanes['gain_db'], len(x), sr)[:, None]
+    if lanes.get('mute'):                                # a mute lane: 1 silences the part, 0 plays it
+        x *= (1.0 - np.clip(automation.sample_curve(lanes['mute'], len(x), sr), 0.0, 1.0)).astype(np.float32)[:, None]
     # macro automation for environment
     if role == 'environment':
         tot_s = len(x) / sr
