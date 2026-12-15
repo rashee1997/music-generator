@@ -118,6 +118,6 @@ export async function exportMenu(cb) {
     ...f.files.map((x) => btn(`⇩ ${x.path}`, `${kb(x.size)} · ${new Date(x.mtime * 1000).toLocaleString()}`, () => grab(u(`file?path=${encodeURIComponent(x.path)}`)))),
     h('div', { class: 'tx-h' }, 'Session'),
     btn('⇩ Edits (JSON)', 'The page\'s unsaved edits, as JSON', () => cb.exportEdits()),
-    btn('DAWproject…', 'Write out/<project>.dawproject (stems + notes) for Bitwig, Studio One, OpenDAW', () => cb.dawExport()));
+    btn('DAWproject…', 'Write out/<project>.dawproject (stems + notes) for Studio One, Cubase, OpenDAW', () => cb.dawExport()));
   await choose('Export', body, [{ label: 'Close', value: null }]);
 }

@@ -25,6 +25,8 @@ This engine is **preset-driven**. Never hardcode track names, EQ curves, or stag
 
 - **Preferred: the scoring stage with a real microphone rig.** Set `space: "scoring_stage"` and `mics: {"rig": "decca_tree_scoring", "why": "..."}`: every part gets a seat in metres and is heard by a Decca tree, outriggers and section spots with real distances, arrival times and polar patterns (`scripts/mix_engine/mic_rig.py`, [`references/spatial/mic-rigs.md`](../spatial/mic-rigs.md)). It replaces `stereo_stage` when both are set.
 
+- **Which sections:** the full film orchestra template, its voicings and doublings are in [`references/workflow/film-orchestra.md`](../workflow/film-orchestra.md).
+
 ## 3. Setup, Symlinking (Save Disk Space) & Validation Commands
 - Check environment, `spaudiopy`, `sfizz_render`, and SFZ libraries:
   `python scripts/helpers/setup_hollywood.py --check`

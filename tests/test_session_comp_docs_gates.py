@@ -14,7 +14,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #!/usr/bin/env python3
-"""The Bitwig-parity docs and gates: the schema, the three new rows, and the reference text that names them.
+"""The session and comp docs and gates: the schema, the three new rows, and the reference text that names them.
 
 The schema (`references/schemas/session_comp.schema.json`) describes scenes with follow actions and comp regions. The
 gate rows (`fx.container_balance`, `grid.stability`, `comp.seam`) are measured by `quality_gate.modular_and_comp_rows`.

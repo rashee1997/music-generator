@@ -82,14 +82,14 @@
     }
   ],
   "approximations": [
-    "EQ is written as the generic Equalizer device: band type, frequency, gain and Q survive, the filter shape does not (a Bitwig/Studio One generic EQ is not the engine's biquad).",
+    "EQ is written as the generic Equalizer device: band type, frequency, gain and Q survive, the filter shape does not (a Studio One generic EQ is not the engine's biquad).",
     "A compressor/gate/limiter is written only when the resolved chain names one of those types; its detector and knee do not exist in the format."
   ],
   "targets": {
     "safe": {
       "why": "The intersection every DAWproject reader handles: tracks, groups, sends, clips, levels, pan, markers, tempo and meter.",
       "devices": true,
-      "notes": "Generic devices are imported by Bitwig 5.0.9 and mapped by Cubase; Studio One 6.5 announced them as coming. A reader that ignores them still opens the session."
+      "notes": "Generic devices are mapped by Cubase; Studio One 6.5 announced them as coming. A reader that ignores them still opens the session."
     }
   }
 }

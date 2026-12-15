@@ -310,7 +310,7 @@ def _validate(path):
     """Validate the archive's XML against the DAWproject schema, from this repository's own copy.
 
     `DawProject.validate` looks for the schema beside site-packages, where pip does not put it; the schema is data
-    here (`references/data/presets/daw/schema/`, MIT, from bitwig/dawproject), so an install cannot lose it.
+    here (`references/data/presets/daw/schema/`, MIT, see its LICENSE), so an install cannot lose it.
     """
     from lxml import etree as ET
     problems = []

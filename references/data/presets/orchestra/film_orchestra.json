@@ -1,0 +1,33 @@
+{
+  "name": "film_orchestra",
+  "character": "The full film scoring orchestra as a template: the five families, how many players each section has, where they sit on the scoring stage, and the voicings and doublings a film cue leans on. Read by preflight.film_sections (scripts/film_sections.py), which only warns.",
+  "status": "starting value",
+  "provenance": "Section sizes are the usual large symphonic layout (strings 16-14-12-10-8, triple woodwinds, six horns). Seats match the decca_tree_scoring rig. Voicings and doublings are common practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). None of it is a rule for a given cue.",
+  "families": {
+    "strings": {"keywords": ["violin", "viola", "cello", "contrabass", "double_bass", "string"],
+                "sections": {"violins_1": 16, "violins_2": 14, "violas": 12, "celli": 10, "contrabasses": 8}},
+    "woodwinds": {"keywords": ["flute", "piccolo", "oboe", "english_horn", "clarinet", "bassoon", "woodwind"],
+                  "sections": {"flutes": 3, "oboes": 3, "clarinets": 3, "bassoons": 3}},
+    "brass": {"keywords": ["horn", "trumpet", "trombone", "tuba", "brass"],
+              "sections": {"horns": 6, "trumpets": 3, "trombones": 3, "tuba": 1}},
+    "percussion": {"keywords": ["timpani", "percussion", "drum", "cymbal", "gong", "taiko", "glock", "snare"],
+                   "sections": {"timpani": 1, "percussion": 3}},
+    "keys_harp": {"keywords": ["harp", "piano", "celesta"],
+                  "sections": {"harp": 1, "piano_celesta": 1}}
+  },
+  "core_families": ["strings", "woodwinds", "brass", "percussion"],
+  "voicings": {
+    "big_tune": "violins 1 and 2 in octaves with horns in unison on the tune; celli and basses on the bass; trumpets join only at the peak",
+    "warm_pad": "divided violas and celli in close position in the middle register; basses pizzicato or tacet",
+    "heroic_brass": "horns in unison or octaves for the theme; trombones and tuba on the chords below; strings move in running figures above",
+    "tension": "high violin cluster or tremolo, low brass sustain, timpani roll; woodwinds silent until the release",
+    "intimate": "solo woodwind or solo cello carries the line over a thin string bed; no brass"
+  },
+  "doublings": [
+    "flute an octave above the violins lightens a tune; oboe in unison with violins sharpens it",
+    "clarinet doubling the violas fills the middle without being heard as a new colour",
+    "horns doubling celli in unison make a bass line heroic",
+    "bassoon with the celli or basses gives the low line definition",
+    "harp or piano doubling a pizzicato line marks each attack"
+  ]
+}

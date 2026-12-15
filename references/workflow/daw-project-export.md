@@ -11,7 +11,7 @@ load_when:
 
 # DAW session export
 
-`.dawproject` is the open session exchange format (Bitwig, MIT). A certified WAV plus a MIDI plus a folder of stems
+`.dawproject` is the open session exchange format (MIT). A certified WAV plus a MIDI plus a folder of stems
 still leaves the recipient rebuilding the session by hand; this writes the session itself. It is a **deliverable**:
 it reads the score, the stems and the presets, writes a file, and cannot change a render's verdict.
 
@@ -128,7 +128,7 @@ Nothing here refuses a project for being incomplete:
 
 Some DAWs run in the browser and cannot reach files on disk. OpenDAW's importer asserts `external !== true`
 ("File cannot be external"), so a default (external) export imports with an empty timeline and no clip timestamps
-there, even though the same file loads fine in Bitwig, Studio One or Cubase. For those targets use `--embed`
+there, even though the same file loads fine in Studio One or Cubase. For those targets use `--embed`
 (or `--web`, which implies it):
 
 ```bash
@@ -144,11 +144,11 @@ load in desktop DAWs).
 ## Verification
 
 `scripts/daw_export.py` validates `project.xml` and `metadata.xml` against the DAWproject XSD **from this repository**
-(`references/data/presets/daw/schema/`, MIT, taken from `bitwig/dawproject`), then reloads the archive through
+(`references/data/presets/daw/schema/`, MIT, see its LICENSE), then reloads the archive through
 `dawproject-py` and reports the track count. That is schema validity and round-trip, nothing more: whether a given DAW
 imports markers, automation or the generic devices as intended is that DAW's behaviour and cannot be proven here.
 
-Known, documented behaviour of the readers: Bitwig 5.0.9 and Studio One 6.5 support tracks, sends, markers and
+Known, documented behaviour of the readers: Studio One 6.5 supports tracks, sends, markers and
 automation; Studio One took the generic devices later than 6.5; Cubase 14 imports tracks, groups, sends, levels, pan
 and colours, and has been reported losing markers, automation and plugin settings from Cubasis exports. Target the
 safe subset (`target: safe` in the map) and say which reader the file is for.

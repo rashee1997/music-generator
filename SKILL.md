@@ -308,6 +308,7 @@ exists so the agent can decide values, not so it can be quoted.
 - **One change at a time**: When fixing gate failures, change exactly one parameter and re-measure.
 - **Measure, don't guess**: Use pipeline metrics and diagnostics. Taste is not measured.
 - **Every piece gets a mix preset**: Controls gain staging, dynamics, sidechain, mastering.
+- **Film cues use the whole orchestra unless they say otherwise**: [`references/workflow/film-orchestra.md`](references/workflow/film-orchestra.md) gives the families, section sizes, seats, voicings and doublings; `preflight.film_sections` only warns, and `sections_omitted` with a reason quiets it.
 - **Every piece says how it is miked**: the score's `mics` names a `mic_rigs` preset with a one-line `why` (heights and distances in metres), or is `false` with a `mics_reason`; `preflight.mics` blocks until it does. The orchestra always plays on the scoring stage; the story's place goes into environment and sound-design parts ([`references/spatial/mic-rigs.md`](references/spatial/mic-rigs.md)).
 - **The mix moves with the form**: swells, rides, send throws and effect builds are the score's `automation` lanes, anchored to bars and sections (`references/mixing/automation.md`); the preset holds the static balance.
 - **The form changes as whole sections**: a cut, a repeat or a reorder moves every part, lane, hit and marker of a section together (`scripts/score_ops.py`); then each join is rewritten and each copy developed (`references/scoring/form-edits.md`)
