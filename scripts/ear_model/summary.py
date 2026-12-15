@@ -165,9 +165,13 @@ class BinauralSummariser:
         sel = (self.l.fc >= self.band[0]) & (self.l.fc <= self.band[1])
         out = []
         buf_l = buf_r = None
-        for (nl, _), (nr, _) in zip(self.l.stream(left, chunk_s), self.r.stream(right, chunk_s)):
-            buf_l = nl[sel] if buf_l is None else np.concatenate([buf_l, nl[sel]], axis=1)
-            buf_r = nr[sel] if buf_r is None else np.concatenate([buf_r, nr[sel]], axis=1)
+        if not sel.any():
+            return np.asarray(out, dtype=np.float32)
+        # only the channels inside the band are computed (and the cascade stops just past them): the rest of the
+        # 48-channel model was run for nothing, two ears at a time
+        for (nl, _), (nr, _) in zip(self.l.stream(left, chunk_s, channels=sel), self.r.stream(right, chunk_s, channels=sel)):
+            buf_l = nl if buf_l is None else np.concatenate([buf_l, nl], axis=1)
+            buf_r = nr if buf_r is None else np.concatenate([buf_r, nr], axis=1)
             while buf_l.shape[1] >= self.frame:
                 out.append(float(np.mean(iacc(buf_l[:, :self.frame], buf_r[:, :self.frame], self.lag))))
                 buf_l, buf_r = buf_l[:, self.frame:], buf_r[:, self.frame:]

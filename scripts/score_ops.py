@@ -496,7 +496,8 @@ def _section_seconds(s):
         return
     try:
         import humanize
-        tm = humanize.tempo_map_for(s, seed=s.get('seed', 1))
+        import gate_clock
+        tm = gate_clock.render_tempo_map(s)
     except Exception:
         for x in secs:
             if isinstance(x, dict):

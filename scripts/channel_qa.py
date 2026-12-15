@@ -68,7 +68,8 @@ def _bar_edges(score, sr, duration):
     starts = [0.0]
     try:
         import humanize
-        tm = humanize.tempo_map_for(score or {}, seed=(score or {}).get('seed', 1))
+        import gate_clock
+        tm = gate_clock.render_tempo_map(score)
         beats = beats_per_bar
         while len(starts) < 4096:
             at = float(tm.sec(beats))
@@ -99,7 +100,9 @@ def _db(x):
 
 POLARITY_BAND_HZ = 500.0     # above this a half period is under 1 ms, so a lag search can tell an inverted bar
                              # from a delayed one; below it the two are the same signal
-LOWEST_JUDGED_HZ = POLARITY_BAND_HZ
+LOWEST_JUDGED_HZ = 27.5           # the lag window spans half a period of the lowest note (A0): anything the band
+                                  # filter lets through from a lower part is then seen with both signs and called
+                                  # ambiguous, instead of the verdict hanging on where the bar edge falls in its cycle
 
 
 def _band(x, sr):
@@ -262,6 +265,7 @@ def _conflicts(signals, levels, edges, positions, names, params, sr=None):
         item.update(extra)
         found.append(item)
 
+    banded = {}
     for b in range(1, max(1, len(edges) - 2)):
         prev, cur, nxt = levels[b - 1], levels[b], levels[b + 1]
         dprev, dnext = cur - prev, cur - nxt
@@ -307,9 +311,14 @@ def _conflicts(signals, levels, edges, positions, names, params, sr=None):
                     continue
                 if positions is not None and positions[ch] is None:
                     continue        # a low-frequency channel: its phase belongs to the crossover, not to a bar
-                x = _band(signals[a0:a1, ch], sr)
-                p = _band(signals[edges[b - 1]:edges[b], ch], sr)
-                n = _band(signals[edges[b + 1]:edges[b + 2], ch], sr)
+                # Filter the whole channel once and slice it: a filter started at each bar edge rings with
+                # wherever the low content happens to be in its cycle, and that ring decided the verdict.
+                if ch not in banded:
+                    banded[ch] = _band(signals[:, ch], sr)
+                hp = banded[ch]
+                x = hp[a0:a1]
+                p = hp[edges[b - 1]:edges[b]]
+                n = hp[edges[b + 1]:edges[b + 2]]
                 m = min(len(x), len(p), len(n))
                 # Polarity is a question about a waveform. A bar whose energy is all low has none to compare: a
                 # 73 Hz pedal "inverted" is a half-period delay, and a pedal on another note shares nothing with

@@ -35,8 +35,20 @@ def _mono(x):
 
 
 def band_energy_db(x, sr=SR, bands=BANDS_HZ):
-    """Mean power of each band over the whole signal, in dB (0 dB = full-scale mean square)."""
+    """Mean power of each band over the whole signal, in dB (0 dB = full-scale mean square).
+
+    Every band in one Rust call when the extension is built (scipy's sosfiltfilt, same odd pad and initial state, bands
+    in parallel): the scipy loop took 34 s for a 2-minute figure and bed. Without the kernel the scipy loop below runs."""
     y = _mono(x)
+    use = [(lo, min(hi, sr / 2.0 - 1.0)) for lo, hi in bands if lo < min(hi, sr / 2.0 - 1.0)]
+    try:
+        from spatial_hrtf import _rust_ops
+        ms = _rust_ops.filtfilt_mean_square_f64(y, [signal.butter(2, [lo, hi], btype='band', fs=sr, output='sos')
+                                                    for lo, hi in use])
+    except ImportError:
+        ms = None
+    if ms is not None:
+        return [(lo, hi, float(10.0 * np.log10(m + 1e-20))) for (lo, hi), m in zip(use, ms)]
     out = []
     for lo, hi in bands:
         hi = min(hi, sr / 2.0 - 1.0)

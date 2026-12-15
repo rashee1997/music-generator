@@ -19,6 +19,25 @@ import numpy as np
 DEFAULT_BPM = 90.0          # starting value, equal to the renderer's own default in humanize.tempo_map_for
 
 
+# The seed the renderer builds its tempo map with when a score names none (render_natural: score.get('seed', 7)). The
+# map's rubato and shared drift are seeded, and seeds 0, 1 and 7 put the same beat up to 75 ms apart on a 60 s piece
+# (measured Dec 2026 on the gate fixture), so a gate module that built its map with another default measured the
+# render on a clock it was never played on: stinger windows, section starts, bar edges and phrase spans all moved.
+RENDER_SEED = 7
+
+
+def render_seed(score):
+    """The seed the renderer uses for this score's tempo map."""
+    seed = (score or {}).get('seed')
+    return RENDER_SEED if seed is None else seed
+
+
+def render_tempo_map(score):
+    """The renderer's own TempoMap for this score (always humanized), the one every gate module must measure on."""
+    import humanize as hz
+    return hz.tempo_map_for(score or {}, seed=render_seed(score))
+
+
 def flat_bpm(score):
     """The flat tempo of a score, DEFAULT_BPM when it names none."""
     return float(score.get('bpm') or DEFAULT_BPM)
@@ -33,7 +52,7 @@ def tempo_map(score, problems=None):
         return None
     try:
         import humanize as hz
-        return hz.tempo_map_for(score, seed=score.get('seed', 7))
+        return hz.tempo_map_for(score, seed=render_seed(score))
     except Exception as exc:
         msg = (f'the tempo map could not be built ({type(exc).__name__}: {exc}); beats were counted at the flat '
                f'{flat_bpm(score):g} BPM, which is not the tempo the renderer plays')

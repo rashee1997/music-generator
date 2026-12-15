@@ -249,7 +249,7 @@ class Timeline:
         """[(t, kind, sync, window_s)] for the hits that sit inside a window of `role`."""
         out = []
         for h in self.hits:
-            r = role_at(h['t'])
+            r = self.role_at(h['t'])
             if role is not None and r != role:
                 continue
             cfg = self.role_cfg(r) if r else {}

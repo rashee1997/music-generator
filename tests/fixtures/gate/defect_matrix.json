@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-04T18:23:10",
+  "generated": "2026-12-15T22:03:28",
   "baseline_fails": 0,
   "rows": [
     {
@@ -44,12 +44,10 @@
       "caught": true,
       "rows_failed": [
         "stem.dropout",
-        "stem.cut",
-        "stem.dead"
+        "stem.cut"
       ],
       "collateral": [
-        "stem.dropout",
-        "stem.dead"
+        "stem.dropout"
       ]
     },
     {
@@ -175,12 +173,9 @@
       "level": "FAIL",
       "caught": true,
       "rows_failed": [
-        "end.abrupt",
         "master.dc"
       ],
-      "collateral": [
-        "end.abrupt"
-      ]
+      "collateral": []
     },
     {
       "stage": "mix",
@@ -203,16 +198,14 @@
         "audio",
         "loudness",
         "true peak",
-        "clipping",
-        "master.dc",
-        "tempo.audio"
+        "delivery.true_peak",
+        "clipping"
       ],
       "collateral": [
         "audio",
         "loudness",
         "true peak",
-        "master.dc",
-        "tempo.audio"
+        "delivery.true_peak"
       ]
     }
   ],

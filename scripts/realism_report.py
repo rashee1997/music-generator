@@ -281,7 +281,8 @@ def phrasing(score):
         return dict(value=None, verdict='N/A', note='no score given')
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import humanize as hz
-    tm = hz.tempo_map_for(score, seed=score.get('seed', 1))
+    import gate_clock
+    tm = gate_clock.render_tempo_map(score)
     total = float(tm.total_beats)
     body = max(8.0, total - 8.0)                     # exclude the written final ritardando
     grid = np.arange(0.0, body, 0.25)
@@ -376,7 +377,8 @@ def _track_map(score):
 def _tempo(score):
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import humanize as hz
-    return hz.tempo_map_for(score, seed=score.get('seed', 1))
+    import gate_clock
+    return gate_clock.render_tempo_map(score)
 
 
 def _is_sustained(track, tm):

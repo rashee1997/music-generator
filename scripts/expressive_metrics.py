@@ -151,7 +151,8 @@ def from_score(score, tpq=DEFAULT_TPQ):
     import humanize as hz
     import humanize_report as hr
     import roles
-    tm = hz.tempo_map_for(score, seed=score.get('seed', 1))
+    import gate_clock
+    tm = gate_clock.render_tempo_map(score)
     performed = hr.events_of(score, tm)
     beat_s = 60.0 / _bpm(score)
     t0 = float(np.atleast_1d(tm.sec([0.0]))[0])
