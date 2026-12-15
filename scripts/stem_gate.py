@@ -231,8 +231,31 @@ def _level_in(sig, a, b):
 
 
 def _note_window_level(sig, a, b):
-    """Level over the note, capped at 0.5 s so a long pad note does not average across sections."""
-    return _level_in(sig, a, min(b, a + 0.5))
+    """Level over the note: the energy-mean of its loudest 0.5 s window inside [a, b].
+
+    The 0.5 s measurement scale stays, but the window is searched across the whole note instead of being fixed
+    at its first 0.5 s. An environment note's sound need not start at its onset: a flyby preset's first call
+    sits seconds in (`first_s`) behind a track `fade_in_s`, so the first half second is the noise floor
+    (-80 dBFS) while the bird passes at -42 dBFS a second later, and a fixed onset window called a sounding
+    stem dead (kurinji_dawn peacock_glide/parakeet_flyby, 2026-12-15). A note that is silent for its whole
+    length still reads silent here; a hole inside a sounding note is `stem.dropout`'s row, not this one's."""
+    db, times = sig.frame_db()
+    m = (times >= a) & (times <= b)
+    if not np.any(m):
+        return float('nan')
+    power = 10.0 ** (db[m] / 10.0)
+    t = times[m]
+    span = float(t[-1] - t[0]) if t.size > 1 else 0.0
+    if span <= 0.5 or t.size < 2:
+        return float(10.0 * np.log10(np.mean(power) + 1e-12))
+    # frames in any 0.5 s window: the frame hop is fixed (hop_ms), so one width serves every window
+    hop = float(np.median(np.diff(t))) if t.size > 1 else 0.005
+    width = max(1, int(round(0.5 / hop)))
+    if width >= power.size:
+        return float(10.0 * np.log10(np.mean(power) + 1e-12))
+    csum = np.concatenate(([0.0], np.cumsum(power)))
+    level = float(10.0 * np.log10(np.max(csum[width:] - csum[:-width]) / width + 1e-12))
+    return level
 
 
 def check_dead(sig, track, score, secs, under_db=12.0, floor_db=-70.0, trigger=False, dyn_scale=1.0, skip_windows=()):
