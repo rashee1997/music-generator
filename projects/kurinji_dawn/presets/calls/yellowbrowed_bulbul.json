@@ -1,63 +1,63 @@
 {
-  "name": "yellowbrowed_bulbul",
-  "character": "The yellow-browed bulbul's soft two-note whistle in the 1.7-2.4 kHz band, a little further into the trees.",
-  "elements": {
-    "whit": {
-      "f0_hz": [
-        [
-          0,
-          2200
-        ],
-        [
-          1,
-          1950
-        ]
-      ],
-      "ms": [
-        85,
-        200
-      ],
-      "harmonics": 2,
-      "rolloff": 2.4,
-      "attack": 0.08,
-      "release": 0.15
-    },
-    "tu": {
-      "f0_hz": [
-        [
-          0,
-          2050
-        ],
-        [
-          1,
-          1850
-        ]
-      ],
-      "ms": [
-        120,
-        260
-      ],
-      "harmonics": 2,
-      "rolloff": 2.4,
-      "attack": 0.08,
-      "release": 0.18
-    }
+ "name": "yellowbrowed_bulbul",
+ "character": "The yellow-browed bulbul's soft two-note whistle in the 1.7-2.4 kHz band, a little further into the trees.",
+ "elements": {
+  "whit": {
+   "f0_hz": [
+    [
+     0,
+     2200
+    ],
+    [
+     1,
+     1950
+    ]
+   ],
+   "ms": [
+    85,
+    200
+   ],
+   "harmonics": 2,
+   "rolloff": 2.4,
+   "attack": 0.25,
+   "release": 0.5
   },
-  "sequence": [
-    "whit",
-    "tu"
-  ],
-  "gap_ms": [
-    110,
-    320
-  ],
-  "bouts_per_min": 5.0,
-  "individuals": 1,
-  "sources": [
-    "bulbul"
-  ],
-  "pitch_jitter": 0.06,
-  "level_jitter_db": 5.0,
-  "gap_jitter": 0.7,
-  "rest_every": 5
+  "tu": {
+   "f0_hz": [
+    [
+     0,
+     2050
+    ],
+    [
+     1,
+     1850
+    ]
+   ],
+   "ms": [
+    120,
+    260
+   ],
+   "harmonics": 2,
+   "rolloff": 2.4,
+   "attack": 0.25,
+   "release": 0.5
+  }
+ },
+ "sequence": [
+  "whit",
+  "tu"
+ ],
+ "gap_ms": [
+  110,
+  320
+ ],
+ "bouts_per_min": 5.0,
+ "individuals": 1,
+ "sources": [
+  "bulbul"
+ ],
+ "pitch_jitter": 0.06,
+ "level_jitter_db": 10.0,
+ "gap_jitter": 0.7,
+ "rest_every": 5
 }

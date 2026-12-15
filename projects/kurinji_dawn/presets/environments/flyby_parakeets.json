@@ -1,78 +1,78 @@
 {
-  "name": "flyby_parakeets",
-  "character": "A small flock of Malabar parakeets crossing the clearing overhead: harsh screeches and chatter that sweep from the left to the right, with a true Doppler pass from the project's fx chain.",
-  "description": "A moving source for Kurinji Dawn, audible only in its written window.",
-  "atmosphere": {
-    "temp_c": 20,
-    "rh": 86
+ "name": "flyby_parakeets",
+ "character": "A small flock of Malabar parakeets crossing the clearing overhead: harsh screeches and chatter that sweep from the left to the right, with a true Doppler pass from the project's fx chain.",
+ "description": "A moving source for Kurinji Dawn, audible only in its written window.",
+ "atmosphere": {
+  "temp_c": 20,
+  "rh": 86
+ },
+ "layers": [
+  {
+   "name": "air",
+   "primitive": "noise_bed",
+   "kind": "bed",
+   "gain_db": -30.0,
+   "color": "pink",
+   "low_hz": 200.0,
+   "high_hz": 1600.0,
+   "mod_rate_hz": 0.08,
+   "mod_depth": 0.08,
+   "mod_turbulence": 0.15,
+   "decorrelate": 0.8,
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 20.0,
+    "distance": 20.0
+   },
+   "follow": "flock",
+   "gain_curve": [
+    [
+     0,
+     -6.0
+    ],
+    [
+     3,
+     -4.0
+    ],
+    [
+     7,
+     -2.0
+    ],
+    [
+     11,
+     -4.0
+    ],
+    [
+     14,
+     -6.0
+    ]
+   ]
   },
-  "layers": [
-    {
-      "name": "air",
-      "primitive": "noise_bed",
-      "kind": "bed",
-      "gain_db": -30.0,
-      "color": "pink",
-      "low_hz": 200.0,
-      "high_hz": 2400.0,
-      "mod_rate_hz": 0.08,
-      "mod_depth": 0.12,
-      "mod_turbulence": 0.4,
-      "decorrelate": 0.8,
-      "spatial": {
-        "azimuth": 0.0,
-        "elevation": 20.0,
-        "distance": 20.0
-      },
-      "follow": "flock",
-      "gain_curve": [
-        [
-          0,
-          -24
-        ],
-        [
-          3,
-          -12
-        ],
-        [
-          7,
-          0
-        ],
-        [
-          11,
-          -12
-        ],
-        [
-          14,
-          -24
-        ]
-      ]
-    },
-    {
-      "name": "flock",
-      "primitive": "animal_call",
-      "call": "malabar_parakeet_flock",
-      "kind": "spot",
-      "gain_db": -18.0,
-      "bouts_per_min": 8.0,
-      "first_s": 1.0,
-      "spatial": {
-        "azimuth": 0.0,
-        "elevation": 15.0,
-        "distance": 10.0
-      },
-      "trajectory": {
-        "start_azimuth": -85.0,
-        "end_azimuth": 80.0
-      }
-    }
-  ],
-  "blending": {
-    "high_pass_hz": 80.0,
-    "overall_gain_db": -6.0
-  },
-  "sources": [
-    "parakeet",
-    "forest_birds"
-  ]
+  {
+   "name": "flock",
+   "primitive": "animal_call",
+   "call": "malabar_parakeet_flock",
+   "kind": "spot",
+   "gain_db": -29.0,
+   "bouts_per_min": 8.0,
+   "first_s": 1.0,
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 15.0,
+    "distance": 10.0
+   },
+   "trajectory": {
+    "start_azimuth": -85.0,
+    "end_azimuth": 80.0
+   }
+  }
+ ],
+ "blending": {
+  "high_pass_hz": 120.0,
+  "overall_gain_db": -3.0
+ },
+ "sources": [
+  "parakeet",
+  "forest_birds"
+ ]
 }

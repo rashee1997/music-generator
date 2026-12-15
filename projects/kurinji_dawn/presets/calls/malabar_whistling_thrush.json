@@ -1,145 +1,145 @@
 {
-  "name": "malabar_whistling_thrush",
-  "character": "The Malabar whistling-thrush at first light by a rocky stream: long, deliberate, human-like whistles that change pitch and length every phrase, with a thin high tseee call between songs. Modelled as varied whistle elements with per-bout pitch jitter; no recording is used.",
-  "elements": {
-    "whistle_low": {
-      "f0_hz": [
-        [
-          0,
-          1150
-        ],
-        [
-          0.3,
-          1500
-        ],
-        [
-          0.7,
-          1450
-        ],
-        [
-          1,
-          1050
-        ]
-      ],
-      "ms": [
-        700,
-        1200
-      ],
-      "harmonics": 3,
-      "rolloff": 2.4,
-      "attack": 0.2,
-      "release": 0.35
-    },
-    "whistle_high": {
-      "f0_hz": [
-        [
-          0,
-          1850
-        ],
-        [
-          0.3,
-          2300
-        ],
-        [
-          0.7,
-          2150
-        ],
-        [
-          1,
-          1650
-        ]
-      ],
-      "ms": [
-        600,
-        1050
-      ],
-      "harmonics": 3,
-      "rolloff": 2.6,
-      "attack": 0.18,
-      "release": 0.3
-    },
-    "whistle_rise": {
-      "f0_hz": [
-        [
-          0,
-          1200
-        ],
-        [
-          0.5,
-          1700
-        ],
-        [
-          1,
-          2100
-        ]
-      ],
-      "ms": [
-        500,
-        900
-      ],
-      "harmonics": 3,
-      "rolloff": 2.4,
-      "attack": 0.18,
-      "release": 0.3
-    },
-    "tseee": {
-      "f0_hz": [
-        [
-          0,
-          3200
-        ],
-        [
-          1,
-          3400
-        ]
-      ],
-      "ms": [
-        180,
-        320
-      ],
-      "harmonics": 2,
-      "rolloff": 3.0,
-      "attack": 0.08,
-      "release": 0.2
-    }
-  },
-  "sequence": [
+ "name": "malabar_whistling_thrush",
+ "character": "The Malabar whistling-thrush at first light by a rocky stream: long, deliberate, human-like whistles that change pitch and length every phrase, with a thin high tseee call between songs. Modelled as varied whistle elements with per-bout pitch jitter; no recording is used.",
+ "elements": {
+  "whistle_low": {
+   "f0_hz": [
     [
-      "whistle_low",
-      1,
-      2
+     0,
+     1150
     ],
     [
-      "whistle_rise",
-      1,
-      2
+     0.3,
+     1500
     ],
     [
-      "whistle_high",
-      1,
-      2
+     0.7,
+     1450
     ],
     [
-      "tseee",
-      1,
-      2
+     1,
+     1050
     ]
+   ],
+   "ms": [
+    700,
+    1200
+   ],
+   "harmonics": 3,
+   "rolloff": 2.4,
+   "attack": 0.25,
+   "release": 0.5
+  },
+  "whistle_high": {
+   "f0_hz": [
+    [
+     0,
+     1850
+    ],
+    [
+     0.3,
+     2300
+    ],
+    [
+     0.7,
+     2150
+    ],
+    [
+     1,
+     1650
+    ]
+   ],
+   "ms": [
+    600,
+    1050
+   ],
+   "harmonics": 3,
+   "rolloff": 2.6,
+   "attack": 0.25,
+   "release": 0.5
+  },
+  "whistle_rise": {
+   "f0_hz": [
+    [
+     0,
+     1200
+    ],
+    [
+     0.5,
+     1700
+    ],
+    [
+     1,
+     2100
+    ]
+   ],
+   "ms": [
+    500,
+    900
+   ],
+   "harmonics": 3,
+   "rolloff": 2.4,
+   "attack": 0.25,
+   "release": 0.5
+  },
+  "tseee": {
+   "f0_hz": [
+    [
+     0,
+     3200
+    ],
+    [
+     1,
+     3400
+    ]
+   ],
+   "ms": [
+    180,
+    320
+   ],
+   "harmonics": 2,
+   "rolloff": 3.0,
+   "attack": 0.25,
+   "release": 0.5
+  }
+ },
+ "sequence": [
+  [
+   "whistle_low",
+   1,
+   2
   ],
-  "gap_ms": [
-    400,
-    1400
+  [
+   "whistle_rise",
+   1,
+   2
   ],
-  "bouts_per_min": 1.6,
-  "individuals": 1,
-  "pitch_jitter": 0.08,
-  "level_jitter_db": 7.0,
-  "gap_jitter": 0.8,
-  "rest_every": 3,
-  "tract_cm": 9,
-  "sources": [
-    "eBird species account Myophonus horsfieldii: song is an eerie human-like series of variable deliberate whistles; sticks to rocky streams (ebird.org/species/mawthr1, fetched 2026-12-15)",
-    "Birds of Kaiga field guide (NPCIL 2017): male sings varied melodious whistling song from trees at dawn, sharp one/two-note whistles otherwise; all along the Western Ghats",
-    "Xeno-canto Myophonus horsfieldii recordings, Palar Idukki Western Ghats (xeno-canto.org/species/myophonus-horsfieldii) - listened species ID only, nothing copied"
+  [
+   "whistle_high",
+   1,
+   2
   ],
-  "note": "STARTING VALUES: pitch contours and timings are a model from the published descriptions above, not measurements. Variation between bouts comes from wide ms/gap ranges, repeat ranges and pitch/level jitter."
+  [
+   "tseee",
+   1,
+   2
+  ]
+ ],
+ "gap_ms": [
+  400,
+  1400
+ ],
+ "bouts_per_min": 1.6,
+ "individuals": 1,
+ "pitch_jitter": 0.08,
+ "level_jitter_db": 10.0,
+ "gap_jitter": 0.8,
+ "rest_every": 3,
+ "tract_cm": 9,
+ "sources": [
+  "eBird species account Myophonus horsfieldii: song is an eerie human-like series of variable deliberate whistles; sticks to rocky streams (ebird.org/species/mawthr1, fetched 2026-12-15)",
+  "Birds of Kaiga field guide (NPCIL 2017): male sings varied melodious whistling song from trees at dawn, sharp one/two-note whistles otherwise; all along the Western Ghats",
+  "Xeno-canto Myophonus horsfieldii recordings, Palar Idukki Western Ghats (xeno-canto.org/species/myophonus-horsfieldii) - listened species ID only, nothing copied"
+ ],
+ "note": "STARTING VALUES: pitch contours and timings are a model from the published descriptions above, not measurements. Variation between bouts comes from wide ms/gap ranges, repeat ranges and pitch/level jitter."
 }

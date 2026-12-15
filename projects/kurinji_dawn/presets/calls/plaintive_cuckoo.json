@@ -1,71 +1,71 @@
 {
-  "name": "plaintive_cuckoo",
-  "character": "A thin, plaintive two-note cuckoo in the 2-4 kHz band, far away and slightly descending.",
-  "elements": {
-    "pee": {
-      "f0_hz": [
-        [
-          0,
-          2600
-        ],
-        [
-          0.5,
-          2400
-        ],
-        [
-          1,
-          2200
-        ]
-      ],
-      "ms": [
-        140,
-        260
-      ],
-      "harmonics": 2,
-      "rolloff": 2.4,
-      "attack": 0.1,
-      "release": 0.2
-    },
-    "pipee": {
-      "f0_hz": [
-        [
-          0,
-          2400
-        ],
-        [
-          0.5,
-          2100
-        ],
-        [
-          1,
-          1900
-        ]
-      ],
-      "ms": [
-        230,
-        420
-      ],
-      "harmonics": 2,
-      "rolloff": 2.4,
-      "attack": 0.1,
-      "release": 0.3
-    }
+ "name": "plaintive_cuckoo",
+ "character": "A thin, plaintive two-note cuckoo in the 2-4 kHz band, far away and slightly descending.",
+ "elements": {
+  "pee": {
+   "f0_hz": [
+    [
+     0,
+     2600
+    ],
+    [
+     0.5,
+     2400
+    ],
+    [
+     1,
+     2200
+    ]
+   ],
+   "ms": [
+    140,
+    260
+   ],
+   "harmonics": 2,
+   "rolloff": 2.4,
+   "attack": 0.25,
+   "release": 0.5
   },
-  "sequence": [
-    "pee",
-    "pipee"
-  ],
-  "gap_ms": [
-    160,
+  "pipee": {
+   "f0_hz": [
+    [
+     0,
+     2400
+    ],
+    [
+     0.5,
+     2100
+    ],
+    [
+     1,
+     1900
+    ]
+   ],
+   "ms": [
+    230,
     420
-  ],
-  "bouts_per_min": 2.5,
-  "individuals": 1,
-  "sources": [
-    "cuckoo"
-  ],
-  "pitch_jitter": 0.05,
-  "level_jitter_db": 5.0,
-  "gap_jitter": 0.7,
-  "rest_every": 3
+   ],
+   "harmonics": 2,
+   "rolloff": 2.4,
+   "attack": 0.25,
+   "release": 0.5
+  }
+ },
+ "sequence": [
+  "pee",
+  "pipee"
+ ],
+ "gap_ms": [
+  160,
+  420
+ ],
+ "bouts_per_min": 2.5,
+ "individuals": 1,
+ "sources": [
+  "cuckoo"
+ ],
+ "pitch_jitter": 0.05,
+ "level_jitter_db": 10.0,
+ "gap_jitter": 0.7,
+ "rest_every": 3
 }

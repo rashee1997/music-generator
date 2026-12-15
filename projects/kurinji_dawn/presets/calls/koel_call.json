@@ -1,80 +1,80 @@
 {
-  "name": "koel_call",
-  "character": "The Asian koel's two-syllable 'ko-el': a low whistle rising into a slightly higher second note, fundamental around 500 Hz with a strong harmonic series.",
-  "elements": {
-    "ko": {
-      "f0_hz": [
-        [
-          0,
-          470
-        ],
-        [
-          0.5,
-          540
-        ],
-        [
-          1,
-          520
-        ]
-      ],
-      "ms": [
-        180,
-        340
-      ],
-      "harmonics": 6,
-      "rolloff": 1.5,
-      "attack": 0.15,
-      "release": 0.2
-    },
-    "el": {
-      "f0_hz": [
-        [
-          0,
-          560
-        ],
-        [
-          0.4,
-          600
-        ],
-        [
-          1,
-          500
-        ]
-      ],
-      "ms": [
-        240,
-        460
-      ],
-      "harmonics": 6,
-      "rolloff": 1.5,
-      "attack": 0.12,
-      "release": 0.3
-    }
-  },
-  "sequence": [
+ "name": "koel_call",
+ "character": "The Asian koel's two-syllable 'ko-el': a low whistle rising into a slightly higher second note, fundamental around 500 Hz with a strong harmonic series.",
+ "elements": {
+  "ko": {
+   "f0_hz": [
     [
-      "ko",
-      1,
-      2
+     0,
+     470
     ],
     [
-      "el",
-      1,
-      3
+     0.5,
+     540
+    ],
+    [
+     1,
+     520
     ]
+   ],
+   "ms": [
+    180,
+    340
+   ],
+   "harmonics": 6,
+   "rolloff": 1.5,
+   "attack": 0.25,
+   "release": 0.5
+  },
+  "el": {
+   "f0_hz": [
+    [
+     0,
+     560
+    ],
+    [
+     0.4,
+     600
+    ],
+    [
+     1,
+     500
+    ]
+   ],
+   "ms": [
+    240,
+    460
+   ],
+   "harmonics": 6,
+   "rolloff": 1.5,
+   "attack": 0.25,
+   "release": 0.5
+  }
+ },
+ "sequence": [
+  [
+   "ko",
+   1,
+   2
   ],
-  "gap_ms": [
-    100,
-    320
-  ],
-  "bouts_per_min": 5.0,
-  "individuals": 1,
-  "tract_cm": 18,
-  "sources": [
-    "koel"
-  ],
-  "pitch_jitter": 0.06,
-  "level_jitter_db": 6.0,
-  "gap_jitter": 0.7,
-  "rest_every": 5
+  [
+   "el",
+   1,
+   3
+  ]
+ ],
+ "gap_ms": [
+  100,
+  320
+ ],
+ "bouts_per_min": 5.0,
+ "individuals": 1,
+ "tract_cm": 18,
+ "sources": [
+  "koel"
+ ],
+ "pitch_jitter": 0.06,
+ "level_jitter_db": 10.0,
+ "gap_jitter": 0.7,
+ "rest_every": 5
 }

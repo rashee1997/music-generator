@@ -128,8 +128,10 @@ def one_call(elements, sequence, gap_ms, sr, rng, scale=1.0, rate=1.0, formants=
                 b, a = signal.iirpeak(f * scale, float(formant_q), fs=sr)
                 wet += signal.lfilter(b, a, y)
         y = (1.0 - float(formant_mix)) * y + float(formant_mix) * wet
-    peak = float(np.abs(y).max()) if len(y) else 0.0
-    return y / peak if peak > 0 else y
+    # NOT peak-normalized (lesson X16): every bout of one bird then has the identical peak and reads as the
+    # same loud scream repeated. `element` sums sines with a fixed 1/h**rolloff shape, so bout levels already
+    # sit in a fixed relation to each other; the layer scale below sets the absolute level.
+    return y
 
 
 def problems(layer):
@@ -211,6 +213,7 @@ def synth_animal_call(sec, sr=SR, rng=None, call=None, elements=None, sequence=N
         # from repeating one template (the looped-sample sound a field recording never has)
         base_scale = float(np.exp(rng.normal(0.0, float(kw['individual_spread'])))) if count > 1 else 1.0
         level = 10.0 ** (-rng.uniform(0.0, 9.0) / 20.0) if count > 1 else 1.0     # some are further away
+        ref_peak = None
         bout_i = 0
         t = float(kw['first_s']) if kw['first_s'] is not None and who == 0 else float(rng.uniform(0.1, 1.0) * mean_gap)
         while t < sec - 0.05:
@@ -221,11 +224,23 @@ def synth_animal_call(sec, sr=SR, rng=None, call=None, elements=None, sequence=N
             scale = base_scale * float(np.exp(rng.normal(0.0, pj))) if pj > 0 else base_scale
             lj = float(kw['level_jitter_db'] or 0.0)
             bout_level = level * (10.0 ** (-rng.uniform(0.0, lj) / 20.0)) if lj > 0 else level
+            # Reference bout (lesson X16): a unity bout rendered once per individual, so bout_level is a true
+            # relative level in `out` (0 to 1 = quieter than the reference) instead of being cancelled by a
+            # layer peak-normalize. Without this every bout kept the same peak: identical loud screams.
+            if ref_peak is None:
+                _ref = one_call(els, seq, kw['gap_ms'], sr, np.random.default_rng(20261215), base_scale, rate, formants, kw['formant_q'], kw['formant_mix'])
+                ref_peak = float(np.abs(_ref).max()) if len(_ref) else 0.0
+                if ref_peak <= 0:
+                    ref_peak = 1.0
             y = one_call(els, seq, kw['gap_ms'], sr, rng, scale, rate, formants, kw['formant_q'], kw['formant_mix'])
             i0 = int(t * sr)
             seg = y[:max(0, n - i0)]
-            out[i0:i0 + len(seg)] += seg * bout_level
+            if len(seg):
+                out[i0:i0 + len(seg)] += seg * (bout_level / ref_peak)
             gj = float(kw['gap_jitter'] if kw['gap_jitter'] is not None else 0.3)
             t += max(len(y) / sr + 0.2, mean_gap * float(rng.uniform(max(0.05, 1.0 - gj), 1.0 + gj)))
-    peak = float(np.abs(out).max())
-    return (out * 0.5 / peak).astype(np.float32) if peak > 0 else out.astype(np.float32)
+    # Layer scale (lesson X16): ONE fixed divisor, not the loudest bout. Dividing by the raw peak would pull
+    # every bout up to the same height again and cancel the per-bout levels set above. The reference bout peak
+    # is a full-scale bout, so a unity bout now lands at 0.5 and quieter bouts stay quieter.
+    ref = ref_peak if ref_peak else 1.0
+    return (out * (0.5 / ref)).astype(np.float32) if np.any(out) else out.astype(np.float32)

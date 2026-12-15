@@ -1,34 +1,36 @@
 {
-  "name": "kurinji_soft_flute_air",
-  "character": "One long dark tail for the soft flute: a slow leafy chorus low in the mix and a 3.4 s reverb damped at 3200 Hz, so the top stays dark and nothing pierces. The tail is long so every note decays into the place; no shimmer, no bright air layer.",
-  "chain": [
-    {
-      "type": "chorus",
-      "rate_hz": 0.15,
-      "depth_ms": 6.0,
-      "base_ms": 14.0,
-      "wet_db": -24.0,
-      "mix": 0.2,
-      "start_s": 0.0,
-      "end_s": 180.0
-    },
-    {
-      "type": "reverb",
-      "decay_s": 3.4,
-      "predelay_ms": 40.0,
-      "damp_hz": 3200.0,
-      "wet_db": -18.0,
-      "mix": 0.45,
-      "start_s": 0.0,
-      "end_s": 180.0
-    },
-    {
-      "type": "tilt_eq",
-      "pivot_hz": 3200.0,
-      "tilt_db": -1.5,
-      "mix": 0.6,
-      "start_s": 0.0,
-      "end_s": 180.0
-    }
-  ]
+ "name": "kurinji_soft_flute_air",
+ "character": "One long dark tail for the soft flute: a slow leafy chorus low in the mix and a 3.4 s reverb damped at 3200 Hz, so the top stays dark and nothing pierces. The tail is long so every note decays into the place; no shimmer, no bright air layer.",
+ "chain": [
+  {
+   "type": "chorus",
+   "rate_hz": 0.15,
+   "depth_ms": 2.5,
+   "base_ms": 14.0,
+   "wet_db": -30.0,
+   "mix": 0.12,
+   "start_s": 0.0,
+   "end_s": 180.0,
+   "edge_ms": 1500.0
+  },
+  {
+   "type": "reverb",
+   "decay_s": 5.0,
+   "predelay_ms": 40.0,
+   "damp_hz": 2600.0,
+   "wet_db": -16.0,
+   "mix": 0.5,
+   "start_s": 0.0,
+   "end_s": 180.0,
+   "edge_ms": 2000.0
+  },
+  {
+   "type": "tilt_eq",
+   "pivot_hz": 3200.0,
+   "tilt_db": -1.5,
+   "mix": 0.6,
+   "start_s": 0.0,
+   "end_s": 180.0
+  }
+ ]
 }

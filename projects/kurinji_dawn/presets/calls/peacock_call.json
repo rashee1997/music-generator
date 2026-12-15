@@ -1,74 +1,81 @@
 {
-  "name": "peacock_call",
-  "character": "The loud two-part dawn call of an Indian peafowl: a rising 'pia' into a long falling 'ow', with a fundamental near 512 Hz and harmonics that reach the high band.",
-  "elements": {
-    "pia": {
-      "f0_hz": [
-        [
-          0,
-          380
-        ],
-        [
-          0.35,
-          700
-        ],
-        [
-          1,
-          640
-        ]
-      ],
-      "ms": [
-        300,
-        520
-      ],
-      "harmonics": 8,
-      "rolloff": 1.6,
-      "noise": 0.04,
-      "attack": 0.12,
-      "release": 0.2
-    },
-    "ow": {
-      "f0_hz": [
-        [
-          0,
-          700
-        ],
-        [
-          0.25,
-          620
-        ],
-        [
-          1,
-          430
-        ]
-      ],
-      "ms": [
-        650,
-        1250
-      ],
-      "harmonics": 10,
-      "rolloff": 1.4,
-      "noise": 0.03,
-      "attack": 0.1,
-      "release": 0.4
-    }
+ "name": "peacock_call",
+ "character": "The male Indian peafowl dawn trumpet: a short rising kee into a long falling OW, F0 near 512 Hz at the turn, harmonics reaching 4-8 kHz. Measured shape from PeaDetect and Takahashi & Hasegawa 2008; the daytime alarm bu-girk is not this call.",
+ "elements": {
+  "kee": {
+   "f0_hz": [
+    [
+     0,
+     430
+    ],
+    [
+     0.45,
+     545
+    ],
+    [
+     1,
+     512
+    ]
+   ],
+   "ms": [
+    280,
+    420
+   ],
+   "harmonics": 12,
+   "rolloff": 1.9,
+   "noise": 0.15,
+   "attack": 0.3,
+   "release": 0.45,
+   "level_db": 0.0
   },
-  "sequence": [
-    "pia",
-    "ow"
-  ],
-  "gap_ms": [
-    80,
-    240
-  ],
-  "bouts_per_min": 0.7,
-  "individuals": 1,
-  "tract_cm": 24,
-  "sources": [
-    "peacock"
-  ],
-  "pitch_jitter": 0.05,
-  "level_jitter_db": 6.0,
-  "gap_jitter": 0.6,
-  "rest_every": 4
+  "ow": {
+   "f0_hz": [
+    [
+     0,
+     545
+    ],
+    [
+     0.25,
+     512
+    ],
+    [
+     1,
+     400
+    ]
+   ],
+   "ms": [
+    950,
+    1450
+   ],
+   "harmonics": 14,
+   "rolloff": 1.8,
+   "noise": 0.12,
+   "attack": 0.35,
+   "release": 0.5,
+   "level_db": -1.0
+  }
+ },
+ "sequence": [
+  "kee",
+  [
+   "ow",
+   1,
+   2
+  ]
+ ],
+ "gap_ms": [
+  120,
+  300
+ ],
+ "bouts_per_min": 0.8,
+ "individuals": 1,
+ "tract_cm": 24,
+ "sources": [
+  "peacock"
+ ],
+ "notes": "Measured (PeaDetect PMC13382432): F0 ~512 Hz, harmonics 4-8 kHz, call 1-2 s, repeats every 2-5 s in a bout. Measured (Takahashi & Hasegawa 2008; Beauchamp 2014): dawn roost eow notes predominate, 1-2 per sequence (mean 1.73), from first light until descent; up to 8 in a row in breeding season (NZ Birds Online). Anaikatty Hills (Rajeshkumar & Balasubramanian 2012): calling peaks at dawn and dusk, birds fly from the roost at dawn. ESTIMATE: element ms split and the 430/545 Hz contour ends (no published spectrogram numbers for the kee/ow turn); noise 0.12-0.15 inferred from harmonicity 0.69-0.81 measured on the alarm elements (Yorzinski & Platt 2014 Table I). The alarm bu-girk (bu ~180 ms F0 ~214 Hz, girk ~380 ms F0 ~510 Hz) is a daytime alarm call and is NOT used in this dawn scene. Attack/release are fractions of each element (engine law); 0.30-0.35 keeps onsets soft (lesson X16).",
+ "pitch_jitter": 0.04,
+ "level_jitter_db": 10.0,
+ "gap_jitter": 0.6,
+ "rest_every": 3
 }

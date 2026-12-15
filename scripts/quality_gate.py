@@ -28,6 +28,7 @@ Research behind these checks: references/mixing/quality-gate.md."""
 import argparse
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -397,8 +398,12 @@ def immersive_rows(score, path, stems, out):
     mx, lifted, bad = float(cfg.get('max_elevation', 60.0)), 0, []
     elevs = project_gate.effective_elevations(score, cfg, os.path.dirname(os.path.dirname(os.path.abspath(path))) if path else '.')
     if gp.on('imm.height_rules'):
-        for tname, (role, el, sp, _) in elevs.items():
-            if sp.get('binaural') is False:
+        for tname, (role, el, sp, inst) in elevs.items():
+            # A bed stem and an env: stem are placed scenes, not one point source: beds render as a field and
+            # environment layers carry their own azimuth/elevation/distance and trajectories inside the stem
+            # (lesson X08). Failing them for binaural False only pushed writers to fold a whole place into one
+            # point at 2 m. A modelled or vocal stem left on plain pan still fails here.
+            if sp.get('binaural') is False and sp.get('kind') != 'bed' and not str(inst).startswith('env:'):
                 bad.append(f'{tname}: binaural false')
             if role in ('bass', 'drum') and el:
                 bad.append(f'{tname}: {role} at {el:g} deg')
@@ -953,7 +958,8 @@ def _score_has_pulse(score):
         role = str(tr.get('role') or '').lower()
         inst = str(tr.get('instrument') or '').lower()
         blob = f'{role} {inst} {tr.get("name", "")}'.lower()
-        if role == 'drum' or any(h in blob for h in ('drum', 'percussion', 'kit', 'kick', 'snare', 'hat', 'shaker')):
+        tokens = set(re.split(r'[^a-z]+', blob))
+        if role == 'drum' or any(h in tokens for h in ('drum', 'percussion', 'kit', 'kick', 'snare', 'hat', 'shaker')):
             return True
         starts = []
         for n in tr.get('notes', []):

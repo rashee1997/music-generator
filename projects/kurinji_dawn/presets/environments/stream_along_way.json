@@ -1,116 +1,114 @@
 {
-  "name": "stream_along_way",
-  "character": "A shallow Western Ghats stream that follows the listener: far and thin at first, closer and fuller at the stream bank, with changing flow and only rare bubbles.",
-  "description": "The water that flows along the walk in Kurinji Dawn: one continuing source, not a loop.",
-  "atmosphere": {
-    "temp_c": 20,
-    "rh": 86
+ "name": "stream_along_way",
+ "character": "A shallow Western Ghats stream that follows the listener: far and thin at first, closer and fuller at the stream bank, with changing flow and only rare bubbles.",
+ "description": "The water that flows along the walk in Kurinji Dawn: one continuing source, not a loop.",
+ "atmosphere": {
+  "temp_c": 20,
+  "rh": 86
+ },
+ "layers": [
+  {
+   "name": "stream",
+   "primitive": "water_flow",
+   "kind": "bed",
+   "gain_db": -27.0,
+   "swell_period_s": 11.0,
+   "low_cutoff_hz": 420.0,
+   "foam_cutoff_hz": 1800.0,
+   "hf_damp": 0.6,
+   "bubble_rate": 2.5,
+   "swell_turbulence": 0.54,
+   "foam_color": "pink",
+   "distance_m": 14.0,
+   "flow_variation": 0.85,
+   "fast_turbulence": 0.6,
+   "foam_swell_couple": 0.55,
+   "swell_depth": 0.45,
+   "upper_mid_hz": 2800.0,
+   "upper_mid_db": -3.0,
+   "bubble_attack_ms": 4.0,
+   "bubble_rise": 0.4,
+   "bubble_level": 0.024,
+   "bubble_cluster": 0.15,
+   "bubble_low_hz": 280.0,
+   "bubble_high_hz": 1100.0,
+   "decorrelate": 0.72,
+   "spatial": {
+    "azimuth": 20.0,
+    "elevation": 2.0,
+    "distance": 14.0
+   },
+   "gain_curve": [
+    [
+     0,
+     -2.0
+    ],
+    [
+     60,
+     -1.0
+    ],
+    [
+     120,
+     0.0
+    ],
+    [
+     185,
+     -1.0
+    ]
+   ]
   },
-  "layers": [
-    {
-      "name": "stream",
-      "primitive": "water_flow",
-      "kind": "bed",
-      "gain_db": -27.0,
-      "swell_period_s": 11.0,
-      "low_cutoff_hz": 420.0,
-      "foam_cutoff_hz": 1800.0,
-      "hf_damp": 0.6,
-      "bubble_rate": 2.5,
-      "swell_turbulence": 0.54,
-      "foam_color": "pink",
-      "distance_m": 14.0,
-      "flow_variation": 0.85,
-      "fast_turbulence": 0.6,
-      "foam_swell_couple": 0.55,
-      "swell_depth": 0.45,
-      "upper_mid_hz": 2800.0,
-      "upper_mid_db": -3.0,
-      "bubble_attack_ms": 4.0,
-      "bubble_rise": 0.4,
-      "bubble_level": 0.024,
-      "bubble_cluster": 0.15,
-      "bubble_low_hz": 280.0,
-      "bubble_high_hz": 1100.0,
-      "decorrelate": 0.72,
-      "spatial": {
-        "azimuth": 20.0,
-        "elevation": 2.0,
-        "distance": 14.0
-      },
-      "gain_curve": [
-        [
-          0,
-          -6.0
-        ],
-        [
-          15,
-          -14.0
-        ],
-        [
-          45,
-          -12.0
-        ],
-        [
-          75,
-          -10.0
-        ],
-        [
-          105,
-          -7.0
-        ],
-        [
-          130,
-          -4.0
-        ],
-        [
-          145,
-          -5.0
-        ],
-        [
-          155,
-          -8.0
-        ],
-        [
-          165,
-          -18.0
-        ]
-      ]
-    },
-    {
-      "name": "air",
-      "primitive": "noise_bed",
-      "kind": "bed",
-      "gain_db": -28.0,
-      "color": "pink",
-      "low_hz": 140.0,
-      "high_hz": 1600.0,
-      "mod_rate_hz": 0.06,
-      "mod_depth": 0.12,
-      "mod_turbulence": 0.4,
-      "decorrelate": 0.85,
-      "spatial": {
-        "azimuth": 0.0,
-        "elevation": 10.0,
-        "distance": 20.0
-      }
-    }
-  ],
-  "blending": {
-    "high_pass_hz": 120.0,
-    "overall_gain_db": 0.0,
-    "space": {
-      "rt60_s": 2.0,
-      "hf_ratio": 0.58,
-      "predelay_ms": 28.0,
-      "size": 1.1,
-      "diffusion": 0.55,
-      "mix": 0.0,
-      "low_cut_hz": 120.0
-    }
-  },
-  "sources": [
-    "stream",
-    "wind"
-  ]
+  {
+   "name": "air",
+   "primitive": "noise_bed",
+   "kind": "bed",
+   "gain_db": -34.0,
+   "color": "pink",
+   "low_hz": 140.0,
+   "high_hz": 1100.0,
+   "mod_rate_hz": 0.04,
+   "mod_depth": 0.08,
+   "mod_turbulence": 0.15,
+   "decorrelate": 0.85,
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 10.0,
+    "distance": 20.0
+   },
+   "gain_curve": [
+    [
+     0,
+     -1.0
+    ],
+    [
+     60,
+     0.0
+    ],
+    [
+     120,
+     -1.0
+    ],
+    [
+     185,
+     -1.5
+    ]
+   ]
+  }
+ ],
+ "blending": {
+  "high_pass_hz": 120.0,
+  "overall_gain_db": 1.0,
+  "space": {
+   "rt60_s": 2.0,
+   "hf_ratio": 0.58,
+   "predelay_ms": 28.0,
+   "size": 1.1,
+   "diffusion": 0.55,
+   "mix": 0.0,
+   "low_cut_hz": 120.0
+  }
+ },
+ "sources": [
+  "stream",
+  "wind"
+ ]
 }

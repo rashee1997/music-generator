@@ -43,13 +43,20 @@ def _orch():
 
 
 def block(track, inst_cfg=None, cfg=None, orch=None):
-    """(ensemble block or None, where it came from)."""
+    """(ensemble block or None, where it came from). A vocal preset's `ensemble` (voices, layers, cohesion: the
+    vocal engine's choir) is not this section block; a vocal part on piano (the sketch) must not inherit it either,
+    so a block with no player keys that belongs to a vocal preset is skipped here."""
     track = track or {}
     if 'ensemble' in track:
         blk = track.get('ensemble')
         return (blk or None), ('the track' if blk else 'the track turns it off')
     if (inst_cfg or {}).get('ensemble'):
-        return inst_cfg['ensemble'], 'the instrument preset'
+        blk = inst_cfg['ensemble']
+        if isinstance(blk, dict) and not (set(blk) & {'players', 'spread_cents', 'spread_ms', 'vel_spread'}) \
+                and ((inst_cfg.get('synthesis') == 'formant') or inst_cfg.get('vowel') is not None
+                     or inst_cfg.get('hum') or inst_cfg.get('kind') == 'vocal_engine'):
+            return None, 'the vocal engine\'s choir block, not a section block'
+        return blk, 'the instrument preset'
     try:
         import roles
         role = roles.canonical(track.get('role') or '', default='')

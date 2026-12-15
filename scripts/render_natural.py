@@ -561,7 +561,9 @@ VARIETY_KEYS = ('gain_db', 'tilt_db', 'width_ms')
 def _ensemble_block(tr, name, inst_cfg=None):
     """A track's `ensemble` block (None = one player), resolved by section_feel.block: the track's own block (false
     turns it off), else the instrument preset's, else the section default for a section part on a one-player sample.
-    Unknown keys and a one-player section are errors."""
+    Unknown keys and a one-player section are errors. A vocal preset's `ensemble` is the vocal engine's (voices,
+    layers, cohesion, ...): it belongs to the choir, not to this section expander, so a block that carries vocal
+    keys and no player keys is not this block at all and is ignored here."""
     import section_feel
     blk, _why = section_feel.block(tr, inst_cfg)
     if not blk:
@@ -569,6 +571,12 @@ def _ensemble_block(tr, name, inst_cfg=None):
     if not isinstance(blk, dict):
         raise ValueError(f'track "{name}": ensemble must be an object with '
                          f'{", ".join(ENSEMBLE_KEYS)}; got {type(blk).__name__}')
+    if not (set(blk) & {'players', 'spread_cents', 'spread_ms', 'vel_spread'}) \
+            and ((inst_cfg or {}).get('synthesis') == 'formant'
+                 or (inst_cfg or {}).get('vowel') is not None or (inst_cfg or {}).get('hum')
+                 or (inst_cfg or {}).get('kind') == 'vocal_engine'
+                 or str(tr.get('role', '')).lower() in ('vocal', 'voice', 'choir')):
+        return None
     unknown = sorted(set(blk) - set(ENSEMBLE_KEYS))
     if unknown:
         raise ValueError(f'track "{name}": ensemble takes only {", ".join(ENSEMBLE_KEYS)} '

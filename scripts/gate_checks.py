@@ -438,9 +438,12 @@ def check_tick(sig, rho_min=0.35, min_events=6, cv_max=0.05, lag_s=(0.1, 1.0), h
     # the spectrum moves, so a sampled orchestral sustain reads as periodic while it has no transient at all: measured
     # 0.0-0.8 dB of local peak rise on a pad, a tremolo and a flat-level 92.9 ms timbre loop, against 4-6 dB for a
     # 5 ms tick at programme level. A defect has to be an impulse, so require that before calling it one.
+    # The grid must also carry the DOMINANT share of strong onsets (lesson X17): an environment stem's bird calls
+    # put a handful of strong onsets on some short grid by chance (hillside_dawn: 8 of 17 on a 116 ms grid, IOI CV
+    # 0.986 - not a train). A real tick train has nearly all its strong onsets on the grid, so require 60 percent.
     rise_db, rise_n = _peak_rise_db(sig, st)
     periodic = (rho >= rho_min and strong.size >= min_events and matched >= min_events
-                and matched >= 0.3 * strong.size and rise_n > 0 and rise_db >= min_rise_db)
+                and matched >= 0.6 * strong.size and rise_n > 0 and rise_db >= min_rise_db)
     times = [float(st[0])] if st.size else []
     detail = (f'onset autocorrelation {rho:.2f} at a {period_s * 1000:.0f} ms grid (limit {rho_min:g}; '
               f'onset frames are {hop / float(sig.sr) * 1000:.1f} ms apart, so the reported grid can be a multiple of '

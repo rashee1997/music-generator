@@ -1,87 +1,87 @@
 {
-  "name": "flyby_peacock",
-  "character": "A peacock gliding down from its roost and passing the listener: a full dawn call that approaches, passes and recedes with a true Doppler change from the project's fx chain.",
-  "description": "The second moving source for Kurinji Dawn, audible only in its written window.",
-  "atmosphere": {
-    "temp_c": 20,
-    "rh": 86
+ "name": "flyby_peacock",
+ "character": "A peacock gliding down from its roost and passing the listener: a full dawn call that approaches, passes and recedes with a true Doppler change from the project's fx chain.",
+ "description": "The second moving source for Kurinji Dawn, audible only in its written window.",
+ "atmosphere": {
+  "temp_c": 20,
+  "rh": 86
+ },
+ "layers": [
+  {
+   "name": "air",
+   "primitive": "noise_bed",
+   "kind": "bed",
+   "gain_db": -30.0,
+   "color": "pink",
+   "low_hz": 200.0,
+   "high_hz": 1600.0,
+   "mod_rate_hz": 0.08,
+   "mod_depth": 0.08,
+   "mod_turbulence": 0.15,
+   "decorrelate": 0.8,
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 20.0,
+    "distance": 20.0
+   },
+   "follow": "peacock",
+   "gain_curve": [
+    [
+     0,
+     -6.0
+    ],
+    [
+     3,
+     -4.0
+    ],
+    [
+     7,
+     -2.0
+    ],
+    [
+     11,
+     -4.0
+    ],
+    [
+     14,
+     -6.0
+    ]
+   ]
   },
-  "layers": [
-    {
-      "name": "air",
-      "primitive": "noise_bed",
-      "kind": "bed",
-      "gain_db": -30.0,
-      "color": "pink",
-      "low_hz": 200.0,
-      "high_hz": 2400.0,
-      "mod_rate_hz": 0.08,
-      "mod_depth": 0.12,
-      "mod_turbulence": 0.4,
-      "decorrelate": 0.8,
-      "spatial": {
-        "azimuth": 0.0,
-        "elevation": 20.0,
-        "distance": 20.0
-      },
-      "follow": "peacock",
-      "gain_curve": [
-        [
-          0,
-          -24
-        ],
-        [
-          3,
-          -12
-        ],
-        [
-          7,
-          0
-        ],
-        [
-          11,
-          -12
-        ],
-        [
-          14,
-          -24
-        ]
-      ]
-    },
-    {
-      "name": "peacock",
-      "primitive": "animal_call",
-      "call": "peacock_call",
-      "kind": "spot",
-      "gain_db": -16.0,
-      "bouts_per_min": 6.0,
-      "first_s": 2.0,
-      "spatial": {
-        "azimuth": 0.0,
-        "elevation": 8.0,
-        "distance": 12.0
-      },
-      "trajectory": {
-        "mode": "line_cartesian",
-        "from_xyz": [
-          -20.0,
-          15.0,
-          10.0
-        ],
-        "to_xyz": [
-          20.0,
-          15.0,
-          2.0
-        ]
-      }
-    }
-  ],
-  "blending": {
-    "high_pass_hz": 60.0,
-    "overall_gain_db": -6.0
-  },
-  "sources": [
-    "peacock",
-    "forest_birds"
-  ]
+  {
+   "name": "peacock",
+   "primitive": "animal_call",
+   "call": "peacock_call",
+   "kind": "spot",
+   "gain_db": -29.0,
+   "bouts_per_min": 5.0,
+   "first_s": 2.0,
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 8.0,
+    "distance": 12.0
+   },
+   "trajectory": {
+    "mode": "line_cartesian",
+    "from_xyz": [
+     -20.0,
+     15.0,
+     10.0
+    ],
+    "to_xyz": [
+     20.0,
+     15.0,
+     2.0
+    ]
+   }
+  }
+ ],
+ "blending": {
+  "high_pass_hz": 120.0,
+  "overall_gain_db": -3.0
+ },
+ "sources": [
+  "peacock",
+  "forest_birds"
+ ]
 }

@@ -1,192 +1,206 @@
 {
-  "name": "rain_leaves_end",
-  "character": "A light rain that starts near the end: soft physical drops on broad leaves, a canopy over head and ticks on wet ground, with a few slow soft leaf drips. The short high pitched-dip drip spikes that sounded like digital spills are removed.",
-  "description": "The closing rain of Kurinji Dawn on leaves, trees and ground.",
-  "atmosphere": {
-    "temp_c": 20,
-    "rh": 92
+ "name": "rain_leaves_end",
+ "character": "A light rain that starts near the end: soft physical drops on broad leaves, a canopy over head and ticks on wet ground, with a few slow soft leaf drips. The short high pitched-dip drip spikes that sounded like digital spills are removed.",
+ "description": "The closing rain of Kurinji Dawn on leaves, trees and ground.",
+ "atmosphere": {
+  "temp_c": 20,
+  "rh": 92
+ },
+ "layers": [
+  {
+   "name": "rain_leaves",
+   "primitive": "rain_physical",
+   "kind": "bed",
+   "gain_db": -20.0,
+   "rate_mm_h": 3.0,
+   "surface": "leaf",
+   "decorrelate": 0.85,
+   "spatial": {
+    "azimuth": -35.0,
+    "elevation": 25.0,
+    "distance": 8.0
+   },
+   "gain_curve": [
+    [
+     0,
+     -4
+    ],
+    [
+     6,
+     -10
+    ],
+    [
+     12,
+     -6
+    ],
+    [
+     20,
+     -4
+    ],
+    [
+     26,
+     -7
+    ],
+    [
+     28,
+     -16
+    ]
+   ]
   },
-  "layers": [
-    {
-      "name": "rain_leaves",
-      "primitive": "rain_physical",
-      "kind": "bed",
-      "gain_db": -20.0,
-      "rate_mm_h": 3.0,
-      "surface": "leaf",
-      "decorrelate": 0.85,
-      "spatial": {
-        "azimuth": -35.0,
-        "elevation": 25.0,
-        "distance": 8.0
-      },
-      "gain_curve": [
-        [
-          0,
-          -4
-        ],
-        [
-          6,
-          -10
-        ],
-        [
-          12,
-          -6
-        ],
-        [
-          20,
-          -4
-        ],
-        [
-          26,
-          -7
-        ],
-        [
-          28,
-          -16
-        ]
-      ]
-    },
-    {
-      "name": "rain_canopy",
-      "primitive": "rain_physical",
-      "kind": "bed",
-      "gain_db": -24.0,
-      "rate_mm_h": 1.5,
-      "surface": "leaf",
-      "decorrelate": 0.9,
-      "spatial": {
-        "azimuth": 45.0,
-        "elevation": 45.0,
-        "distance": 14.0
-      },
-      "gain_curve": [
-        [
-          0,
-          -4
-        ],
-        [
-          8,
-          -10
-        ],
-        [
-          16,
-          -7
-        ],
-        [
-          24,
-          -5
-        ],
-        [
-          28,
-          -15
-        ]
-      ]
-    },
-    {
-      "name": "rain_ground",
-      "primitive": "rain_physical",
-      "kind": "bed",
-      "gain_db": -22.0,
-      "rate_mm_h": 3.5,
-      "surface": "solid",
-      "decorrelate": 0.85,
-      "spatial": {
-        "azimuth": 10.0,
-        "elevation": 0.0,
-        "distance": 10.0
-      },
-      "gain_curve": [
-        [
-          0,
-          -4
-        ],
-        [
-          7,
-          -12
-        ],
-        [
-          14,
-          -7
-        ],
-        [
-          22,
-          -5
-        ],
-        [
-          28,
-          -16
-        ]
-      ]
-    },
-    {
-      "name": "drips_leaf",
-      "primitive": "impulse_cluster",
-      "kind": "spot",
-      "gain_db": -36.0,
-      "event_rate": 0.5,
-      "freq_low": 700.0,
-      "freq_high": 2200.0,
-      "decay_ms": 60.0,
-      "pitch_dip": false,
-      "spatial": {
-        "azimuth": -60.0,
-        "elevation": 20.0,
-        "distance": 7.0
-      },
-      "gain_curve": [
-        [
-          0,
-          -4
-        ],
-        [
-          8,
-          -10
-        ],
-        [
-          18,
-          -6
-        ],
-        [
-          28,
-          -18
-        ]
-      ]
-    },
-    {
-      "name": "air",
-      "primitive": "noise_bed",
-      "kind": "bed",
-      "gain_db": -28.0,
-      "color": "pink",
-      "low_hz": 200.0,
-      "high_hz": 3000.0,
-      "mod_rate_hz": 0.08,
-      "mod_depth": 0.12,
-      "mod_turbulence": 0.4,
-      "decorrelate": 0.85,
-      "spatial": {
-        "azimuth": 0.0,
-        "elevation": 15.0,
-        "distance": 15.0
-      }
-    }
-  ],
-  "blending": {
-    "high_pass_hz": 80.0,
-    "overall_gain_db": 0.0,
-    "space": {
-      "rt60_s": 1.8,
-      "hf_ratio": 0.6,
-      "predelay_ms": 25.0,
-      "size": 1.1,
-      "diffusion": 0.6,
-      "mix": 0.0,
-      "low_cut_hz": 150.0
-    }
+  {
+   "name": "rain_canopy",
+   "primitive": "rain_physical",
+   "kind": "bed",
+   "gain_db": -24.0,
+   "rate_mm_h": 1.5,
+   "surface": "leaf",
+   "decorrelate": 0.9,
+   "spatial": {
+    "azimuth": 45.0,
+    "elevation": 45.0,
+    "distance": 14.0
+   },
+   "gain_curve": [
+    [
+     0,
+     -4
+    ],
+    [
+     8,
+     -10
+    ],
+    [
+     16,
+     -7
+    ],
+    [
+     24,
+     -5
+    ],
+    [
+     28,
+     -15
+    ]
+   ]
   },
-  "sources": [
-    "rain",
-    "forest_birds"
-  ]
+  {
+   "name": "rain_ground",
+   "primitive": "rain_physical",
+   "kind": "bed",
+   "gain_db": -22.0,
+   "rate_mm_h": 3.5,
+   "surface": "solid",
+   "decorrelate": 0.85,
+   "spatial": {
+    "azimuth": 10.0,
+    "elevation": 0.0,
+    "distance": 10.0
+   },
+   "gain_curve": [
+    [
+     0,
+     -4
+    ],
+    [
+     7,
+     -12
+    ],
+    [
+     14,
+     -7
+    ],
+    [
+     22,
+     -5
+    ],
+    [
+     28,
+     -16
+    ]
+   ]
+  },
+  {
+   "name": "drips_leaf",
+   "primitive": "impulse_cluster",
+   "kind": "spot",
+   "gain_db": -36.0,
+   "event_rate": 0.5,
+   "freq_low": 700.0,
+   "freq_high": 2200.0,
+   "decay_ms": 60.0,
+   "pitch_dip": false,
+   "spatial": {
+    "azimuth": -60.0,
+    "elevation": 20.0,
+    "distance": 7.0
+   },
+   "gain_curve": [
+    [
+     0,
+     -4
+    ],
+    [
+     8,
+     -10
+    ],
+    [
+     18,
+     -6
+    ],
+    [
+     28,
+     -18
+    ]
+   ]
+  },
+  {
+   "name": "air",
+   "primitive": "noise_bed",
+   "kind": "bed",
+   "gain_db": -29.0,
+   "color": "pink",
+   "low_hz": 200.0,
+   "high_hz": 1600.0,
+   "mod_rate_hz": 0.04,
+   "mod_depth": 0.08,
+   "mod_turbulence": 0.15,
+   "decorrelate": 0.85,
+   "spatial": {
+    "azimuth": 0.0,
+    "elevation": 15.0,
+    "distance": 15.0
+   },
+   "gain_curve": [
+    [
+     0,
+     -1.0
+    ],
+    [
+     16,
+     0.0
+    ],
+    [
+     33,
+     -1.5
+    ]
+   ]
+  }
+ ],
+ "blending": {
+  "high_pass_hz": 80.0,
+  "overall_gain_db": 2.0,
+  "space": {
+   "rt60_s": 1.8,
+   "hf_ratio": 0.6,
+   "predelay_ms": 25.0,
+   "size": 1.1,
+   "diffusion": 0.6,
+   "mix": 0.0,
+   "low_cut_hz": 150.0
+  }
+ },
+ "sources": [
+  "rain",
+  "forest_birds"
+ ]
 }
