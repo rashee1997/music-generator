@@ -156,6 +156,7 @@
   {
    "name": "air",
    "primitive": "noise_bed",
+   "gust_smooth_x": 8.0,
    "kind": "bed",
    "gain_db": -29.0,
    "color": "pink",

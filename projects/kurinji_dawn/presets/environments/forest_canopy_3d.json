@@ -6,6 +6,7 @@
     {
       "name": "distant_breeze",
       "primitive": "noise_bed",
+      "gust_smooth_x": 8.0,
       "kind": "bed",
       "color": "pink",
       "low_hz": 100.0,

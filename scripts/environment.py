@@ -86,7 +86,7 @@ _PINK_B = [0.049922035, -0.095993537, 0.050612699, -0.004408786]     # -3 dB/oct
 _PINK_A = [1.0, -2.494956002, 2.017265875, -0.522189400]
 
 
-def _slow_mod(n, sr, rate_hz, turbulence, rng):
+def _slow_mod(n, sr, rate_hz, turbulence, rng, smooth_x=0.0):
     """Slow modulation in [-1, 1]: (1 - turbulence) of a sine plus `turbulence` of an irregular gust series with the same corner
     rate, so wind and water never pulse on a predictable cycle. turbulence=0 is the plain sine.
     The gust series is seeded from the generator's current state WITHOUT drawing from it, so no other layer's random numbers move."""
@@ -94,14 +94,14 @@ def _slow_mod(n, sr, rate_hz, turbulence, rng):
     if turbulence <= 0:
         return s
     seed = zlib.crc32(repr(rng.bit_generator.state).encode())
-    z = _turbulence(n, sr, np.random.default_rng(seed), rate_hz)
+    z = _turbulence(n, sr, np.random.default_rng(seed), rate_hz, smooth_x)
     # Soft clip, never a hard one: clipping at +-1 made flat swell tops with abrupt corners where the
     # sine and the gust series crossed the clip bound - the ear hears that as a digital level jump.
     return np.tanh((1.0 - turbulence) * s + turbulence * 0.7071 * z)
 
 
 def synth_noise_bed(sec, sr=SR, rng=None, color='pink', low_hz=80.0, high_hz=2400.0,
-                    mod_rate_hz=0.06, mod_depth=0.15, mod_turbulence=0.7):
+                    mod_rate_hz=0.06, mod_depth=0.15, mod_turbulence=0.7, gust_smooth_x=0.0):
     """Continuous band-limited noise bed with slow breathing modulation (mod_turbulence: share of irregular gusts in it, 0 = sine)."""
     rng = rng or np.random.default_rng(101)
     n = int(sec * sr)
@@ -121,12 +121,12 @@ def synth_noise_bed(sec, sr=SR, rng=None, color='pink', low_hz=80.0, high_hz=240
             base = (base * (BED_REF_RMS / rms)).astype(np.float32)
 
     filtered = _bandpass(base, low_hz, high_hz, sr=sr)
-    mod = (1.0 - mod_depth) + mod_depth * _slow_mod(n, sr, mod_rate_hz, mod_turbulence, rng)
+    mod = (1.0 - mod_depth) + mod_depth * _slow_mod(n, sr, mod_rate_hz, mod_turbulence, rng, gust_smooth_x)
     return (filtered * mod).astype(np.float32)
 
 
 def synth_resonant_gust(sec, sr=SR, rng=None, center_hz=450.0, q=7.0, mod_rate_hz=0.15, mod_depth=0.55,
-                        turbulence=False):
+                        turbulence=False, gust_smooth_x=0.0):
     """Swept resonant bandpass noise (desert wind howling, cavern drafts).
 
     turbulence=True drives both the centre frequency and the loudness from one -5/3 gust series
@@ -138,7 +138,7 @@ def synth_resonant_gust(sec, sr=SR, rng=None, center_hz=450.0, q=7.0, mod_rate_h
     white = rng.standard_normal(n).astype(np.float32)
 
     if turbulence:
-        z = _turbulence(n, sr, rng, mod_rate_hz)
+        z = _turbulence(n, sr, rng, mod_rate_hz, gust_smooth_x)
         lfo = center_hz * np.clip(1.0 + 0.5 * mod_depth * z, 0.3, 2.0)
     else:
         lfo = center_hz * (1.0 + mod_depth * np.sin(2 * np.pi * mod_rate_hz * t))
@@ -343,7 +343,7 @@ def synth_water_flow(sec, sr=SR, rng=None, swell_period_s=6.0, low_cutoff_hz=480
                      distance_m=None, flow_variation=0.0, fast_turbulence=0.0, foam_swell_couple=0.0,
                      swell_depth=0.3, upper_mid_hz=2800.0, upper_mid_db=0.0,
                      bubble_attack_ms=0.0, bubble_rise=0.0, bubble_level=0.35,
-                     bubble_low_hz=350.0, bubble_high_hz=1600.0, bubble_cluster=0.0):
+                     bubble_low_hz=350.0, bubble_high_hz=1600.0, bubble_cluster=0.0, gust_smooth_x=0.0):
     """Surge rumble coupled with turbulent wash and Minnaert bubble resonances.
 
     Includes high-frequency damping (hf_damp) to eliminate white-noise hiss walls that mask
@@ -380,12 +380,12 @@ def synth_water_flow(sec, sr=SR, rng=None, swell_period_s=6.0, low_cutoff_hz=480
         sos_damp = signal.butter(1, roll_hz, btype='lowpass', fs=sr, output='sos')
         foam = signal.sosfilt(sos_damp, foam).astype(np.float32)
         
-    swell = ((1.0 - swell_depth) + swell_depth * _slow_mod(n, sr, 1.0 / swell_period_s, swell_turbulence, rng)).astype(np.float32)
+    swell = ((1.0 - swell_depth) + swell_depth * _slow_mod(n, sr, 1.0 / swell_period_s, swell_turbulence, rng, gust_smooth_x)).astype(np.float32)
     if foam_swell_couple > 0:
         # mean-normalised swell so coupling changes the motion, not the level
         foam = (foam * ((1.0 - foam_swell_couple) + foam_swell_couple * swell / max(1e-9, float(swell.mean())))).astype(np.float32)
     if fast_turbulence > 0:
-        z = np.clip(_turbulence(n, sr, rng, 1.5), -2.5, 2.5)
+        z = np.clip(_turbulence(n, sr, rng, 1.5, gust_smooth_x), -2.5, 2.5)
         foam = (foam * np.clip(1.0 + float(fast_turbulence) * 0.35 * z, 0.25, 2.0)).astype(np.float32)
     base_flow = (rumble * swell * 0.65 + foam * 0.35).astype(np.float32)
     if flow_variation > 0:
@@ -488,19 +488,22 @@ def synth_doppler_sweep(sec, sr=SR, rng=None, f_start=350.0, f_end=170.0, pass_t
 # Preset-Driven Environmental Soundscape Renderer
 # ---------------------------------------------------------------------------------------------
 
-def _turbulence(n, sr, rng, corner_hz):
+def _turbulence(n, sr, rng, corner_hz, smooth_x=0.0):
     """Unit-variance gust series: PSD ~ (1+(f/fc)^2)^(-5/6), the -5/3 turbulence slope above fc (von Karman/Kaimal).
-    The series is then low-passed above about eight times the corner: the raw -5/3 tail still carries
-    modulation sidebands near a hertz that read as abrupt digital moves on a quiet bed, and a real gust
-    envelope does not change that fast. The shape below the corner - the slow breathing - is untouched."""
+
+    By default the series keeps its physical -5/3 tail. `smooth_x` > 0 is an opt-in, non-physical taste choice:
+    it low-passes the series above `smooth_x` times the corner, for a quiet bed where the tail near a hertz
+    reads as a fader move (kurinji_dawn sets `gust_smooth_x: 8` on its wind layers). It steepens the slope
+    above the cut, so it is never the default (tests/test_ambience_realism.py checks the -5/3 law)."""
     z = excite.gust_series(n, sr, rng, corner_hz)
-    try:
-        cut = float(min(sr * 0.45, max(corner_hz * 8.0, corner_hz + 0.3)))
-        sos = signal.butter(2, cut, btype='lowpass', fs=sr, output='sos')
-        z = signal.sosfilt(sos, z)
-        z = z - z.mean()
-    except Exception:
-        pass
+    if smooth_x and smooth_x > 0:
+        try:
+            cut = float(min(sr * 0.45, max(corner_hz * float(smooth_x), corner_hz + 0.3)))
+            sos = signal.butter(2, cut, btype='lowpass', fs=sr, output='sos')
+            z = signal.sosfilt(sos, z)
+            z = z - z.mean()
+        except Exception:
+            pass
     return (z / max(1e-9, z.std())).astype(np.float32)
 
 

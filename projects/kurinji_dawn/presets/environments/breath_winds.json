@@ -10,6 +10,7 @@
   {
    "name": "wind_breath",
    "primitive": "noise_bed",
+   "gust_smooth_x": 8.0,
    "kind": "bed",
    "gain_db": -38.0,
    "color": "pink",

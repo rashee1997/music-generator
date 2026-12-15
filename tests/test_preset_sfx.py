@@ -186,9 +186,32 @@ class GateRules(Base):
         self._rain_preset(['rain_roof'])
         note = self.proj / 'reports' / 'research_rain.md'
         _write(note, '## Real-world references: rain_roof\nNo measurement found: ESTIMATE no tin-roof recording is published\nLicence: n/a\n')
+        self.assertTrue(any('no cited range' in p for p in project_gate.reference_problems(score, self.proj)))
+        _write(note, '## Real-world references: rain_roof\n- https://a.example/drops\nNo measurement found: ESTIMATE 40-90 impacts/s, '
+                     'from the drop-size law in the cited paper\nLicence: n/a\n')
         self.assertEqual(project_gate.reference_problems(score, self.proj), [])
         _write(note, '## Real-world references: rain_roof\n- https://a.example/1\n- https://b.example/2\n')
         self.assertTrue(any('Licence' in p for p in project_gate.reference_problems(score, self.proj)))
+
+    def test_leftover_todo_text_fails_even_with_urls(self):
+        score = self._score('env:roof')
+        self._rain_preset(['rain_roof'])
+        _write(self.proj / 'reports' / 'research_rain.md',
+               '## Real-world references: rain_roof\n_TODO: two sources_\n- https://a.example/1\n- https://b.example/2\nLicence: analysed only\n')
+        self.assertTrue(any('_TODO_' in p for p in project_gate.reference_problems(score, self.proj)))
+
+    def test_value_outside_a_measured_range_needs_a_reason_not_a_match(self):
+        score = self._score('env:roof')
+        _write(self.proj / 'reports' / 'research_rain.md',
+               '## Real-world references: rain_roof\n- https://a.example/1\n- https://b.example/2\nLicence: analysed only\n'
+               'Range: rate_mm_h 2-10\n')
+        self._rain_preset(['rain_roof'])                     # rate_mm_h 20: outside 2-10
+        self.assertTrue(any('outside the measured 2-10' in p for p in project_gate.reference_problems(score, self.proj)))
+        _write(self.proj / 'presets' / 'environments' / 'roof.json',
+               dict(name='roof', character='A tin roof in heavy rain.', sources=['rain_roof'],
+                    deviations={'rate_mm_h': 'a storm burst, heavier than the measured drizzle, on purpose for the climax'},
+                    layers=[dict(primitive='rain_physical', rate_mm_h=20, surface='solid', kind='bed')]))
+        self.assertEqual(project_gate.reference_problems(score, self.proj), [])
 
     def test_todo_stub_from_research_kb_does_not_pass(self):
         text, _ = research_kb.build('rain ambience', ['sfx'], 1, ['rain_roof'])

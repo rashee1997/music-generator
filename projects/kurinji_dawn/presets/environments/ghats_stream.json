@@ -10,6 +10,7 @@
   {
    "name": "air",
    "primitive": "noise_bed",
+   "gust_smooth_x": 8.0,
    "kind": "bed",
    "gain_db": -28.0,
    "color": "pink",
@@ -59,6 +60,7 @@
   {
    "name": "stream",
    "primitive": "water_flow",
+   "gust_smooth_x": 8.0,
    "kind": "bed",
    "gain_db": -23.0,
    "swell_period_s": 7.0,
