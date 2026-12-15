@@ -1,0 +1,38 @@
+{
+  "name": "decca_tree_scoring",
+  "character": "The film scoring stage pickup: a Decca tree of three omnis above the conductor, two omni outriggers over the outer strings, and cardioid spots on each section, balanced mostly on the tree.",
+  "use": "Any orchestral or hybrid cue that should sound like one orchestra recorded in one large room.",
+  "coords": "Metres. Origin on the floor at the conductor's podium; x to the right as seen from the podium, y towards the back of the orchestra, z up. aim_deg is the horizontal direction the capsule faces (0 = straight at the orchestra, + = towards stage right), tilt_deg how far it is tipped down.",
+  "stage": {"width_m": 26.0, "depth_m": 19.0},
+  "ref_m": 5.0,
+  "room_er_scale": 0.45,
+  "mics": [
+    {"id": "tree_l", "role": "main", "model": "neumann_m50", "x": -1.0, "y": 0.0, "z": 3.2, "aim_deg": -30, "tilt_deg": 35, "pan": -1.0, "gain_db": 0.0},
+    {"id": "tree_c", "role": "main", "model": "neumann_m50", "x": 0.0, "y": 1.5, "z": 3.2, "aim_deg": 0, "tilt_deg": 35, "pan": 0.0, "gain_db": -3.0},
+    {"id": "tree_r", "role": "main", "model": "neumann_m50", "x": 1.0, "y": 0.0, "z": 3.2, "aim_deg": 30, "tilt_deg": 35, "pan": 1.0, "gain_db": 0.0},
+    {"id": "out_l", "role": "outrigger", "model": "schoeps_mk2s", "x": -3.0, "y": 1.5, "z": 3.2, "aim_deg": -20, "tilt_deg": 30, "pan": -1.0, "gain_db": -4.0},
+    {"id": "out_r", "role": "outrigger", "model": "schoeps_mk2s", "x": 3.0, "y": 1.5, "z": 3.2, "aim_deg": 20, "tilt_deg": 30, "pan": 1.0, "gain_db": -4.0}
+  ],
+  "spots": {
+    "model": "cardioid_sdc", "distance_m": 1.5, "height_m": 2.2, "gain_db": -12.0, "align": true,
+    "by_kind": {
+      "hybrid": {"model": "cardioid_sdc", "distance_m": 1.2, "height_m": 1.8, "gain_db": -9.0},
+      "invented": {"model": "omni_pressure", "distance_m": 1.0, "height_m": 1.5, "gain_db": -8.0},
+      "electronic": null
+    }
+  },
+  "seating": {
+    "violins_2": [-2.0, 5.0], "violin": [-4.5, 3.5], "viola": [2.0, 4.5], "cello": [4.5, 3.5],
+    "contrabass": [6.0, 6.5], "double_bass": [6.0, 6.5], "flute": [-1.5, 7.5], "piccolo": [-2.5, 7.5],
+    "oboe": [0.5, 7.5], "english_horn": [1.5, 7.5], "clarinet": [-1.5, 8.5], "bassoon": [0.5, 8.5],
+    "horn": [-4.5, 10.0], "trumpet": [0.0, 11.0], "trombone": [3.0, 11.0], "tuba": [5.0, 11.0],
+    "timpani": [-1.0, 13.0], "percussion": [2.0, 13.0], "drum": [2.0, 13.0], "cymbal": [3.0, 13.0],
+    "harp": [-6.5, 5.5], "piano": [-6.5, 8.0], "celesta": [-6.5, 9.0], "choir": [0.0, 14.5], "vocal": [0.0, 2.0]
+  },
+  "sources": [
+    "Wikipedia, Decca tree: tree about 3-3.6 m above the stage near the conductor (Pellowe about 3.2 m); left and right mics 0.6-1.2 m apart in the classic form, wider per Schoeps (example 2 m wide, 1.5 m deep); outriggers at the tree's height, about 6 m apart over the outer strings. https://en.wikipedia.org/wiki/Decca_tree",
+    "Stage floor about 26 x 19 m is sized to the roughly 500 square metres of the main hall at AIR Lyndhurst (D. Harries, Institute of Acoustics paper on AIR Lyndhurst). https://www.ioa.org.uk",
+    "Seating follows the common American layout (first and second violins left, violas and cellos right, basses behind the cellos, woodwinds centre, brass and percussion at the back)."
+  ],
+  "status": "Heights and spacings follow the cited ranges. Aim angles, tilts, the gains, the stage height and every seat are starting values, not measurements of one stage."
+}

@@ -129,7 +129,7 @@ def default_spec(tr):
                    'intro_outro_boost_db', 'target_lufs', 'crossfade_start_s', 'crossfade_end_s',
                    'outro_start_s', 'outro_end_s', 'spectral_profile', 'preserve_spectrum', 'ref_lufs',
                    'dynamics', 'sidechain', 'pan_law', 'release_ms', 'attack_ms', 'smooth_s',
-                   'duck_full_band', 'duck_band_hz', 'fx', 'library_profile', 'input_dryness')
+                   'duck_full_band', 'duck_band_hz', 'fx', 'library_profile', 'input_dryness', 'mics', 'mics_reason')
     inst_cfg = None
     try:
         if inst.startswith('sfx:'):
@@ -158,6 +158,19 @@ def default_spec(tr):
                     d[k] = inst_cfg[k]
     except Exception as e:
         print(f'  [WARN] preset lookup for {inst!r} failed, using role defaults: {e}')
+
+    # which spot microphone the scoring stage gives this part (scripts/mix_engine/mic_rig.py); the track's own `mics`
+    # (false with a `mics_reason` = no stage) wins over its instrument preset's
+    low = str(inst).lower()
+    if isinstance(inst_cfg, dict) and inst_cfg.get('invention') is True:
+        d['mic_kind'] = 'invented'
+    elif low.startswith('hybrid:'):
+        d['mic_kind'] = 'hybrid'
+    elif low.startswith('synth') or (isinstance(inst_cfg, dict) and inst_cfg.get('family') in ('electronic', 'synth')):
+        d['mic_kind'] = 'electronic'
+    for k in ('mics', 'mics_reason'):
+        if k in tr:
+            d[k] = tr[k]
 
     # what this part plays, decided per track: a dry single-layer bank, or a recording that already carries its room.
     # `sf2_dry` is every part that existed before this module, and reads none of the recorded_wet numbers, so the

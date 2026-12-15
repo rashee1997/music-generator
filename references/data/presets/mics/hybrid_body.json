@@ -1,0 +1,15 @@
+{
+  "character": "A hybrid instrument (a played body with a model or sample layer) heard as one player on a stage: a cardioid at 1.2 m for its body, an omni over the stage, an omni in the room.",
+  "space": "scoring_stage",
+  "reference_m": 1.2,
+  "source_radius_m": 0.3,
+  "directivity_floor_db": -10.0,
+  "room_db": -20.0,
+  "align_to": "stage",
+  "mics": [
+    {"name": "spot", "distance_m": 1.2, "azimuth_deg": 0.0, "gain_db": 0.0, "room_gain_db": -6.0, "capsule": "cardioid"},
+    {"name": "stage", "distance_m": 3.5, "azimuth_deg": 20.0, "gain_db": 4.0, "room_gain_db": 0.0, "capsule": "omni"},
+    {"name": "room", "distance_m": 8.0, "azimuth_deg": -35.0, "gain_db": 7.0, "room_gain_db": 3.0, "capsule": "omni"}
+  ],
+  "provenance": "Default for hybrid instruments; matches the `hybrid` spot in the mic_rigs presets. Starting values, not a measurement."
+}

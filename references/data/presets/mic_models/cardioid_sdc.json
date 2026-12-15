@@ -1,0 +1,15 @@
+{
+  "name": "cardioid_sdc",
+  "character": "A small-diaphragm cardioid for section spots: the textbook first-order cardioid, half pressure and half gradient, at every frequency.",
+  "kind": "first_order",
+  "bands": [
+    {"upto_hz": 1000, "omni": 0.5},
+    {"upto_hz": 4000, "omni": 0.5},
+    {"upto_hz": null, "omni": 0.5}
+  ],
+  "on_axis_shelf": {"hz": 8000, "db": 0.0},
+  "sources": [
+    "First-order polar patterns: sensitivity = A + (1 - A) cos(theta), A = 0.5 for a cardioid (standard result; see Schoeps, Microphone types and their basic properties, https://schoeps.de/fileadmin/user_upload/user_upload/Schoeps_Microphone_type_basicproperties.pdf)"
+  ],
+  "status": "An ideal pattern, not one model's measurement: a real small cardioid narrows somewhat in the top octave."
+}
