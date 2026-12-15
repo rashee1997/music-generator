@@ -5,7 +5,8 @@
 // and taken off again; nothing is copied, and a plugin found in an added folder starts off until it is turned on here,
 // because a plugin is code that runs with the user's permissions. The same actions are control commands
 // (plugins.js: plugin.manager, plugin.info, plugin.enable, plugin.add_folder, ...), so a panel or the co-pilot can
-// drive them; turning a plugin on or adding a folder by command still asks the person at the page first.
+// drive them; turning a plugin on or adding a folder by command still asks the person at the page first. The Updates
+// list shows what changed in the plugin folders and the VST3 folders since you last accepted (nothing downloads).
 import { api } from './api.js';
 import { h } from './strip.js';
 import { pluginList, refreshPlugins, openPanel, reportTable } from './plugins.js';
@@ -63,10 +64,11 @@ export function createPluginManager(root, cb) {
   const rescan = h('button', { class: 'ds-x', title: 'Read the plugin folders again', 'data-key': 'pluginmgr.rescan' }, 'Rescan');
   const folders = h('div', { class: 'pm-folders' });
   const list = h('div', { class: 'pm-list' });
+  const updates = h('div', { class: 'pm-updates' });
   const out = h('div', { class: 'pl-out' });
   const open = new Set();
   root.classList.add('pm');
-  root.append(note, h('div', { class: 'pl-head' }, pathIn, addBtn, rescan), msg, folders, list, out);
+  root.append(note, h('div', { class: 'pl-head' }, pathIn, addBtn, rescan), msg, updates, folders, list, out);
 
   const say = (text, warn) => { msg.textContent = text || ''; msg.classList.toggle('warn', !!warn); };
 
@@ -125,6 +127,35 @@ export function createPluginManager(root, cb) {
     return r;
   }
 
+  // Updates (scripts/plugin_updates.py): what changed on disk since the last accept. Nothing is downloaded; a changed
+  // plugin from an added folder is turned off until it is accepted here.
+  const STATUS = { new: 'new', updated: 'updated', changed: 'changed (same version)', removed: 'removed' };
+  async function accept(ids, held) {
+    if (held && !window.confirm(`${held} changed since you turned it on. Accepting turns it back on: its code runs with your permissions. Accept it?`)) return;
+    try { drawUpdates(await api.pluginAccept(ids)); await refreshPlugins(); await show(); say('Accepted'); }
+    catch (e) { say(e.message, true); }
+  }
+  function drawUpdates(r) {
+    const rows = (r.changes || []).map((c) => {
+      const b = h('button', { class: 'ds-x', title: 'Mark this change as seen', 'data-key': `pluginmgr.accept.${c.id}` }, c.held ? 'Accept and turn on' : 'Accept');
+      b.addEventListener('click', () => accept([c.id], c.held ? c.name || c.id : null));
+      return h('div', {}, h('div', { class: `pm-row${c.held ? ' warn' : ''}` },
+        h('b', {}, c.name || c.id), h('span', { class: 'sub' }, `${c.kind === 'vst3' ? 'VST3 · ' : ''}${STATUS[c.status] || c.status}${c.from || c.to ? ` · ${c.from || '-'} → ${c.to || '-'}` : ''}${c.held ? ' · turned off until you accept it' : ''}`),
+        h('span', { class: 'grow' }), b),
+      ...(c.changelog || []).map((e) => h('div', { class: 'note' }, `${e.version}: ${e.text}`)));
+    });
+    const stale = (r.stale || []).map((id) => h('div', { class: 'pm-row warn' }, h('b', {}, id),
+      h('span', { class: 'sub' }, 'its WebAssembly build is older than its source; the page hears old code until you rebuild it'),
+      h('code', {}, `python scripts/plugin_host.py build ${id}`)));
+    const all = h('button', { class: 'ds-x', 'data-key': 'pluginmgr.accept_all' }, 'Accept all');
+    all.addEventListener('click', () => accept(null, (r.changes || []).some((c) => c.held) ? 'One or more held plugins' : null));
+    updates.replaceChildren(...(rows.length || stale.length ? [h('div', { class: 'pm-sub' }, `Updates (${rows.length + stale.length})`, rows.length ? all : ''), ...rows, ...stale] : []));
+  }
+  async function checkUpdates() {
+    try { drawUpdates(await api.pluginUpdates()); } catch (e) { /* an older server has no update check */ }
+  }
+  setInterval(() => { if (root.isConnected && !document.hidden) checkUpdates(); }, 120000);
+
   addBtn.addEventListener('click', async () => {
     const path = pathIn.value.trim();
     if (!path) { say('Type the full path of a plugin folder, or of a folder that holds plugin folders', true); return; }
@@ -134,5 +165,5 @@ export function createPluginManager(root, cb) {
   });
   rescan.addEventListener('click', () => act(() => api.pluginRescan(), 'Read the plugin folders again').catch(() => {}));
 
-  return { show: () => show(true), element: root };
+  return { show: () => { checkUpdates(); return show(true); }, checkUpdates, element: root };
 }

@@ -148,6 +148,13 @@ function dirXYZ(az, el) {
   return [ce * Math.sin(az * r), Math.sin(el * r), -ce * Math.cos(az * r)];
 }
 
+
+// The engine's print of a part's chain (POST /live/print, docs/LIVE-PLUGINS.md), when it matches the chain now.
+export function printedUrl(t) {
+  const p = t && t.fx_print;
+  return p && p.printed && p.current && !p.off ? p.url : null;
+}
+
 export class AudioEngine {
   constructor() {
     this.ctx = null; this.session = null; this.library = null;
@@ -681,7 +688,8 @@ export class AudioEngine {
       const tok = {};                              // a newer load of this part (or a new project) supersedes this one
       this._stemTok.set(t.name, tok);
       try {
-        const res = await fetch(t.stem.url.startsWith('http') ? t.stem.url : (window.__apiBase || '') + t.stem.url);
+        const src = printedUrl(t) || t.stem.url;   // a print of the chain (live_fx) plays in place of the stem
+        const res = await fetch(src.startsWith('http') ? src : (window.__apiBase || '') + src);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
         if (this._stemTok.get(t.name) !== tok) return;
@@ -1042,7 +1050,7 @@ export class AudioEngine {
     const effects = [];
     const shared = (t.fx_shared || []).flatMap((s) => s.chain);
     for (const fx of [...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])]) {
-      if (fx._bypass) continue;
+      if (fx._bypass || printedUrl(t)) continue;   // printed: the file already carries the whole chain
       const e = buildEffect(ctx, fx, this.library);
       node.connect(e.input); node = e.output; effects.push(e);
     }

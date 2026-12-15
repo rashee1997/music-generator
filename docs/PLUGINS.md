@@ -94,6 +94,7 @@ plugin on), `plugin.folders`, `plugin.add_folder` (asks first), `plugin.remove_f
 | `latency_samples` | no | a processor's delay in samples (see [Latency](#latency)); 0 when left out |
 | `input` | no | an analyzer only: `mix` (the default; one WAV) or `stems` (the project's `stems/*.wav`, as `{name: audio}`) |
 | `corrective_law` | no | a processor only: `brightness`, `saturation` or `attack`, when the plugin is that corrective law for the part it is on (see [Corrective laws](#corrective-laws)) |
+| `changelog` | no | `[{"version": "1.1.0", "text": "what changed"}]`, newest first; the plugin manager's Updates list shows the entries newer than the version you last accepted (see [Updates](#updates)) |
 
 ### Parameters
 
@@ -106,6 +107,7 @@ plugin on), `plugin.folders`, `plugin.add_folder` (asks first), `plugin.remove_f
 | `min`, `max` | for `float` and `int` |
 | `unit` | for `float` and `int`, shown beside the value |
 | `choices` | for `choice`: a list of text |
+| `automatable` | `true` on a `float` or `int` parameter that may move while the plugin plays (see [Automation](#automation)) |
 
 A WebAssembly build receives every parameter as an f32: a number as itself, a `bool` as 0 or 1, a `choice` as the index
 of the chosen text.
@@ -125,6 +127,25 @@ def analyze(x, sr, params):      # analyzer: return a dict that json.dumps can w
 `params` holds every parameter by id, the given value over the default. A result of another shape, or with a NaN or an
 infinity, is refused with the plugin's name. The file is imported once per process and may import numpy and scipy.
 An analyzer with `"input": "stems"` gets `x` as `{stem name: (frames, channels) float32}`, all at one sample rate.
+
+### Automation
+
+A parameter marked `"automatable": true` can move inside a chain's `automate` block and on a score lane `fx.<i>.<param>`,
+exactly as a built-in effect's can; any other parameter is refused there, by name. The move is sample accurate where
+the plugin can be:
+
+```python
+def process_automated(x, sr, params, curves):   # optional: curves is {param id: (frames,) float64}, already clipped
+    ...                                          # to the parameter's range; params holds the rest
+```
+
+A Python twin with `process_automated` gets the curves whole. A WebAssembly build gets `mgp_set_param` every 64 samples
+(`plugin_host.AUTO_BLOCK`). A plugin with neither is cut into slices and crossfaded, like a built-in effect. The four
+shipped automatable plugins (`auto_filter`, `auto_pan`, `rhythm_gate`, `transient_shaper`) are written that way.
+
+A real VST3 in an `external` entry moves too: `"automate_params": {"Cutoff": {"from": 200, "to": 4000}}` (or
+`[[fraction of the stem, value], ...]`, in the plugin's own units) runs the stem through it in 256-sample blocks with
+Pedalboard's `reset=False`, so the plugin keeps its state between blocks and each block starts with its parameters set.
 
 ### Latency
 
@@ -203,6 +224,8 @@ render and starts and stops the transport.
 | `GET /api/project/<p>/plugins/files` | `{project, files: [{file, render, version, kind, stem, range, mtime}], stems}`: the WAVs in `out/` and `out/renders/*/`, newest first, with what `render.json` says of each, and the names in `stems/` |
 | `POST /api/project/<p>/plugins/<id>/analyze` | `{file?, params?}` → `{plugin, file, files, seconds, report}` for a WAV from the list above (the newest by default; at most 30 minutes are read); for `"input": "stems"`, `{plugin, file: "stems", stems, seconds, report}` |
 | `GET /api/fx-library` | the effect library, with every processor plugin as `plugin:<id>` |
+| `POST /api/plugins/updates` | `{baseline, changes: [{id, kind: plugin \| vst3, name, status: new \| updated \| changed \| removed, from, to, changelog, held}], stale: [ids], snapshot}` (see [Updates](#updates)) |
+| `POST /api/plugins/updates/accept` | `{ids?: [...]}`: take those changes (all when left out) as seen; a held plugin is turned back on → the update report |
 
 ## Command line
 
@@ -213,7 +236,31 @@ python scripts/plugin_host.py build [id]
 python scripts/plugin_host.py run <id> in.wav [out.wav] [--param name=value ...]
 python scripts/plugin_host.py on|off <id>
 python scripts/plugin_host.py folders [--add DIR | --remove DIR]
+python scripts/plugin_updates.py [accept [id ...]]
 ```
+
+## Updates
+
+Nothing downloads a plugin. They arrive the way they always have (a `git pull`, a folder you copy, a build), and
+`scripts/plugin_updates.py` compares what is on disk with the snapshot you last accepted, kept beside the manager's state
+file (`plugin-updates.json`). The Plugins tab shows the result as an **Updates** list and looks again every two minutes
+while it is open:
+
+| Status | Meaning |
+|---|---|
+| new | a plugin that was not there before |
+| updated | its manifest `version` moved; the `changelog` entries since your version are shown |
+| changed | its manifest or code changed but the version did not (a local edit, or an author who forgot to bump it) |
+| removed | it was there and is gone |
+| stale | a WebAssembly build older than its Rust source: the page hears old code until `plugin_host.py build <id>` |
+
+A plugin from a folder you added whose code changed is **turned off until you accept the change**: it is code that runs
+with your permissions, so a changed one waits for your look. VST3 bundles in the usual folders (`C:\Program Files\Common
+Files\VST3`, `/Library/Audio/Plug-Ins/VST3`, `~/.vst3`, and `MUSICGEN_VST3_PATH`) are listed the same way, by the version
+their bundle states. The first check only takes the snapshot.
+
+The page plays a chain it cannot play itself (a VST3, an offline effect, a plugin with no WebAssembly) by printing it:
+see [LIVE-PLUGINS.md](LIVE-PLUGINS.md).
 
 ## Writing one
 
@@ -250,6 +297,10 @@ python scripts/plugin_host.py folders [--add DIR | --remove DIR]
 | `phase_mono` | analyzer | – | stereo correlation over time and in the low end, side to mid, what folding to mono loses per band, a flipped polarity |
 | `masking` | analyzer (stems) | – | which pairs of stems crowd the same third-octave bands at the same time, and where |
 | `loop_seam` | analyzer | – | whether a loop's end runs into its start without a click, a level jump or a change of tone, and a better end when it does not |
+| `auto_filter` | processor | no (render only; print it for the preview) | a resonant low, band or high-pass (TPT state-variable filter) whose cutoff an LFO and an envelope follower move; cutoff, resonance, LFO and drive are automatable |
+| `auto_pan` | processor | no (render only; print it) | an equal-power balance an LFO moves, in Hz or synced to beats; centre, depth and rate are automatable |
+| `rhythm_gate` | processor | no (render only; print it) | a 16-step pattern at the tempo turns the part down on its off steps (trance gate); depth and smoothing are automatable |
+| `transient_shaper` | processor | no (render only; print it) | more or less attack and sustain from two envelope followers, the image left alone; both amounts are automatable |
 | `meter` | analyzer with a panel | – | peak, RMS, crest factor and DC per channel (the analyzer example) |
 | `qc` | analyzer with a panel | – | runs `loudness_report`, `phase_mono`, `spectral_balance` and, for a loop, `loop_seam`; its panel shows one pass/fail list, plays the mix from the time a check points at, runs `masking` on the stems and solos a clashing pair |
 | `compare` | panel | – | two renders side by side (by default the newest mix and the one before it): loudness, range, peak, correlation, mono fold and the octave balance with what changed, and a player for each |

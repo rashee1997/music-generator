@@ -1,0 +1,27 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "transient_shaper",
+  "name": "Transient shaper",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Turns a part's attacks and its sustain up or down on their own, from the difference of a fast and a slow envelope follower (the differential-envelope design used by most transient designers), so it works the same at any level. Both amounts can move sample by sample from a lane. A part whose attack law already runs (velocity_attack) should not get this as well.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {"id": "attack_db", "name": "Attack", "type": "float", "default": 0.0, "min": -12.0, "max": 12.0, "unit": "dB", "automatable": true,
+     "text": "gain on the onsets: positive sharpens, negative softens"},
+    {"id": "sustain_db", "name": "Sustain", "type": "float", "default": 0.0, "min": -12.0, "max": 12.0, "unit": "dB", "automatable": true,
+     "text": "gain on the body after the onset: positive fattens, negative dries"},
+    {"id": "fast_ms", "name": "Fast follower", "type": "float", "default": 1.0, "min": 0.1, "max": 10.0, "unit": "ms",
+     "text": "attack time of the fast envelope"},
+    {"id": "slow_ms", "name": "Slow follower", "type": "float", "default": 25.0, "min": 5.0, "max": 200.0, "unit": "ms",
+     "text": "attack time of the slow envelope: longer treats more of the note as its attack"},
+    {"id": "release_ms", "name": "Release", "type": "float", "default": 80.0, "min": 10.0, "max": 500.0, "unit": "ms",
+     "text": "release of both followers"}
+  ],
+  "changelog": [{"version": "1.0.0", "text": "First version: differential-envelope transient shaper with sample-accurate amounts."}],
+  "python": "plugin.py"
+}

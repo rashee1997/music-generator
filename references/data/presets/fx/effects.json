@@ -578,6 +578,11 @@
           "default": {},
           "type": "object",
           "text": "plugin parameters by name"
+        },
+        "automate_params": {
+          "default": {},
+          "type": "object",
+          "text": "parameters that move while it plays, by name: {\"from\", \"to\"} or [[fraction of the stem, value], ...] in the plugin's own units; set every 256 samples"
         }
       }
     },

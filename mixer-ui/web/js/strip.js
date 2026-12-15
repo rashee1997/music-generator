@@ -120,6 +120,7 @@ export function renderTrack(el, o) {
     setChain: (c) => o.onChange({ fx_mix: c }, { rebuild: true }),
     session, library,
   }));
+  if (t.stem && t.fx_print && (t.fx_print.needed || t.fx_print.printed) && o.onPrint) el.append(printRow(t, o));
   if (o.issues && o.issues.length) {
     el.append(h('details', { open: true }, h('summary', {}, `Problems involving this part (${o.issues.length})`),
       ...o.issues.slice(0, 8).map((m) => h('div', { class: `issue k-${m.kind}`, onclick: () => o.onIssue(m) }, h('div', {}, m.text), h('div', { class: 'fix' }, m.fix)))));
@@ -417,6 +418,22 @@ function fxSection(title, o, { readOnly, chain, setChain, session, library }) {
   }
   draw();
   return h('details', { open: true }, h('summary', {}, title), body);
+}
+
+// "Print for preview" (docs/LIVE-PLUGINS.md): the engine runs the whole chain once, VST3s and Python-only plugins too,
+// and the page plays that file with its own effects off. The render never uses the print.
+function printRow(t, o) {
+  const p = t.fx_print;
+  const what = p.offline.length ? `The page passes ${p.offline.map((x) => x.replace(/^plugin:/, '')).join(', ')} dry.` : '';
+  const said = !p.printed ? `${what} Print it to hear the whole chain while you mix.`
+    : p.current ? (p.off ? 'Printed, but the page is playing its own effects.' : 'Playing the print: the engine\'s sound of this chain.')
+      : 'The print is out of date (the stem, chain or a plugin changed). The page plays its own effects until you print again.';
+  return h('details', { open: true }, h('summary', {}, 'Print for preview'),
+    h('div', { class: 'note' }, said.trim()),
+    h('div', { class: 'row' },
+      h('button', { title: 'Run this part\'s stem through its effects in the engine, once', onclick: () => o.onPrint(t, 'print') }, p.printed ? 'Print again' : 'Print the chain'),
+      p.printed && p.current ? h('button', { class: p.off ? '' : 'on', title: 'Switch between the print and the page\'s own effects', onclick: () => o.onPrint(t, 'toggle') }, p.off ? 'Play the print' : 'Play page effects') : '',
+      p.printed ? h('button', { title: 'Delete the print', onclick: () => o.onPrint(t, 'clear') }, 'Clear') : ''));
 }
 
 function setOrDel(o, k, v) { if (v === '' || v == null) delete o[k]; else o[k] = +v; }

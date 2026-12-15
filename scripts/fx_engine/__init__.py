@@ -152,6 +152,10 @@ def _plugin_effect(kind):
 
     def fn(y, sr, p, rng):
         return plugin_host.fx(y, sr, p, rng, kind)
+
+    def moving(y, sr, p, rng):                 # sample accurate when the plugin can be; else None: slice it
+        return plugin_host.fx_automated(y, sr, p, rng, kind)
+    fn.automated = moving
     return fn, 'ranged', None
 
 
@@ -173,7 +177,12 @@ def apply(x, sr, chain, seed=0):
             p = modulators.apply_modulators(dict(p, modulators=raw_step['modulators']), y, sr, seed=seed + i * 53)
         fn, mode, window = EFFECTS[kind] if kind in EFFECTS else _plugin_effect(kind)
         rng = np.random.default_rng(_seed(seed, i, p.get('seed')))
-        if p.get('automate'):
+        out = None
+        if p.get('automate') and getattr(fn, 'automated', None):
+            out = fn.automated(y, sr, p, rng)
+        if out is not None:
+            pass
+        elif p.get('automate'):
             out = _automated(fn, y, sr, p, rng)
         else:
             out = fn(y, sr, p, rng)

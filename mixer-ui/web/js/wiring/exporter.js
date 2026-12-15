@@ -6,7 +6,37 @@ import { choose, toast } from '../ui.js';
 export function exportSection(o) {
   return h('div', { class: 'row' },
     h('button', { title: 'Export .dawproject (dry stems + room IR; run the OpenDAW Convolver script for reverb)', onclick: o.onDawExport || (() => {}) }, '⇩ DAWproject'),
+    o.onDawImport ? h('button', { title: 'Bring a .dawproject back from Cubase, Studio One, Bitwig…: levels, sends, notes, markers and automation, shown before anything is saved', onclick: o.onDawImport }, '⇧ Import DAWproject…') : '',
     h('button', { title: 'Inspect, audition, tag, and roll back certified render versions', onclick: o.onVersions || (() => {}) }, 'Versions…'));
+}
+
+// Import a .dawproject (scripts/daw_import.py): pick the file, see what comes over and what does not, then apply it
+// through Save's own checks. `reload` reopens the project after it is written.
+export async function dawImport(pid, version, reload) {
+  const file = await new Promise((res) => {
+    const inp = h('input', { type: 'file', accept: '.dawproject,application/zip' });
+    inp.addEventListener('change', () => res(inp.files[0] || null));
+    inp.click();
+  });
+  if (!file) return;
+  let r;
+  try { r = await api.dawImport(pid, file); } catch (e) { toast(e.message, true); return; }
+  const rep = r.report || {};
+  const sec = (title, rows) => rows && rows.length ? [h('b', {}, title), h('ul', {}, ...rows.map((x) => h('li', {}, x)))] : [];
+  const problems = (r.plan && r.plan.problems) || [];
+  const lanes = h('input', { type: 'checkbox' });
+  const body = h('div', {},
+    ...sec('Comes over', rep.exact), ...sec('Comes over approximately', rep.approximate), ...sec('Not imported', rep.dropped),
+    ...sec('Save would refuse', problems),
+    (rep.exact || []).length + (rep.approximate || []).length ? '' : h('div', { class: 'note' }, 'Nothing changed in the DAW that the project can take.'),
+    h('label', {}, lanes, ' Replace lanes the score already has with the DAW\'s'));
+  const go = await choose(`Import ${r.file}`, body, [{ value: 'cancel', label: 'Cancel' }, { value: 'apply', label: 'Apply to the project', primary: true }]);
+  if (go !== 'apply') return;
+  try {
+    const res = await api.dawApply(pid, { file: r.file, replace_lanes: lanes.checked, base_version: version });
+    toast(`Imported ${r.file}: ${(res.changes || []).length} change(s) saved`);
+    if (reload) await reload();
+  } catch (e) { toast(e.message, true); }
 }
 
 export async function openVersionManager(pid) {

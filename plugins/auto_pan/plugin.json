@@ -1,0 +1,31 @@
+{
+  "format": "mgp",
+  "format_version": 1,
+  "id": "auto_pan",
+  "name": "Auto pan",
+  "version": "1.0.0",
+  "vendor": "music-generator",
+  "licence": "AGPL-3.0-or-later",
+  "kind": "processor",
+  "description": "Moves a stereo part across the image with an equal-power balance law: by its LFO, or by a lane on its centre. Unlike the built-in autopan, every number can move sample by sample from a score lane or an automate block, and tempo sync is a rate in beats. Mono input passes as it is.",
+  "channels": "any",
+  "latency_samples": 0,
+  "params": [
+    {"id": "center", "name": "Centre", "type": "float", "default": 0.0, "min": -1.0, "max": 1.0, "automatable": true,
+     "text": "where the swing is centred: -1 left, +1 right"},
+    {"id": "depth", "name": "Depth", "type": "float", "default": 0.6, "min": 0.0, "max": 1.0, "automatable": true,
+     "text": "how far the LFO swings either side of the centre"},
+    {"id": "rate_hz", "name": "Rate", "type": "float", "default": 0.5, "min": 0.0, "max": 20.0, "unit": "Hz", "automatable": true,
+     "text": "LFO speed in Hz; ignored while beats is above 0"},
+    {"id": "beats", "name": "Cycle in beats", "type": "float", "default": 0.0, "min": 0.0, "max": 64.0, "unit": "beats",
+     "text": "one full swing every this many beats at bpm (0 = use rate_hz)"},
+    {"id": "bpm", "name": "Tempo", "type": "float", "default": 120.0, "min": 20.0, "max": 300.0, "unit": "bpm",
+     "text": "the tempo a beat cycle is counted in"},
+    {"id": "shape", "name": "Shape", "type": "choice", "choices": ["sine", "triangle", "square"], "default": "sine",
+     "text": "the LFO's shape; square is softened over 5 ms so it does not click"},
+    {"id": "phase_deg", "name": "Phase", "type": "float", "default": 0.0, "min": 0.0, "max": 360.0, "unit": "deg",
+     "text": "where in its cycle the LFO starts"}
+  ],
+  "changelog": [{"version": "1.0.0", "text": "First version: equal-power auto pan with beat sync and sample-accurate automation."}],
+  "python": "plugin.py"
+}

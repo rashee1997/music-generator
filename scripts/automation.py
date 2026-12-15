@@ -233,6 +233,8 @@ def _fx_range(chain, index, name):
     meta = (entry.get('params') or {}).get(name)
     if not isinstance(meta, dict) or 'min' not in meta:
         return None, None, f'"{name}" is not a numeric parameter of {item["type"]}'
+    if entry.get('automatable_params') is not None and name not in entry['automatable_params']:
+        return None, None, f'"{name}" of {item["type"]} cannot move (it moves {", ".join(entry["automatable_params"])})'
     return float(meta['min']), float(meta['max']), None
 
 

@@ -34,7 +34,8 @@ def listing():
 
 
 def post(path, body):
-    """The manager's actions: <id>/enable {on}, folders {add | remove}, rescan. Each answers with the new listing."""
+    """The manager's actions: <id>/enable {on}, folders {add | remove}, rescan. Each answers with the new listing.
+    updates (what changed since the last accept) and updates/accept {ids?} answer with the update report instead."""
     if len(path) == 2 and path[1] == 'enable':
         on = body.get('on')
         if not isinstance(on, bool):
@@ -50,6 +51,15 @@ def post(path, body):
             plugin_host.remove_folder(remove)
     elif path == ['rescan']:
         plugin_host.rescan()
+    elif path == ['updates']:                         # what changed since the last accept (plugin_updates.py)
+        import plugin_updates
+        return plugin_updates.check()
+    elif path == ['updates', 'accept']:
+        import plugin_updates
+        ids = body.get('ids')
+        if ids is not None and not (isinstance(ids, list) and all(isinstance(i, str) for i in ids)):
+            raise ValueError('ids: a list of plugin ids or VST3 bundle names, or leave it out for all')
+        return plugin_updates.accept(ids)
     else:
         raise KeyError(f'no plugin action /api/plugins/{"/".join(path)}')
     return listing()
