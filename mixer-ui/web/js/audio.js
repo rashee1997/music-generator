@@ -711,6 +711,19 @@ export class AudioEngine {
     // the engine's own print first (fx_engine, every effect the render runs, nothing passed dry); the part then plays
     // that file as its stem with no inserts left to print. The browser's offline print is the fallback.
     const chainKey = `${name}|${JSON.stringify(this._inserts(t))}`;
+    if (this.sfzLocal.has(name) && this.pagePrintUrl && !this._enginePrintBad.has(chainKey)) {
+      try {
+        const out = await this._withSlot(() => this._enginePrintPage(t, buf));
+        if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;   // superseded
+        this.prints.set(name, { key, engine: true });
+        this._sendStem(t, out);
+        return;
+      } catch (e) {
+        this._enginePrintBad.add(chainKey);
+        this._notice(`${name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
+      }
+      if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;
+    }
     if (this.enginePrint && t.stem && !this._enginePrintBad.has(chainKey)) {
       try {
         const sess = this.session;
@@ -736,6 +749,28 @@ export class AudioEngine {
       this._notice(`${name}: its effects could not be pre-rendered (${(e && e.message) || e}); it plays on the browser mixer`);
       this._refreshOwners();
     }
+  }
+
+  // A part the page rendered (no stem on the server) printed by the engine: its audio goes up as a float WAV with the chain,
+  // the answer is the part through every effect the render runs (shimmer, freq_shift, reverse_swell... included), cut or
+  // padded to the length of a browser print so the engine's memory for the part does not grow.
+  async _enginePrintPage(t, buf) {
+    const src = this.sfzSourceOf && this.sfzSourceOf(); if (!src) throw new Error('no project');
+    const n = buf.length, ch = Math.min(2, buf.numberOfChannels), sr = buf.sampleRate;
+    const head = new TextEncoder().encode(JSON.stringify({ track: t.name, chain: this._chainOf(t) }));
+    const wav = new Uint8Array(44 + n * 2 * 4), dv = new DataView(wav.buffer);
+    const tag = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    tag(0, 'RIFF'); dv.setUint32(4, 36 + n * 8, true); tag(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 3, true); dv.setUint16(22, 2, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * 8, true); dv.setUint16(32, 8, true); dv.setUint16(34, 32, true); tag(36, 'data'); dv.setUint32(40, n * 8, true);
+    const f = new Float32Array(wav.buffer, 44, n * 2), L = buf.getChannelData(0), R = ch > 1 ? buf.getChannelData(1) : L;
+    for (let i = 0; i < n; i++) { f[2 * i] = L[i]; f[2 * i + 1] = R[i]; }
+    const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, head.length);
+    const res = await fetch(this.pagePrintUrl(src.pid), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: new Blob([len, head, wav]) });
+    if (!res.ok) { let j = null; try { j = await res.json(); } catch { /* */ } throw new Error((j && j.error) || `HTTP ${res.status}`); }
+    const pb = await this.ctx.decodeAudioData(await res.arrayBuffer());
+    const out = this.ctx.createBuffer(2, n + Math.round(6 * pb.sampleRate), pb.sampleRate), m = Math.min(out.length, pb.length);
+    for (let c = 0; c < 2; c++) out.copyToChannel(pb.getChannelData(Math.min(c, pb.numberOfChannels - 1)).subarray(0, m), c);
+    return out;
   }
 
   // The part's pre-fader chain, offline: the print the engine plays (stereo, the stem's rate, a fixed tail). Every

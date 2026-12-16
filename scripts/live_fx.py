@@ -156,6 +156,41 @@ def print_part(project_dir, track, chain, seed=0, apply=None):
     return dict(file=wav, key=k, seconds=round(time.time() - t, 3), effects=len(clean))
 
 
+def print_file(project_dir, src, dst, chain, seed=0):
+    """Run the audio file `src` (a part the page rendered itself) through `chain` with the engine, into `dst`. The part has no
+    stem on disk, so nothing is kept: the caller owns both files. Returns {seconds, effects, sr}."""
+    import time
+
+    import numpy as np
+    import soundfile as sf
+    import fx_engine
+    bad = fx_engine.problems(chain) if chain else []
+    if bad:
+        raise ValueError('the engine refuses this chain: ' + '; '.join(bad[:4]))
+    x, sr = sf.read(src, dtype='float32', always_2d=True)
+    if x.shape[1] == 1:
+        x = np.repeat(x, 2, axis=1)
+    clean = [{k: v for k, v in e.items() if not str(k).startswith('_')} for e in chain or []
+             if isinstance(e, dict) and not e.get('_bypass')]
+    t = time.time()
+    y = fx_engine.apply(x, sr, clean, seed=seed) if clean else x
+    sf.write(dst, np.asarray(y, dtype=np.float32), sr, subtype='FLOAT')
+    return dict(seconds=round(time.time() - t, 3), effects=len(clean), sr=sr)
+
+
+def print_file_isolated(project_dir, src, dst, chain, seed=0):
+    """print_file in a worker process (it registers this project's presets there, as print_part_isolated does)."""
+    import presets
+    presets.reset_projects()
+    presets.add_project(project_dir)
+    try:
+        import plugin_host
+        plugin_host.rescan()
+    except Exception:
+        pass
+    return print_file(project_dir, src, dst, chain, seed=seed)
+
+
 def print_part_isolated(project_dir, track, chain, seed=0):
     """print_part in a worker process of its own: it registers this project's presets there, so several parts print at
     once without touching the server's process-global preset roots (mixer-ui/api/livefx.py)."""

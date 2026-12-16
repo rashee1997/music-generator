@@ -68,3 +68,23 @@ class EnvMix(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PagePrint(unittest.TestCase):
+    """live_fx.print_file: a part the page rendered, through the engine's effects, into a file the caller owns."""
+
+    def test_empty_chain_copies_and_bad_chain_refuses(self):
+        import live_fx
+        tmp = tempfile.mkdtemp()
+        try:
+            src, dst = os.path.join(tmp, 'in.wav'), os.path.join(tmp, 'out.wav')
+            x = (np.random.RandomState(1).randn(SR, 2) * 0.1).astype(np.float32)
+            sf.write(src, x, SR, subtype='FLOAT')
+            r = live_fx.print_file(tmp, src, dst, [])
+            self.assertEqual((r['effects'], r['sr']), (0, SR))
+            y, _ = sf.read(dst, dtype='float32')
+            np.testing.assert_allclose(y, x, atol=1e-7)
+            with self.assertRaises(ValueError):
+                live_fx.print_file(tmp, src, dst, [{'type': 'no_such_effect'}])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)

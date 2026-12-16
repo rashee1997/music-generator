@@ -6,6 +6,7 @@ offline effect or a Python-only plugin live (scripts/live_fx.py, docs/LIVE-PLUGI
   GET  /api/project/<p>/live/<track>.wav            the print the page plays in place of the stem
 """
 import concurrent.futures as cf
+import json
 import multiprocessing
 import os
 import threading
@@ -113,6 +114,41 @@ def print_part(pid, body):
             res = _print_isolated(pdir, track, chain)
     res['file'] = os.path.relpath(res['file'], pdir)
     return dict(res, state=state(pid, pdir, track, chain))
+
+
+def print_page(pid, data):
+    """A part the page rendered itself (an SFZ part: no stem on disk) printed with the engine's effects.
+    `data` is 4 bytes (big-endian N), N bytes of JSON {track, chain, seed?}, then the part's audio as a WAV. Returns the
+    printed WAV. Nothing is kept on the project: the two files live in a temp folder for the call."""
+    import struct
+    import tempfile
+    if len(data) < 8:
+        raise ValueError('a print request is the chain and the part\'s audio')
+    n = struct.unpack('>I', data[:4])[0]
+    head = json.loads(data[4:4 + n].decode('utf-8'))
+    track, chain = _track_chain(head)
+    wav = data[4 + n:]
+    pdir = project_dir(pid)
+    with tempfile.TemporaryDirectory(prefix='livepage_') as td:
+        src, dst = os.path.join(td, 'in.wav'), os.path.join(td, 'out.wav')
+        with open(src, 'wb') as f:
+            f.write(wav)
+        with _part_lock(pdir, track):
+            if _workers() == 0:
+                with ENGINE_LOCK:
+                    import presets
+                    presets.reset_projects()
+                    presets.add_project(pdir)
+                    live_fx.print_file(pdir, src, dst, chain, seed=int(head.get('seed') or 0))
+            else:
+                pool = _pool()
+                try:
+                    pool.submit(live_fx.print_file_isolated, pdir, src, dst, chain, int(head.get('seed') or 0)).result(timeout=900)
+                except cf.BrokenExecutor:
+                    _drop(pool)
+                    raise
+        with open(dst, 'rb') as f:
+            return f.read()
 
 
 def clear(pid, body):
