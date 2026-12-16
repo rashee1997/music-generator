@@ -19,8 +19,11 @@
 //
 // The WASM engine (preview_dsp.wasm, preview-worklet.js) plays a rendered stem instead of its Web Audio chain when it
 // can do the whole chain: stage gain, EQ bands and compressor (the engine's RBJ / feed-forward math), level, air,
-// direct gain, balance pan and the room send. A part with an active effect, and every part on a speaker layout,
-// stays on its Web Audio chain (_wasmCan). On headphones (ABI 7) the engine encodes its parts into an order-3 field
+// direct gain, balance pan and the room send. A part with insert effects is pre-rendered ("printed") through its own
+// Web Audio chain (stage, EQ, compressor, every effect) in an OfflineAudioContext and that print plays in the engine,
+// so its groups, sends, keys and room stay in one real-time graph on one clock (_print). Until its print is current
+// (loading, or an edit being re-printed) the part plays live on its Web Audio chain and hands over with a short
+// crossfade, never a restart (_refreshOwners). Every part on a speaker layout stays on its Web Audio chain (_wasmCan). On headphones (ABI 7) the engine encodes its parts into an order-3 field
 // and decodes it with the piece's own MagLS filters (projectdocs.headphone_filters: the head set and decoder settings
 // the render uses), turned by setRotation; until those filters arrive, headphone parts stay on the PannerNode HRTF.
 //
@@ -34,8 +37,8 @@
 // each group's and aux's level, mute, sends, room and effects, keyed by parts or buses as written), so those parts
 // fold only their VCAs into their level (graphOwns); a part on its Web Audio chain keeps its groups folded in.
 
-import { buildEffect, dbToGain, makeIR } from './fx.js';
-import { loadPlugins } from './plugins.js';
+import { SUPPORT, buildEffect, dbToGain, makeIR } from './fx.js';
+import { loadPlugins, pluginContext } from './plugins.js';
 import { sceneWeights } from './motion.js';
 import { mains, vbap } from './layouts.js';
 import { buildRig, lr4 } from './rig.js';
@@ -194,6 +197,10 @@ export class AudioEngine {
     this.sfzLocal = new Set();     // parts whose stem the page rendered itself (sfz-worker.js): it starts at 0 s
     this.sfzSourceOf = null;       // () => {preview, sample, score}: the URLs of mixer-ui/api/sfzpreview.py for the project
     this._sfzWorker = null; this._sfzJobs = new Map(); this._sfzSeq = 0;
+    // parts with insert effects play a print of their pre-fader chain in the engine: name -> {key, failed}
+    this.prints = new Map(); this._printTimers = new Map(); this._printQ = Promise.resolve();
+    this._bufIds = new WeakMap(); this._bufSeq = 0;
+    this._wasmCopying = new Set();   // parts whose stem the worklet is still copying in (they play live meanwhile)
     // what the listener hears lags what is rendered by the output latency (device buffer, Bluetooth, OS mixer):
     // heardPosition() maps the moment the speakers play to a song position; avOffsetMs is a hand trim on top of it
     this.avOffsetMs = 0; this._clk = null; this._lastHeard = 0;
@@ -245,6 +252,9 @@ export class AudioEngine {
     this.wasmSyncAt = 0;
     this.wasmSyncRun = true;
     this.wasmMotion.clear();
+    this.prints.clear(); this._wasmCopying.clear();
+    for (const tm of this._printTimers.values()) clearTimeout(tm);
+    this._printTimers.clear();
     if (!this._useWasmPreview() || !ctx.audioWorklet) return;
     try {
       const base = (typeof window !== 'undefined' && window.__apiBase) || '';
@@ -292,10 +302,14 @@ export class AudioEngine {
             const name = this.wasm && this.wasm.nameByIdx[d.stemIdx];
             console.warn('wasm preview could not load stem', name, d.code);
             if (name != null) {
-              this.wasmStems.delete(name);
-              const t = this.session.tracks.find((x) => x.name === name);
-              if (t) { this._gateChain(t); if (this.playing) this.seek(this.position()); }
+              this.wasmStems.delete(name); this._wasmCopying.delete(name);
+              this._refreshOwners();          // it plays on, live, from where the transport is (no restart)
             }
+          } else if (d.type === 'stem-ready') {
+            // the stem is in: the part leaves its live Web Audio chain for the engine with a short crossfade
+            if (!this.wasm || this.wasm.node !== node) return;
+            const name = this.wasm.nameByIdx[d.stemIdx];
+            if (name != null && this._wasmCopying.delete(name)) this._refreshOwners();
           } else if (d.type === 'telemetry') {
             if (!this.wasm || this.wasm.node !== node) return;     // a replaced engine's late message
             if (d.meters) this.wasmMeters = d.meters;
@@ -337,7 +351,15 @@ export class AudioEngine {
   // A stem goes to the engine as 16-bit interleaved PCM scaled by its own peak (half the memory of float, and the
   // quantisation floor sits 96 dB under the stem's peak), keeping its stereo pair: a mono fold-down of a recorded
   // stereo stem combs and narrows it. The worklet copies it in a few chunks per block, never in one stall.
+  // A part with insert effects goes in as its print (_print), every other part as its stem.
   _pushWasmStem(t, buf) {
+    if (!this.wasm || !buf || !this.wasm.idxByName.has(t.name)) return;
+    this.prints.delete(t.name);
+    if (this._needsPrint(t)) { this._schedulePrint(t, 0); this._refreshOwners(); return; }
+    this._sendStem(t, buf);
+  }
+
+  _sendStem(t, buf) {
     if (!this.wasm || !buf) return;
     const idx = this.wasm.idxByName.get(t.name);
     if (idx == null) return;
@@ -357,31 +379,176 @@ export class AudioEngine {
     const start = Math.max(0, Math.round(this._stemStart(t) * this.ctx.sampleRate));
     this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, start, channels, scale, data }, [data.buffer]);
     this.wasmStems.add(t.name);
+    this._wasmCopying.add(t.name);          // live on Web Audio until the worklet says the copy is complete
     this._pushWasmChain(t);
-    this._gateChain(t);
     this._pushWasmMotion(t);
     this._pushWasmDuck();
+    this._refreshOwners();
+    this._pushWasmRoom(this.playing ? this.position() : this.pos0);
+  }
+
+  // ---------------------------------------------------------------- insert effects, printed for the engine
+  // The engine has no chorus, saturator, plugin... of its own, and a part used to leave it for its Web Audio chain as
+  // soon as it had one effect: its groups, sends and keys were then not heard, and two engines ran side by side.
+  // Now the part's chain before its fader (stage gain, EQ, compressor, effects: the same nodes buildTrack makes) is
+  // rendered offline, from the stem's start on the timeline so an effect's range and a sweep land where they play, with
+  // a tail, and the engine plays that print with no chain of its own. An edit re-prints it (debounced); until the new
+  // print is in, the part plays live through its Web Audio chain. Offline-only effects pass dry, as they always did.
+  _inserts(t, v = this.valuesOf(t)) {
+    if (printedUrl(t)) return [];                  // the file already carries the whole chain
+    const shared = (t.fx_shared || []).flatMap((s) => s.chain || []);
+    return [...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])].filter((fx) => fx && !fx._bypass);
+  }
+
+  _needsPrint(t) { return this.mode === 'stems' && !t.audio && this._inserts(t).length > 0; }
+
+  _printed(name) { const p = this.prints.get(name); return !!p && !p.failed; }
+
+  _bufTag(buf) {
+    if (!buf) return 0;
+    let k = this._bufIds.get(buf);
+    if (!k) { k = ++this._bufSeq; this._bufIds.set(buf, k); }
+    return k;
+  }
+
+  // everything the print depends on: a change in any of it makes the print stale
+  _printKey(t) {
+    const v = this.valuesOf(t);
+    return JSON.stringify([this._bufTag(this.buffers.get(t.name)), this._stemStart(t), this.mode === 'stems' ? v.stage_gain_db || 0 : 0,
+      (t.role_chain || {}).eq || [], v.eq_mix || [], t.eq_preset || [], t.comp || (t.role_chain || {}).comp || null, this._inserts(t, v)]);
+  }
+
+  // after an edit: print again, or go back to the plain stem when the last effect came off
+  _syncPrint(t) {
+    if (!this.wasm || !this.wasm.idxByName.has(t.name) || t.audio || !this.buffers.has(t.name)) return;
+    if (this._needsPrint(t)) {
+      const p = this.prints.get(t.name);
+      if (!p || p.key !== this._printKey(t)) this._schedulePrint(t, p ? 250 : 0);
+    } else if (this.prints.has(t.name)) {
+      this.prints.delete(t.name);
+      this._sendStem(t, this.buffers.get(t.name));
+    }
+  }
+
+  // one print at a time: offline renders share the CPU with the real-time thread
+  _schedulePrint(t, delay) {
+    const name = t.name;
+    clearTimeout(this._printTimers.get(name));
+    this._printTimers.set(name, setTimeout(() => {
+      this._printTimers.delete(name);
+      this._printQ = this._printQ.then(() => this._print(name)).catch((e) => console.warn('print', name, e));
+    }, delay));
+  }
+
+  async _print(name) {
+    const t = this.session && this.session.tracks.find((x) => x.name === name), buf = t && this.buffers.get(name);
+    if (!t || !buf || !this.wasm || this.rig || !this._needsPrint(t)) return;     // a speaker layout plays Web Audio
+    const key = this._printKey(t), have = this.prints.get(name), wasm = this.wasm;
+    if (have && have.key === key) return;
+    const dry = [...new Set(this._inserts(t).filter((fx) => (SUPPORT[fx.type] || 'offline') === 'offline').map((fx) => fx.type))];
+    if (dry.length) this._notice(`${name}: ${dry.join(', ')} can only run in a render; the preview passes ${dry.length > 1 ? 'them' : 'it'} dry`);
+    try {
+      const out = await this._renderPre(t, buf);
+      if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;   // superseded
+      this.prints.set(name, { key });
+      this._sendStem(t, out);
+    } catch (e) {
+      if (this.wasm !== wasm) return;
+      this.prints.set(name, { key, failed: true });
+      this._notice(`${name}: its effects could not be pre-rendered (${(e && e.message) || e}); it plays on the browser mixer`);
+      this._refreshOwners();
+    }
+  }
+
+  // The part's pre-fader chain, offline: the print the engine plays (stereo, the stem's rate, a fixed tail). Every
+  // print of a part has the same length, so a re-print fits the memory the engine already holds for it: growing the
+  // engine's memory happens on the audio thread and can drop a block.
+  async _renderPre(t, buf) {
+    const sr = buf.sampleRate, TAIL_S = 6;
+    const oc = new OfflineAudioContext(2, buf.length + Math.round(TAIL_S * sr), sr);
+    if (this._inserts(t).some((fx) => String(fx.type).startsWith('plugin:'))) await pluginContext(oc);
+    const src = oc.createBufferSource(); src.buffer = buf;
+    const input = oc.createGain(); src.connect(input);
+    const { node, effects } = this._buildPre(oc, t, this.valuesOf(t), input);
+    node.connect(oc.destination);
+    effects.forEach((e) => e.schedule(this._stemStart(t), 0));
+    src.start(0);
+    const out = await oc.startRendering();
+    effects.forEach((e) => { try { e.stop(); } catch { /* */ } });
+    return out;
+  }
+
+  // The parts the engine plays changed (a stem or print came in, an edit made a print stale, a copy failed): a part
+  // that leaves the engine starts live on its Web Audio chain from where the transport is, a part that joins it fades
+  // its live source out while the engine fades it in. The transport never restarts, so nothing else is disturbed.
+  _refreshOwners() {
+    if (!this.session) return;
+    for (const t of this.session.tracks) {
+      const c = this.chains.get(t.name);
+      if (!c) continue;
+      const own = this._wasmOwns(t);
+      if (c.owned === own) { if (!own) this._startLive(t); continue; }   // e.g. its new stem has just arrived
+      c.owned = own;
+      this._pushWasmChain(t);
+      if (own) { this._fadeLive(t.name); setTimeout(() => this._gateChain(t), 40); }
+      else { this._gateChain(t); this._startLive(t); }
+    }
     this._pushWasmGraph();
-    this._pushWasmPoses(this.pos0);
-    this._pushWasmRoom(this.pos0);
+    this._pushWasmPoses(this.playing ? this.position() : this.pos0);
+  }
+
+  // one part's stem on its Web Audio chain from the song position at `at` (context time), faded in
+  _stemSource(t, pos, at) {
+    const ctx = this.ctx, buf = this.buffers.get(t.name), c = this.chains.get(t.name);
+    if (!buf || !c || t.audio || this.noteOverride.has(t.name)) return;
+    const start = this._stemStart(t);
+    if (pos - start >= buf.duration) return;
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const gn = ctx.createGain();
+    const startAt = pos < start ? at + (start - pos) : at;
+    gn.gain.setValueAtTime(0, startAt);
+    gn.gain.linearRampToValueAtTime(1, startAt + 0.012);
+    src.connect(gn); gn.connect(c.input);
+    src.start(startAt, pos < start ? 0 : pos - start);
+    this.sources.push({ node: src, gain: gn, name: t.name });
+  }
+
+  _startLive(t) {
+    if (!this.playing || this.mode !== 'stems' || this.sources.some((s) => s.name === t.name)) return;
+    const at = this.ctx.currentTime + 0.01;
+    this._stemSource(t, this.posAt(at), at);
+  }
+
+  _fadeLive(name) {
+    const now = this.ctx ? this.ctx.currentTime : 0;
+    this.sources = this.sources.filter((s) => {
+      if (s.name !== name) return true;
+      try {
+        s.gain.gain.cancelScheduledValues(now); s.gain.gain.setValueAtTime(s.gain.gain.value, now);
+        s.gain.gain.linearRampToValueAtTime(0, now + 0.025); s.node.stop(now + 0.03);
+      } catch { /* not started */ }
+      return false;
+    });
   }
 
   // A part the WASM engine plays has no Web Audio source, but its chain (EQ, compressor, fx with running LFOs,
   // delays, convolvers, HRTF panner) would still be pulled by the audio thread every block. Unhook the chain's
   // processing half from its level stage while the engine owns the part, so twenty idle chains cost nothing.
   _wasmOwns(t) {
-    return !!(this.wasm && this.mode === 'stems' && this.wasmStems.has(t.name) && !t.audio && !this.noteOverride.has(t.name)
-      && this._wasmCan(t));
+    return !!(this.wasm && this.mode === 'stems' && this.wasmStems.has(t.name) && !this._wasmCopying.has(t.name) && !t.audio
+      && !this.noteOverride.has(t.name) && this._wasmCan(t));
   }
 
   // What the engine can play as the final mix would: a stereo placement, or on headphones the piece's own binaural
-  // decode, with the part's EQ and compressor. A part with an active effect (reverb, delay, chorus...), and every part
-  // on a speaker layout, plays through its Web Audio chain instead, so the preview never drops a step the render takes.
+  // decode, with the part's EQ and compressor, or with its print when it has insert effects (only while that print is
+  // the current chain). Every part on a speaker layout plays through its Web Audio chain instead, so the preview never
+  // drops a step the render takes.
   _wasmCan(t) {
     if (this.rig) return false;
     if (this.route === 'headphones' && !(this.wasmBinaural && this.wasmBinaural.ok)) return false;
-    const v = this.valuesOf(t), shared = (t.fx_shared || []).flatMap((s) => s.chain || []);
-    return ![...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])].some((fx) => fx && !fx._bypass);
+    if (!this._needsPrint(t)) return !this.prints.has(t.name);
+    const p = this.prints.get(t.name);
+    return !!p && !p.failed && p.key === this._printKey(t);
   }
 
   // The music's dip under a recorded voice (out/voice_duck.json from the last render): one curve the engine reads on
@@ -402,9 +569,9 @@ export class AudioEngine {
     if (!this.wasm) return;
     const idx = this.wasm.idxByName.get(t.name);
     if (idx == null) return;
-    const v = this.valuesOf(t);
-    const bands = wasmBands([...((t.role_chain || {}).eq || []), ...(v.eq_mix || []), ...(t.eq_preset || [])]);
-    const comp = t.comp || (t.role_chain || {}).comp;
+    const v = this.valuesOf(t), printed = this._printed(t.name);     // a print already carries its EQ and compressor
+    const bands = printed ? [] : wasmBands([...((t.role_chain || {}).eq || []), ...(v.eq_mix || []), ...(t.eq_preset || [])]);
+    const comp = printed ? null : t.comp || (t.role_chain || {}).comp;
     const c = comp ? { thr: comp.thr ?? -22, ratio: comp.ratio ?? 2.5, attack: comp.attack ?? 15, release: comp.release ?? 150,
       pre: this.mode === 'stems' ? dbToGain(v.stage_gain_db || 0) : 1 } : null;
     const key = JSON.stringify([bands, c]);
@@ -462,7 +629,7 @@ export class AudioEngine {
     this.wasm.graphKey = key;
     this.wasm.graphOk = true;
     this.wasm.graphParts = g ? g.inGraph : new Set();
-    if (g && g.skipped.length) console.info('preview graph leaves out (heard in a render):', g.skipped.join('; '));
+    if (g && g.skipped.length) this._notice(`The preview's routing leaves out (heard in a render): ${g.skipped.join('; ')}`);
     this.wasm.node.port.postMessage(msg);
     this._graphChanged();
   }
@@ -502,7 +669,7 @@ export class AudioEngine {
         az = sp.azimuth ?? 0; el = sp.elevation ?? 0; dist = Math.max(0.5, sp.distance ?? 1.5);
         if (pan != null) { az = Math.asin(Math.max(-1, Math.min(1, pan))) / DEG; el = 0; }
       }
-      const gain = dbToGain((v.stage_gain_db || 0) + (v.gain_db || 0));
+      const gain = dbToGain((this._printed(t.name) ? 0 : v.stage_gain_db || 0) + (v.gain_db || 0));   // a print holds its stage gain
       const muted = !this.audible(t) || !this._wasmOwns(t);
       const send = sendLevel(c && c.motion ? Object.assign({}, v, { spatial: { azimuth: az, elevation: el, distance: dist } }) : v,
         this.session.mix || {});
@@ -625,7 +792,7 @@ export class AudioEngine {
     const was = this.playing, pos = this.position();
     if (was) this.pause();
     this.noteOverride = notes; this.clipOverride = clips;
-    this._gateChains();
+    this._refreshOwners();
     if (was) this.play(pos);
   }
 
@@ -785,9 +952,9 @@ export class AudioEngine {
       this.wasmStems.delete(name);
       const idx = this.wasm && this.wasm.idxByName.get(name);
       if (idx != null) this.wasm.node.port.postMessage({ type: 'clear', stemIdx: idx });   // never keep the old render
-      const t = this.session.tracks.find((x) => x.name === name);
-      if (t) this._gateChain(t);
+      this._wasmCopying.delete(name); this.prints.delete(name);
     }
+    this._refreshOwners();
     const sfz = this._sfzParts(set);
     if (sfz.length) await this.loadSfzStems(sfz, onProgress);
     await this.loadStems(onProgress);
@@ -1190,17 +1357,15 @@ export class AudioEngine {
     this.buildMaster();
     for (const t of this.session.tracks) this.buildTrack(t);
     this.rebuilding = false;
+    this._refreshOwners();
     if (was) this.play(pos);
     this.loadEngineRoom();
   }
 
   // ---------------------------------------------------------------- one stem's chain
-  buildTrack(t) {
-    const ctx = this.ctx, mix = this.session.mix || {};
-    const old = this.chains.get(t.name);
-    if (old) { old.effects.forEach((e) => e.stop()); try { old.input.disconnect(); old.out.disconnect(); old.send.disconnect(); } catch { /* */ } }
-    const v = this.valuesOf(t);
-    const input = ctx.createGain();
+  // The part's chain before its fader, from `input`: stage gain, EQ bands, compressor, insert effects. buildTrack
+  // plays it live; _renderPre prints it offline for the engine, from the very same nodes.
+  _buildPre(ctx, t, v, input) {
     const stage = ctx.createGain();
     stage.gain.value = this.mode === 'stems' ? dbToGain(v.stage_gain_db || 0) : 1;
     input.connect(stage);
@@ -1218,12 +1383,24 @@ export class AudioEngine {
       const mk = ctx.createGain(); mk.gain.value = compMakeupUndo(c.threshold.value, c.ratio.value); to(mk);
     }
     const effects = [];
-    const shared = (t.fx_shared || []).flatMap((s) => s.chain);
-    for (const fx of [...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])]) {
-      if (fx._bypass || printedUrl(t)) continue;   // printed: the file already carries the whole chain
+    for (const fx of this._inserts(t, v)) {
       const e = buildEffect(ctx, fx, this.library);
       node.connect(e.input); node = e.output; effects.push(e);
     }
+    return { node, effects };
+  }
+
+  buildTrack(t) {
+    const ctx = this.ctx, mix = this.session.mix || {};
+    const old = this.chains.get(t.name);
+    if (old) { old.effects.forEach((e) => e.stop()); try { old.input.disconnect(); old.out.disconnect(); old.send.disconnect(); } catch { /* */ } }
+    const v = this.valuesOf(t);
+    // the same input node across rebuilds: a part playing live keeps its source through an edit (it used to go silent
+    // until the next seek, its source still feeding the old chain)
+    const input = old ? old.input : ctx.createGain();
+    const built = this._buildPre(ctx, t, v, input), effects = built.effects;
+    let node = built.node;
+    const to = (n) => { node.connect(n); node = n; };
     const pre = node;
     const level = ctx.createGain(); level.gain.value = dbToGain(v.gain_db); to(level);
     const ride = ctx.createGain(); to(ride);                 // the score's gain lane, on top of the mixed level
@@ -1286,13 +1463,14 @@ export class AudioEngine {
       motion: path ? { path, air, dg, panner, gl, gr, spk, v } : null, t,
       // a pan lane moves a part that has no place of its own, on the stereo speaker path (the render's rule)
       panFree: !path && !this.rig && this.route !== 'headphones' && !Object.keys(sp).length ? { gl, gr } : null };
-    const owned = this._wasmOwns(t);
+    chain.owned = old ? old.owned : this._wasmOwns(t);
     this.chains.set(t.name, chain);
     this._gateChain(t);
     if (this.wasm && this.wasmStems.has(t.name)) { this._pushWasmChain(t); this._pushWasmMotion(t); }
-    // an effect added to (or taken off) a part moves it between the engine and Web Audio: restart its source there
-    if (this.playing && !this.rebuilding && old && owned !== old.owned) this.seek(this.position());
-    chain.owned = owned;
+    // an edit to its EQ, compressor or effects makes a part's print stale: it plays live until the new print is in
+    // (_refreshOwners hands it over without restarting anything)
+    this._syncPrint(t);
+    if (!this.rebuilding) this._refreshOwners();
     if (this.playing) {
       effects.forEach((e) => e.schedule(this.position(), ctx.currentTime));
       if (chain.motion) this.scheduleMotion(chain, this.position(), ctx.currentTime);
@@ -1577,20 +1755,9 @@ export class AudioEngine {
         if (this.scenes().length > 1) this.wasmTimer = setInterval(() => this._pushWasmRoom(this.position()), 50);
       }
       for (const t of this.session.tracks) {
-        if (this._wasmOwns(t)) continue;
-        const buf = this.buffers.get(t.name), c = this.chains.get(t.name);
-        if (!buf || !c || t.audio || this.noteOverride.has(t.name)) continue;
-        const start = this._stemStart(t);
-        const src = ctx.createBufferSource(); src.buffer = buf;
-        const gn = ctx.createGain();
-        const startAt = this.pos0 < start ? this.t0 + (start - this.pos0) : this.t0;
-        gn.gain.setValueAtTime(0, startAt);
-        gn.gain.linearRampToValueAtTime(1, startAt + 0.008);
-        src.connect(gn); gn.connect(c.input);
-        if (this.pos0 < start) src.start(startAt, 0);
-        else if (this.pos0 - start < buf.duration) src.start(startAt, this.pos0 - start);
-        else continue;
-        this.sources.push({ node: src, gain: gn });
+        const c = this.chains.get(t.name), own = this._wasmOwns(t);
+        if (c) c.owned = own;                       // _refreshOwners hands a part over from here on
+        if (!own) this._stemSource(t, this.pos0, this.t0);
       }
     }
     this.noteCursor.clear();

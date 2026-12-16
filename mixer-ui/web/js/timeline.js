@@ -184,6 +184,35 @@ export function createTimeline(wrap, cb) {
   const hsRow = h('div', { class: 'tl-band tl-hsrow' }, h('div', { class: 'tl-gut' }), hs);
   const root = h('div', { class: 'tl' }, tools, miniRow, mid, hsRow);
   wrap.replaceChildren(root);
+  // The track headers' width: drag the gutter's right edge (double-click: the layout's default). Kept with the other
+  // timeline prefs, so long part names stay readable across reloads.
+  const GUT = [90, 520];
+  const setGut = (px) => {
+    if (px == null) root.style.removeProperty('--gut');
+    else root.style.setProperty('--gut', `${Math.round(Math.max(GUT[0], Math.min(GUT[1], px)))}px`);
+  };
+  if (prefs.gut) setGut(prefs.gut);
+  const gutGrip = h('div', { class: 'tl-gutgrip', title: 'Drag to widen the track names (double-click: the default width)',
+    onpointerdown: (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      const x0 = ev.clientX, w0 = gutW();
+      let raf = 0, w = w0;
+      gutGrip.classList.add('on');
+      const mv = (e) => {
+        w = Math.min(w0 + e.clientX - x0, Math.max(GUT[0], root.clientWidth - 200));
+        setGut(w);
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); });
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up);
+        gutGrip.classList.remove('on');
+        prefs.gut = Math.round(Math.max(GUT[0], Math.min(GUT[1], w))); savePrefs(); draw();
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+    },
+    onclick: (e) => e.stopPropagation(),
+    ondblclick: (e) => { e.stopPropagation(); delete prefs.gut; savePrefs(); setGut(null); draw(); } });
+  content.appendChild(gutGrip);
   function buildFoot() {
     const lab = [];
     let y = 0;

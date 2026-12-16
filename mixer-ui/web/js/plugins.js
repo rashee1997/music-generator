@@ -41,6 +41,13 @@ function builder(plugin) {
   };
 }
 
+// Another context (the offline print of a part's effects in audio.js) gets the plugin worklet too, so its live
+// plugins run there as they do in the mix; the registry is left as it is.
+export async function pluginContext(ctx) {
+  if (!ctx || !ctx.audioWorklet || ready.has(ctx) || !wasmBytes.size) return;
+  try { await ctx.audioWorklet.addModule('./js/plugin-worklet.js'); ready.add(ctx); } catch (e) { console.warn('plugin worklet', e); }
+}
+
 export async function pluginList(force = false) {
   if (!listing || force) {
     try { listing = await api.plugins(); } catch (e) { console.warn('plugins', e); listing = { plugins: [] }; }

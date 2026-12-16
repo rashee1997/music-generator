@@ -116,7 +116,7 @@ class MusicgenProgramWorklet extends AudioWorkletProcessor {
     if (this.pending) this._pump();
     this._views();
     if (inp && inp[0]) { this.inL.set(inp[0]); this.inR.set(inp[1] || inp[0]); } else { this.inL.fill(0); this.inR.fill(0); }
-    const run = this.playing && !this.pending && currentTime >= this.startAt;
+    const run = this.playing && currentTime >= this.startAt;     // never holds for the guide's copy: the mix runs on
     this.wasm.program_render_128(run ? 1 : 0);
     this._views();
     L.set(this.outL); R.set(this.outR);
