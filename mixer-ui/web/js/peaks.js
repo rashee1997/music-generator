@@ -34,6 +34,11 @@ export function setPeaks(buf, blocks) {
   for (const fn of listeners) { try { fn(); } catch { /* */ } }
 }
 
+// A released stem keeps its outline: the stand-in that replaces its decoded buffer (and the buffer decoded again later)
+// shares the one already worked out.
+export function hasPeaks(buf) { return cache.has(buf); }
+export function carryPeaks(from, to) { const p = cache.get(from); if (p && !cache.has(to)) cache.set(to, p); return !!p; }
+
 export function onPeaks(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 function scan(buf, out, c, b0, n, until) {

@@ -51,7 +51,7 @@ import { buildRig, lr4 } from './rig.js';
 import { panGains, sampled as laneSampled, shape as laneShape, valueAt as laneAt } from './automation.js';
 import { gainAt as clipGainAt } from './cliplayers.js';
 import { previewGraph } from './routing.js';
-import { BLOCK, peakBlocks, setPeaks } from './peaks.js';
+import { BLOCK, carryPeaks, hasPeaks, peakBlocks, peaksOf, setPeaks } from './peaks.js';
 
 const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
   static get parameterDescriptors() { return [{ name: 'cutoff', defaultValue: 22050, minValue: 10, maxValue: 96000, automationRate: 'k-rate' }]; }
@@ -187,6 +187,15 @@ export function printedUrl(t) {
 }
 
 const PRINT_BROWSER_JOBS = 1;          // offline renders of a part's chain in flight at once: measured, more than one gained nothing (the engine's prints share 3 server workers)
+// What stays of a stem the engine plays on its own: its size and its outline, not its 32-bit samples (an hour of stems
+// is a gigabyte of them). Anything that needs samples asks audio.stemData(name), which decodes the stem again.
+export class ReleasedBuffer {
+  constructor(buf) { this.released = true; this.length = buf.length; this.sampleRate = buf.sampleRate; this.numberOfChannels = buf.numberOfChannels; this.duration = buf.duration; }
+  getChannelData() { throw new Error('this stem was released from memory: ask audio.stemData(name) for its samples'); }
+  copyFromChannel() { this.getChannelData(); }
+}
+const KEEP_BUFFERS = typeof localStorage !== 'undefined' && localStorage.getItem('MIXER_KEEP_BUFFERS') === '1';   // opt out of releasing stems
+
 export class AudioEngine {
   constructor() {
     this.ctx = null; this.session = null; this.library = null;
@@ -335,7 +344,7 @@ export class AudioEngine {
             // the stem is in: the part leaves its live Web Audio chain for the engine with a short crossfade
             if (!this.wasm || this.wasm.node !== node) return;
             const name = this.wasm.nameByIdx[d.stemIdx];
-            if (name != null && this._wasmCopying.delete(name)) this._refreshOwners();
+            if (name != null && this._wasmCopying.delete(name)) { this._refreshOwners(); this.scheduleRelease(); }
           } else if (d.type === 'telemetry') {
             if (!this.wasm || this.wasm.node !== node) return;     // a replaced engine's late message
             if (d.meters) this.wasmMeters = this._mergeMeters(d.meters);
@@ -510,6 +519,7 @@ export class AudioEngine {
   // A part with insert effects goes in as its print (_print), every other part as its stem.
   _pushWasmStem(t, buf) {
     if (!this.wasm || !buf || !this.wasm.idxByName.has(t.name)) return;
+    if (buf.released) { this.hydrate(t.name).then((b) => b && this._pushWasmStem(t, b)).catch(() => {}); return; }
     this.prints.delete(t.name);
     if (this._needsPrint(t)) { this._schedulePrint(t, 0); this._refreshOwners(); return; }
     this._sendStem(t, buf);
@@ -517,6 +527,7 @@ export class AudioEngine {
 
   _sendStem(t, buf) {
     if (!this.wasm || !buf) return;
+    if (buf.released) { this.hydrate(t.name).then((b) => b && this._sendStem(t, b)).catch(() => {}); return; }
     const idx = this.wasm.idxByName.get(t.name);
     if (idx == null) return;
     const channels = buf.numberOfChannels >= 2 ? 2 : 1;
@@ -689,7 +700,9 @@ export class AudioEngine {
   _serially(fn) { return this._withSlot(fn, PRINT_BROWSER_JOBS, 'browser'); }
 
   async _print(name) {
-    const t = this.session && this.session.tracks.find((x) => x.name === name), buf = t && this.buffers.get(name);
+    const t = this.session && this.session.tracks.find((x) => x.name === name);
+    let buf = t && this.buffers.get(name);
+    if (buf && buf.released) buf = await this.hydrate(name);
     if (!t || !buf || !this.wasm || this.rig || !this._needsPrint(t)) return;     // a speaker layout plays Web Audio
     const key = this._printKey(t), have = this.prints.get(name), wasm = this.wasm;
     if (have && have.key === key) return;
@@ -764,6 +777,10 @@ export class AudioEngine {
   _stemSource(t, pos, at) {
     const ctx = this.ctx, buf = this.buffers.get(t.name), c = this.chains.get(t.name);
     if (!buf || !c || t.audio || this.noteOverride.has(t.name)) return;
+    if (buf.released) {                    // the engine played it; a live copy needs samples: decode, then start it where the transport is
+      this.hydrate(t.name).then((b) => { if (b && this.playing && !this._wasmOwns(t)) this._startLive(t); }).catch(() => {});
+      return;
+    }
     const start = this._stemStart(t);
     if (pos - start >= buf.duration) return;
     const src = ctx.createBufferSource(); src.buffer = buf;
@@ -1381,6 +1398,78 @@ export class AudioEngine {
     return buf;
   }
 
+  // ---------------------------------------------------------------- releasing and decoding stems again
+  // A part the engine plays on its own (its stem is in the engine's memory, no Web Audio copy, no speaker layout)
+  // does not need its decoded float32 copy: the page keeps its size, outline and identity (ReleasedBuffer) and decodes
+  // the stem again for whatever needs samples (the editor's waveform, a follower, the fx panel, an audition, a layout).
+  // The selected part, a follower's source and anything pinned (app.js) stay decoded.
+  _releasable(t, buf) {
+    return !KEEP_BUFFERS && buf && !buf.released && this.wasm && !this.rigSpec && !this.rig && this.mode === 'stems'
+      && (t.stem || this.sfzLocal.has(t.name)) && !t.audio && this._wasmOwns(t) && this.wasmStems.has(t.name) && !this._wasmCopying.has(t.name) && hasPeaks(buf);
+  }
+
+  scheduleRelease(ms = 4000) {
+    if (KEEP_BUFFERS || this._releaseTimer) return;
+    this._releaseTimer = setTimeout(() => { this._releaseTimer = 0; this.releaseIdle(); }, ms);
+  }
+
+  releaseIdle() {
+    if (!this.session || !this.wasm) return 0;
+    const pin = (this.pinned && this.pinned()) || new Set(); let n = 0;
+    for (const t of this.session.tracks) {
+      const buf = this.buffers.get(t.name);
+      if (pin.has(t.name) || (this._hydratedAt && performance.now() - (this._hydratedAt.get(t.name) || -1e9) < 8000)) continue;
+      if (!this._releasable(t, buf)) continue;
+      const stub = new ReleasedBuffer(buf);
+      this._bufIds.set(stub, this._bufTag(buf));            // the print key must not notice the swap
+      carryPeaks(buf, stub);
+      this.buffers.set(t.name, stub); n++;
+    }
+    return n;
+  }
+
+  // the part's decoded stem, or null while it is released (and being decoded again: audio.onHydrate(name) says when)
+  stemData(name) {
+    const b = this.buffers.get(name);
+    if (b && b.released) { this.hydrate(name).catch(() => {}); return null; }
+    return b || null;
+  }
+
+  hydrate(name) {
+    const cur = this.buffers.get(name);
+    if (!cur || !cur.released) return Promise.resolve(cur || null);
+    const jobs = this._hydrating || (this._hydrating = new Map());
+    if (jobs.has(name)) return jobs.get(name);
+    const t = this.session && this.session.tracks.find((x) => x.name === name);
+    const job = (async () => {
+      let buf;
+      if (t && this.sfzLocal.has(name)) buf = await this.renderSfz(t);            // a part the page rendered: rendered again, same notes, same samples
+      else {
+        if (!t || !t.stem) throw new Error('no stem to decode');
+        const src = printedUrl(t) || t.stem.url;
+        const res = await fetch(src.startsWith('http') ? src : (window.__apiBase || '') + src);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+      }
+      const now = this.buffers.get(name);
+      if (now !== cur) return now && !now.released ? now : null;          // reloaded meanwhile: that one wins
+      if (buf.length !== cur.length || buf.sampleRate !== cur.sampleRate) { this.buffers.delete(name); throw new Error('the stem changed on disk: reload it'); }
+      this._bufIds.set(buf, this._bufTag(cur)); carryPeaks(cur, buf);
+      this.buffers.set(name, buf);
+      (this._hydratedAt || (this._hydratedAt = new Map())).set(name, performance.now());
+      this.onHydrate && this.onHydrate(name);
+      this.scheduleRelease(10000);
+      return buf;
+    })().finally(() => jobs.delete(name));
+    jobs.set(name, job);
+    return job;
+  }
+
+  hydrateAll() {
+    const names = [...this.buffers].filter(([, b]) => b && b.released).map(([n]) => n);
+    return Promise.all(names.map((n) => this.hydrate(n).catch(() => null)));
+  }
+
   syncWasmStems() {
     if (!this.wasm || !this.session) return;
     for (const t of this.session.tracks) {
@@ -1617,7 +1706,14 @@ export class AudioEngine {
   }
 
   // spec: {L (layout), I (the room as installed), c (speed of sound)} or null for the stereo/headphone mix
-  setRig(spec) { this.rigSpec = spec; this._wasmMonitor(); this.rebuildAll(); }
+  setRig(spec) {
+    this.rigSpec = spec;
+    // a speaker layout plays every part on Web Audio, which needs samples: decode the released ones first, and go on
+    // playing on the engine until they are in
+    const go = () => { if (this.rigSpec !== spec) return; this._wasmMonitor(); this.rebuildAll(); };
+    const need = [...this.buffers].filter(([, b]) => b && b.released).length;
+    if (spec && need && !KEEP_BUFFERS) { this._notice && this._notice(`decoding ${need} stems again for the speaker layout; they keep playing on the engine until then`); this.hydrateAll().then(go, go); } else go();
+  }
 
   speakerDb(name) {
     if (this.rig) return this.rig.level(name);
@@ -2222,7 +2318,7 @@ export class AudioEngine {
     this._gateChain(t, true);                    // the note plays through the part's own chain
     // Real sound first: a rendered stem sliced at this note's onset (the engine's instrument,
     // not the sketch oscillator). Fall back to the sketch only before any render.
-    const buf = !this.noteOverride.has(t.name) && this.buffers.get(t.name);
+    const buf = !this.noteOverride.has(t.name) && this.stemData(t.name);
     const tr = this.session && this.session.tracks.find((x) => x.name === t.name);
     let sec = null, dur = 0.35;
     if (buf && tr && tr.notes) {

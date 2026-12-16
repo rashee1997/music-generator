@@ -117,6 +117,19 @@ audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem
 };
 audio.sfzSourceOf = () => (st.pid ? { preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
   score: (st.S && st.S.score_file) || null } : null);
+// stems the engine plays alone are released from memory (audio.js); these stay decoded: the selected part (editor, fx
+// panel) and every follower's source
+audio.pinned = () => {
+  const keep = new Set();
+  if (st.selected) keep.add(st.selected);
+  for (const t of (st.S && st.S.tracks) || []) for (const m of modsOf(t.name)) if (m.type === 'follower') keep.add(m.source || t.name);
+  return keep;
+};
+audio.onHydrate = (name) => {                       // a released stem is decoded again: what waited for its samples redraws
+  lanesMemo.clear(); envMemo.clear();
+  if (st.selected === name) { if (editor) editor.draw(); if (fxPanel && !$('dock-fx').hidden) fxPanel.select(name); }
+  refreshMotion(true);
+};
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null;
 let film = null, lanes = null, spotting = null, program = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
@@ -377,7 +390,7 @@ function modsOf(name) {
 function macrosNow() { return 'macros' in st.scoreMeta && !st.ab ? (st.scoreMeta.macros || []) : ((st.S && st.S.macros) || []); }
 const lanesMemo = new Map(), envMemo = new Map();
 function followerEnv(m, owner) {
-  const src = m.source || owner, buf = audio.buffers.get(src);
+  const src = m.source || owner, buf = audio.stemData(src);       // a follower's source is pinned, so this is the decoded stem
   if (!buf) return null;
   const key = `${src}|${m.attack_ms}|${m.release_ms}|${m.gain_db}`;
   const hit = envMemo.get(key);
@@ -1041,6 +1054,8 @@ function openSpatialQuickEdit(t, at) {
 function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); updateFocus(); }
 function select(t) {
   st.selected = t ? t.name : null;
+  if (t) audio.hydrate(t.name).catch(() => {});          // the editor and the fx panel read this part's samples
+  audio.scheduleRelease(8000);                           // and the part that was selected before lets go of its samples
   const sn = $('stripname'); if (sn) sn.textContent = t ? `· ${t.name}` : '· Master';
   stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
   if (stagefs) stagefs.sync();
@@ -2065,7 +2080,7 @@ async function main() {
     onAudition: (p, v) => { const t = editor.track(); if (t && !audio.playing) audio.audition(t, p, v); $('dockhint').textContent = `${pitchName(p)} · ${p}`; },
     onSeek: (x) => scrubTo(x, { scrub: true }),
     scale: scalePcs, chords: () => (st.S ? chordSpans() : []), color: () => { const t = editor.track(); return t ? colorOf(t) : '#7aa2ff'; },
-    buffer: () => { const t = editor.track(); return t && audio.buffers.get(t.name); },
+    buffer: () => { const t = editor.track(); return t && audio.stemData(t.name); },
     clipLength: () => { const t = editor.track(), b = t && audio.buffers.get(t.name); return b ? b.duration : 1e9; },
     playing: () => !!audio.playing, loopOf: () => loopSec(),
     setLoop: (a, b) => timeline && timeline.setLoop({ a, b }),
@@ -2179,7 +2194,7 @@ async function main() {
   });
   fxPanel = createFxPanel($('dock-fx'), {
     pid: () => st.pid, session: () => st.S, library: () => st.lib, selected: () => st.selected, colorOf, toast,
-    select: (t) => select(t), ctx: () => audio.ensure(), stemBuffer: (n) => audio.buffers.get(n),
+    select: (t) => select(t), ctx: () => audio.ensure(), stemBuffer: (n) => audio.stemData(n),
     now: () => audio.position(), loop: () => timeline.getLoop(),
     stopMain: () => { if (audio.playing) { audio.pause(); $('play').textContent = '▶'; } },
     applyToPart: (t, chain) => { edit(t, { fx_mix: chain }, { rebuild: true }); commit(); renderPanel(); toast(`${t.name}: the rack is on the part in the mix (Save writes it)`); },
