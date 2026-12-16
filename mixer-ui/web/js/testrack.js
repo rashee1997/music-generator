@@ -20,14 +20,14 @@ const fresh = () => ({ on: true, low: 0, mid: 0, midHz: 1000, high: 0, fx: Array
 // the rack as a test setup's JSON (testbed.py, "testbed/1"): {on, eq, fx, room} and {azimuth, elevation, distance, width}
 export function rackJson(S) {
   return { on: S.on, eq: { low_db: S.low, mid_db: S.mid, mid_hz: S.midHz, high_db: S.high },
-    fx: S.fx.filter((x) => x.type).map((x) => ({ type: x.type, mix: x.mix })), room: S.room ? { preset: S.room, amount: S.amount } : null };
+    fx: S.fx.filter((x) => x.type).map((x) => ({ ...x })), room: S.room ? { preset: S.room, amount: S.amount } : null };
 }
 export const placeJson = (S) => ({ azimuth: S.az, elevation: S.el, distance: S.dist, width: S.width });
 export function stateOf(rack = {}, place = {}) {
   const S = fresh(), eq = rack.eq || {};
   S.on = rack.on !== false;
   S.low = +(eq.low_db ?? 0); S.mid = +(eq.mid_db ?? 0); S.midHz = +(eq.mid_hz ?? 1000); S.high = +(eq.high_db ?? 0);
-  (rack.fx || []).slice(0, SLOTS).forEach((x, i) => { S.fx[i] = { type: x.type || '', mix: x.mix ?? 0.5 }; });
+  (rack.fx || []).slice(0, SLOTS).forEach((x, i) => { S.fx[i] = { ...x, type: x.type || '', mix: x.mix ?? 0.5 }; });
   if (rack.room && ROOMS[rack.room.preset]) { S.room = rack.room.preset; S.amount = +(rack.room.amount ?? 0.3); }
   S.az = +(place.azimuth ?? 0); S.el = +(place.elevation ?? 0); S.dist = +(place.distance ?? 1); S.width = +(place.width ?? 1);
   return S;
@@ -42,7 +42,7 @@ export function buildChain(ctx, from, to, S, lib) {
   for (const b of [bq('lowshelf', 120, S.low), bq('peaking', S.midHz, S.mid, 1), bq('highshelf', 8000, S.high)]) { at.connect(b); at = b; }
   for (const slot of S.fx) {
     if (!slot.type || !lib || !(lib.effects || {})[slot.type]) continue;
-    const e = buildEffect(ctx, { type: slot.type, mix: slot.mix }, lib);
+    const e = buildEffect(ctx, { ...slot }, lib);       // the slot's own parameters too (a test setup can set them)
     e.schedule(0, ctx.currentTime);
     keep(e.input); keep(e.output);
     if (e.stop) stops.push(() => e.stop());
@@ -136,7 +136,7 @@ export function testRack() {
     h('div', { class: 'ds-rk-lbl' }, 'High (8 kHz)'), highS.row);
 
   const fxSel = S.fx.map((slot, i) => {
-    const sel = h('select', { onchange: () => { S.fx[i].type = sel.value; rebuild(); } }, h('option', { value: '' }, 'Empty'));
+    const sel = h('select', { onchange: () => { S.fx[i] = { type: sel.value, mix: S.fx[i].mix }; rebuild(); } }, h('option', { value: '' }, 'Empty'));
     const mix = slider(0, 1, 0.05, () => S.fx[i].mix, (x) => { S.fx[i].mix = x; }, (x) => `mix ${Math.round(x * 100)} %`);
     return { sel, mix, row: h('div', { class: 'ds-rk-slot' }, h('span', { class: 'ds-rk-lbl' }, `Slot ${i + 1}`), sel, mix.row) };
   });

@@ -96,8 +96,10 @@ export function installStudioCommands(studio) {
   command('studio.testbed.get', { title: 'The instrument designer\'s test setup as JSON (testbed/1): its rack (EQ, effects, room), placement (azimuth, elevation, distance, width) and arrangement parts', group: 'studio',
     run: () => clone(tbView().get()) });
   command('studio.testbed.set', { title: 'Replace the instrument designer\'s test setup (testbed/1). Checked first: a refused setup changes nothing and its problems are the error. Not saved in the instrument', group: 'studio',
-    args: { testbed: { type: 'object', desc: '{format: "testbed/1", name, bpm, rack: {on, eq: {low_db, mid_db, mid_hz, high_db}, fx: [{type, mix}], room: {preset, amount}}, place: {azimuth, elevation, distance, width}, parts: [{name, instrument ("@design" = the open design), notes: [[beat, beats, midi, vel 0..1]], dynamics: [[beat, 0..1]], gain_db, rack, place}]}' } },
+    args: { testbed: { type: 'object', desc: '{format: "testbed/1", name, bpm, instruments: {<name>: whole instrument/2 or hybrid preset}, rack: {on, eq: {low_db, mid_db, mid_hz, high_db}, fx: [{type, mix, ...params}], room: {preset, amount}}, place: {azimuth, elevation, distance, width}, parts: [{name, instrument ("@design" | "inst:<name>" | "sfz:<library>/<instrument>" | a GM name), notes: [[beat, beats, midi, vel 0..1]], dynamics: [[beat, 0..1.5]], gain_db, rack, place}]}. Read studio.testbed.guide first for every key, range and effect' } },
     run: async ({ testbed }) => clone(await tbView().set(clone(testbed))) });
+  command('studio.testbed.guide', { title: 'The plain instructions for writing a test setup: allowed keys and ranges, inline invented instruments and how to cite sources, SFZ and SF2 parts, every effect with its parameters, EQ bands, rooms, placement, limits, saving and exports. Read it before studio.testbed.set', group: 'studio',
+    args: {}, run: async () => ({ guide: await tbView().guide() }) });
   command('studio.testbed.play', { title: 'Render and play the test setup\'s arrangement (each part through its own rack and placement, then the test rack)', group: 'studio',
     run: async () => { await tbView().play(); return { playing: true }; } });
 

@@ -298,8 +298,9 @@ export const api = {
       list: (id) => call('POST', `/api/project/${id}/design/testbed/list`, {}),
       load: (id, name) => call('POST', `/api/project/${id}/design/testbed/load`, { name }),
       save: (id, testbed) => call('POST', `/api/project/${id}/design/testbed/save`, { testbed }),
-      async part(id, part, bpm) {                  // one part rendered dry by the engine, as a score track
-        const res = await fetch(base + `/api/project/${id}/design/testbed/part`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part, bpm }) });
+      guide: (id) => call('POST', `/api/project/${id}/design/testbed/guide`, {}),
+      async part(id, part, bpm, instruments) {     // one part rendered dry by the engine, as a score track
+        const res = await fetch(base + `/api/project/${id}/design/testbed/part`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part, bpm, instruments }) });
         if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }
         return res.arrayBuffer();
       },
