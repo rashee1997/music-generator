@@ -35,6 +35,7 @@
 <link rel="modulepreload" href="js/layouts.js">
 <link rel="modulepreload" href="js/motion.js">
 <link rel="modulepreload" href="js/stage.js">
+<link rel="modulepreload" href="js/orbitview.js">
 <link rel="modulepreload" href="js/stagefs.js">
 <link rel="modulepreload" href="js/strip.js">
 <link rel="modulepreload" href="js/timeline.js">
@@ -163,8 +164,10 @@
 <main>
   <section id="stagewrap">
     <div class="panelhead"><button id="stageback" class="pill" hidden title="Exit fullscreen (Esc)">← Back</button>Stage <span id="stagekind" class="sub"></span><button id="hollywoodseat" class="pill" title="Apply Decca-tree Hollywood seating from mix_defaults.json">Hollywood Seating</button><button id="stagefs" class="pill" title="Fullscreen 3D Stage (F)">⛶ Fullscreen</button><span class="sub grow right">drag to move · Shift+drag for height · right-drag to turn</span></div>
+    <div id="stagetabs" class="tabs" role="tablist"><button id="tab3d" class="on" role="tab" title="The 3D stage">3D</button><button id="tabOrbit" role="tab" title="One ring per part, one dot per note, round the listener">Orbit</button></div>
     <div id="rigtabs" class="tabs" title="Hear and check the mix on a loudspeaker layout from the engine's layout presets"></div>
     <div id="stage"><div id="stagecards" class="fs-cards" hidden></div></div>
+    <div id="orbit" hidden></div>
   </section>
   <section id="filmwrap" hidden></section>
   <section id="issues">

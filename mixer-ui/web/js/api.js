@@ -121,6 +121,7 @@ export const api = {
   livePrint: (id, track, chain) => call('POST', `/api/project/${id}/live/print`, { track, chain }),
   liveClear: (id, track) => call('POST', `/api/project/${id}/live/clear`, { track }),
   // an SFZ part rendered in the browser (sfzpreview.py): the page posts {track, score, sr}, sfz-worker.js fetches the samples
+  componentsMixUrl: (id) => base + `/api/project/${id}/components/mix`,
   sfzPreviewUrl: (id) => base + `/api/project/${id}/sfz/preview`,
   sfzSampleUrl: (id) => base + `/api/project/${id}/sfz/sample`,
   newProject: (body) => call('POST', '/api/projects/new', body),
