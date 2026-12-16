@@ -1,0 +1,955 @@
+{
+ "schema": "biome_measurements/1",
+ "checked": "2026-12-16",
+ "about": "Published field measurements of natural soundscapes by biome. Numbers only, with their source; no audio. A number is credited to its source; the licence matters only if a table is copied whole.",
+ "biomes": {
+  "temperate_forest": "Temperate broadleaf, mixed or conifer forest and woodland",
+  "cold_desert_scrub": "Cold desert and salt shrubland",
+  "sagebrush": "Sagebrush and pinyon steppe",
+  "montane_grassland": "High grassland and tree line",
+  "prairie": "Low prairie grassland",
+  "subalpine_meadow": "Subalpine meadow",
+  "alpine_running_water": "Alpine ground near creeks, waterfalls or glacier",
+  "coastal_dune": "Coastal pine, scrub, beach and dune grassland",
+  "tropical_rainforest": "Tropical lowland rainforest",
+  "tropical_dry_forest": "Tropical dry deciduous forest, scrub and monsoon plains (South Asia)",
+  "hot_desert_savanna": "Hot desert and savanna",
+  "ocean": "Open water, heard under water"
+ },
+ "sources": {
+  "dasilva2015": {
+   "cite": "Da Silva et al. 2015, dawn chorus timing of UK woodland birds",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4375366/",
+   "licence": "CC BY 4.0"
+  },
+  "frontiers2022": {
+   "cite": "Frontiers in Ecology and Evolution 2022, tropical forest soundscape",
+   "url": "https://doi.org/10.3389/fevo.2022.808589",
+   "licence": "not stated on the page read"
+  },
+  "ufbir24": {
+   "cite": "University of Florida Book of Insect Records, chapter 24 (loudest)",
+   "url": null,
+   "licence": "not stated"
+  },
+  "nps_mora_page": {
+   "cite": "NPS Mount Rainier soundscape page (a general example, not measured there)",
+   "url": null,
+   "licence": "US government page, no statement"
+  },
+  "schwock2021": {
+   "cite": "Schwock and Abadi 2021, JASA, rain noise under water (author PDF)",
+   "url": null,
+   "licence": "not stated"
+  },
+  "sensors2024": {
+   "cite": "Sensors 2024, rain on a hard shell",
+   "url": "https://doi.org/10.3390/s24134281",
+   "licence": "MDPI, not confirmed"
+  },
+  "silentcities": {
+   "cite": "Silent Cities dataset paper",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349881/",
+   "licence": "CC BY 4.0"
+  },
+  "nps_grsa2008": {
+   "cite": "NPS NRTR 2008-001, Great Sand Dunes acoustic monitoring",
+   "url": null,
+   "licence": "US federal report, no statement"
+  },
+  "nps_grba2026": {
+   "cite": "NPS SR 2026-438, Great Basin acoustic monitoring",
+   "url": null,
+   "licence": "US federal report, no statement"
+  },
+  "nps_vall2020": {
+   "cite": "Valles Caldera Acoustic Monitoring Report 2020 (NPS)",
+   "url": null,
+   "licence": "US federal report, no statement"
+  },
+  "nps_pipe": {
+   "cite": "Pipestone acoustic monitoring report (NPS, hosted by Colorado State University)",
+   "url": null,
+   "licence": "US federal report, no statement"
+  },
+  "nps_mora2011": {
+   "cite": "Mount Rainier Acoustical Monitoring Report 2011 (NPS)",
+   "url": null,
+   "licence": "US federal report, no statement"
+  },
+  "nps_guis": {
+   "cite": "Gulf Islands acoustic monitoring report (NPS, hosted by Colorado State University)",
+   "url": null,
+   "licence": "US federal report, no statement"
+  },
+  "bornean_gibbon": {
+   "cite": "Bornean gibbon calling in Danum Valley, Sabah",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6987162/",
+   "licence": "CC BY 4.0"
+  },
+  "wich2003": {
+   "cite": "Wich et al. 2003, Thomas langur loud calls (Utrecht repository PDF)",
+   "url": null,
+   "licence": "not stated"
+  },
+  "hornbill2019": {
+   "cite": "Hornbill vocalisations, Philippines (mostly captive birds)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6868047/",
+   "licence": "CC BY 4.0"
+  },
+  "microhyla2024": {
+   "cite": "Microhyla nilphamariensis advertisement call, Delhi",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10984171/",
+   "licence": "CC BY 4.0"
+  },
+  "biorxiv2024": {
+   "cite": "bioRxiv 2024.07.03.601657, Asian tropical insect choruses",
+   "url": "https://doi.org/10.1101/2024.07.03.601657",
+   "licence": "not stated"
+  },
+  "jott2019": {
+   "cite": "Journal of Threatened Taxa 2019, 11(12), birds of the Anaikatty Hills, Coimbatore",
+   "url": null,
+   "licence": "CC BY 4.0"
+  }
+ },
+ "entries": [
+  {
+   "id": "dawn.robin_start",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "robin song start before sunrise",
+   "value": {
+    "mean": 57.7,
+    "sd": 19.1
+   },
+   "unit": "min",
+   "source": "dasilva2015",
+   "where": "UK woodland",
+   "status": "read in source"
+  },
+  {
+   "id": "dawn.blackbird_start",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "blackbird song start before sunrise",
+   "value": {
+    "mean": 53.2,
+    "sd": 17.3
+   },
+   "unit": "min",
+   "source": "dasilva2015",
+   "where": "UK woodland",
+   "status": "read in source"
+  },
+  {
+   "id": "dawn.song_thrush_start",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "song thrush song start before sunrise",
+   "value": {
+    "mean": 49.1,
+    "sd": 14.8
+   },
+   "unit": "min",
+   "source": "dasilva2015",
+   "where": "UK woodland",
+   "status": "read in source"
+  },
+  {
+   "id": "dawn.great_tit_start",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "great tit song start before sunrise",
+   "value": {
+    "mean": 31.4
+   },
+   "unit": "min",
+   "source": "dasilva2015",
+   "where": "UK woodland",
+   "status": "read in source",
+   "note": "SD 18-26 min across these three species"
+  },
+  {
+   "id": "dawn.blue_tit_start",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "blue tit song start before sunrise",
+   "value": {
+    "mean": 16.2
+   },
+   "unit": "min",
+   "source": "dasilva2015",
+   "where": "UK woodland",
+   "status": "read in source",
+   "note": "SD 18-26 min across these three species"
+  },
+  {
+   "id": "dawn.chaffinch_start",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "chaffinch song start before sunrise",
+   "value": {
+    "mean": 9.1
+   },
+   "unit": "min",
+   "source": "dasilva2015",
+   "where": "UK woodland",
+   "status": "read in source",
+   "note": "SD 18-26 min across these three species"
+  },
+  {
+   "id": "dawn.chorus_window",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "dawn chorus window around sunrise",
+   "value": {
+    "from": -90,
+    "to": 90
+   },
+   "unit": "min from sunrise",
+   "source": "dasilva2015",
+   "where": "UK woodland",
+   "status": "read in source"
+  },
+  {
+   "id": "tropical.cricket_band",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "cricket band",
+   "value": {
+    "lo": 4000,
+    "hi": 8000
+   },
+   "unit": "Hz",
+   "source": "frontiers2022",
+   "where": "tropical forest",
+   "status": "read in source"
+  },
+  {
+   "id": "tropical.orthopteran_band",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "high insect band (orthopterans), peaks at dusk and night",
+   "value": {
+    "lo": 8000,
+    "hi": 24000
+   },
+   "unit": "Hz",
+   "source": "frontiers2022",
+   "where": "tropical forest",
+   "status": "read in source"
+  },
+  {
+   "id": "tropical.frog_band",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "frog band",
+   "value": null,
+   "unit": null,
+   "source": "frontiers2022",
+   "where": "tropical forest",
+   "status": "read in source",
+   "note": "just below the crickets; the paper gives no number"
+  },
+  {
+   "id": "tropical.day_parts",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "day parts used for the soundscape (sunrise ~06:00, sunset ~18:30)",
+   "value": {
+    "dawn": "05:30-09:00",
+    "day": "09:10-15:50",
+    "dusk": "16:00-19:30",
+    "night": "19:40-05:20"
+   },
+   "unit": "local time",
+   "source": "frontiers2022",
+   "where": "tropical forest",
+   "status": "read in source"
+  },
+  {
+   "id": "insect.cicada_spl",
+   "biomes": [
+    "hot_desert_savanna"
+   ],
+   "quantity": "cicada calling song",
+   "value": {
+    "typical": 106,
+    "max": 108.9
+   },
+   "unit": "dB SPL at 50 cm",
+   "source": "ufbir24",
+   "where": "desert and savanna species",
+   "status": "read in source"
+  },
+  {
+   "id": "insect.mole_cricket_spl",
+   "biomes": [
+    "temperate_forest",
+    "prairie"
+   ],
+   "quantity": "mole cricket call",
+   "value": {
+    "value": 96
+   },
+   "unit": "dB SPL at 50 cm",
+   "source": "ufbir24",
+   "where": "temperate",
+   "status": "read in source"
+  },
+  {
+   "id": "forest.leaves_rustling",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "leaves rustling",
+   "value": {
+    "value": 20
+   },
+   "unit": "dBA",
+   "source": "nps_mora_page",
+   "where": "forest",
+   "status": "read in source",
+   "note": "a general example on the page, not a measurement made there"
+  },
+  {
+   "id": "ocean.rain_underwater",
+   "biomes": [
+    "ocean"
+   ],
+   "quantity": "rain noise under water",
+   "value": {
+    "light_rain_peak_hz": 15000,
+    "heavy_rain_band_hz": [
+     4000,
+     21000
+    ],
+    "db_per_mm_h_at_13khz": [
+     0.31,
+     0.48
+    ]
+   },
+   "unit": "see keys",
+   "source": "schwock2021",
+   "where": "ocean",
+   "status": "read in source"
+  },
+  {
+   "id": "rain.hard_shell",
+   "biomes": [
+    "any"
+   ],
+   "quantity": "rain on a hard shell, in air (rooftop test)",
+   "value": {
+    "dry_below_hz": 2500,
+    "5_mm_h_adds_hz": [
+     2500,
+     5000
+    ],
+    "58_mm_h_adds_above_hz": 5000
+   },
+   "unit": "see keys",
+   "source": "sensors2024",
+   "where": "rooftop test",
+   "status": "read in source"
+  },
+  {
+   "id": "index.ndsi_split",
+   "biomes": [
+    "any"
+   ],
+   "quantity": "NDSI split between biophony and anthropophony",
+   "value": {
+    "split_hz": 2000
+   },
+   "unit": "Hz",
+   "source": "silentcities",
+   "where": "any",
+   "status": "read in source",
+   "note": "biophony above, anthropophony below"
+  },
+  {
+   "id": "nps.grsa001_lnat",
+   "biomes": [
+    "cold_desert_scrub"
+   ],
+   "quantity": "natural ambient level (Lnat), fall",
+   "value": {
+    "day": 17.3,
+    "night": 14.7
+   },
+   "unit": "dBA",
+   "source": "nps_grsa2008",
+   "where": "Great Sand Dunes GRSA001, salt shrubland",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00"
+  },
+  {
+   "id": "nps.grba010_lnat",
+   "biomes": [
+    "sagebrush"
+   ],
+   "quantity": "natural ambient level (Lnat), late summer",
+   "value": {
+    "day": 25.8,
+    "night": 35.3
+   },
+   "unit": "dBA",
+   "source": "nps_grba2026",
+   "where": "Great Basin GRBA010, 2,076 m",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. louder at night"
+  },
+  {
+   "id": "nps.grba011_lnat",
+   "biomes": [
+    "montane_grassland"
+   ],
+   "quantity": "natural ambient level (Lnat), late summer",
+   "value": {
+    "day": 24.6,
+    "night": 25.1
+   },
+   "unit": "dBA",
+   "source": "nps_grba2026",
+   "where": "Great Basin GRBA011, 2,804 m, tree line",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. three days of data only"
+  },
+  {
+   "id": "nps.grba012_lnat",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "natural ambient level (Lnat), late summer",
+   "value": {
+    "day": 26.5,
+    "night": 19.8
+   },
+   "unit": "dBA",
+   "source": "nps_grba2026",
+   "where": "Great Basin GRBA012, 2,642 m, mixed broadleaf forest",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00"
+  },
+  {
+   "id": "nps.vall001_lnat",
+   "biomes": [
+    "montane_grassland"
+   ],
+   "quantity": "natural ambient level (Lnat), summer",
+   "value": {
+    "day": 24.5,
+    "night": 16.0
+   },
+   "unit": "dBA",
+   "source": "nps_vall2020",
+   "where": "Valles Caldera VALL001, ~2,640 m",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. the report's text gives slightly different night values"
+  },
+  {
+   "id": "nps.vall002_lnat",
+   "biomes": [
+    "montane_grassland"
+   ],
+   "quantity": "natural ambient level (Lnat), summer",
+   "value": {
+    "day": 34.5,
+    "night": 22.4
+   },
+   "unit": "dBA",
+   "source": "nps_vall2020",
+   "where": "Valles Caldera VALL002, ~2,640 m",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. the report's text gives slightly different night values"
+  },
+  {
+   "id": "nps.pipe001_lnat",
+   "biomes": [
+    "prairie"
+   ],
+   "quantity": "natural ambient level (Lnat), late spring",
+   "value": {
+    "day": 36.3,
+    "night": 34.6
+   },
+   "unit": "dBA",
+   "source": "nps_pipe",
+   "where": "Pipestone PIPE001",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00"
+  },
+  {
+   "id": "nps.mora_subalpine_lnat",
+   "biomes": [
+    "subalpine_meadow"
+   ],
+   "quantity": "natural ambient level (Lnat), summer",
+   "value": {
+    "day": [
+     22.4,
+     24.9
+    ],
+    "night": [
+     20.4,
+     24.4
+    ]
+   },
+   "unit": "dBA",
+   "source": "nps_mora2011",
+   "where": "Mount Rainier MORA003/005/006, 1,540-1,950 m",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. Natural sounds: wind. ranges across the three sites"
+  },
+  {
+   "id": "nps.mora004_lnat",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "natural ambient level (Lnat), summer",
+   "value": {
+    "day": 34.2,
+    "night": 35.2
+   },
+   "unit": "dBA",
+   "source": "nps_mora2011",
+   "where": "Mount Rainier MORA004, 750 m, dry forest",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. Natural sounds: wind, water, night insects"
+  },
+  {
+   "id": "nps.mora_wet_forest_lnat",
+   "biomes": [
+    "temperate_forest"
+   ],
+   "quantity": "natural ambient level (Lnat), summer",
+   "value": {
+    "day": [
+     34.0,
+     35.9
+    ],
+    "night": [
+     33.1,
+     36.6
+    ]
+   },
+   "unit": "dBA",
+   "source": "nps_mora2011",
+   "where": "Mount Rainier MORA001/002, 850-1,000 m, wet forest",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. Natural sounds: water, wind. ranges across the two sites"
+  },
+  {
+   "id": "nps.mora_alpine_water_lnat",
+   "biomes": [
+    "alpine_running_water"
+   ],
+   "quantity": "natural ambient level (Lnat), summer",
+   "value": {
+    "day": [
+     43.2,
+     49.3
+    ],
+    "night": [
+     43.4,
+     50.4
+    ]
+   },
+   "unit": "dBA",
+   "source": "nps_mora2011",
+   "where": "Mount Rainier MORA008/009, ~1,800 m, near creeks and glacier",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. Natural sounds: running water all the time, rain, birds, insects, marmots. ranges across the two sites"
+  },
+  {
+   "id": "nps.guis001_lnat",
+   "biomes": [
+    "coastal_dune"
+   ],
+   "quantity": "natural ambient level (Lnat), late spring",
+   "value": {
+    "day": 38.4,
+    "night": 36.3
+   },
+   "unit": "dBA",
+   "source": "nps_guis",
+   "where": "Gulf Islands GUIS001, coastal pine behind dunes",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. Natural sounds: wind, birds, some waves"
+  },
+  {
+   "id": "nps.guis002_lnat",
+   "biomes": [
+    "coastal_dune"
+   ],
+   "quantity": "natural ambient level (Lnat), late spring",
+   "value": {
+    "day": 41.3,
+    "night": 46.6
+   },
+   "unit": "dBA",
+   "source": "nps_guis",
+   "where": "Gulf Islands GUIS002, beach and coastal scrub",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. Natural sounds: birds, waves, wind. louder at night from wind"
+  },
+  {
+   "id": "nps.guis003_lnat",
+   "biomes": [
+    "coastal_dune"
+   ],
+   "quantity": "natural ambient level (Lnat), late spring",
+   "value": {
+    "day": 39.0,
+    "night": 48.0
+   },
+   "unit": "dBA",
+   "source": "nps_guis",
+   "where": "Gulf Islands GUIS003, dune grassland",
+   "status": "read in source",
+   "note": "Lnat: natural ambient with human sounds removed, A-weighted, 12.5 Hz-20 kHz; day 07:00-19:00, night 19:00-07:00. Natural sounds: waves, birds, wind"
+  },
+  {
+   "id": "gibbon.bornean_band",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "Bornean gibbon song range",
+   "value": {
+    "lo": 400,
+    "hi": 1800
+   },
+   "unit": "Hz",
+   "source": "bornean_gibbon",
+   "where": "Danum Valley, Sabah (lowland rainforest)",
+   "status": "read in source"
+  },
+  {
+   "id": "gibbon.bornean_male_solo",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "Bornean gibbon male solo: start after nautical dawn, and length",
+   "value": {
+    "start_after_nautical_dawn_min": 27,
+    "median_clock": "05:46",
+    "length_min": 41,
+    "length_range_min": [
+     6,
+     88
+    ]
+   },
+   "unit": "see keys",
+   "source": "bornean_gibbon",
+   "where": "Danum Valley, Sabah (lowland rainforest)",
+   "status": "read in source"
+  },
+  {
+   "id": "gibbon.bornean_duet",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "Bornean gibbon pair duet: start after nautical dawn, and length",
+   "value": {
+    "start_after_nautical_dawn_min": 135,
+    "median_clock": "07:38",
+    "length_min": 15,
+    "length_range_min": [
+     2,
+     55
+    ]
+   },
+   "unit": "see keys",
+   "source": "bornean_gibbon",
+   "where": "Danum Valley, Sabah (lowland rainforest)",
+   "status": "read in source"
+  },
+  {
+   "id": "gibbon.bornean_rate",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "Bornean gibbon call rate",
+   "value": {
+    "calls": 250,
+    "recorder_hours": 14784,
+    "hours_per_call": 59
+   },
+   "unit": "see keys",
+   "source": "bornean_gibbon",
+   "where": "Danum Valley, Sabah (lowland rainforest)",
+   "status": "read in source"
+  },
+  {
+   "id": "langur.thomas_loud_call",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "Thomas langur loud call",
+   "value": {
+    "length_s": 4,
+    "energy_hz": [
+     1200,
+     3000
+    ],
+    "f0_hz": [
+     510,
+     600
+    ],
+    "harsh_units": 12,
+    "tonal_units": 10,
+    "morning_call_before": "06:30",
+    "heard_to_m": 700
+   },
+   "unit": "see keys",
+   "source": "wich2003",
+   "where": "Sumatra rainforest",
+   "status": "read in source",
+   "note": "morning call from the sleeping tree; unit counts are approximate"
+  },
+  {
+   "id": "hornbill.rufous",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "rufous hornbill (Buceros) call",
+   "value": {
+    "band_hz": [
+     500,
+     3000
+    ],
+    "peak_hz": [
+     800,
+     900
+    ],
+    "note_s": [
+     0.27,
+     0.29
+    ]
+   },
+   "unit": "see keys",
+   "source": "hornbill2019",
+   "where": "Philippines, mostly captive birds",
+   "status": "read in source"
+  },
+  {
+   "id": "hornbill.penelopides",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "small hornbills (Penelopides) call",
+   "value": {
+    "band_hz": [
+     1300,
+     7400
+    ],
+    "peak_hz": [
+     3300,
+     4700
+    ],
+    "note_s": [
+     0.12,
+     0.26
+    ]
+   },
+   "unit": "see keys",
+   "source": "hornbill2019",
+   "where": "Philippines, mostly captive birds",
+   "status": "read in source"
+  },
+  {
+   "id": "hornbill.rhyticeros",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "wreathed-type hornbill (Rhyticeros plicatus) call",
+   "value": {
+    "band_hz": [
+     200,
+     3200
+    ],
+    "peak_hz": 850,
+    "note_s": 0.59
+   },
+   "unit": "see keys",
+   "source": "hornbill2019",
+   "where": "Philippines, mostly captive birds",
+   "status": "read in source"
+  },
+  {
+   "id": "frog.microhyla_nilphamariensis",
+   "biomes": [
+    "tropical_dry_forest"
+   ],
+   "quantity": "ornate narrow-mouthed frog call",
+   "value": {
+    "dominant_hz": 2800,
+    "range_hz": [
+     1500,
+     4100
+    ],
+    "call_s": 0.39,
+    "pulses": 17,
+    "pulses_per_s": 39
+   },
+   "unit": "see keys",
+   "source": "microhyla2024",
+   "where": "Delhi, India",
+   "status": "read in source",
+   "note": "calls after sunset, more on rainy nights"
+  },
+  {
+   "id": "insect.asian_cicada_chorus",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "cicada choruses",
+   "value": {
+    "band_hz": [
+     2000,
+     10000
+    ]
+   },
+   "unit": "Hz",
+   "source": "biorxiv2024",
+   "where": "Asian tropics (Borneo)",
+   "status": "read in source",
+   "note": "day and dusk choruses; many species overlap this band"
+  },
+  {
+   "id": "insect.asian_crickets_katydids",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "quantity": "crickets and katydids",
+   "value": {
+    "crickets_hz": [
+     2000,
+     9000
+    ],
+    "mecopoda_katydids_hz": [
+     2000,
+     80000
+    ]
+   },
+   "unit": "see keys",
+   "source": "biorxiv2024",
+   "where": "Asian tropics",
+   "status": "read in source",
+   "note": "crickets mostly at night"
+  },
+  {
+   "id": "ghats.bird_activity",
+   "biomes": [
+    "tropical_dry_forest"
+   ],
+   "quantity": "bird activity peak and loudest hour of large non-passerines",
+   "value": {
+    "bird_peak": "06:00-09:00",
+    "non_passerines_loudest": "18:00-19:00"
+   },
+   "unit": "local time",
+   "source": "jott2019",
+   "where": "Anaikatty Hills, Coimbatore, Tamil Nadu (dry deciduous scrub)",
+   "status": "read in source"
+  },
+  {
+   "id": "ghats.peafowl_band",
+   "biomes": [
+    "tropical_dry_forest"
+   ],
+   "quantity": "peafowl call band",
+   "value": {
+    "lo": 550,
+    "hi": 10300
+   },
+   "unit": "Hz",
+   "source": "jott2019",
+   "where": "Anaikatty Hills, Coimbatore, Tamil Nadu (dry deciduous scrub)",
+   "status": "read in source"
+  },
+  {
+   "id": "ghats.indian_pitta_band",
+   "biomes": [
+    "tropical_dry_forest"
+   ],
+   "quantity": "Indian pitta call band",
+   "value": {
+    "lo": 1700,
+    "hi": 4700
+   },
+   "unit": "Hz",
+   "source": "jott2019",
+   "where": "Anaikatty Hills, Coimbatore, Tamil Nadu (dry deciduous scrub)",
+   "status": "read in source"
+  }
+ ],
+ "gaps": [
+  {
+   "id": "gap.hot_desert_level",
+   "biomes": [
+    "hot_desert_savanna"
+   ],
+   "what": "measured natural ambient level (dBA) for a hot desert site",
+   "note": "the Death Valley page links a CSV that was not opened"
+  },
+  {
+   "id": "gap.tropical_rainforest_level",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "what": "measured natural ambient level (dBA) for a tropical or Asian rainforest"
+  },
+  {
+   "id": "gap.macaque_pitch",
+   "biomes": [
+    "tropical_rainforest",
+    "tropical_dry_forest"
+   ],
+   "what": "macaque call frequencies",
+   "note": "a Dryad dataset on four macaque species has durations but no pitch values"
+  },
+  {
+   "id": "gap.wind_in_leaves",
+   "biomes": [
+    "any"
+   ],
+   "what": "an in-air spectrum with dB values for wind in leaves"
+  },
+  {
+   "id": "gap.rain_in_air",
+   "biomes": [
+    "any"
+   ],
+   "what": "an in-air rain spectrum with dB values (only the hard-shell test is held)"
+  },
+  {
+   "id": "gap.tropical_frog_bird_bands",
+   "biomes": [
+    "tropical_rainforest"
+   ],
+   "what": "frog and bird frequency bands from the tropical-forest soundscape paper",
+   "note": "the paper gave none; the Asian fauna entries cover some species"
+  },
+  {
+   "id": "gap.licences",
+   "biomes": [
+    "any"
+   ],
+   "what": "confirmed licences for the Frontiers 2022 paper, the UF insect records and the SanctSound spectra product"
+  }
+ ]
+}

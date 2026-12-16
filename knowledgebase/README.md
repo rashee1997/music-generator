@@ -56,6 +56,7 @@ Read one file at a time. `scripts/research_kb.py` pulls the file a piece needs.
 | `sound-design/affect-dynamics-sources.md` | What a re-read of the SCR timing, Hopf beat-oscillator, near-field/looming, audio-novelty, scream-roughness (Arnal 2015) and uncertainty-surprise (Gold 2019, Cheung 2019) citations established, and what was not read | partly-sourced |
 | `sound-design/soundfont-banks.md` | The optional SoundFont banks: size, preset order, licence, what each is for, how a track picks one, and the memory cost of loading several | unverified |
 | `sound-design/soundfont-velocity-and-realism.md` | SF2 velocity-to-cutoff, what SF3 is, and orchestral realism techniques; working figures for `velocity_timbre` | partly-sourced |
+| `sound-design/biome-measurements.md` | Measured natural ambient levels (dBA day and night) by biome, dawn chorus and primate call timing, call and insect bands, insect loudness, rain spectra; the entries an ambience must cite (generated from `data/biome_measurements.json`) | sourced |
 | `sound-design/sfx-ambience.md` | Weather, bio-acoustic and street ambience models, and blending laws | unverified |
 | `sound-design/sfx-formulas.md` | The formulas behind `sound_model.py`, each labelled with where it came from | unverified |
 | `sound-design/ambience-texture.md` | Random containers and equal-power joins, granular grain lengths and densities, Jot's FDN (mutually prime delays, Hadamard feedback, per-line absorption) and shimmer | partly-sourced |

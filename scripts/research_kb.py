@@ -79,7 +79,7 @@ def excerpt(body, terms, max_lines=22):
     return '\n'.join(lines[:max_lines]) + ('\n...' if len(lines) > max_lines else '')
 
 
-def build(topic, tags, ndocs, sounds=()):
+def build(topic, tags, ndocs, sounds=(), biomes=()):
     terms = terms_of(topic, tags)
     hits = rank(terms)[:ndocs]
     if not hits:
@@ -103,6 +103,21 @@ def build(topic, tags, ndocs, sounds=()):
                 '- URL: _TODO_', '- URL: _TODO_', 'Licence: _TODO: analysed only / may keep / which licence_',
                 'Measured: _TODO: centroid, 90% rolloff, band shares, event rate (scripts/ambience_reference.py measure), '
                 'or write: No measurement found: ESTIMATE <reason>_', '']
+    if biomes:                                      # the measurements an ambience must cite (biome_kb.py, project gate)
+        import biome_kb
+        kb = biome_kb.load()
+        out += ['## Biome measurements', '', '- id: `biome-measurements` (knowledgebase/sound-design/biome-measurements.md)', '',
+                'Cite the entries the presets use in the direction sheet: "biome": {"biomes": [...], "measurements": [...]}.', '']
+        for b in biomes:
+            es, gs = biome_kb.for_biome(b)
+            if b not in kb['biomes']:
+                sys.exit(f'unknown biome "{b}"; known: {", ".join(kb["biomes"])}')
+            out += [f'### {kb["biomes"][b]} (`{b}`)', '']
+            for e in es:
+                s = kb['sources'][e['source']]
+                out.append(f'- `{e["id"]}`: {e["quantity"]}: {biome_kb._val(e["value"], e["unit"])} ({e["where"]}; '
+                           f'{s["cite"]}{", " + s["url"] if s["url"] else ""})')
+            out += [f'- GAP `{g["id"]}`: {g["what"]}' for g in gs] + ['']
     out += ['## Web research', '',
             '_TODO: add sources, one per line: URL + one-line takeaway (TinyFish search / fetch_content)._', '',
             '## Decisions taken from this research', '',
@@ -116,13 +131,15 @@ def main():
     ap.add_argument('--topic', required=True)
     ap.add_argument('--tags', default='', help='comma list: cultures, genres, techniques (arabic,tamil,ambience)')
     ap.add_argument('--sounds', default='', help='comma list of sounds the score uses (rain_roof,frog_chorus): one references section each')
+    ap.add_argument('--biomes', default='', help='comma list of biomes the ambience is set in (biome_kb.py list): their measured entries')
     ap.add_argument('--docs', type=int, default=3, help='how many knowledge-base documents to cite')
     a = ap.parse_args()
     proj = Path(a.project)
     if not (proj / 'reports').is_dir():
         sys.exit(f'{proj}/reports not found. Create the project first: setup_project.py --new-project {proj} --title "<T>"')
     tags = [t.strip() for t in a.tags.split(',') if t.strip()]
-    md, ids = build(a.topic, tags, a.docs, [x.strip() for x in a.sounds.split(',') if x.strip()])
+    md, ids = build(a.topic, tags, a.docs, [x.strip() for x in a.sounds.split(',') if x.strip()],
+                    [x.strip() for x in a.biomes.split(',') if x.strip()])
     slug = re.sub(r'[^a-z0-9]+', '_', a.topic.lower()).strip('_') or 'topic'
     out = proj / 'reports' / f'research_{slug}.md'
     out.write_text(md, encoding='utf-8')
