@@ -73,9 +73,12 @@ export function buildChain(ctx, from, to, S, lib) {
     ll.connect(mg, 0, 0); rl.connect(mg, 0, 0); rr.connect(mg, 0, 1); lr.connect(mg, 0, 1);
     at = mg;
   }
-  if (S.az || S.el || S.dist !== 1) {  // placement: a head-related panner (azimuth 0 ahead, 90 right), level falling with distance
+  if (S.az || S.el || S.dist !== 1) {  // placement: a head-related panner (azimuth 0 ahead, 90 right), level falling gently with distance
     const pn = keep(ctx.createPanner());
-    pn.panningModel = 'HRTF'; pn.distanceModel = 'inverse'; pn.refDistance = 1; pn.rolloffFactor = 1;
+    // a full 1/d law from 1 m made a part at 12 m 22 dB quieter, so far-placed setups played near silent. Distance now mostly
+    // shows in the room (the rack's room and the group send) and costs little level: 0 dB up to 2 m, about -3 dB at 5 m,
+    // -6 dB at 9 m, -8 dB at 12 m, -10 dB at 16 m (inverse law, reference 2 m, rolloff 0.3)
+    pn.panningModel = 'HRTF'; pn.distanceModel = 'inverse'; pn.refDistance = 2; pn.rolloffFactor = 0.3;
     const az = S.az * Math.PI / 180, el = S.el * Math.PI / 180, d = Math.max(0.3, S.dist);
     const set = (prm, v) => { if (prm) prm.value = v; };
     if (pn.positionX) { set(pn.positionX, Math.sin(az) * Math.cos(el) * d); set(pn.positionY, Math.sin(el) * d); set(pn.positionZ, -Math.cos(az) * Math.cos(el) * d); }

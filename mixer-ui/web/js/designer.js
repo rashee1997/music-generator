@@ -770,12 +770,48 @@ export function createDesigner(el, cb) {
   const tbTime = h('span', { class: 'ds-ttime' }), tbLoud = h('span', { class: 'ds-tloud', title: 'Integrated loudness of the last mix (BS.1770)' });
   let arrDur = 0;
   const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  // every inline instrument saved as its own preset (models to presets/instruments, hybrids to presets/hybrids), the
+  // models first so a hybrid whose layer plays one of them is checked against the saved copy. One question replaces all
+  // that already exist; each refusal is named, and the rest still save.
+  async function saveAll(to) {
+    if (tbEditing && P && P.name === tbEditing) syncInline();
+    const own = tb.instruments || {}, names = Object.keys(own);
+    if (!names.length) { cb.toast('This arrangement has no instruments of its own to save.'); return; }
+    const order = [...names.filter((n) => instKind(own[n]) === 'model'), ...names.filter((n) => instKind(own[n]) !== 'model')];
+    const one = async (n, overwrite) => {
+      const { type: _t, ...rest } = own[n], k = instKind(own[n]) === 'model' ? 'model' : 'hybrid';
+      return api.design.save(cb.pid(), { kind: k, preset: { ...rest, name: n }, overwrite, ...(to ? { to } : {}) });
+    };
+    const saved = [], failed = [], existing = [];
+    say(`saving ${order.length} instruments…`, 'busy', 0);
+    for (const [i, n] of order.entries()) {
+      say(`saving ${n} (${i + 1} of ${order.length})…`, 'busy', i / order.length);
+      try { await one(n, false); saved.push(n); } catch (e) {
+        if ((e.data && e.data.exists) || /exists in (this project|your library)/.test(e.message)) existing.push(n); else failed.push(`${n}: ${e.message}`);
+      }
+    }
+    if (existing.length && await cb.confirm('Replace the saved instruments?',
+      `${existing.join(', ')} already exist in ${to ? 'your library' : 'this project'}. Replace them? The old files are backed up to .ui_backups/.`)) {
+      for (const n of [...existing]) {
+        try { await one(n, true); saved.push(n); } catch (e) { failed.push(`${n}: ${e.message}`); }
+        existing.splice(existing.indexOf(n), 1);
+      }
+    }
+    cat = null; await ensure();
+    const where = to ? 'your library' : 'this project';
+    const msg = [saved.length ? `Saved to ${where}: ${saved.join(', ')}` : '', existing.length ? `Kept as they were: ${existing.join(', ')}` : '',
+      failed.length ? `Not saved: ${failed.join('; ')}` : ''].filter(Boolean).join(' · ');
+    say(msg || 'Nothing saved', failed.length ? 'err' : 'done');
+    cb.toast(msg || 'Nothing saved', !!failed.length);
+  }
   const tbMenu = h('select', { class: 'ds-tmenu', title: 'More', onchange: async (e) => {
     const v = e.target.value; e.target.value = '';
     if (v === 'copy') { try { await navigator.clipboard.writeText(JSON.stringify(tbJson(), null, 2)); cb.toast('Arrangement JSON copied'); } catch { cb.toast('The browser blocked copying: use Export, Setup JSON', true); } }
+    else if (v === 'saveall' || v === 'saveall_lib') await saveAll(v === 'saveall_lib' ? 'library' : null);
     else if (v === 'save') { try { const r = await api.design.testbed.save(cb.pid(), tbJson()); cb.toast(`Arrangement saved: ${r.path}`); tbList(); } catch (e2) { cb.toast(e2.message, true); } }
     else if (v === 'close') { stopAll(); tb = { bpm: 96, parts: [], instruments: {}, room: null, groups: {} }; tbEditing = null; tbSel = null; solo = new Set(); rack.setJson({}, {}); drawInsts(); }
-  } }, h('option', { value: '' }, '⋯'), h('option', { value: 'copy' }, 'Copy JSON'), h('option', { value: 'save' }, 'Save setup (needs a name)'), h('option', { value: 'close' }, 'Close the arrangement'));
+  } }, h('option', { value: '' }, '⋯'), h('option', { value: 'copy' }, 'Copy JSON'), h('option', { value: 'save' }, 'Save setup (needs a name)'),
+    h('option', { value: 'saveall' }, 'Save every instrument to this project'), h('option', { value: 'saveall_lib' }, 'Save every instrument to my library'), h('option', { value: 'close' }, 'Close the arrangement'));
   function drawInsts() {
     tbBar.hidden = tbTop.hidden = !tbActive();
     if (tbBar.hidden) return;
@@ -874,8 +910,8 @@ export function createDesigner(el, cb) {
       const tidy = (gs, g) => { const e = gs[g] || {}; if ((!e.glue || e.glue === 'none') && !+e.gain_db && !+e.send) delete gs[g]; };
       const setGlue = (g, v) => { const gs = { ...(tb.groups || {}) }; gs[g] = { ...(gs[g] || {}) }; if (v && v !== 'none') gs[g].glue = v; else delete gs[g].glue; tidy(gs, g); tb.groups = gs; drawArr(); };
       const setGdb = (g, v) => { const gs = { ...(tb.groups || {}) }; gs[g] = { ...(gs[g] || {}) }; const x = Math.max(-40, Math.min(12, +v || 0)); if (x) gs[g].gain_db = x; else delete gs[g].gain_db; tidy(gs, g); tb.groups = gs; };
-      const lufsIn = h('input', { type: 'number', step: 1, min: -36, max: -6, placeholder: 'off', value: tb.loudness_lufs ?? '', style: 'width:4.5em',
-        title: 'Loudness target for the whole arrangement in LUFS (empty = off). Plays and exports are turned to this, with peaks kept under -1 dBFS. Streaming is about -14, film and ambient about -23 to -16.',
+      const lufsIn = h('input', { type: 'number', step: 1, min: -36, max: -6, placeholder: '-18', value: tb.loudness_lufs ?? '', style: 'width:4.5em',
+        title: 'Loudness target for the whole arrangement in LUFS (empty = the default, -18). Plays and exports are turned to this, with peaks kept under -1 dBFS. Streaming is about -14, film and ambient about -23 to -16.',
         onchange: (e) => { const v = e.target.value.trim(); tb.loudness_lufs = v === '' ? null : Math.max(-36, Math.min(-6, +v)); e.target.value = tb.loudness_lufs ?? ''; } });
       const roomSel = h('select', { title: 'The one room every group sends to (each group\'s send sets how much)', onchange: (e) => { tb.room = e.target.value; } },
         ...((tbSchema && tbSchema.rooms) || ['hall']).map((r) => h('option', { value: r, selected: (tb.room || 'hall') === r }, r.replace('_', ' '))));
@@ -966,12 +1002,26 @@ export function createDesigner(el, cb) {
     return tbJson();
   }
   const tbNotes = (ns) => (ns || []).map((n) => (Array.isArray(n) ? n : [n.t, n.d, n.p, n.v])).map(([t, d, p, v]) => [+t, +d, Math.round(+p), +v > 1 ? +v / 127 : +v]);
-  const partBufs = new Map();                        // a rendered part is kept until its notes, instrument or tempo change
+  // the same JSON written in another key order, or with the arrangement's own "type"/"name" labels, is the same sound
+  const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object'
+    ? Object.fromEntries(Object.keys(v).sort().filter((k) => v[k] !== undefined).map((k) => [k, canon(v[k])])) : v);
+  const instSound = (q) => { if (!q || typeof q !== 'object') return q ?? null; const { type: _t, name: _n, ...rest } = q; return canon(rest); };
+  function partKey(pt) {                             // what a part's dry render depends on, and nothing else
+    let deps = null;
+    if (pt.instrument === '@design') deps = instSound(P);
+    else if (pt.instrument.startsWith('inst:')) {    // its own instrument, plus the setup's models its hybrid layers play
+      const own = tb.instruments || {}, n = pt.instrument.slice(5), q = own[n];
+      const used = new Set([n]);
+      ((q && q.layers) || []).forEach((ly) => { if (ly && ly.source === 'model' && own[ly.instrument]) used.add(ly.instrument); });
+      deps = [...used].sort().map((m) => [m, instSound(own[m])]);
+    }
+    return JSON.stringify(canon([pt.instrument, pt.sfz ?? null, pt.notes, pt.dynamics ?? null, +tb.bpm || 96, deps]));
+  }
+  const partBufs = new Map();                        // a rendered part is kept until its notes, its own instrument or the tempo change
   async function renderParts(parts, my) {            // each part rendered dry: "@design" by the designer, the rest by the engine
     const bufs = [];
     for (const [i, pt] of parts.entries()) {
-      const inst = pt.instrument === '@design' ? P : pt.instrument.startsWith('inst:') ? tb.instruments[pt.instrument.slice(5)] : null;
-      const key = JSON.stringify([pt.instrument, pt.sfz, pt.notes, pt.dynamics, tb.bpm, inst, pt.instrument.startsWith('inst:') ? tb.instruments : null]);
+      const key = partKey(pt);
       if (partBufs.has(key)) { bufs.push(partBufs.get(key)); continue; }
       say(`rendering ${pt.name || pt.instrument} (${i + 1} of ${parts.length})…`, 'busy', i / parts.length);
       try {
@@ -985,7 +1035,22 @@ export function createDesigner(el, cb) {
     return bufs;
   }
   // wet: every part through its own rack and placement (and, with master, then the setup's test rack); dry: gains only
+  const mixes = new Map();                           // the last finished mixes: a Play with nothing changed starts at once
   async function mixParts(parts, bufs, wet, master, loud = true) {
+    const mkey = JSON.stringify(canon([parts.map((pt) => [partKey(pt), pt.gain_db ?? 0, wet ? pt.rack ?? null : null, wet ? pt.place ?? null : null, groupOf(pt)]),
+      tb.groups || {}, wet ? tb.room ?? null : null, tb.loudness_lufs ?? null, wet, wet && master ? rack.json() : null, loud]));
+    const hit = mixes.get(mkey);
+    if (hit && hit.bufs.length === bufs.length && hit.bufs.every((b, i) => b === bufs[i])) {
+      mixes.delete(mkey); mixes.set(mkey, hit);   // most recently used last
+      if (wet && loud) { lastLoud = hit.loud; lastLoudShort = hit.short; }
+      return hit.buf;
+    }
+    const out = await mixNow(parts, bufs, wet, master, loud);
+    mixes.set(mkey, { buf: out, bufs: [...bufs], loud: lastLoud, short: lastLoudShort });
+    if (mixes.size > 6) mixes.delete(mixes.keys().next().value);
+    return out;
+  }
+  async function mixNow(parts, bufs, wet, master, loud) {
     const sr = 48000, tail = wet ? (parts.some((x) => (x.rack && x.rack.room) || (groupOf(x) && (glueOf(groupOf(x)) || {}).send)) || master ? 5 * sr : sr / 2) : sr / 4;
     const oc = new OfflineAudioContext(2, Math.max(1, ...bufs.map((b) => Math.ceil(b.duration * sr))) + tail, sr);
     const stops = [], bus = oc.createGain();
@@ -1046,16 +1111,17 @@ export function createDesigner(el, cb) {
     return g.length ? L(g.reduce((a, b) => a + b, 0) / g.length) : -Infinity;
   }
   let lastLoud = '', lastLoudShort = '';
+  const DEFAULT_LUFS = -18;                          // the loudness an arrangement plays and exports at when its JSON sets none (testbed.py)
   function toLoudness(buf) {                         // the mix to the setup's loudness target (peaks under -1 dBFS); says what it measured
     const m = lufsOf(buf);
     let peak = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > peak) peak = a; } }
-    const t = tb.loudness_lufs;
+    const t = tb.loudness_lufs ?? DEFAULT_LUFS;     // no target in the JSON: the default, so a quiet mix is never left quiet
     lastLoudShort = isFinite(m) ? `${m.toFixed(1)} LUFS` : '';
     if (t == null || !isFinite(m)) { lastLoud = isFinite(m) ? `${m.toFixed(1)} LUFS, peak ${(20 * Math.log10(peak || 1e-9)).toFixed(1)} dBFS` : 'silent'; return buf; }
     const want = Math.pow(10, (t - m) / 20), ceil = 0.891 / (peak || 1), gain = Math.min(want, ceil);
     for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] *= gain; }
     const got = m + 20 * Math.log10(gain); lastLoudShort = `${got.toFixed(1)} LUFS`;
-    lastLoud = `${got.toFixed(1)} LUFS (target ${t}${gain < want ? ', held by the -1 dBFS peak ceiling' : ''}), was ${m.toFixed(1)}`;
+    lastLoud = `${got.toFixed(1)} LUFS (target ${t}${tb.loudness_lufs == null ? ' default' : ''}${gain < want ? ', held by the -1 dBFS peak ceiling' : ''}), was ${m.toFixed(1)}`;
     return buf;
   }
   async function arrangement(parts = audible(), key = null) {   // the parts that play, rendered, or null (a toast says why)
