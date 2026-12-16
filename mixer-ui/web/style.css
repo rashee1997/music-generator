@@ -1628,3 +1628,14 @@ dialog.rd:not([open]) { display: none; }
 .rd-logbtn { font-size: var(--fs-sm); }
 .rd-log { margin: 6px 0 0; max-height: 30vh; overflow: auto; padding: 8px; background: var(--well); border: 1px solid var(--line); border-radius: var(--radius); font: 11px/1.35 var(--mono); color: var(--text2); white-space: pre-wrap; }
 .rd > footer { padding-top: 8px; padding-bottom: 12px; margin: 0; border-top: 1px solid var(--line); }
+
+/* the Orbit tab of the stage card (orbitview.js) */
+#orbit { flex: 1; min-height: 0; position: relative; overflow: hidden; background: radial-gradient(ellipse at 50% 40%, #12335a 0%, #0a1a30 70%); }
+#orbit[hidden] { display: none; }
+.orbit-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.orbit-wrap canvas { display: block; flex: 1; min-height: 0; }
+.orbit-bar { display: flex; gap: 6px; align-items: flex-start; padding: 6px 8px; }
+.orbit-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; max-height: 44px; overflow-y: auto; }
+.orbit-chip { border: 1px solid var(--line); border-radius: 12px; background: rgba(30,70,120,.55); color: #eaf1ff; padding: 1px 9px; font-size: 11px; }
+.orbit-chip.on { background: #2f6fd0; }
+.orbit-turn { flex: none; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font-size: 11px; }
