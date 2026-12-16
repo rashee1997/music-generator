@@ -117,6 +117,7 @@ audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem
     audio.reloadStems([t.name]).then(() => audio.buildTrack(t)).catch(() => {});
   });
 };
+audio.componentsMixUrl = api.componentsMixUrl;
 audio.sfzSourceOf = () => (st.pid ? { pid: st.pid, preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
   score: (st.S && st.S.score_file) || null } : null);
 audio.editNotesOf = (name) => {      // an SFZ part's edited notes as the save sends them (the server applies them to the score's notes)
@@ -138,6 +139,7 @@ audio.onHydrate = (name) => {                       // a released stem is decode
 };
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null, orbit = null, orbitSync = () => {};
+let compEdits = {};                         // an environment part's layers, tried: {track: {layer: {gain_db?, mute?}}} until saved to the preset
 let film = null, lanes = null, spotting = null, program = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
 
 // ------------------------------------------------------------------------------------------------ values
@@ -765,6 +767,8 @@ function setEdit(t, patch) {               // the edit itself, with no sound and
   if (Object.keys(cur).length) st.edits[t.name] = cur; else delete st.edits[t.name];
 }
 function edit(t, patch, opts = {}) {
+  const par = compParent(t);
+  if (par && 'gain_db' in patch) { compSet(par, par.components.find((c) => c.stem === t.component).part, { gain_db: patch.gain_db }); compApply(par); return; }
   leaveB();
   if (!pendingMemo) { remember(`${t.name}: ${Object.keys(patch).map((k) => EDIT_WORDS[k] || k.replace(/_/g, ' ')).join(', ')}`); pendingMemo = true; }
   setEdit(t, patch);
@@ -1009,7 +1013,24 @@ function goIssue(i) {
 }
 
 // ------------------------------------------------------------------------------------------------ panel
-function toggleMute(t) { t._mute = !t._mute; audio.refreshMutes(); scheduleMess(); renderPanel(); timeline.refreshRows(); }
+// A lane of one layer of an environment part (the session has one per stems/components file, with no stem of its own)
+// is the layer's control in the parent's mix: mute, solo and level go to the layers section (compApply), not the engine.
+function compParent(t) {
+  if (!t || !t.component || !st.S) return null;
+  return st.S.tracks.find((p) => p !== t && p.stem && !p.audio && (p.components || []).length > 1 && p.components.some((c) => c.stem === t.component)) || null;
+}
+function compApply(parent) {
+  const e = compEdits[parent.name] || {};
+  for (const k of Object.keys(e)) if (!e[k].mute && !e[k].gain_db) delete e[k];
+  const solo = parent.components.filter((c) => { const l = st.S.tracks.find((x) => x.component === c.stem); return l && l._solo; }).map((c) => c.part);
+  parent.compEdits = e; audio.setComponentMix(parent, e, solo); timeline && timeline.draw();
+}
+function compSet(parent, part, patch) { const e = compEdits[parent.name] || (compEdits[parent.name] = {}); e[part] = Object.assign({}, e[part], patch); }
+function toggleMute(t) {
+  const par = compParent(t);
+  if (par) { const part = par.components.find((c) => c.stem === t.component).part; t._mute = !t._mute; compSet(par, part, { mute: t._mute }); compApply(par); renderPanel(); timeline.refreshRows(); return; }
+  t._mute = !t._mute; audio.refreshMutes(); scheduleMess(); renderPanel(); timeline.refreshRows();
+}
 function openEditor(t, at) { select(t); showDock('editor'); if (editor) { editor.setTrack(t, notesBeats(t), { at: at != null ? clock.beat(at) : null }); editor.focus(); } }
 function openSpatialQuickEdit(t, at) {
   if (!t) return;
@@ -1057,7 +1078,11 @@ function openSpatialQuickEdit(t, at) {
   );
   modal(`Spatial & Mix — ${t.name}`, body, 'Done');
 }
-function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); updateFocus(); }
+function toggleSolo(t) {
+  const par = compParent(t);
+  if (par) { t._solo = !t._solo; compApply(par); renderPanel(); timeline.refreshRows(); return; }
+  t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); updateFocus();
+}
 function select(t) {
   st.selected = t ? t.name : null;
   if (t) audio.hydrate(t.name).catch(() => {});          // the editor and the fx panel read this part's samples
@@ -1134,6 +1159,40 @@ function renderPanel() {
         onclick: () => { remember(`${t.name}: remove`); commit(); st.removeTracks = st.removeTracks.includes(t.name) ? st.removeTracks.filter((x) => x !== t.name) : [...st.removeTracks, t.name]; updateBar(); renderPanel(); } },
       st.removeTracks.includes(t.name) ? 'Will be removed on Save (undo)' : 'Remove from the score') : ''));
   el.insertBefore(tools, el.children[1] || null);
+  if (t.components && t.components.length > 1 && !t.audio) el.insertBefore(layersSection(t), el.children[2] || null);
+}
+
+// An environment part's layers (stems/components): level and mute each one and hear it about a second later (the server
+// sums the component files with these edits, audio.setComponentMix); Save writes them into the project's environment preset.
+function layersSection(t) {
+  const apply = () => compApply(t);
+  const rows = t.components.map((cm) => {
+    const cur = () => (compEdits[t.name] || {})[cm.part] || {};
+    const mute = h('button', { class: cur().mute ? 'on' : '', title: 'Take this layer out of the mix', onclick: () => { const m = !cur().mute; compSet(t, cm.part, { mute: m }); const ln = st.S.tracks.find((x) => x.component === cm.stem); if (ln) ln._mute = m; mute.classList.toggle('on', m); apply(); timeline.refreshRows(); } }, 'M');
+    return h('div', { class: 'row', style: 'align-items:center;gap:6px;' }, mute,
+      slider(cm.part, cur().gain_db || 0, -24, 12, 0.5, ' dB', (x) => compSet(t, cm.part, { gain_db: x }), apply, `${cm.kind || 'layer'}${cm.spatial && cm.spatial.azimuth != null ? ` · ${Math.round(cm.spatial.azimuth)}°` : ''}`));
+  });
+  const save = h('button', { title: 'Write the levels into the project\'s environment preset (a muted layer is taken out of it; the old preset is backed up)', onclick: () => saveLayers(t) }, 'Save to preset');
+  const reset = h('button', { onclick: () => { compEdits[t.name] = {}; for (const c of t.components) { const ln = st.S.tracks.find((x) => x.component === c.stem); if (ln) { ln._mute = false; ln._solo = false; } } apply(); renderPanel(); timeline.refreshRows(); } }, 'Reset');
+  return h('details', { open: true }, h('summary', {}, `Layers (${t.components.length})`),
+    h('div', { class: 'note' }, 'Level or mute a layer: heard in about a second. Render makes it final.'), ...rows, h('div', { class: 'row' }, save, reset));
+}
+
+async function saveLayers(t) {
+  const e = compEdits[t.name] || {}, env = (t.instrument || '').replace(/^env:/, '');
+  try {
+    setBusy(true);
+    const r = await api.ambience.start(st.pid, { from: env });
+    const p = r.preset;
+    if (!Array.isArray(p.layers)) throw new Error('only an ambience made of layers can take these levels (a biome or scene preset: use the Ambience Designer)');
+    const shipped = /^a copy of /.test(r.note || '');
+    p.layers = p.layers.filter((l) => !(e[l.name] && e[l.name].mute)).map((l) => (e[l.name] && e[l.name].gain_db ? Object.assign({}, l, { gain_db: +((l.gain_db ?? -18) + e[l.name].gain_db).toFixed(2) }) : l));
+    const body = { preset: p, overwrite: true };
+    if (shipped) { p.name = `${env}_${st.pid}`.slice(0, 40).replace(/[^a-z0-9_]/gi, '_').toLowerCase(); body.assign = t.name; }
+    const res = await api.ambience.save(st.pid, body);
+    if (!res.ok) throw new Error((res.problems || []).join('; ') || 'not saved');
+    toast(`Layers saved to ${res.written[0]}${shipped ? ' (a copy of the shipped preset)' : ''}: Render to bake them in`);
+  } catch (err) { toast(err.message || String(err), true); } finally { setBusy(false); }
 }
 
 // Print a part's chain for the preview (POST /live/print): the engine plays what the page cannot, once, into a file.
@@ -1237,6 +1296,7 @@ async function openProject(pid, score) {
     st.layouts = lays ? lays.layouts : []; st.c = lays ? lays.c : 343; st.install = {}; st.fix = null; renderFixBar();
     const wantRig = localStorage.getItem('mixer.rig') || null;
     st.rigName = st.layouts.some((l) => l.name === wantRig) ? wantRig : null; audio.rigSpec = rigSpec();
+    compEdits = {};
     rendercache.sweepOnce(pid);            // the render cache keeps this project's entries and drops every other project's
     st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; pathCache.clear(); clearHistory(); st.selected = null; st.ab = false;
     st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.lanePreview = null; clock = createClock(S); adoptLegacyLanes(S);

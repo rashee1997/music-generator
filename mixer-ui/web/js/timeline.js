@@ -690,11 +690,13 @@ export function createTimeline(wrap, cb) {
         if (s1 < view.t0 || s0 > view.t1) continue;
         const a = X(s0), b = Math.max(a + 6, X(s1));
         const ckey = cm.stem || `${t.name}__${cm.part}`;   // the component's own generated colour (its stem id)
-        g.fillStyle = stemRgba(ckey, 0.16); g.fillRect(a, y0 + 2, b - a, hh - 2);
+        const ce = t.compEdits && t.compEdits[cm.part], muted = !!(ce && ce.mute);
+        g.fillStyle = stemRgba(ckey, muted ? 0.04 : 0.16); g.fillRect(a, y0 + 2, b - a, hh - 2);
         g.strokeStyle = stemRgba(ckey, 0.55); g.strokeRect(a + 0.5, y0 + 2.5, b - a - 1, hh - 3);
         const spTxt = cm.spatial && cm.spatial.azimuth != null ? ` · ${Math.round(cm.spatial.azimuth)}°` : '';
         g.fillStyle = P.text; g.font = '10px system-ui';
-        g.fillText(`${cm.part}${spTxt}`, a + 4, y0 + 13, Math.max(0, b - a - 6));
+        const gTxt = ce && ce.gain_db && !muted ? ` · ${ce.gain_db > 0 ? '+' : ''}${ce.gain_db} dB` : '';
+        g.fillText(`${muted ? '(muted) ' : ''}${cm.part}${spTxt}${gTxt}`, a + 4, y0 + 13, Math.max(0, b - a - 6));
       }
     }
     if (!wave && ns.length && r.h >= 18 && !t.audio && !(t.components && t.components.length)) {   // the notes, scaled to the lane's own pitch range
