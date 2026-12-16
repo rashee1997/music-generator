@@ -22,16 +22,15 @@
         {
           "kind": "modal",
           "f1": "note",
-          "t60": 0.424,
-          "damp_exp": 0.8,
+          "t60": 0.5,
+          "damp_exp": 0.5,
           "gain_exp": 1.0,
           "strike_spread": 0.2,
           "ratios": [
             1.0,
-            1.5,
-            1.98,
-            2.44,
-            2.9
+            2.3,
+            3.9,
+            5.6
           ]
         }
       ],
@@ -53,13 +52,13 @@
       "resonators": [
         {
           "kind": "modal",
-          "f1": 90.0,
+          "f1": 70.0,
           "n": 2,
           "ratios": [
             1.0,
             1.7
           ],
-          "t60": 0.096,
+          "t60": 0.2,
           "damp_exp": 0.7,
           "gain_exp": 0.0
         }
@@ -92,7 +91,7 @@
     }
   ],
   "family": "struck_membrane",
-  "notes": "The fingers and palm strike the clay shell and the mouth. A clay pot with no membrane: the shell rings when struck and the mouth gives a low Helmholtz resonance. The recipe borrows a membrane-based timpani voice; a clay shell plus Helmholtz resonance is the right model. Values are starting values, not measurements of one instrument.",
+  "notes": "The fingers and palm strike the clay shell and the mouth. A clay pot with no membrane: the shell rings when struck and the mouth gives a low Helmholtz resonance. The recipe borrows a membrane-based timpani voice; a clay shell plus Helmholtz resonance is the right model. Values are starting values, not measurements of one instrument. Voiced for this instrument: a clay shell ring and a mouth boom. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",

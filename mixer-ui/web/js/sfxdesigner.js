@@ -15,6 +15,7 @@ import { h } from './strip.js';
 import { jsonBox } from './jsonbox.js';
 import { fixRow } from './fixkit.js';
 import { choose, toast } from './ui.js';
+import { downloadWav } from './wavfile.js';
 import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
 
@@ -418,6 +419,7 @@ export function createSfxDesigner(cb) {
       h('div', { class: 'panelhead' }, 'Use it'),
       h('button', { class: 'primary', disabled: !cb.placeAt || undefined, title: 'A new effects part with one hit of this effect at the playhead (save first)', onclick: place }, '＋ Place at the playhead'),
       h('button', { disabled: !(cb.placeTake && lastWav && buf) || undefined, title: 'Keep this exact take as a WAV (sounds/generated/) and put it on the timeline at the playhead as audio', onclick: placeTake }, '＋ Put this take on the timeline'),
+      h('button', { disabled: !buf || undefined, title: 'Save this take (the engine\'s render) as a 24-bit WAV, for another DAW, a sampler or a game', onclick: () => downloadWav(buf, `${name || cur || 'sfx'}_take${take}`) }, '⇩ Export WAV'),
       h('div', { class: 'note' }, 'Place adds an effects part that renders the effect again with the mix. Put this take keeps the take you hear as a WAV, so it sounds the same every time, and it stays in the Browser.')];
     right.replaceChildren(...kids);
     drawPlay();

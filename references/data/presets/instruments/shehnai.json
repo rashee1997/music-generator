@@ -42,9 +42,14 @@
               1.0
             ],
             [
-              3000,
-              900,
-              0.4
+              2600,
+              700,
+              0.8
+            ],
+            [
+              4000,
+              1200,
+              0.5
             ]
           ]
         }
@@ -53,8 +58,8 @@
         "kind": "continuous"
       },
       "vibrato": {
-        "hz": 5.0,
-        "cents": 6,
+        "hz": 5.5,
+        "cents": 15,
         "delay_s": 0.35,
         "ease_s": 0.4
       }
@@ -90,7 +95,7 @@
     }
   ],
   "family": "blown_reed",
-  "notes": "Two cane blades beat together; the reed flow and the bore pressure are coupled (not simulated: a periodic exciter stands in). A conical or cylindrical bore with a flaring bell. The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed. Values are starting values, not measurements of one instrument.",
+  "notes": "Two cane blades beat together; the reed flow and the bore pressure are coupled (not simulated: a periodic exciter stands in). A conical or cylindrical bore with a flaring bell. The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed. Values are starting values, not measurements of one instrument. Voiced for this instrument: a nasal, penetrating bell. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Wolfe, J., UNSW Music Acoustics, oboe and reed pages",

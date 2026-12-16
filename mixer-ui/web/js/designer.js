@@ -18,6 +18,9 @@ import { jsonBox } from './jsonbox.js';
 import { fixRow } from './fixkit.js';
 import { pitchName } from './beats.js';
 import { modelNote, warm as warmModel } from './modelvoice.js';
+import { wavBytes, downloadWav } from './wavfile.js';
+import { browseFolders } from './folderbrowser.js';
+import { $ } from './ui.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView, expressiveShort } from './expressive.js';
 import { knob, bound, seg, envEditor, filterEditor, lfoEditor, modMatrix, keymap, macroBar, learn, setLearn } from './synthkit.js';
@@ -381,7 +384,8 @@ export function createDesigner(el, cb) {
       else {
         const libs = Object.keys(cat.sfz);
         inst = h('div', { class: 'ds-row' }, field('Library', ly, 'library', { options: libs, after: () => { ly.instrument = (cat.sfz[ly.library] || [])[0]; drawMid(); } }),
-          field('Instrument', ly, 'instrument', { options: cat.sfz[ly.library] || [] }));
+          field('Instrument', ly, 'instrument', { options: cat.sfz[ly.library] || [] }),
+          h('button', { title: 'Add an SFZ library from a folder on this computer: it is copied, scanned and listed here', onclick: () => addLibrary({}, (name, insts) => { ly.library = name; ly.instrument = insts[0] || ''; rebuild(); }) }, '＋ Add SFZ library'));
       }
       const mute = h('button', { class: `ds-x${ly.mute ? ' on' : ''}`, title: ly.mute ? 'Muted: this layer plays nothing. Click to unmute' : 'Mute this layer (it stays in the preset)', onclick: () => { if (ly.mute) delete ly.mute; else ly.mute = true; rebuild(); } }, 'M');
       const key = `layer${i}`;
@@ -666,16 +670,6 @@ export function createDesigner(el, cb) {
       h('button', { class: `ds-x${t === refTake ? ' on' : ''}`, title: t === refTake ? 'The reference: other takes show their difference to it. Click to clear' : 'Make this the reference (A) for the readout', onclick: () => { refTake = t === refTake ? null : t; if (lastBuf) showAudition(lastBuf); drawTakes(); } }, 'A'),
       h('button', { class: 'ds-x', title: 'Download this take as a WAV', onclick: () => download(t) }, '⇩'))));
   }
-  function wavBytes(buf) {
-    const n = buf.length, ch = Math.min(2, buf.numberOfChannels), sr = buf.sampleRate, data = new DataView(new ArrayBuffer(44 + n * ch * 2));
-    const str = (o, t) => [...t].forEach((c, i) => data.setUint8(o + i, c.charCodeAt(0)));
-    str(0, 'RIFF'); data.setUint32(4, 36 + n * ch * 2, true); str(8, 'WAVEfmt '); data.setUint32(16, 16, true); data.setUint16(20, 1, true);
-    data.setUint16(22, ch, true); data.setUint32(24, sr, true); data.setUint32(28, sr * ch * 2, true); data.setUint16(32, ch * 2, true); data.setUint16(34, 16, true);
-    str(36, 'data'); data.setUint32(40, n * ch * 2, true);
-    const C = [...Array(ch)].map((_, c) => buf.getChannelData(c));
-    for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < ch; c++, o += 2) data.setInt16(o, Math.max(-1, Math.min(1, C[c][i])) * 32767, true);
-    return data.buffer;
-  }
   function download(t) {
     const a = h('a', { href: URL.createObjectURL(new Blob([wavBytes(t.buf)], { type: 'audio/wav' })), download: `${(P && P.name) || 'instrument'}_take${t.id}.wav` });
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -684,6 +678,42 @@ export function createDesigner(el, cb) {
   const pitch = h('input', { type: 'number', value: 60, min: 0, max: 127, class: 'ds-num' });
   pitch.addEventListener('keydown', (e) => e.stopPropagation());
   const info = h('span', { class: 'sub' });
+  // Add an SFZ library: pick its folder, name it, say its licence (and that you read it), and where it goes (this
+  // project or your own library, read by every project). The server copies it, scans it (library_ingest.py) and
+  // registers it; the catalog is read again so it shows in the Library list at once, with no page reload.
+  function addLibrary(st, then) {
+    const d = $('modal');
+    const inp = (k, ph, w) => { const e = h('input', { value: st[k] || '', placeholder: ph, spellcheck: 'false', style: w ? `width:${w}` : '' }); e.addEventListener('input', () => { st[k] = e.value; }); e.addEventListener('keydown', (ev) => ev.stopPropagation()); return e; };
+    const read = h('input', { type: 'checkbox' }); read.checked = !!st.licence_read; read.addEventListener('change', () => { st.licence_read = read.checked; });
+    const whereSel = h('select', {}, h('option', { value: 'project' }, 'This project only'), h('option', { value: 'library' }, 'My library (every project)'));
+    whereSel.value = st.where || 'project'; whereSel.addEventListener('change', () => { st.where = whereSel.value; });
+    const out = h('div', { class: 'note' });
+    const go = h('button', { class: 'primary' }, 'Add library');
+    go.onclick = async () => {
+      go.disabled = true; out.className = 'note'; out.textContent = 'Copying and scanning the library… a big one takes a while.';
+      try {
+        const r = await api.design.addSfzLibrary(cb.pid(), { folder: st.folder, name: st.name, licence: st.licence, attribution: st.attribution, licence_read: !!st.licence_read, where: st.where || 'project' });
+        cat = await api.design.catalog(cb.pid()); cat.pid = cb.pid();
+        d.close();
+        cb.toast(`${r.name}: ${r.instruments.length} instrument${r.instruments.length === 1 ? '' : 's'} added${r.problems.length ? ` (${r.problems.length} patch${r.problems.length === 1 ? '' : 'es'} could not be read)` : ''}`);
+        then && then(r.name, r.instruments);
+      } catch (e) {
+        go.disabled = false; out.className = 'note bad';
+        out.replaceChildren(...String(e.message || e).split('; ').map((t) => h('div', {}, t)));
+      }
+    };
+    const browse = h('button', { onclick: async () => { d.close(); const f = await browseFolders(st.folder, { pick: true, title: 'Pick the SFZ library folder', note: 'Open the folder that holds the library\'s .sfz files (subfolders are scanned too), then press Use this folder.' }); if (f) st.folder = f; addLibrary(st, then); } }, 'Browse…');
+    d.replaceChildren(h('h3', {}, 'Add an SFZ library'),
+      h('p', { class: 'sub' }, 'The folder is copied (your original stays where it is), every .sfz patch in it is scanned, and each one becomes an instrument in the Library list.'),
+      h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'Folder'), inp('folder', 'C:\\Samples\\MyStrings', '28em'), browse),
+      h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'Name'), inp('name', 'my_strings')),
+      h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'Licence'), inp('licence', 'CC0 1.0, CC BY 4.0…'), h('span', { class: 'lbl' }, 'Credit line'), inp('attribution', 'only if the licence asks for one')),
+      h('label', { class: 'row' }, read, ' I have read the library\'s licence, and it lets me use it in my music'),
+      h('div', { class: 'row' }, h('span', { class: 'lbl' }, 'Add to'), whereSel),
+      out,
+      h('div', { class: 'row end' }, h('span', { class: 'grow' }), h('button', { onclick: () => d.close() }, 'Cancel'), go));
+    d.showModal();
+  }
   function notesFor(kindOf, p) {
     const r = P.range || [36, 84];
     if (kindOf === 'part') return cb.partNotes ? cb.partNotes() : null;
@@ -732,7 +762,9 @@ export function createDesigner(el, cb) {
       pendingKey = null;
       await play(buf, key);
       showAudition(buf); addTake(buf, label);
-      info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${live ? ' · played in the browser' : ''}${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`;
+      const pl = (exprOf.get(buf) || {}).played;     // what the engine actually rendered: this design's own voices or layers
+      info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${live ? ' · played in the browser' : ''}${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`
+        + (pl ? ` · played ${pl.parts.length ? pl.parts.join(', ') : pl.kind} · design #${pl.design} · brightness ${pl.brightness_hz} Hz` : '');
     } catch (e) { if (mySeq === audSeq) { info.textContent = ''; cb.toast(e.message, true); } }
     if (mySeq === audSeq) { busy = false; pendingKey = null; syncPv(); }
   }
@@ -828,7 +860,8 @@ export function createDesigner(el, cb) {
     right.replaceChildren(h('div', { class: 'ds-h' }, 'Check'), stat,
       h('div', { class: 'ds-h' }, 'Hear it (the engine renders it)'), h('div', { class: 'ds-row' }, phrase, h('span', { class: 'lbl' }, 'from'), pitch),
       h('div', { class: 'ds-row' }, pvBtn('main', 'Hear the phrase through the engine', () => hear(notesFor(phrase.value, +pitch.value), phrase.selectedOptions[0].textContent, { key: 'main' }), 'primary'),
-        h('button', { title: 'Stop everything: the phrase, a layer or voice heard alone, a take, and any render still on its way (Space)', onclick: stopAll }, '■ Stop all'), info),
+        h('button', { title: 'Stop everything: the phrase, a layer or voice heard alone, a take, and any render still on its way (Space)', onclick: stopAll }, '■ Stop all'),
+        h('button', { title: 'Save the last thing you heard (the engine\'s render) as a 24-bit WAV, for another DAW, a sampler or a game', onclick: () => { if (lastBuf) downloadWav(lastBuf, `${(P && P.name) || 'instrument'}_${new Date().toISOString().slice(11, 19).replace(/:/g, '')}`); else info.textContent = 'Press Hear first, then Export WAV saves what you heard.'; } }, '⇩ Export WAV'), info),
       h('div', { class: 'ds-row' }, h('span', { class: 'lbl' }, 'heard'), roomSel, send, sendLbl),
       kbWrap, h('div', { class: 'note' }, 'Keys A W S E D F T G Y H U J K play from the pitch above; Z / X shift an octave; Space plays the phrase or stops everything.'),
       view, readout,

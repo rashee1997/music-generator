@@ -28,9 +28,8 @@
           "strike_spread": 0.2,
           "ratios": [
             1.0,
-            1.5,
-            1.98,
-            2.44,
+            1.6,
+            2.2,
             2.9
           ]
         }
@@ -53,13 +52,13 @@
       "resonators": [
         {
           "kind": "modal",
-          "f1": 90.0,
+          "f1": 80.0,
           "n": 2,
           "ratios": [
             1.0,
             1.7
           ],
-          "t60": 0.045,
+          "t60": 0.12,
           "damp_exp": 0.7,
           "gain_exp": 0.0
         }
@@ -89,10 +88,32 @@
       "events": {
         "kind": "single"
       }
+    },
+    {
+      "name": "snare",
+      "gain_db": -22.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.03,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            2000,
+            8000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
     }
   ],
   "family": "struck_membrane",
-  "notes": "A hand strikes a thin plywood front plate. A plate over a box cavity: a deep centre and a bright edge. The recipe covers MIDI 40-62 of the instrument's 40-64. A plywood front plate over a box cavity is a plate, not a stretched membrane; the Hornbostel-Sachs membranophone class is under review. Values are starting values, not measurements of one instrument.",
+  "notes": "A hand strikes a thin plywood front plate. A plate over a box cavity: a deep centre and a bright edge. The recipe covers MIDI 40-62 of the instrument's 40-64. A plywood front plate over a box cavity is a plate, not a stretched membrane; the Hornbostel-Sachs membranophone class is under review. Values are starting values, not measurements of one instrument. Voiced for this instrument: a wooden box with a port and snare buzz. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "knowledgebase/cultures/brazil-turkic-mongolian.md (repository note, status unverified)"

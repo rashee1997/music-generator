@@ -847,7 +847,7 @@
          "law": "string",
          "f1": "note",
          "n": 16,
-         "t60": 0.2,
+         "t60": 0.6,
          "damp_exp": 0.2,
          "gain_exp": 0.0,
          "strike_spread": 0.03
@@ -856,19 +856,19 @@
          "kind": "formant",
          "formants": [
           [
-           290,
-           300,
+           500,
+           250,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           1200,
+           500,
+           0.9
           ],
           [
-           3000,
-           2200,
-           0.95
+           2500,
+           900,
+           0.6
           ]
          ]
         }
@@ -877,8 +877,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.6,
-        "cents": 18,
+        "hz": 5.5,
+        "cents": 25,
         "delay_s": 0.22,
         "ease_s": 0.3
        },
@@ -991,7 +991,7 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 26,
+        "harmonics": 20,
         "noise_mix": 0.02,
         "attack": 0.02,
         "jitter": 0.004
@@ -1002,7 +1002,7 @@
          "law": "string",
          "f1": "note",
          "n": 16,
-         "t60": 0.2,
+         "t60": 0.4,
          "damp_exp": 0.2,
          "gain_exp": 0.0,
          "strike_spread": 0.03
@@ -1011,19 +1011,19 @@
          "kind": "formant",
          "formants": [
           [
-           290,
+           400,
            300,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           1000,
+           700,
+           0.6
           ],
           [
-           3000,
-           2200,
-           0.95
+           2500,
+           1500,
+           0.35
           ]
          ]
         }
@@ -1032,8 +1032,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.6,
-        "cents": 18,
+        "hz": 5.2,
+        "cents": 14,
         "delay_s": 0.22,
         "ease_s": 0.3
        },
@@ -1278,8 +1278,8 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 10,
-        "noise_mix": 0.3,
+        "harmonics": 8,
+        "noise_mix": 0.32,
         "attack": 0.025
        },
        "resonators": [
@@ -1296,14 +1296,14 @@
          "kind": "formant",
          "formants": [
           [
-           2500,
-           900,
-           0.6
+           800,
+           600,
+           0.8
           ],
           [
-           4200,
-           1600,
-           0.35
+           2500,
+           900,
+           0.5
           ]
          ]
         }
@@ -1312,8 +1312,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.5,
-        "cents": 12,
+        "hz": 5.0,
+        "cents": 10,
         "delay_s": 0.3,
         "ease_s": 0.35
        },
@@ -1323,7 +1323,7 @@
       },
       {
        "name": "breath",
-       "gain_db": -26.0,
+       "gain_db": -24,
        "excite": {
         "kind": "noise",
         "color": "white",
@@ -1447,9 +1447,14 @@
            1.0
           ],
           [
-           3000,
-           900,
-           0.4
+           2600,
+           700,
+           0.8
+          ],
+          [
+           4000,
+           1200,
+           0.5
           ]
          ]
         }
@@ -1458,8 +1463,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.0,
-        "cents": 6,
+        "hz": 5.5,
+        "cents": 15,
         "delay_s": 0.35,
         "ease_s": 0.4
        }
@@ -1586,14 +1591,14 @@
            0.9
           ],
           [
-           1500,
-           400,
+           1800,
+           600,
            1.0
           ],
           [
-           3000,
-           900,
-           0.4
+           3500,
+           1000,
+           0.7
           ]
          ]
         }
@@ -1602,8 +1607,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.0,
-        "cents": 6,
+        "hz": 4.5,
+        "cents": 8,
         "delay_s": 0.35,
         "ease_s": 0.4
        }
@@ -1972,16 +1977,15 @@
         {
          "kind": "modal",
          "f1": "note",
-         "t60": 0.424,
-         "damp_exp": 0.8,
+         "t60": 0.5,
+         "damp_exp": 0.5,
          "gain_exp": 1.0,
          "strike_spread": 0.2,
          "ratios": [
           1.0,
-          1.5,
-          1.98,
-          2.44,
-          2.9
+          2.3,
+          3.9,
+          5.6
          ]
         }
        ],
@@ -2003,13 +2007,13 @@
        "resonators": [
         {
          "kind": "modal",
-         "f1": 90.0,
+         "f1": 70.0,
          "n": 2,
          "ratios": [
           1.0,
           1.7
          ],
-         "t60": 0.096,
+         "t60": 0.2,
          "damp_exp": 0.7,
          "gain_exp": 0.0
         }
@@ -2248,7 +2252,7 @@
         {
          "kind": "modal",
          "f1": "note",
-         "t60": 0.2,
+         "t60": 0.15,
          "damp_exp": 0.8,
          "gain_exp": 1.0,
          "strike_spread": 0.2,
@@ -2270,31 +2274,6 @@
        }
       },
       {
-       "name": "kettle",
-       "gain_db": -4.0,
-       "excite": {
-        "kind": "impact",
-        "tau": 0.002
-       },
-       "resonators": [
-        {
-         "kind": "modal",
-         "f1": 90.0,
-         "n": 2,
-         "ratios": [
-          1.0,
-          1.7
-         ],
-         "t60": 0.045,
-         "damp_exp": 0.7,
-         "gain_exp": 0.0
-        }
-       ],
-       "events": {
-        "kind": "single"
-       }
-      },
-      {
        "name": "mallet",
        "gain_db": -30.0,
        "excite": {
@@ -2308,6 +2287,28 @@
          "band": [
           300,
           4000
+         ],
+         "order": 2
+        }
+       ],
+       "events": {
+        "kind": "single"
+       }
+      },
+      {
+       "name": "jingle",
+       "gain_db": -30.0,
+       "excite": {
+        "kind": "burst",
+        "tau": 0.08,
+        "color": "white"
+       },
+       "resonators": [
+        {
+         "kind": "bandpass",
+         "band": [
+          5000,
+          12000
          ],
          "order": 2
         }
@@ -2389,32 +2390,37 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 20,
+        "harmonics": 28,
         "noise_mix": 0.04,
         "attack": 0.02
        },
        "resonators": [
         {
          "kind": "modal",
-         "law": "tube_closed",
+         "law": "string",
          "f1": "note",
          "n": 8,
          "t60": 0.15,
          "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "gain_exp": 0.05
         },
         {
          "kind": "formant",
          "formants": [
           [
-           1500,
-           400,
-           1.0
+           700,
+           500,
+           0.9
+          ],
+          [
+           1600,
+           800,
+           0.7
           ],
           [
            3000,
-           900,
-           0.4
+           1200,
+           0.5
           ]
          ]
         }
@@ -2424,7 +2430,7 @@
        },
        "vibrato": {
         "hz": 5.0,
-        "cents": 6,
+        "cents": 0,
         "delay_s": 0.35,
         "ease_s": 0.4
        },
@@ -2434,7 +2440,7 @@
       },
       {
        "name": "air",
-       "gain_db": -32.0,
+       "gain_db": -30,
        "excite": {
         "kind": "noise",
         "color": "pink",
@@ -2817,9 +2823,9 @@
         "kind": "periodic",
         "f0": "note",
         "harmonics": 26,
-        "noise_mix": 0.02,
+        "noise_mix": 0.04,
         "attack": 0.02,
-        "jitter": 0.004
+        "jitter": 0.008
        },
        "resonators": [
         {
@@ -2836,19 +2842,19 @@
          "kind": "formant",
          "formants": [
           [
-           290,
-           300,
+           700,
+           350,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           1600,
+           600,
+           0.8
           ],
           [
-           3000,
-           2200,
-           0.95
+           3200,
+           1200,
+           0.5
           ]
          ]
         }
@@ -2857,8 +2863,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.6,
-        "cents": 18,
+        "hz": 6.5,
+        "cents": 22,
         "delay_s": 0.22,
         "ease_s": 0.3
        },
@@ -2968,8 +2974,8 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 10,
-        "noise_mix": 0.3,
+        "harmonics": 14,
+        "noise_mix": 0.5,
         "attack": 0.025
        },
        "resonators": [
@@ -2986,14 +2992,14 @@
          "kind": "formant",
          "formants": [
           [
-           2500,
-           900,
+           1200,
+           800,
            0.6
           ],
           [
-           4200,
-           1600,
-           0.35
+           3000,
+           1500,
+           0.4
           ]
          ]
         }
@@ -3002,8 +3008,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.5,
-        "cents": 12,
+        "hz": 4.5,
+        "cents": 8,
         "delay_s": 0.3,
         "ease_s": 0.35
        },
@@ -3013,7 +3019,7 @@
       },
       {
        "name": "breath",
-       "gain_db": -26.0,
+       "gain_db": -18,
        "excite": {
         "kind": "noise",
         "color": "white",
@@ -3689,15 +3695,16 @@
          "kind": "modal",
          "f1": "note",
          "t60": 0.224,
-         "damp_exp": 0.8,
+         "damp_exp": 0.6,
          "gain_exp": 1.0,
          "strike_spread": 0.2,
          "ratios": [
           1.0,
-          1.5,
-          1.98,
-          2.44,
-          2.9
+          1.594,
+          2.136,
+          2.296,
+          2.653,
+          2.918
          ]
         }
        ],
@@ -3736,18 +3743,18 @@
       },
       {
        "name": "mallet",
-       "gain_db": -30.0,
+       "gain_db": -12,
        "excite": {
         "kind": "burst",
-        "tau": 0.004,
+        "tau": 0.003,
         "color": "pink"
        },
        "resonators": [
         {
          "kind": "bandpass",
          "band": [
-          300,
-          4000
+          1500,
+          8000
          ],
          "order": 2
         }
@@ -3833,10 +3840,10 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 26,
-        "noise_mix": 0.02,
+        "harmonics": 22,
+        "noise_mix": 0.05,
         "attack": 0.02,
-        "jitter": 0.004
+        "jitter": 0.008
        },
        "resonators": [
         {
@@ -3853,19 +3860,19 @@
          "kind": "formant",
          "formants": [
           [
-           290,
-           300,
+           350,
+           250,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           1000,
+           600,
+           0.7
           ],
           [
-           3000,
            2200,
-           0.95
+           1200,
+           0.4
           ]
          ]
         }
@@ -3874,8 +3881,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.6,
-        "cents": 18,
+        "hz": 5.0,
+        "cents": 12,
         "delay_s": 0.22,
         "ease_s": 0.3
        },
@@ -3885,7 +3892,7 @@
       },
       {
        "name": "bow",
-       "gain_db": -30.0,
+       "gain_db": -26,
        "excite": {
         "kind": "noise",
         "color": "pink",
@@ -4551,19 +4558,19 @@
          "kind": "formant",
          "formants": [
           [
-           290,
+           600,
            300,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           1100,
+           500,
+           0.85
           ],
           [
-           3000,
-           2200,
-           0.95
+           2600,
+           1400,
+           0.55
           ]
          ]
         }
@@ -4572,8 +4579,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.6,
-        "cents": 18,
+        "hz": 6.0,
+        "cents": 30,
         "delay_s": 0.22,
         "ease_s": 0.3
        },
@@ -4583,7 +4590,7 @@
       },
       {
        "name": "bow",
-       "gain_db": -30.0,
+       "gain_db": -28,
        "excite": {
         "kind": "noise",
         "color": "pink",
@@ -4683,8 +4690,8 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 10,
-        "noise_mix": 0.3,
+        "harmonics": 18,
+        "noise_mix": 0.2,
         "attack": 0.025
        },
        "resonators": [
@@ -4703,12 +4710,12 @@
           [
            2500,
            900,
-           0.6
+           0.7
           ],
           [
-           4200,
-           1600,
-           0.35
+           5000,
+           1500,
+           0.8
           ]
          ]
         }
@@ -4728,7 +4735,7 @@
       },
       {
        "name": "breath",
-       "gain_db": -26.0,
+       "gain_db": -28,
        "excite": {
         "kind": "noise",
         "color": "white",
@@ -4753,6 +4760,31 @@
        },
        "velocity": {
         "soft_gain_db": 9.0
+       }
+      },
+      {
+       "name": "dimo",
+       "gain_db": -18.0,
+       "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 30,
+        "noise_mix": 0.1,
+        "attack": 0.03,
+        "jitter": 0.006
+       },
+       "resonators": [
+        {
+         "kind": "bandpass",
+         "band": [
+          3000,
+          9000
+         ],
+         "order": 2
+        }
+       ],
+       "events": {
+        "kind": "continuous"
        }
       }
      ]
@@ -4846,14 +4878,19 @@
            0.9
           ],
           [
-           1500,
-           400,
+           1300,
+           500,
            1.0
           ],
           [
-           3000,
-           900,
-           0.4
+           2900,
+           800,
+           0.9
+          ],
+          [
+           4500,
+           1500,
+           0.6
           ]
          ]
         }
@@ -4862,8 +4899,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.0,
-        "cents": 6,
+        "hz": 6.0,
+        "cents": 20,
         "delay_s": 0.35,
         "ease_s": 0.4
        }
@@ -5245,8 +5282,8 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 10,
-        "noise_mix": 0.3,
+        "harmonics": 8,
+        "noise_mix": 0.55,
         "attack": 0.025
        },
        "resonators": [
@@ -5263,14 +5300,14 @@
          "kind": "formant",
          "formants": [
           [
-           2500,
-           900,
-           0.6
+           700,
+           600,
+           0.8
           ],
           [
-           4200,
-           1600,
-           0.35
+           2000,
+           1200,
+           0.4
           ]
          ]
         }
@@ -5279,8 +5316,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.5,
-        "cents": 12,
+        "hz": 4.0,
+        "cents": 20,
         "delay_s": 0.3,
         "ease_s": 0.35
        },
@@ -5290,10 +5327,10 @@
       },
       {
        "name": "breath",
-       "gain_db": -26.0,
+       "gain_db": -16,
        "excite": {
         "kind": "noise",
-        "color": "white",
+        "color": "pink",
         "band": [
          1500,
          12000
@@ -5809,10 +5846,10 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 26,
-        "noise_mix": 0.02,
+        "harmonics": 30,
+        "noise_mix": 0.05,
         "attack": 0.02,
-        "jitter": 0.004
+        "jitter": 0.01
        },
        "resonators": [
         {
@@ -5829,19 +5866,19 @@
          "kind": "formant",
          "formants": [
           [
-           290,
+           900,
            300,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           1800,
+           500,
+           0.9
           ],
           [
-           3000,
-           2200,
-           0.95
+           3500,
+           1200,
+           0.6
           ]
          ]
         }
@@ -5861,7 +5898,7 @@
       },
       {
        "name": "bow",
-       "gain_db": -30.0,
+       "gain_db": -26,
        "excite": {
         "kind": "noise",
         "color": "pink",
@@ -7217,32 +7254,32 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 20,
+        "harmonics": 24,
         "noise_mix": 0.04,
         "attack": 0.02
        },
        "resonators": [
         {
          "kind": "modal",
-         "law": "tube_closed",
+         "law": "string",
          "f1": "note",
          "n": 8,
          "t60": 0.15,
          "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "gain_exp": 0.05
         },
         {
          "kind": "formant",
          "formants": [
           [
-           1500,
-           400,
+           1100,
+           500,
            1.0
           ],
           [
-           3000,
+           2600,
            900,
-           0.4
+           0.6
           ]
          ]
         }
@@ -7252,7 +7289,7 @@
        },
        "vibrato": {
         "hz": 5.0,
-        "cents": 6,
+        "cents": 0,
         "delay_s": 0.35,
         "ease_s": 0.4
        },
@@ -7262,7 +7299,7 @@
       },
       {
        "name": "air",
-       "gain_db": -32.0,
+       "gain_db": -24,
        "excite": {
         "kind": "noise",
         "color": "pink",
@@ -7910,16 +7947,17 @@
         {
          "kind": "modal",
          "f1": "note",
-         "t60": 0.224,
+         "t60": 0.3,
          "damp_exp": 0.8,
          "gain_exp": 1.0,
          "strike_spread": 0.2,
          "ratios": [
           1.0,
-          1.5,
-          1.98,
-          2.44,
-          2.9
+          1.594,
+          2.136,
+          2.296,
+          2.653,
+          2.918
          ]
         }
        ],
@@ -7933,7 +7971,7 @@
       },
       {
        "name": "kettle",
-       "gain_db": -4.0,
+       "gain_db": 0.0,
        "excite": {
         "kind": "impact",
         "tau": 0.002
@@ -7941,13 +7979,13 @@
        "resonators": [
         {
          "kind": "modal",
-         "f1": 90.0,
+         "f1": 72.0,
          "n": 2,
          "ratios": [
           1.0,
           1.7
          ],
-         "t60": 0.051,
+         "t60": 0.1,
          "damp_exp": 0.7,
          "gain_exp": 0.0
         }
@@ -7958,7 +7996,7 @@
       },
       {
        "name": "mallet",
-       "gain_db": -30.0,
+       "gain_db": -20,
        "excite": {
         "kind": "burst",
         "tau": 0.004,
@@ -7968,8 +8006,8 @@
         {
          "kind": "bandpass",
          "band": [
-          300,
-          4000
+          1000,
+          6000
          ],
          "order": 2
         }
@@ -8191,7 +8229,7 @@
         {
          "kind": "modal",
          "f1": "note",
-         "t60": 0.424,
+         "t60": 0.35,
          "damp_exp": 0.8,
          "gain_exp": 1.0,
          "strike_spread": 0.2,
@@ -8222,7 +8260,7 @@
        "resonators": [
         {
          "kind": "modal",
-         "f1": 90.0,
+         "f1": 70.0,
          "n": 2,
          "ratios": [
           1.0,
@@ -8469,10 +8507,10 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 26,
-        "noise_mix": 0.02,
+        "harmonics": 18,
+        "noise_mix": 0.07,
         "attack": 0.02,
-        "jitter": 0.004
+        "jitter": 0.015
        },
        "resonators": [
         {
@@ -8489,19 +8527,19 @@
          "kind": "formant",
          "formants": [
           [
-           290,
-           300,
+           500,
+           250,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           1300,
+           500,
+           0.8
           ],
           [
-           3000,
-           2200,
-           0.95
+           2800,
+           1200,
+           0.4
           ]
          ]
         }
@@ -8521,13 +8559,13 @@
       },
       {
        "name": "bow",
-       "gain_db": -30.0,
+       "gain_db": -24,
        "excite": {
         "kind": "noise",
         "color": "pink",
         "band": [
-         1800,
-         9000
+         800,
+         6000
         ],
         "attack": 0.02
        },
@@ -8535,8 +8573,8 @@
         {
          "kind": "bandpass",
          "band": [
-          1500,
-          9000
+          800,
+          6000
          ],
          "order": 2
         }
@@ -9198,19 +9236,24 @@
          "kind": "formant",
          "formants": [
           [
-           290,
-           300,
+           285,
+           120,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           424,
+           140,
+           0.8
           ],
           [
-           3000,
-           2200,
-           0.95
+           560,
+           160,
+           0.7
+          ],
+          [
+           2500,
+           1500,
+           0.9
           ]
          ]
         }
@@ -9336,7 +9379,7 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 26,
+        "harmonics": 22,
         "noise_mix": 0.02,
         "attack": 0.02,
         "jitter": 0.004
@@ -9356,19 +9399,24 @@
          "kind": "formant",
          "formants": [
           [
-           290,
-           300,
+           110,
+           120,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           220,
+           200,
+           0.9
           ],
           [
-           3000,
-           2200,
-           0.95
+           600,
+           500,
+           0.6
+          ],
+          [
+           1500,
+           1200,
+           0.45
           ]
          ]
         }
@@ -9377,8 +9425,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.6,
-        "cents": 18,
+        "hz": 5.2,
+        "cents": 16,
         "delay_s": 0.22,
         "ease_s": 0.3
        },
@@ -9388,13 +9436,13 @@
       },
       {
        "name": "bow",
-       "gain_db": -30.0,
+       "gain_db": -32,
        "excite": {
         "kind": "noise",
         "color": "pink",
         "band": [
-         1800,
-         9000
+         1000,
+         6000
         ],
         "attack": 0.02
        },
@@ -9402,8 +9450,8 @@
         {
          "kind": "bandpass",
          "band": [
-          1500,
-          9000
+          1000,
+          6000
          ],
          "order": 2
         }
@@ -9491,7 +9539,7 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 26,
+        "harmonics": 18,
         "noise_mix": 0.02,
         "attack": 0.02,
         "jitter": 0.004
@@ -9502,7 +9550,7 @@
          "law": "string",
          "f1": "note",
          "n": 16,
-         "t60": 0.2,
+         "t60": 0.3,
          "damp_exp": 0.2,
          "gain_exp": 0.0,
          "strike_spread": 0.03
@@ -9511,19 +9559,24 @@
          "kind": "formant",
          "formants": [
           [
-           290,
-           300,
+           60,
+           60,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           120,
+           120,
+           0.9
           ],
           [
-           3000,
-           2200,
-           0.95
+           300,
+           300,
+           0.6
+          ],
+          [
+           900,
+           800,
+           0.35
           ]
          ]
         }
@@ -9532,8 +9585,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.6,
-        "cents": 18,
+        "hz": 5.0,
+        "cents": 12,
         "delay_s": 0.22,
         "ease_s": 0.3
        },
@@ -9543,13 +9596,13 @@
       },
       {
        "name": "bow",
-       "gain_db": -30.0,
+       "gain_db": -28,
        "excite": {
         "kind": "noise",
         "color": "pink",
         "band": [
-         1800,
-         9000
+         600,
+         4000
         ],
         "attack": 0.02
        },
@@ -9557,8 +9610,8 @@
         {
          "kind": "bandpass",
          "band": [
-          1500,
-          9000
+          600,
+          4000
          ],
          "order": 2
         }
@@ -9875,19 +9928,19 @@
          "kind": "formant",
          "formants": [
           [
-           600,
-           900,
-           0.9
-          ],
-          [
-           1500,
-           400,
+           1000,
+           500,
            1.0
           ],
           [
-           3000,
-           900,
-           0.4
+           2200,
+           700,
+           0.9
+          ],
+          [
+           4000,
+           1200,
+           0.6
           ]
          ]
         }
@@ -9897,7 +9950,7 @@
        },
        "vibrato": {
         "hz": 5.0,
-        "cents": 6,
+        "cents": 0,
         "delay_s": 0.35,
         "ease_s": 0.4
        }
@@ -10020,19 +10073,19 @@
          "kind": "formant",
          "formants": [
           [
+           700,
            600,
-           900,
            0.9
           ],
           [
            1500,
-           400,
-           1.0
+           700,
+           0.7
           ],
           [
-           3000,
-           900,
-           0.4
+           2800,
+           1200,
+           0.35
           ]
          ]
         }
@@ -10042,7 +10095,7 @@
        },
        "vibrato": {
         "hz": 5.0,
-        "cents": 6,
+        "cents": 0,
         "delay_s": 0.35,
         "ease_s": 0.4
        }
@@ -10149,8 +10202,8 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 10,
-        "noise_mix": 0.3,
+        "harmonics": 6,
+        "noise_mix": 0.12,
         "attack": 0.025
        },
        "resonators": [
@@ -10167,14 +10220,9 @@
          "kind": "formant",
          "formants": [
           [
-           2500,
-           900,
-           0.6
-          ],
-          [
-           4200,
-           1600,
-           0.35
+           3000,
+           1500,
+           0.5
           ]
          ]
         }
@@ -10183,8 +10231,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.5,
-        "cents": 12,
+        "hz": 6.0,
+        "cents": 8,
         "delay_s": 0.3,
         "ease_s": 0.35
        },
@@ -10194,7 +10242,7 @@
       },
       {
        "name": "breath",
-       "gain_db": -26.0,
+       "gain_db": -30,
        "excite": {
         "kind": "noise",
         "color": "white",
@@ -10455,7 +10503,7 @@
          "law": "string",
          "f1": "note",
          "n": 16,
-         "t60": 0.2,
+         "t60": 0.8,
          "damp_exp": 0.2,
          "gain_exp": 0.0,
          "strike_spread": 0.03
@@ -10464,19 +10512,19 @@
          "kind": "formant",
          "formants": [
           [
-           290,
            300,
+           250,
            1.0
           ],
           [
-           900,
-           2500,
-           0.55
+           800,
+           600,
+           0.7
           ],
           [
-           3000,
-           2200,
-           0.95
+           2400,
+           1500,
+           0.6
           ]
          ]
         }
@@ -10485,8 +10533,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.6,
-        "cents": 18,
+        "hz": 5.0,
+        "cents": 8,
         "delay_s": 0.22,
         "ease_s": 0.3
        },
@@ -10596,32 +10644,32 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 20,
+        "harmonics": 24,
         "noise_mix": 0.04,
         "attack": 0.02
        },
        "resonators": [
         {
          "kind": "modal",
-         "law": "tube_closed",
+         "law": "string",
          "f1": "note",
          "n": 8,
          "t60": 0.15,
          "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "gain_exp": 0.05
         },
         {
          "kind": "formant",
          "formants": [
           [
-           1500,
-           400,
-           1.0
+           1200,
+           800,
+           0.8
           ],
           [
-           3000,
-           900,
-           0.4
+           2800,
+           1200,
+           0.5
           ]
          ]
         }
@@ -10631,13 +10679,63 @@
        },
        "vibrato": {
         "hz": 5.0,
-        "cents": 6,
+        "cents": 0,
         "delay_s": 0.35,
         "ease_s": 0.4
        },
        "velocity": {
         "brightness": 0.5
        }
+      },
+      {
+       "name": "reed2",
+       "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 24,
+        "noise_mix": 0.04,
+        "attack": 0.02
+       },
+       "resonators": [
+        {
+         "kind": "modal",
+         "law": "string",
+         "f1": "note",
+         "n": 8,
+         "t60": 0.15,
+         "damp_exp": 0.12,
+         "gain_exp": 0.05
+        },
+        {
+         "kind": "formant",
+         "formants": [
+          [
+           1200,
+           800,
+           0.8
+          ],
+          [
+           2800,
+           1200,
+           0.5
+          ]
+         ]
+        }
+       ],
+       "events": {
+        "kind": "continuous"
+       },
+       "vibrato": {
+        "hz": 5.0,
+        "cents": 0,
+        "delay_s": 0.35,
+        "ease_s": 0.4
+       },
+       "velocity": {
+        "brightness": 0.5
+       },
+       "tune_cents": 12,
+       "gain_db": -3.0
       },
       {
        "name": "air",
@@ -10740,32 +10838,32 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 20,
+        "harmonics": 22,
         "noise_mix": 0.04,
         "attack": 0.02
        },
        "resonators": [
         {
          "kind": "modal",
-         "law": "tube_closed",
+         "law": "string",
          "f1": "note",
          "n": 8,
          "t60": 0.15,
          "damp_exp": 0.12,
-         "gain_exp": 0.15
+         "gain_exp": 0.05
         },
         {
          "kind": "formant",
          "formants": [
           [
-           1500,
-           400,
-           1.0
+           1800,
+           900,
+           0.9
           ],
           [
-           3000,
-           900,
-           0.4
+           3500,
+           1300,
+           0.6
           ]
          ]
         }
@@ -10775,7 +10873,7 @@
        },
        "vibrato": {
         "hz": 5.0,
-        "cents": 6,
+        "cents": 0,
         "delay_s": 0.35,
         "ease_s": 0.4
        },
@@ -11541,8 +11639,8 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 10,
-        "noise_mix": 0.3,
+        "harmonics": 9,
+        "noise_mix": 0.38,
         "attack": 0.025
        },
        "resonators": [
@@ -11559,13 +11657,13 @@
          "kind": "formant",
          "formants": [
           [
-           2500,
+           1500,
            900,
            0.6
           ],
           [
-           4200,
-           1600,
+           3500,
+           1500,
            0.35
           ]
          ]
@@ -11576,7 +11674,7 @@
        },
        "vibrato": {
         "hz": 5.5,
-        "cents": 12,
+        "cents": 16,
         "delay_s": 0.3,
         "ease_s": 0.35
        },
@@ -11687,16 +11785,16 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 10,
-        "noise_mix": 0.3,
+        "harmonics": 9,
+        "noise_mix": 0.35,
         "attack": 0.025
        },
        "resonators": [
         {
          "kind": "modal",
-         "law": "string",
+         "law": "tube_closed",
          "f1": "note",
-         "n": 10,
+         "n": 6,
          "t60": 0.15,
          "damp_exp": 0.15,
          "gain_exp": 0.25
@@ -11705,14 +11803,9 @@
          "kind": "formant",
          "formants": [
           [
-           2500,
+           1000,
            900,
-           0.6
-          ],
-          [
-           4200,
-           1600,
-           0.35
+           0.5
           ]
          ]
         }
@@ -11732,7 +11825,7 @@
       },
       {
        "name": "breath",
-       "gain_db": -26.0,
+       "gain_db": -22,
        "excite": {
         "kind": "noise",
         "color": "white",
@@ -12312,9 +12405,8 @@
          "strike_spread": 0.2,
          "ratios": [
           1.0,
-          1.5,
-          1.98,
-          2.44,
+          1.6,
+          2.2,
           2.9
          ]
         }
@@ -12337,13 +12429,13 @@
        "resonators": [
         {
          "kind": "modal",
-         "f1": 90.0,
+         "f1": 80.0,
          "n": 2,
          "ratios": [
           1.0,
           1.7
          ],
-         "t60": 0.045,
+         "t60": 0.12,
          "damp_exp": 0.7,
          "gain_exp": 0.0
         }
@@ -12366,6 +12458,28 @@
          "band": [
           300,
           4000
+         ],
+         "order": 2
+        }
+       ],
+       "events": {
+        "kind": "single"
+       }
+      },
+      {
+       "name": "snare",
+       "gain_db": -22.0,
+       "excite": {
+        "kind": "burst",
+        "tau": 0.03,
+        "color": "white"
+       },
+       "resonators": [
+        {
+         "kind": "bandpass",
+         "band": [
+          2000,
+          8000
          ],
          "order": 2
         }
@@ -13001,9 +13115,9 @@
        "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 10,
-        "noise_mix": 0.3,
-        "attack": 0.025
+        "harmonics": 5,
+        "noise_mix": 0.35,
+        "attack": 0.08
        },
        "resonators": [
         {
@@ -13019,14 +13133,9 @@
          "kind": "formant",
          "formants": [
           [
-           2500,
            900,
-           0.6
-          ],
-          [
-           4200,
-           1600,
-           0.35
+           800,
+           0.5
           ]
          ]
         }
@@ -13035,8 +13144,8 @@
         "kind": "continuous"
        },
        "vibrato": {
-        "hz": 5.5,
-        "cents": 12,
+        "hz": 4.5,
+        "cents": 4,
         "delay_s": 0.3,
         "ease_s": 0.35
        },
@@ -13046,7 +13155,7 @@
       },
       {
        "name": "breath",
-       "gain_db": -26.0,
+       "gain_db": -22,
        "excite": {
         "kind": "noise",
         "color": "white",

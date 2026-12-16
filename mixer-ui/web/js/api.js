@@ -290,6 +290,7 @@ export const api = {
     check: (id, body) => call('POST', `/api/project/${id}/design/check`, body),
     example: (id, kind) => call('POST', `/api/project/${id}/design/example`, { kind }),   // a preset its designer's check accepts
     save: (id, body) => call('POST', `/api/project/${id}/design/save`, body),
+    addSfzLibrary: (id, body) => call('POST', `/api/project/${id}/design/add-sfz-library`, body),   // copy, scan and register a library folder
     async audition(id, body) {                     // a WAV of the engine's render
       const res = await fetch(base + `/api/project/${id}/design/audition`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }

@@ -32,19 +32,19 @@
           "kind": "formant",
           "formants": [
             [
+              700,
               600,
-              900,
               0.9
             ],
             [
               1500,
-              400,
-              1.0
+              700,
+              0.7
             ],
             [
-              3000,
-              900,
-              0.4
+              2800,
+              1200,
+              0.35
             ]
           ]
         }
@@ -54,7 +54,7 @@
       },
       "vibrato": {
         "hz": 5.0,
-        "cents": 6,
+        "cents": 0,
         "delay_s": 0.35,
         "ease_s": 0.4
       }
@@ -90,7 +90,7 @@
     }
   ],
   "family": "blown_reed",
-  "notes": "Double-reed chanter and single-reed drones driven by a constant bag pressure; modelled as a periodic exciter. A conical chanter and cylindrical drones with a continuous tone. The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed. This is the chanter: the drones are a separate part (a held note an octave or two under the key). The bag keeps the pressure constant, so velocity changes the level only. Values are starting values, not measurements of one instrument.",
+  "notes": "Double-reed chanter and single-reed drones driven by a constant bag pressure; modelled as a periodic exciter. A conical chanter and cylindrical drones with a continuous tone. The reed is a valve coupled to the bore (McIntyre, Schumacher and Woodhouse 1983) in the digital waveguide form of Smith (1986) and Cook and Scavone's Synthesis ToolKit; a conical bore (Scavone 1997: all harmonics), so the bore sets the pitch and the reed sustains it. Reed stiffness, bore loss and breath pressure are starting values that hold the first register at every velocity, not measurements of one reed. This is the chanter: the drones are a separate part (a held note an octave or two under the key). The bag keeps the pressure constant, so velocity changes the level only. Values are starting values, not measurements of one instrument. Voiced for this instrument: a sweet, quieter chanter with no vibrato. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "knowledgebase/cultures/western.md (repository note, status unverified)"
