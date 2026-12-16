@@ -78,7 +78,7 @@ export function createDesigner(el, cb) {
     const sel = h('select', { size: 12, class: 'ds-from' });
     const q = filter.toLowerCase();
     const grp = (label, items) => {
-      items = items.filter(([v, t, title]) => !q || v.startsWith('blank:') || `${t} ${title || ''}`.toLowerCase().includes(q));
+      items = items.filter(([v, t, title]) => !q || v.startsWith('blank:') || v.startsWith('setup:') || `${t} ${title || ''}`.toLowerCase().includes(q));
       if (items.length) sel.append(h('optgroup', { label }, ...items.map(([v, t, title]) => h('option', { value: v, title: title || '' }, t))));
     };
     const search = h('input', { type: 'search', class: 'ds-search', placeholder: 'Filter (name, region, kind)…', value: filter });
@@ -91,6 +91,8 @@ export function createDesigner(el, cb) {
       for (const o of ['project', 'shipped']) grp(o === 'project' ? "This project's models" : 'Shipped models', cat.models.filter((x) => x.origin === o).map((x) => [`from:${x.name}`, x.name, x.summary]));
       grp(`World instruments (${cat.world.filter((w) => w.usable).length} modelled, others approximated)`, cat.world.map((w) => [`world:${w.id}`, `${w.usable ? '' : '≈ '}${w.name}`, `${w.region} · ${w.feasibility}`]));
     }
+    grp('Arrangement', [['setup:multi_instrument_template', 'Multi-instrument arrangement (template)',
+      'Several instruments playing together: an invented model, an invented hybrid and a GM cello, each with notes, a group, a rack and a place.\nOpens as a setup: the bar on top switches instruments and plays or exports the arrangement.']]);
     sel.selectedIndex = 0;
     const desc = h('div', { class: 'note' }, kind === 'hybrid'
       ? 'One written part played through 2–4 layers of different kinds — a physical model, a General MIDI program, a sampled library — summed into one stem. The way to build an instrument that does not exist.'
@@ -104,6 +106,10 @@ export function createDesigner(el, cb) {
     if (!v) return;
     if (P && !(await cb.guard('Start another instrument anyway?'))) return;
     const [how, what] = v.split(/:(.*)/s);
+    if (how === 'setup') {                            // a shipped arrangement template: opens as a setup, not one instrument
+      try { cb.toast(await toSetup((await api.design.testbed.load(cb.pid(), what)).testbed)); } catch (e) { cb.toast(e.message, true); }
+      return;
+    }
     const body = { kind, ...(how === 'blank' ? { blank: true } : how === 'world' ? { world: what } : { from: what }) };
     try {
       const r = await api.design.start(cb.pid(), body);
@@ -698,9 +704,12 @@ export function createDesigner(el, cb) {
   const tbJson = () => ({ format: 'testbed/1', ...(tb.name ? { name: tb.name } : {}), ...(tb.about ? { about: tb.about } : {}), bpm: tb.bpm || 96,
     ...(tb.instruments && Object.keys(tb.instruments).length ? { instruments: tb.instruments } : {}), ...rack.json(),
     ...(tb.parts && tb.parts.length ? { parts: tb.parts } : {}) });
-  const tbLoad = h('select', { title: 'A test setup saved in this project (presets/testbeds/)' }, h('option', { value: '' }, 'Load a saved setup…'));
+  const tbLoad = h('select', { title: 'A template, or a setup saved in this project (presets/testbeds/)' }, h('option', { value: '' }, 'Load a setup or template…'));
   async function tbList() {
-    try { const r = await api.design.testbed.list(cb.pid()); tbSchema = r.schema; tbLoad.replaceChildren(h('option', { value: '' }, r.testbeds.length ? 'Load a saved setup…' : 'No saved setups yet'), ...r.testbeds.map((n) => h('option', { value: n }, n))); } catch { /* the list is optional */ }
+    try { const r = await api.design.testbed.list(cb.pid()); tbSchema = r.schema; const tpl = (r.templates || []).map((t) => h('option', { value: t.name }, t.label));
+      tbLoad.replaceChildren(h('option', { value: '' }, 'Load a setup or template…'),
+        ...(tpl.length ? [h('optgroup', { label: 'Templates' }, ...tpl)] : []),
+        ...(r.testbeds.length ? [h('optgroup', { label: 'Saved in this project' }, ...r.testbeds.map((n) => h('option', { value: n }, n)))] : [])); } catch { /* the list is optional */ }
   }
   const instKind = (p) => (p && (String(p.engine || '').startsWith('instrument/') || p.voices) ? 'model' : 'hybrid');
   function openInst(n) {                             // the inline instrument becomes the design: Save / Save to my library / Export samples then work on it
@@ -886,7 +895,7 @@ export function createDesigner(el, cb) {
   }
   tbLoad.addEventListener('change', async () => {
     if (!tbLoad.value) return;
-    try { await tbSet((await api.design.testbed.load(cb.pid(), tbLoad.value)).testbed); } catch (e) { cb.toast(e.message, true); }
+    try { cb.toast(await toSetup((await api.design.testbed.load(cb.pid(), tbLoad.value)).testbed)); } catch (e) { cb.toast(e.message, true); }
     tbLoad.value = '';
   });
   tbList();

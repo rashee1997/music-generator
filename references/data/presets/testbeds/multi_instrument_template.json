@@ -1,0 +1,431 @@
+{
+  "for_an_ai": [
+    "FOR AN AI / AGENT: writing a test setup (testbed/1)",
+    "One JSON holds invented instruments and a short arrangement that plays them, each part with its own test rack and place in 3D.",
+    "",
+    "TOP LEVEL: format \"testbed/1\", name (lowercase a-z 0-9 _), about, bpm (30-300), instruments {}, rack {}, place {}, parts [].",
+    "\"for_an_ai\" holds these instructions inside an example; it is ignored on Apply and dropped on save, so keep it or leave it out.",
+    "LIMITS: at most 8 parts, 256 notes a part, 32 seconds of music, 6 inline instruments, 3 rack effects.",
+    "",
+    "INSTRUMENTS: \"instruments\": {\"<name>\": <a whole preset>}. Each is checked by the engine exactly like a saved preset.",
+    "- instrument/2 model: \"engine\": \"instrument/2\", \"voices\" [...] and the rest of an instrument/2 preset (copy a shipped one as a start).",
+    "- hybrid: \"layers\" [...] with at least 2 layers of different sources (model, sf2, sfz), each with a \"why\" of 12+ characters.",
+    "  A layer: name (unique), source (model | sf2 | sfz), instrument, why; then any of gain_db -40..12, transpose -36..36, delay_ms 0..250, hpf_hz 20..8000, lpf_hz 200..20000, velocity_scale 0.1..2, pan -1..1; mute, polarity_align (true/false).",
+    "  Layer zones: pitch_range [low, high] MIDI notes; vel_range [low, high] and vel_xfade [from, to] velocities 0..127 (a soft layer under a hard one); expr_range [low, high] 0..127 with expr_fade 0..127: the layer fades in and out (equal-power) as the part's dynamics curve moves while a note is held, so a swell can bring in a brighter layer.",
+    "  Layer role: env_mode full | attack | sustain (attack: heard at the onset for attack_ms 1..2000; sustain: fades in after the onset over sustain_delay_ms 0..1000).",
+    "  Hybrid top level: name, character, invention, sustain, range [low, high], family, sources, phase_align, fx, macros; the designer shows 4 layers.",
+    "- instrument/2 voice zones: keys, vels and exprs [low, high] 0..127 with key_fade, vel_fade and expr_fade.",
+    "- An invented instrument needs \"invention\": true, a \"character\" sentence and \"sources\" that name what the numbers rest on (a paper, a measurement, a book, or \"starting values\" when they are guesses). Never cite a source you have not read.",
+    "- A hybrid model layer may name an inline model of the same setup (\"source\": \"model\", \"instrument\": \"<inline name>\").",
+    "",
+    "PART INSTRUMENTS (\"instrument\" on a part):",
+    "- \"inst:<name>\" plays one of this setup's instruments.",
+    "- \"@design\" plays the preset open in the designer.",
+    "- \"sfz:<library>/<instrument>\" plays a registered SFZ library (add one with + Add SFZ library first; an unregistered library is refused).",
+    "- A General MIDI name (piano, cello, flute, strings, choir_aahs ...) plays the SoundFont (SF2) program of that name.",
+    "- synth:<model> or hybrid:<name> plays a saved preset.",
+    "- A hybrid sf2 layer uses a GM name ({\"source\": \"sf2\", \"instrument\": \"strings\"}); an sfz layer uses {\"source\": \"sfz\", \"library\": \"<lib>\", \"instrument\": \"<inst>\"} (or \"patch\" for one patch of the library); the library must be registered.",
+    "",
+    "PARTS: name, group, instrument, notes, dynamics, rack, place, gain_db (-40..12), mute.",
+    "- group: a name such as strings or percussion; parts in one group play, solo and mute together in the designer.",
+    "- notes: [[start_beat, length_beats, midi_pitch 0-127, velocity 0-1], ...] (or {t, d, p, v}).",
+    "- dynamics: [[beat, level 0-1.5], ...], a curve that also drives expression layers (exprs / expr_range).",
+    "",
+    "RACK (listen-only test rack, on the whole setup or a part): {\"on\": true, \"eq\": {...}, \"fx\": [...], \"room\": {\"preset\", \"amount\"}}.",
+    "- EQ: low_db -12 to 12 (default 0), mid_db -12 to 12 (default 0), mid_hz 200 to 6000 (default 1000), high_db -12 to 12 (default 0).",
+    "- Rooms: small_room, studio, chamber, plate, hall, cathedral; amount 0 to 1. The room is the rack's reverb, so \"reverb\" is not a rack effect.",
+    "- fx: up to 3 items {\"type\", \"mix\" 0-1, any of that effect's parameters}. Rack effect types: air, autopan, band_width, bitcrush, chorus, compressor, de_esser, delay, distortion, exciter, filter_sweep, flanger, gate_pulse, parallel_comp, phaser, ping_delay, resonator_bank, ring_mod, saturator, stereo_width, tape_wobble, tilt_eq, transient, tremolo.",
+    "PLACE: azimuth -180 to 180 (default 0), elevation -90 to 90 (default 0), distance 0.3 to 50 (default 1), width 0 to 1 (default 1) (degrees, metres; azimuth negative = left).",
+    "",
+    "TEST RACK vs SAVED FX CHAIN: the rack is played by the browser for listening and exporting tests only; it is never saved into an instrument. An instrument's own \"fx\" list (inside its preset) is its insert chain, rendered by the engine (fx_engine) on every part that plays it, and it can use every effect below. Put a sound into the preset only when it is part of the instrument.",
+    "",
+    "EFFECTS (parameter min..max, default; * = the test rack plays it):",
+    "- air *: corner_hz 2000..12000 Hz (5000); drive 1..10 x (3); amount_db -48..-6 dB (-24)",
+    "- autopan *: rate_hz 0.05..12 Hz (0.5); depth 0..1 (0.8)",
+    "- band_width *: mono_below_hz 20..500 Hz (140); width 0..3 (1.4)",
+    "- bitcrush *: bits 1..16 (8); rate_factor 1..32 (4)",
+    "- chorus *: rate_hz 0.05..12 Hz (0.8); depth_ms 0..12 ms (4); base_ms 5..50 ms (20); wet_db -40..6 dB (-9)",
+    "- clap: plugin none..none (none); path none..none (none); params none..none ({}); automate_params none..none ({}); state none..none (none); clap_id none..none (none)",
+    "- compressor *: threshold_db -48..0 dB (-18); ratio 1..20 (3); attack_ms 0.1..200 ms (5); release_ms 10..2000 ms (120); makeup_db -12..24 dB (3)",
+    "- custom: mode [modulate|shape|echo|space|pan]; curve [tanh|hardclip|fold|square]; rate_hz 0.05..12 Hz (1); depth 0..1 (0.5); drive 1..30 (2); time_s 0.01..4 s (0.25); feedback 0..0.92 (0.35); damp_hz 500..20000 Hz (8000); decay_s 0.1..12 s (1.5); predelay_ms 0..200 ms (10); wet_db -40..6 dB (-12)",
+    "- de_esser *: freq_hz 3000..12000 Hz (6500); q 0.5..8 (2); threshold_db -60..0 dB (-30); ratio 1..20 (4); release_ms 5..500 ms (40); max_cut_db 1..30 dB (12)",
+    "- delay *: time_s 0.01..4 s (0.28); feedback 0..0.92 (0.35); damp_hz 500..20000 Hz (8000); wet_db -40..6 dB (-12)",
+    "- distortion *: drive 1..30 (3); tone_hz 500..20000 Hz (8000); level_db -24..12 dB (0)",
+    "- doppler: closest_m 0.5..500 m (5); speed_m_s 1..300 m/s (30); pass_s 0..36000 s (none); c_m_s 100..5000 m/s (none); edge_ms 0..2000 ms (300)",
+    "- exciter *: corner_hz 1000..16000 Hz (5000); drive 1..20 (3); amount_db -40..0 dB (-18)",
+    "- external: path none..none (none); params none..none ({}); automate_params none..none ({})",
+    "- filter_sweep *: kind [lowpass|highpass|bandpass]; f_start_hz 20..20000 Hz (200); f_end_hz 20..20000 Hz (12000); q 0.3..12 (0.9); curve [exp|linear]; after [bypass|hold]",
+    "- flanger *: rate_hz 0.05..12 Hz (0.5); depth_ms 0..8 ms (2); base_ms 1..30 ms (8); feedback 0..0.9 (0.4); wet_db -40..6 dB (-9)",
+    "- freeze: hold_s 0.1..60 s (4); fft 512..8192 samples (2048); edge_ms 0..2000 ms (80)",
+    "- freq_shift: shift_hz -500..500 Hz (5); spread 0..1 (1)",
+    "- gate: threshold_db -80..-10 dB (-45); ratio 1.5..100 (20); range_db 3..80 dB (40); attack_ms 0.1..50 ms (1); hold_ms 0..500 ms (40); release_ms 5..1500 ms (120); sidechain_hp_hz 20..2000 Hz (80)",
+    "- gate_pulse *: rate_hz 0.1..32 Hz (4); duty 0.05..0.95 (0.5); floor_db -80..0 dB (-40); smooth_ms 0.5..100 ms (8)",
+    "- grain_cloud: grain_ms 10..500 ms (80); density_hz 1..400 Hz (40); pitch_spread_cents 0..2400 cents (300); pos_spread_s 0..30 s (1.5); pan_spread 0..1 (0.8); level_db -30..12 dB (-3)",
+    "- parallel_comp *: threshold_db -60..0 dB (-30); ratio 1.5..40 (8); attack_ms 0.1..100 ms (3); release_ms 5..1000 ms (80); knee_db 0..24 dB (6); makeup_db 0..24 dB (6); hp_hz 0..1000 Hz (120)",
+    "- pedalboard: plugin [Bitcrush|Chorus|Clipping|Compressor|Delay|Distortion|Gain|HighShelfFilter|HighpassFilter|Limiter|LadderFilter|LowShelfFilter|LowpassFilter|NoiseGate|PeakFilter|Phaser|PitchShift|Reverb|GSMFullRateCompressor|MP3Compressor|Resample]; params none..none ({})",
+    "- phaser *: rate_hz 0.05..12 Hz (0.4); stages 1..12 (4)",
+    "- ping_delay *: time_ms 10..2000 ms (375); feedback 0..0.95 (0.35); hp_hz 20..2000 Hz (300); lp_hz 1000..20000 Hz (5500); spread 0..1 (1); duck_db 0..24 dB (9); wet_db -40..6 dB (-9)",
+    "- pitch_correct: strength 0..100 % (50); root 0..11 (0); scale [major|minor|chromatic|major_pent|minor_pent]; mode [natural|robotic]; formant_shift_cents -1200..1200 cents (0); speed_ms 0..500 ms (30)",
+    "- pitch_glide: semitones -48..48 st (-12); curve 0.3..4 (1)",
+    "- resonator_bank *: pitches 24..108 ([57, 64, 69]); q 5..120 (40); level_db -40..0 dB (-18); partials 1..6 (3)",
+    "- reverb: decay_s 0.1..12 s (1.8); predelay_ms 0..200 ms (12); damp_hz 500..20000 Hz (9000); wet_db -40..6 dB (-12)",
+    "- reverse_swell: decay_s 0.1..8 s (1.5); wet_db -30..12 dB (-6)",
+    "- ring_mod *: freq_hz 1..8000 Hz (220)",
+    "- saturator *: mode [tube|tape|soft_clip|hard_clip|fold|diode]; drive_db 0..40 dB (12); bias 0..0.6 (0.15); ceiling_db -24..0 dB (-1); tone_hz 500..20000 Hz (14000); match_level [yes|no]",
+    "- shimmer: room_size 0.1..1 (0.9); damping 0..1 (0.5); shift_semitones -24..24 st (12); feedback 0..0.9 (0.35); iterations 1..6 (3); wet_db -30..12 dB (-6)",
+    "- stereo_width *: width 0..2 (1.4)",
+    "- stutter: slice_ms 10..2000 ms (120); decay_db -12..0 dB (-1.5)",
+    "- tape_stop: dur_s 0.05..20 s (1.2); curve 0.3..4 (1.5); level_pow 0..2 (0.5)",
+    "- tape_wobble *: wow_hz 0.05..3 Hz (0.6); wow_cents 0..100 cents (8); flutter_hz 3..30 Hz (9); flutter_cents 0..60 cents (3)",
+    "- tilt_eq *: tilt_db -12..12 dB (3); pivot_hz 200..4000 Hz (1000)",
+    "- transient *: attack_db -12..12 dB (3); sustain_db -12..12 dB (0)",
+    "- tremolo *: rate_hz 0.05..40 Hz (5); depth 0..1 (0.5); pan_depth 0..1 (0)",
+    "- upward_comp: threshold_db -70..-5 dB (-35); ratio 1.2..20 (3); attack_ms 0.5..200 ms (10); release_ms 20..3000 ms (250); max_gain_db 1..30 dB (12); floor_db -90..-30 dB (-60)",
+    "- vst3: plugin none..none (none); path none..none (none); params none..none ({}); automate_params none..none ({}); state none..none (none)",
+    "Every effect also takes mix 0..1. Safe ranges: keep wet/feedback levels under their defaults + 6 dB, feedback below 0.8, and drive/distortion low until you have heard it.",
+    "",
+    "SAVING: Open an inline instrument in the designer (its button in the setup bar), then Save (this project) or Save to library (every project). Save setup stores the whole JSON in this project's presets/testbeds.",
+    "IN THE DESIGNER: paste the setup into the designer's JSON box and Apply. Its first instrument opens as usual (layers or voices); a bar on top switches instruments (edits go back into the setup), plays the arrangement and exports it.",
+    "CO-PILOT COMMANDS: studio.testbed.guide (this text), .get, .set {testbed}, .list (instruments, parts, groups, solo/mute), .edit {name}, .play {part | group | instrument, or nothing for all}, .solo {part | group, on, clear}, .mute {part | group, on}, .group {part, group}, .instrument.set {name, preset}, .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}. A part is named by its name or its index from 0. HTTP: POST /api/project/<id>/design/testbed/(check|example|list|load|save|part|guide).",
+    "EXPORTS: mix with racks, mix dry, stems (one WAV a part, zipped), MIDI of the parts, the setup JSON, and per-note samples of an inline instrument (Open in designer, then Export samples)."
+  ],
+  "format": "testbed/1",
+  "name": "multi_instrument_template",
+  "bpm": 84,
+  "about": "Template: a multi-instrument arrangement. Two invented instruments (a glass bell instrument/2 model and a string hybrid) and a GM cello, with notes, groups, a rack and a place per part. Change it or paste it to an AI.",
+  "instruments": {
+    "glass_bell": {
+      "kind": "instrument",
+      "summary": "Bonang (gamelan): Bell-like, rich, a bright gong shimmer in a two-row set of kettles.",
+      "engine": "instrument/2",
+      "range": [
+        57,
+        84
+      ],
+      "sustain": false,
+      "velocity": {
+        "level_exp": 1.2
+      },
+      "voices": [
+        {
+          "name": "metal",
+          "excite": {
+            "kind": "impact",
+            "tau": 0.0006
+          },
+          "resonators": [
+            {
+              "kind": "modal",
+              "f1": "note",
+              "n": 8,
+              "ratios": [
+                0.5,
+                1.0,
+                1.19,
+                1.5,
+                2.0,
+                2.51,
+                3.01,
+                4.0
+              ],
+              "t60": 2.449,
+              "damp_exp": 0.45,
+              "gain_exp": 0.85,
+              "strike_spread": 0.08
+            }
+          ],
+          "events": {
+            "kind": "single"
+          },
+          "velocity": {
+            "brightness": 0.2,
+            "tau_shorten": 0.3
+          },
+          "exprs": [
+            0,
+            80
+          ],
+          "expr_fade": 24
+        },
+        {
+          "name": "clang",
+          "gain_db": -20.0,
+          "excite": {
+            "kind": "burst",
+            "tau": 0.003,
+            "color": "white"
+          },
+          "resonators": [
+            {
+              "kind": "bandpass",
+              "band": [
+                2500,
+                14000
+              ],
+              "order": 2
+            }
+          ],
+          "events": {
+            "kind": "single"
+          },
+          "exprs": [
+            56,
+            127
+          ],
+          "expr_fade": 24
+        }
+      ],
+      "family": "struck_pitched",
+      "notes": "A padded beater strikes a bossed bronze gong or kettle. Strongly inharmonic modes of a curved metal plate; slow decay.  Values are starting values, not measurements of one instrument.",
+      "sources": [
+        "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
+        "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",
+        "knowledgebase/cultures/world-other.md (repository note, status unverified)",
+        "Expression zones and fade: starting values, not measured."
+      ],
+      "name": "glass_bell",
+      "character": "An invented glass bell: a struck bar model whose upper partials take over as the part swells.",
+      "invention": true
+    },
+    "ember_strings": {
+      "name": "ember_strings",
+      "invention": true,
+      "sustain": true,
+      "range": [
+        36,
+        96
+      ],
+      "family": "bowed",
+      "character": "An invented string pad: a sampled string section with a second layer that blooms on swells.",
+      "sources": [
+        "Layer balance and ranges: starting values, not measured."
+      ],
+      "layers": [
+        {
+          "name": "bed",
+          "source": "sf2",
+          "instrument": "strings",
+          "gain_db": -3.0,
+          "vel_xfade": [
+            0,
+            40
+          ],
+          "why": "General MIDI string section as the sustained bed"
+        },
+        {
+          "name": "shimmer",
+          "source": "model",
+          "instrument": "glass_bell",
+          "gain_db": -8.0,
+          "expr_range": [
+            70,
+            127
+          ],
+          "expr_fade": 24,
+          "why": "the inline glass bell adds a bright top as the swell rises"
+        }
+      ]
+    }
+  },
+  "rack": {
+    "on": true,
+    "room": {
+      "preset": "hall",
+      "amount": 0.2
+    }
+  },
+  "parts": [
+    {
+      "name": "bells",
+      "group": "keys",
+      "instrument": "inst:glass_bell",
+      "notes": [
+        [
+          0,
+          1,
+          72,
+          0.7
+        ],
+        [
+          1,
+          1,
+          76,
+          0.7
+        ],
+        [
+          2,
+          2,
+          79,
+          0.8
+        ],
+        [
+          4,
+          1,
+          77,
+          0.7
+        ],
+        [
+          5,
+          3,
+          72,
+          0.75
+        ]
+      ],
+      "dynamics": [
+        [
+          0,
+          0.3
+        ],
+        [
+          4,
+          1.2
+        ],
+        [
+          8,
+          0.6
+        ]
+      ],
+      "rack": {
+        "on": true,
+        "eq": {
+          "low_db": -3,
+          "mid_db": 2,
+          "mid_hz": 2500,
+          "high_db": 1.5
+        },
+        "fx": [
+          {
+            "type": "chorus",
+            "mix": 0.5,
+            "rate_hz": 0.6,
+            "depth_ms": 3
+          },
+          {
+            "type": "delay",
+            "mix": 0.3
+          }
+        ],
+        "room": {
+          "preset": "hall",
+          "amount": 0.35
+        }
+      },
+      "place": {
+        "azimuth": -30,
+        "elevation": 10,
+        "distance": 3,
+        "width": 0.4
+      }
+    },
+    {
+      "name": "pad",
+      "group": "strings",
+      "instrument": "inst:ember_strings",
+      "notes": [
+        [
+          0,
+          4,
+          60,
+          0.55
+        ],
+        [
+          0,
+          4,
+          64,
+          0.5
+        ],
+        [
+          4,
+          4,
+          65,
+          0.55
+        ],
+        [
+          4,
+          4,
+          69,
+          0.5
+        ]
+      ],
+      "dynamics": [
+        [
+          0,
+          0.2
+        ],
+        [
+          6,
+          1.0
+        ],
+        [
+          8,
+          0.4
+        ]
+      ],
+      "gain_db": -3,
+      "rack": {
+        "on": true,
+        "eq": {
+          "low_db": 1,
+          "mid_db": 0,
+          "mid_hz": 1000,
+          "high_db": -2
+        },
+        "room": {
+          "preset": "chamber",
+          "amount": 0.4
+        }
+      },
+      "place": {
+        "azimuth": 0,
+        "elevation": 0,
+        "distance": 5,
+        "width": 1
+      }
+    },
+    {
+      "name": "bass",
+      "group": "strings",
+      "instrument": "cello",
+      "notes": [
+        [
+          0,
+          4,
+          36,
+          0.6
+        ],
+        [
+          4,
+          4,
+          41,
+          0.6
+        ]
+      ],
+      "dynamics": [
+        [
+          0,
+          0.7
+        ],
+        [
+          8,
+          0.7
+        ]
+      ],
+      "gain_db": -4,
+      "rack": {
+        "on": true,
+        "eq": {
+          "low_db": 2,
+          "mid_db": 0,
+          "mid_hz": 1000,
+          "high_db": -3
+        }
+      },
+      "place": {
+        "azimuth": 25,
+        "elevation": 0,
+        "distance": 4,
+        "width": 0.6
+      }
+    }
+  ]
+}

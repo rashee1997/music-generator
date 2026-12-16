@@ -69,6 +69,7 @@ export function jsonBox(opts) {
   };
   // a setup with several instruments and an arrangement (testbed/1), with its AI instructions inside (for_an_ai)
   const setupExample = async () => {
+    msg.textContent = 'Building the example with several instruments…';
     try {
       ta.value = JSON.stringify(await opts.setupExample(), null, 2); ta.classList.remove('bad'); sel.value = '';
       msg.textContent = 'An example setup: several instruments and their parts. The instructions for an AI are inside it (for_an_ai). Copy it, change it, or press Apply.';

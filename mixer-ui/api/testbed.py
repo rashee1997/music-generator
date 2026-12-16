@@ -423,7 +423,7 @@ def designer_mod():
     return designer
 
 
-def multi_example(pid):
+def multi_example(pid, with_libs=True):
     """A multi-instrument setup built from this project's own presets: an invented instrument/2 model with expression
     layers, an invented hybrid (sf2 + sfz layer when an SFZ library is registered, else sf2 + the inline model), a GM part
     and, with a library, an SFZ part; every part with notes, dynamics, rack and place, one with EQ and two effects."""
@@ -433,7 +433,7 @@ def multi_example(pid):
                  character='An invented glass bell: a struck bar model whose upper partials take over as the part swells.',
                  sources=list(model.get('sources') or []) + ['Expression zones and fade: starting values, not measured.'])
     model.pop('fx', None)
-    libs = {k: v for k, v in _libs(pid).items() if v}
+    libs = {k: v for k, v in (_libs(pid) if with_libs else {}).items() if v}
     lib = sorted(libs)[0] if libs else None
     second = ({'name': 'body', 'source': 'sfz', 'library': lib, 'instrument': libs[lib][0], 'gain_db': -4.0, 'expr_range': [70, 127],
                'expr_fade': 24, 'why': 'sampled body from the registered SFZ library, brought in as the swell rises'} if lib else
@@ -492,12 +492,24 @@ def check(pid, body):
 
 
 def example(pid, body):
-    try:
-        tb = multi_example(pid)
-        if problems(tb, pid):
-            raise ValueError('; '.join(problems(tb, pid)))
-    except Exception:                                    # a project with no passing model preset: the plain example
-        tb = json.loads(json.dumps(EXAMPLE))
+    """Always a setup with several instruments: built from the project's own presets (with its SFZ library, then
+    without it), else the shipped template. It used to fall back to the one-instrument EXAMPLE, which made the
+    "Example with several instruments" button show a single design and a cello."""
+    tb = None
+    for libs in (True, False):
+        try:
+            cand = multi_example(pid, libs)
+            if not problems(cand, pid):
+                tb = cand
+                break
+        except Exception:
+            pass
+    if tb is None:
+        try:
+            with open(os.path.join(SHIPPED, 'multi_instrument_template.json'), encoding='utf-8') as fh:
+                tb = {k: v for k, v in json.load(fh).items() if k != AI_KEY}
+        except Exception:                                # no template on disk: the plain example
+            tb = json.loads(json.dumps(EXAMPLE))
     info = schema_info()
     tb = {AI_KEY: info['guide'].splitlines(), **tb}       # the instructions ride in the example: one copy is a whole prompt
     return dict(testbed=tb, schema=info)
@@ -507,10 +519,20 @@ def _dir(pid):
     return os.path.join(project_dir(pid), FOLDER)
 
 
+# templates shipped with the repo (references/data/presets/testbeds): starting points, never written; a project's own
+# setup of the same name comes first
+SHIPPED = os.path.join(ROOT, 'references', 'data', 'presets', 'testbeds')
+TEMPLATES = {'multi_instrument_template': 'Multi-instrument arrangement'}
+
+
+def _names(d):
+    return sorted(f[:-5] for f in os.listdir(d) if f.endswith('.json')) if os.path.isdir(d) else []
+
+
 def list_(pid):
-    d = _dir(pid)
-    names = sorted(f[:-5] for f in os.listdir(d) if f.endswith('.json')) if os.path.isdir(d) else []
-    return dict(testbeds=names, schema=schema_info())
+    names = _names(_dir(pid))
+    templates = [dict(name=n, label=TEMPLATES.get(n, n.replace('_', ' '))) for n in _names(SHIPPED) if n not in names]
+    return dict(testbeds=names, templates=templates, schema=schema_info())
 
 
 def load(pid, body):
@@ -518,10 +540,15 @@ def load(pid, body):
     if not re.fullmatch(r'[a-z0-9_]{1,48}', name):
         raise ValueError('name must be lowercase letters, digits and _')
     path = os.path.join(_dir(pid), name + '.json')
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as fh:
+            return dict(testbed=json.load(fh))
+    path = os.path.join(SHIPPED, name + '.json')
     if not os.path.exists(path):
         raise KeyError(f'no test setup "{name}" in this project')
     with open(path, encoding='utf-8') as fh:
-        return dict(testbed=json.load(fh))
+        tb = {k: v for k, v in json.load(fh).items() if k != AI_KEY}
+    return dict(testbed={AI_KEY: guide().splitlines(), **tb}, template=True)   # the current instructions ride in a template
 
 
 def save(pid, body):
