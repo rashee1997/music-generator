@@ -903,7 +903,20 @@ export function createDesigner(el, cb) {
     try { await tbSet((await api.design.testbed.load(cb.pid(), tbLoad.value)).testbed); } catch (e) { cb.toast(e.message, true); }
     tbLoad.value = '';
   });
-  const showGuide = (g) => { tbGuide.textContent = g; tbGuide.hidden = false; };
+  // the AI instructions with copy buttons, to paste into any outside AI: the text alone, or with the setup to work from
+  async function copyText(txt, what) {
+    try { await navigator.clipboard.writeText(txt); cb.toast(`${what} copied: paste it into your AI`); }
+    catch { const r = document.createRange(); r.selectNodeContents(tbGuide); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); cb.toast('The browser blocked copying: the instructions are selected, press Ctrl+C', true); }
+  }
+  const setupForAi = () => (tbText.value.trim() || JSON.stringify(tbJson(), null, 2));
+  const tbGuideBox = h('div', { class: 'ds-guidebox', hidden: true },
+    h('div', { class: 'ds-row' },
+      h('button', { class: 'primary', title: 'Copy these instructions to paste into an outside AI (ChatGPT, Gemini, Claude…)', onclick: () => copyText(tbGuide.textContent, 'Instructions') }, '⧉ Copy instructions'),
+      h('button', { title: 'Copy the instructions and the setup in the box above (or the current setup), so the AI can change it or write one like it',
+        onclick: () => copyText(`${tbGuide.textContent}\n\nCURRENT SETUP (testbed/1 JSON) - change it or write a new one in the same format, and answer with JSON only:\n${setupForAi()}`, 'Instructions and setup') }, '⧉ Copy with setup JSON')),
+    tbGuide);
+  tbGuide.hidden = false;
+  const showGuide = (g) => { tbGuide.textContent = g; tbGuideBox.hidden = false; };
   const tbCard = h('div', { class: 'ds-rack' },
     h('div', { class: 'ds-rk-top' }, h('span', { class: 'ds-h' }, 'Test setup (JSON)'),
       h('span', { class: 'sub' }, 'instruments of its own, the rack, the placement and an arrangement of parts to hear them in context. The rack is never saved in an instrument.')),
@@ -912,7 +925,7 @@ export function createDesigner(el, cb) {
       h('button', { title: 'A setup the check accepts: two invented instruments (a model and a hybrid), a GM part and, with an SFZ library added, an SFZ part, each with notes, dynamics, rack and placement',
         onclick: async () => { try { const r = await api.design.testbed.example(cb.pid()); tbSchema = r.schema; tbText.value = JSON.stringify(r.testbed, null, 2); tbText.classList.remove('bad'); tbMsg.className = 'note'; tbMsg.textContent = 'Press Apply to use it. The instructions for an AI or agent are below.'; showGuide(r.schema.guide); } catch (e) { cb.toast(e.message, true); } } }, 'Show an example'),
       h('button', { title: 'The instructions an AI or agent follows to write a setup: keys, ranges, every effect, EQ, rooms, SFZ and SF2, limits',
-        onclick: async () => { if (!tbGuide.hidden) { tbGuide.hidden = true; return; } try { showGuide((await api.design.testbed.guide(cb.pid())).guide); } catch (e) { cb.toast(e.message, true); } } }, 'For an AI / agent'),
+        onclick: async () => { if (!tbGuideBox.hidden) { tbGuideBox.hidden = true; return; } try { showGuide((await api.design.testbed.guide(cb.pid())).guide); } catch (e) { cb.toast(e.message, true); } } }, 'For an AI / agent'),
       h('button', { class: 'primary', title: 'Check the JSON and use it: the rack and placement change at once', onclick: async () => {
         let d; try { d = JSON.parse(tbText.value); } catch (e) { tbText.classList.add('bad'); tbMsg.className = 'note bad'; tbMsg.textContent = `Not JSON: ${e.message}`; return; }
         try { await tbSet(d); } catch { /* shown */ } } }, 'Apply'),
@@ -926,7 +939,7 @@ export function createDesigner(el, cb) {
       h('button', { title: 'One WAV per part (through its own rack and placement), all the same length, in a zip', onclick: exportStems }, '⇩ Stems (zip)'),
       h('button', { title: 'The parts as a MIDI file: one track per part, the tempo, and the GM program for General MIDI parts', onclick: () => { if (!(tb.parts || []).length) { cb.toast('This setup has no parts yet.'); return; } download(midiBytes(), `${tbName()}.mid`, 'audio/midi'); } }, '⇩ MIDI'),
       h('button', { title: 'The whole setup as a JSON file', onclick: () => download(JSON.stringify(tbJson(), null, 2), `${tbName()}.json`, 'application/json') }, '⇩ Setup JSON')),
-    tbInsts, tbText, tbMsg, tbGuide);
+    tbInsts, tbText, tbMsg, tbGuideBox);
   tbList();
   async function play(buf, key = null) {
     if (playing) { const p = playing; playing = null; try { p.stop(); } catch { /* ended */ } }
