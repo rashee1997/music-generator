@@ -26,7 +26,7 @@ EQ = {'low_db': (-12.0, 12.0, 0.0), 'mid_db': (-12.0, 12.0, 0.0), 'mid_hz': (200
 PLACE = {'azimuth': (-180.0, 180.0, 0.0), 'elevation': (-90.0, 90.0, 0.0), 'distance': (0.3, 50.0, 1.0), 'width': (0.0, 1.0, 1.0)}
 MAX_FX, MAX_PARTS, MAX_NOTES, MAX_SECONDS, MAX_INSTRUMENTS = 3, 8, 256, 32.0, 6
 TOP_KEYS = {'format', 'name', 'about', 'bpm', 'instruments', 'rack', 'place', 'parts'}
-PART_KEYS = {'name', 'instrument', 'sfz', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute'}
+PART_KEYS = {'name', 'group', 'instrument', 'sfz', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute'}
 # the effects the browser test rack plays live (fx.js SUPPORT live/approx, reverb aside: the rack's room is the reverb);
 # every effect of the library can go in an instrument's saved fx chain, which the engine renders (fx_engine)
 RACK_FX = ('delay', 'tremolo', 'autopan', 'ring_mod', 'compressor', 'stereo_width', 'chorus', 'flanger', 'phaser',
@@ -41,7 +41,8 @@ HELP = {
     'place': 'azimuth -180..180 degrees (0 ahead, 90 right, -90 left), elevation -90..90, distance 0.3..50 m, width 0..1 (0 mono)',
     'parts': f'up to {MAX_PARTS} score tracks played together: {{name, instrument ("@design" = the preset being edited, '
              'inst:<name>, sfz:<library>/<instrument>, synth:<model>, hybrid:<name>, a GM name), notes [[beat, beats, midi, vel 0..1], ...], dynamics [[beat, 0..1.5], ...], '
-             'gain_db -40..12, mute, rack, place}',
+             'gain_db -40..12, mute, group, rack, place}',
+    'group': 'a part\'s group name (lowercase a-z 0-9 _, e.g. strings, percussion): parts in one group play, solo and mute together',
 }
 
 
@@ -270,6 +271,8 @@ def problems(tb, pid=None):
                 out.append(f'{w}.instrument "{ref}": no instrument "{ref[5:]}" in this setup\'s instruments ({", ".join(insts) or "none"})')
             elif ref.startswith('sfz:') and not re.fullmatch(r'sfz:[^/\s]+(/[^/]+)?', ref):
                 out.append(f'{w}.instrument "{ref}" must be sfz:<library>/<instrument>')
+            if 'group' in p and not (isinstance(p['group'], str) and NAME.fullmatch(p['group'])):
+                out.append(f'{w}.group must be a name: lowercase letters, digits and _ (e.g. strings)')
             if 'sfz' in p and not (isinstance(p['sfz'], dict) and isinstance(p['sfz'].get('library'), str)):
                 out.append(f'{w}.sfz must be {{library, instrument | patch}}')
             ns = note_list(f'{w}.notes', p.get('notes'), out)
@@ -333,7 +336,8 @@ def guide():
         '- synth:<model> or hybrid:<name> plays a saved preset.',
         '- A hybrid sf2 layer uses a GM name; an sfz layer uses {"source": "sfz", "library": "<lib>", "instrument": "<inst>"}.',
         '',
-        'PARTS: name, instrument, notes, dynamics, rack, place, gain_db (-40..12), mute.',
+        'PARTS: name, group, instrument, notes, dynamics, rack, place, gain_db (-40..12), mute.',
+        '- group: a name such as strings or percussion; parts in one group play, solo and mute together in the designer.',
         '- notes: [[start_beat, length_beats, midi_pitch 0-127, velocity 0-1], ...] (or {t, d, p, v}).',
         '- dynamics: [[beat, level 0-1.5], ...], a curve that also drives expression layers (exprs / expr_range).',
         '',
@@ -365,6 +369,12 @@ def guide():
         '',
         'SAVING: Open an inline instrument in the designer (Open in designer), then Save (this project) or Save to library (every'
         ' project). Save setup stores the whole JSON in this project\'s presets/testbeds.',
+        'IN THE DESIGNER: the Test setup card lists the instruments (Edit makes one the instrument being edited; your edits go'
+        ' back into the setup) and the parts by group, each with play alone, solo (not saved) and mute (saved).',
+        'CO-PILOT COMMANDS: studio.testbed.guide (this text), .get, .set {testbed}, .list (instruments, parts, groups, solo/mute),'
+        ' .edit {name}, .play {part | group | instrument, or nothing for all}, .solo {part | group, on, clear}, .mute {part | group, on},'
+        ' .group {part, group}, .instrument.set {name, preset}, .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}.'
+        ' A part is named by its name or its index from 0. HTTP: POST /api/project/<id>/design/testbed/(check|example|list|load|save|part|guide).',
         'EXPORTS: mix with racks, mix dry, stems (one WAV a part, zipped), MIDI of the parts, the setup JSON, and per-note samples of an'
         ' inline instrument (Open in designer, then Export samples).',
     ]
@@ -408,23 +418,23 @@ def multi_example(pid):
               'layers': [{'name': 'bed', 'source': 'sf2', 'instrument': 'strings', 'gain_db': -3.0,
                           'why': 'General MIDI string section as the sustained bed'}, second]}
     parts = [
-        {'name': 'bells', 'instrument': 'inst:glass_bell',
+        {'name': 'bells', 'group': 'keys', 'instrument': 'inst:glass_bell',
          'notes': [[0, 1, 72, 0.7], [1, 1, 76, 0.7], [2, 2, 79, 0.8], [4, 1, 77, 0.7], [5, 3, 72, 0.75]],
          'dynamics': [[0, 0.3], [4, 1.2], [8, 0.6]],
          'rack': {'on': True, 'eq': {'low_db': -3, 'mid_db': 2, 'mid_hz': 2500, 'high_db': 1.5},
                   'fx': [{'type': 'chorus', 'mix': 0.5, 'rate_hz': 0.6, 'depth_ms': 3},
                          {'type': 'delay', 'mix': 0.3}], 'room': {'preset': 'hall', 'amount': 0.35}},
          'place': {'azimuth': -30, 'elevation': 10, 'distance': 3, 'width': 0.4}},
-        {'name': 'pad', 'instrument': 'inst:ember_strings', 'notes': [[0, 4, 60, 0.55], [0, 4, 64, 0.5], [4, 4, 65, 0.55], [4, 4, 69, 0.5]],
+        {'name': 'pad', 'group': 'strings', 'instrument': 'inst:ember_strings', 'notes': [[0, 4, 60, 0.55], [0, 4, 64, 0.5], [4, 4, 65, 0.55], [4, 4, 69, 0.5]],
          'dynamics': [[0, 0.2], [6, 1.0], [8, 0.4]], 'gain_db': -3,
          'rack': {'on': True, 'eq': {'low_db': 1, 'mid_db': 0, 'mid_hz': 1000, 'high_db': -2}, 'room': {'preset': 'chamber', 'amount': 0.4}},
          'place': {'azimuth': 0, 'elevation': 0, 'distance': 5, 'width': 1}},
-        {'name': 'bass', 'instrument': 'cello', 'notes': [[0, 4, 36, 0.6], [4, 4, 41, 0.6]], 'dynamics': [[0, 0.7], [8, 0.7]],
+        {'name': 'bass', 'group': 'strings', 'instrument': 'cello', 'notes': [[0, 4, 36, 0.6], [4, 4, 41, 0.6]], 'dynamics': [[0, 0.7], [8, 0.7]],
          'gain_db': -4, 'rack': {'on': True, 'eq': {'low_db': 2, 'mid_db': 0, 'mid_hz': 1000, 'high_db': -3}},
          'place': {'azimuth': 25, 'elevation': 0, 'distance': 4, 'width': 0.6}},
     ]
     if lib and len(parts) < MAX_PARTS:
-        parts.append({'name': 'sampled', 'instrument': f'sfz:{lib}/{libs[lib][0]}', 'notes': [[2, 2, 67, 0.6], [6, 2, 64, 0.6]],
+        parts.append({'name': 'sampled', 'group': 'samples', 'instrument': f'sfz:{lib}/{libs[lib][0]}', 'notes': [[2, 2, 67, 0.6], [6, 2, 64, 0.6]],
                       'dynamics': [[0, 0.8], [8, 0.8]], 'gain_db': -6,
                       'place': {'azimuth': 50, 'elevation': 0, 'distance': 6, 'width': 0.5}})
     return {'format': FORMAT, 'name': 'glass_and_ember', 'bpm': 84,
