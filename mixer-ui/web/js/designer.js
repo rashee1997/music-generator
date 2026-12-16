@@ -19,7 +19,7 @@ import { fixRow } from './fixkit.js';
 import { pitchName } from './beats.js';
 import { modelNote, warm as warmModel } from './modelvoice.js';
 import { wavBytes, downloadWav, downloadZip } from './wavfile.js';
-import { testRack } from './testrack.js';
+import { testRack, buildChain, stateOf } from './testrack.js';
 import { browseFolders } from './folderbrowser.js';
 import { $ } from './ui.js';
 import { stats as audStats, drawAudition } from './analysis.js';
@@ -311,6 +311,25 @@ export function createDesigner(el, cb) {
       } });
     return card([h('b', {}, 'Mapping'), h('span', { class: 'sub' }, kind === 'hybrid' ? ' the notes and velocities each layer plays' : ' the notes and velocities each voice plays (zones)')], km);
   }
+  function exprMapCard() {
+    // a sibling of the key×velocity map: one bar per voice or layer over expression 0..127, the fades drawn as ramps
+    const list = kind === 'hybrid' ? (P.layers || []) : (P.voices || []);
+    const zk = kind === 'hybrid' ? 'expr_range' : 'exprs';
+    if (!list.some((o) => o && o[zk])) return null;
+    const W = 320, rowH = 18, H = list.length * rowH + 16, X = (x) => 4 + (W - 8) * x / 127;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('class', 'ds-exmap');
+    const el = (t, a) => { const e = document.createElementNS('http://www.w3.org/2000/svg', t); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+    list.forEach((o, i) => {
+      const z = o[zk] || [0, 127], f = +o.expr_fade || 0, y0 = 4 + i * rowH, y1 = y0 + rowH - 4;
+      const pts = [[Math.max(0, z[0] - f), y1], [z[0], y0], [z[1], y0], [Math.min(127, z[1] + f), y1]];
+      el('polygon', { points: pts.map(([x, y]) => `${X(x)},${y}`).join(' '), class: o[zk] ? 'on' : 'full' });
+      el('text', { x: X(z[0]) + 3, y: y1 - 3, class: 'lbl' }).textContent = o.name || (kind === 'hybrid' ? o.source : 'voice');
+    });
+    el('text', { x: 4, y: H - 2, class: 'ax' }).textContent = 'soft (0)';
+    el('text', { x: W - 60, y: H - 2, class: 'ax' }).textContent = 'full (127)';
+    return card([h('b', {}, 'Expression map'), h('span', { class: 'sub' }, ` how each ${kind === 'hybrid' ? 'layer' : 'voice'} fades in and out as expression rises while a note is held`)], svg);
+  }
 
   function drawMid() {
     if (!P) {
@@ -334,7 +353,7 @@ export function createDesigner(el, cb) {
     jump.clear();
     const parts = kind === 'hybrid' ? hybridForm() : modelForm();
     drawMap(); drawTools();
-    mid.replaceChildren(tools, h('div', { class: 'ds-note' }, note), top, macrosCard(), mappingCard(), map, ...parts, fxCard(),
+    mid.replaceChildren(tools, h('div', { class: 'ds-note' }, note), top, macrosCard(), mappingCard(), exprMapCard(), map, ...parts, fxCard(),
       card('Sources', field('', P, 'sources', { type: 'area', lines: true, wide: true, rows: 3, ph: 'One per line: the paper, book, knowledge-base id or measurement each layer’s physics rests on' })),
       card('Notes', field('', P, 'notes', { type: 'area', wide: true, rows: 3, ph: 'Why these choices; for an invented instrument, that its numbers are starting values' })),
       rawJson());
@@ -395,8 +414,9 @@ export function createDesigner(el, cb) {
         ['mix', 'Mix', () => h('div', { class: 'sk-knobs' }, hyKnob(ly, 'gain_db', i), hyKnob(ly, 'pan', i), hyKnob(ly, 'transpose', i), hyKnob(ly, 'delay_ms', i),
           hyKnob(ly, 'velocity_scale', i), hyKnob(ly, 'hpf_hz', i, { log: true }), hyKnob(ly, 'lpf_hz', i, { log: true }))],
         ['zone', 'Zone', () => [h('div', { class: 'sk-knobs' }, ...pairKnobs(ly, 'pitch_range', ['Key low', 'Key high'], i, 'pitch_range', P.range || [36, 84], 'MIDI'),
-          ...pairKnobs(ly, 'vel_range', ['Vel low', 'Vel high'], i, 'vel_range'), ...pairKnobs(ly, 'vel_xfade', ['Fade from', 'Fade to'], i, 'vel_xfade')),
-        h('div', { class: 'sub' }, 'Vel fade: the layer fades in between these two velocities (a soft layer under a hard one). The mapping above shows the zones.')], !!(ly.pitch_range || ly.vel_range || ly.vel_xfade)],
+          ...pairKnobs(ly, 'vel_range', ['Vel low', 'Vel high'], i, 'vel_range'), ...pairKnobs(ly, 'vel_xfade', ['Fade from', 'Fade to'], i, 'vel_xfade'),
+          ...pairKnobs(ly, 'expr_range', ['Expr low', 'Expr high'], i, 'expr_range'), hyKnob(ly, 'expr_fade', i, { step: 1 })),
+        h('div', { class: 'sub' }, 'Vel fade: the layer fades in between these two velocities (a soft layer under a hard one). Expr zone: the layer fades in and out as the expression curve moves while a note is held (a swell brings in a brighter layer). The maps above show the zones.')], !!(ly.pitch_range || ly.vel_range || ly.vel_xfade || ly.expr_range)],
         ['env', 'Envelope', () => [h('div', { class: 'sk-row' }, h('span', { class: 'lbl' }, 'Role in the note'), seg((cat.schema.hybrid_env_modes || ['full', 'attack', 'sustain']).map((m) => [m, { full: 'Whole note', attack: 'Attack only', sustain: 'Sustain only' }[m] || m]), ly.env_mode || 'full', (m) => { if (m === 'full') delete ly.env_mode; else ly.env_mode = m; rebuild(); })),
           h('div', { class: 'sk-knobs' }, ly.env_mode === 'attack' ? hyKnob(ly, 'attack_ms', i) : null, ly.env_mode === 'sustain' ? hyKnob(ly, 'sustain_delay_ms', i) : null),
           h('div', { class: 'sub' }, 'Attack only: this layer is heard for the onset and fades out (a modelled strike on a sampled body). Sustain only: it fades in after the onset (a pad under a pluck).')], !!ly.env_mode],
@@ -498,10 +518,11 @@ export function createDesigner(el, cb) {
   }
   function voiceZone(v, i) {
     const VS = SH().voice;
-    const kn = (k) => bound(v, k, VS[k], { size: 36, path: `voices.${i}.${k}`, step: ['key_fade', 'vel_fade'].includes(k) ? 1 : undefined, onChange: () => changed() });
+    const kn = (k) => bound(v, k, VS[k], { size: 36, path: `voices.${i}.${k}`, step: ['key_fade', 'vel_fade', 'expr_fade'].includes(k) ? 1 : undefined, onChange: () => changed() });
     return [h('div', { class: 'sk-knobs' }, ...pairKnobs(v, 'keys', ['Key low', 'Key high'], i, 'keys', [0, 127], 'MIDI'), kn('key_fade'),
-      ...pairKnobs(v, 'vels', ['Vel low', 'Vel high'], i, 'vels'), kn('vel_fade'), kn('tune_cents')),
-    h('div', { class: 'sub' }, 'Outside its zone a voice is silent, or fades out over the fade width (an equal-power crossfade, so two voices can hand a note to each other). Drag the zones in the mapping above.')];
+      ...pairKnobs(v, 'vels', ['Vel low', 'Vel high'], i, 'vels'), kn('vel_fade'),
+      ...pairKnobs(v, 'exprs', ['Expr low', 'Expr high'], i, 'exprs'), kn('expr_fade'), kn('tune_cents')),
+    h('div', { class: 'sub' }, 'Outside its zone a voice is silent, or fades out over the fade width (an equal-power crossfade, so two voices can hand a note to each other). The expression zone works while a note is held: as the expression curve rises or falls, the voice fades in or out. Drag the key and velocity zones in the mapping above.')];
   }
   const dot = (b) => !!b;
   function modelForm() {
@@ -608,6 +629,14 @@ export function createDesigner(el, cb) {
     } catch { /* dry only */ }
   }
   const send = h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: 0.25, title: 'How much of the room (0..1)' });
+  // the expression curve under an audition (0..1 over the take): what expression zones and the bloom react to
+  const exprSel = h('select', { title: 'The expression curve the audition plays with: a swell makes voices or layers with an expression zone fade in and out while a note is held' },
+    ...[['', 'Expression: full'], ['soft', 'Expression: soft'], ['up', 'Swell up'], ['down', 'Swell down'], ['updown', 'Swell up and down']].map(([v, t]) => h('option', { value: v }, t)));
+  function exprCurve(notes) {
+    const end = Math.max(1, ...notes.map((n) => (Array.isArray(n) ? n[0] + n[1] : 0)));
+    return { soft: [[0, 0.3], [end, 0.3]], up: [[0, 0.1], [end, 1]], down: [[0, 1], [end, 0.1]], updown: [[0, 0.1], [end / 2, 1], [end, 0.1]] }[exprSel.value] || null;
+  }
+  const hasExprZones = (p) => (p.voices || []).some((v) => v && v.exprs) || (p.layers || []).some((l) => l && l.expr_range);
   const sendLbl = h('span', { class: 'sub' }, '0.25');
   send.addEventListener('input', () => { sendLbl.textContent = (+send.value).toFixed(2); });
   const view = h('canvas', { class: 'ds-aud', title: 'The last audition: waveform, and its spectrogram (log frequency, 40 Hz-20 kHz)' });
@@ -638,6 +667,88 @@ export function createDesigner(el, cb) {
   // ---------------------------------------------------------------- takes: every audition heard, replayable, one of them the A of an A/B
   const rack = testRack();                          // EQ, effects and a room on every take, live, for listening only
   const takesBox = h('div', { class: 'ds-takes' });
+
+  // ---------------------------------------------------------------- test setup (testbed.py, "testbed/1"): the rack, the placement and
+  // an arrangement of parts as JSON, so the co-pilot or any AI can write it. Never part of the instrument.
+  let tb = { bpm: 96, parts: [] };
+  const tbJson = () => ({ format: 'testbed/1', ...(tb.name ? { name: tb.name } : {}), ...(tb.about ? { about: tb.about } : {}), bpm: tb.bpm || 96, ...rack.json(),
+    ...(tb.parts && tb.parts.length ? { parts: tb.parts } : {}) });
+  const tbText = h('textarea', { class: 'mono rd-raw', rows: 12, spellcheck: 'false', placeholder: 'A test setup as JSON: Show an example for the shape' });
+  tbText.addEventListener('keydown', (e) => e.stopPropagation());
+  const tbMsg = h('div', { class: 'note' });
+  const tbLoad = h('select', { title: 'A test setup saved in this project (presets/testbeds/)' }, h('option', { value: '' }, 'Load a saved setup…'));
+  async function tbList() {
+    try { const r = await api.design.testbed.list(cb.pid()); tbLoad.replaceChildren(h('option', { value: '' }, r.testbeds.length ? 'Load a saved setup…' : 'No saved setups yet'), ...r.testbeds.map((n) => h('option', { value: n }, n))); } catch { /* the list is optional */ }
+  }
+  async function tbSet(d) {
+    const r = await api.design.testbed.check(cb.pid(), d);
+    if (r.problems.length) { tbText.classList.add('bad'); tbMsg.className = 'note bad'; tbMsg.replaceChildren(...r.problems.map((t) => h('div', {}, t))); throw new Error(r.problems[0]); }
+    rack.setJson(d.rack || {}, d.place || {});
+    tb = { name: d.name, about: d.about, bpm: d.bpm || 96, parts: d.parts || [] };
+    tbText.value = JSON.stringify(tbJson(), null, 2); tbText.classList.remove('bad');
+    tbMsg.className = 'note';
+    tbMsg.textContent = `Applied: the rack and placement now play every take${tb.parts.length ? `, and the arrangement has ${tb.parts.length} part${tb.parts.length > 1 ? 's' : ''}` : ''}.`;
+    return tbJson();
+  }
+  const tbNotes = (ns) => (ns || []).map((n) => (Array.isArray(n) ? n : [n.t, n.d, n.p, n.v])).map(([t, d, p, v]) => [+t, +d, Math.round(+p), +v > 1 ? +v / 127 : +v]);
+  async function playArrangement() {
+    const parts = (tb.parts || []).filter((x) => !x.mute);
+    if (!P) return;
+    if (!parts.length) { cb.toast('This setup has no parts yet. Show an example for one with an arrangement; the rack and placement already apply to every take.'); return; }
+    stopAll(); busy = true; const my = ++audSeq; const bpm = tb.bpm || 96;
+    try {
+      await rack.ready;
+      const bufs = [];
+      for (const [i, pt] of parts.entries()) {
+        info.textContent = `rendering the arrangement: ${pt.name || pt.instrument} (${i + 1} of ${parts.length})…`;
+        try {
+          if (pt.instrument === '@design') bufs.push((await renderTake(tbNotes(pt.notes), { expression: pt.dynamics || null }, bpm)).buf);
+          else bufs.push(await cb.ctx().decodeAudioData(await api.design.testbed.part(cb.pid(), pt, bpm)));
+        } catch (e) { throw new Error(`part ${pt.name || i + 1} (${pt.instrument}): ${e.message}`); }
+        if (my !== audSeq) return;
+      }
+      const sr = 48000, tail = parts.some((x) => x.rack && x.rack.room) ? 5 * sr : sr / 2;
+      const oc = new OfflineAudioContext(2, Math.max(...bufs.map((b) => Math.ceil(b.duration * sr))) + tail, sr);
+      const stops = [];
+      parts.forEach((pt, i) => {
+        const src = oc.createBufferSource(); src.buffer = bufs[i];
+        const g = oc.createGain(); g.gain.value = Math.pow(10, (+pt.gain_db || 0) / 20);
+        src.connect(g);
+        stops.push(...buildChain(oc, g, oc.destination, stateOf(pt.rack || {}, pt.place || {}), rack.lib()).stops);
+        src.start(0);
+      });
+      const buf = await oc.startRendering();
+      stops.forEach((f) => { try { f(); } catch { /* */ } });
+      if (my !== audSeq) return;
+      busy = false;
+      await play(buf, 'arr'); showAudition(buf);
+      const label = `arrangement${tb.name ? ` ${tb.name}` : ''} (${parts.length} parts)`;
+      addTake(buf, label);
+      info.textContent = `${label} · ${buf.duration.toFixed(1)} s · each part through its own rack and placement, then the test rack`;
+    } catch (e) { if (my === audSeq) { info.textContent = ''; cb.toast(e.message, true); } }
+    if (my === audSeq) busy = false;
+  }
+  tbLoad.addEventListener('change', async () => {
+    if (!tbLoad.value) return;
+    try { await tbSet((await api.design.testbed.load(cb.pid(), tbLoad.value)).testbed); } catch (e) { cb.toast(e.message, true); }
+    tbLoad.value = '';
+  });
+  const tbCard = h('div', { class: 'ds-rack' },
+    h('div', { class: 'ds-rk-top' }, h('span', { class: 'ds-h' }, 'Test setup (JSON)'),
+      h('span', { class: 'sub' }, 'the rack, the placement and an arrangement of parts to hear the instrument in context. Not saved in the instrument.')),
+    h('div', { class: 'ds-row' },
+      h('button', { title: 'Show the rack and placement as they are now, with the arrangement', onclick: () => { tbText.value = JSON.stringify(tbJson(), null, 2); tbText.classList.remove('bad'); tbMsg.textContent = ''; } }, 'Show current'),
+      h('button', { title: 'A test setup the check accepts: a rack, a placement, and two parts ("@design" is the instrument you are editing)',
+        onclick: async () => { try { const r = await api.design.testbed.example(cb.pid()); tbText.value = JSON.stringify(r.testbed, null, 2); tbMsg.className = 'note'; tbMsg.replaceChildren(h('div', {}, 'Press Apply to use it. Fields:'), ...Object.entries(r.schema.help).map(([k, t]) => h('div', {}, `${k}: ${t}`))); } catch (e) { cb.toast(e.message, true); } } }, 'Show an example'),
+      h('button', { class: 'primary', title: 'Check the JSON and use it: the rack and placement change at once', onclick: async () => {
+        let d; try { d = JSON.parse(tbText.value); } catch (e) { tbText.classList.add('bad'); tbMsg.className = 'note bad'; tbMsg.textContent = `Not JSON: ${e.message}`; return; }
+        try { await tbSet(d); } catch { /* shown */ } } }, 'Apply'),
+      h('button', { title: 'Save this setup in the project as presets/testbeds/<name>.json (it needs a name)', onclick: async () => {
+        try { const r = await api.design.testbed.save(cb.pid(), tbJson()); cb.toast(`Test setup saved: ${r.path}`); tbList(); } catch (e) { cb.toast(e.message, true); } } }, 'Save'),
+      tbLoad,
+      h('button', { title: 'Render every part (the engine plays each one), each through its own rack and placement, mixed and heard through the test rack', onclick: playArrangement }, '▶ Play arrangement')),
+    tbText, tbMsg);
+  tbList();
   async function play(buf, key = null) {
     if (playing) { const p = playing; playing = null; try { p.stop(); } catch { /* ended */ } }
     cb.stopMain();
@@ -751,7 +862,7 @@ export function createDesigner(el, cb) {
       showAudition(buf); addTake(buf, label);
       const pl = (exprOf.get(buf) || {}).played;     // what the engine actually rendered: this design's own voices or layers
       info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${live ? ' · played in the browser' : ''}${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`
-        + (pl ? ` · played ${pl.parts.length ? pl.parts.join(', ') : pl.kind} · design #${pl.design} · brightness ${pl.brightness_hz} Hz` : '');
+        + (exprSel.value ? ` · ${exprSel.selectedOptions[0].textContent.toLowerCase()}` : '') + (pl ? ` · played ${pl.parts.length ? pl.parts.join(', ') : pl.kind} · design #${pl.design} · brightness ${pl.brightness_hz} Hz` : '');
     } catch (e) { if (mySeq === audSeq) { info.textContent = ''; cb.toast(e.message, true); } }
     if (mySeq === audSeq) { busy = false; pendingKey = null; syncPv(); }
   }
@@ -759,10 +870,12 @@ export function createDesigner(el, cb) {
   async function renderTake(notes, opt = {}, bpm = undefined) {
     const room = roomSel.value || null, sendV = +send.value;
     const preset = opt.preset || P;
-    const ck = JSON.stringify([cb.pid(), preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
+    const expression = opt.expression !== undefined ? opt.expression : exprCurve(notes);
+    const ck = JSON.stringify([cb.pid(), preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null, expression]);
     let buf = cache.get(ck), live = false;
     if (buf) return { buf, live: !exprOf.has(buf) };
-    if (kind === 'model' && notes.length === 1 && Array.isArray(notes[0]) && !room && opt.solo == null && !hasFx(preset)) {
+    if (kind === 'model' && notes.length === 1 && Array.isArray(notes[0]) && !room && opt.solo == null && !hasFx(preset)
+      && !expression && !hasExprZones(preset)) {                // expression zones and swells: the engine plays those
       // one key of a modelled instrument: the engine's note rendered in the browser, dry like the engine's audition
       // without a room; null when the preset asks for what the browser port lacks
       const [, nd, np, nv] = notes[0];
@@ -770,7 +883,7 @@ export function createDesigner(el, cb) {
       if (buf) { cache.set(ck, buf); live = true; }
     }
     if (!buf) {
-      const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...(opt.solo != null ? { solo: opt.solo } : {}) });
+      const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...(expression ? { expression } : {}), ...(opt.solo != null ? { solo: opt.solo } : {}) });
       const meta = wav.expressive;                       // read before decoding: decodeAudioData detaches the buffer
       buf = await cb.ctx().decodeAudioData(wav); cache.set(ck, buf); exprOf.set(buf, meta);   // kept even when stopped: the next click is instant
     }
@@ -906,9 +1019,9 @@ export function createDesigner(el, cb) {
         h('button', { title: 'Stop everything: the phrase, a layer or voice heard alone, a take, and any render still on its way (Space)', onclick: stopAll }, '■ Stop all'),
         h('button', { title: 'Save the last take as a 24-bit WAV without the test rack, for another DAW, a sampler or a game', onclick: () => exportTake(false) }, '⇩ Export dry'),
         h('button', { title: 'Save the last take through the test rack (EQ, effects, room), as you hear it', onclick: () => exportTake(true) }, '⇩ Export with rack'), info),
-      h('div', { class: 'ds-row' }, h('span', { class: 'lbl' }, 'heard'), roomSel, send, sendLbl),
+      h('div', { class: 'ds-row' }, h('span', { class: 'lbl' }, 'heard'), roomSel, send, sendLbl, exprSel),
       kbWrap, h('div', { class: 'note' }, 'Keys A W S E D F T G Y H U J K play from the pitch above; Z / X shift an octave; Space plays the phrase or stops everything.'),
-      view, readout, rack.el,
+      view, readout, rack.el, tbCard,
       h('div', { class: 'ds-h' }, 'Sample set'),
       h('div', { class: 'ds-row' }, setStep, setVel, h('label', {}, setWet, ' through the rack'),
         h('button', { title: 'Render one WAV per key across the instrument\'s range and save them in one zip, named by key, for a sampler', onclick: exportSet }, '⇩ Export samples')),
@@ -926,6 +1039,8 @@ export function createDesigner(el, cb) {
     status: () => ({ problems: P ? status.problems.length + status.rules.length : 0 }),
     // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
     design: { get: () => P, set(d) { adopt(d); cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
+    // the test setup (testbed/1): the rack, placement and arrangement, for the co-pilot (studio.testbed.*)
+    testbed: { get: () => tbJson(), set: (d) => tbSet(d), play: () => playArrangement() },
     save: () => doSave(false),
     revert() { if (clean) { P = JSON.parse(clean); cache.clear(); drawMid(); drawRight(); recheck(true); resetHistory(); } },
     onKey,

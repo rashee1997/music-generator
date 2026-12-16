@@ -66,6 +66,7 @@ Routes
                                               (header X-Expressive: GigaMIDI's NOMML/DNVR/DNODR of the take, scripts/expressive_metrics.py)
   POST /api/project/<p>/design/add-sfz-library {folder, name, licence, licence_read, where: project|library}: copy, scan and
                                            register an SFZ library for the designer's SFZ layers (designer.add_sfz_library)
+  POST /api/project/<p>/design/testbed/(check|example|list|load|save|part) the designer's test setup (testbed.py, testbed/1)
   POST /api/project/<p>/design/save        {kind, preset, overwrite?, assign? | add_track?}: presets/(hybrids|instruments)/<name>.json
   GET  /api/project/<p>/fx/chains          chain presets: shipped (copy only) and the project's own (fxpanel.py)
   POST /api/project/<p>/fx/check           {chain}: the engine's problems
@@ -783,6 +784,18 @@ class Handler(BaseHTTPRequestHandler):
         return self._file(target)
 
     def _post(self, parts, body):
+        if len(parts) == 6 and parts[:2] == ['api', 'project'] and parts[3:5] == ['design', 'testbed']:
+            import testbed                     # the designer's test setup (testbed/1): rack, placement, arrangement
+            pid, act = parts[2], parts[5]
+            if act == 'part':
+                return self._send(200, testbed.part(pid, body), 'audio/wav')
+            if act == 'save':
+                res = testbed.save(pid, body)
+                return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
+            if act in ('check', 'example', 'load'):
+                return self._send(200, getattr(testbed, act)(pid, body))
+            if act == 'list':
+                return self._send(200, testbed.list_(pid))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sfz', 'preview']:
             return self._send(200, sfzpreview.spec(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'design':

@@ -158,13 +158,16 @@ def _voice_audio(voice, f_note, vel, sr, sec, seed, index, take=0, variation=0.0
     return y[:n]
 
 
-def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None, articulation=None):
+def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None, articulation=None, expr=None):
     """One note of an `instrument/2` preset as a stereo float32 array.
 
     `take` is which variant of the strike this is (`round_robin.takes` in the piece's performance preset) and
     `variation` how far the contact point may move for it; `attack=False` joins the note to one already sounding.
     `glide_cents` / `glide_s` slide the note in from that far off pitch; `damp_t60` stops a struck note by hand from `dur` on.
     `articulation` is the note's `art` for short techniques (staccato, tremolo, pizzicato, marcato): None is a no-op.
+    `expr` is the expression curve under this note, a function of seconds from its start returning 0..1: a voice
+    with an expression zone (`exprs`, `expr_fade`) fades in and out with it while the note is held. None is full
+    expression (127), so a voice zoned below 127 stays silent without a curve.
     """
     sustain = preset.is_sustained(p)
     f_note = preset.note_hz(midi)
@@ -179,6 +182,17 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
     total = (float(dur) + 0.06 + rel) if sustain else (max(float(dur), ring) + 0.05)
     n = max(1, int(round(total * sr)))
     y = np.zeros(n)
+    x127 = None                                    # the expression under this note, 0-127, once per sample
+    if any(isinstance(v, dict) and v.get('exprs') for v in voices):
+        if expr is None:
+            x127 = np.full(n, 127.0)
+        else:
+            t_grid = np.arange(0.0, total + 0.01, 0.01)        # a 100 Hz control rate, then a smooth line between
+            try:
+                g = np.asarray(expr(t_grid), dtype=np.float64) * np.ones_like(t_grid)
+            except Exception:
+                g = np.array([float(expr(float(t))) for t in t_grid])
+            x127 = np.interp(np.arange(n) / float(sr), t_grid, np.clip(g, 0.0, 1.0) * 127.0)
     for i, voice in enumerate(voices):
         if not shaping.active(voice):              # a voice with no playable layer renders exactly as it always did
             yv = _voice_audio(voice, f_note, vel, sr, total, seed, i, take=take, variation=variation)
@@ -190,6 +204,14 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
         f_v = f_note * 2.0 ** (float(voice.get('tune_cents', 0.0)) / 1200.0)
         yv = shaping.apply(_voice_audio(voice, f_v, vel, sr, total, seed, i, take=take, variation=variation),
                            voice, midi, vel, float(dur), sr, seed, i, take=take) * zg
+        eg = shaping.expr_gain(voice, x127) if x127 is not None else None
+        if eg is not None:                         # the expression layer crossfade, sample by sample
+            if not eg.any():
+                continue
+            m = min(len(yv), len(eg))
+            yv = yv[:m] * (eg[:m, None] if yv.ndim == 2 else eg[:m])
+            if m < len(y):
+                yv = np.concatenate([yv, np.zeros((len(y) - m,) + yv.shape[1:])])
         if yv.ndim == 2 and y.ndim == 1:
             y = np.stack([y, y], 1)
         elif yv.ndim == 1 and y.ndim == 2:
@@ -221,7 +243,7 @@ def render_note_v2(p, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, va
     return _stereo(_ramps(y, attack=attack), pan)
 
 
-def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None, articulation=None):
+def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, take=0, variation=0.0, attack=True, glide_cents=0.0, glide_s=0.0, damp_t60=None, articulation=None, expr=None):
     """One note as a stereo float32 array, from either engine.
 
     `dur` is the held time; a struck preset rings on past it. Raises ValueError outside the preset range.
@@ -244,7 +266,8 @@ def render_note(name_or_preset, midi, dur=1.5, vel=100, sr=SR, seed=0, pan=0.0, 
             _stereo(_ramps(glide(y.mean(axis=1), glide_cents, glide_s, sr), attack=attack), pan)
     if p.get('engine') == schema.ENGINE:
         return render_note_v2(p, midi, dur, vel, sr, seed, pan, take=take, variation=variation, attack=attack,
-                              glide_cents=glide_cents, glide_s=glide_s, damp_t60=damp_t60, articulation=articulation)
+                              glide_cents=glide_cents, glide_s=glide_s, damp_t60=damp_t60, articulation=articulation,
+                              expr=expr)
     return legacy.render_note(p, midi, dur, vel, sr, seed, pan)   # the older engine has one take and one attack
 
 
@@ -323,7 +346,8 @@ def render_events(name_or_preset, events, sr=SR, pan=0.0, tail=0.5, seed=0, perf
                         pan=float(e.get('pan', pan)), take=take, variation=variation, attack=not joined,
                         glide_cents=float(e.get('gl', 0.0) or 0.0), glide_s=float(e.get('gs', GLIDE_S)),
                         damp_t60=float(dmp['release_t60_s']) if dmp and str(e.get('art', '')) in damp_arts else None,
-                        articulation=e.get('technique') or e.get('art'))
+                        articulation=e.get('technique') or e.get('art'),
+                        expr=(lambda t, _t0=float(e['t']): dyn_level(np.asarray(t) + _t0)) if dyn_level is not None else None)
         if dyn_level is not None and sustain and p.get('expression_bloom', True):
             bloom_db = float(p.get('expression_bloom_db', 6.0))
             y = _apply_expression_bloom(y, float(e['t']), sr, dyn_level, preset.note_hz(frac), tilt_db=bloom_db)

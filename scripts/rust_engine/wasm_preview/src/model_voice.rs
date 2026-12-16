@@ -508,7 +508,7 @@ fn release_s(p: &Json) -> f64 {
     rel
 }
 
-const SHAPING_KEYS: [&str; 10] = ["keys", "key_fade", "vels", "vel_fade", "pan", "tune_cents", "amp", "filter", "lfos", "mods"];
+const SHAPING_KEYS: [&str; 12] = ["keys", "key_fade", "vels", "vel_fade", "exprs", "expr_fade", "pan", "tune_cents", "amp", "filter", "lfos", "mods"];
 
 fn shaping_active(v: &Json) -> bool {
     SHAPING_KEYS.iter().any(|k| v.has(k))
@@ -1315,7 +1315,9 @@ fn voice_audio(voice: &Json, f_note: f64, vel: f64, sec: f64, seed: u64, index: 
 // ------------------------------------------------------------------------------------------------ shaping (the playable layer)
 fn zone_gain(v: &Json, midi: f64, vel: f64) -> f64 {
     let mut g = 1.0;
-    for (key, fk, x) in [("keys", "key_fade", midi), ("vels", "vel_fade", vel)] {
+    // a key plays at full expression here (127), as the engine plays one without an expression curve; a swell that
+    // crossfades expression zones while a note is held is the engine's (render.render_note_v2's `expr`)
+    for (key, fk, x) in [("keys", "key_fade", midi), ("vels", "vel_fade", vel), ("exprs", "expr_fade", 127.0)] {
         let z = v.get(key).as_arr();
         if z.len() < 2 {
             continue;

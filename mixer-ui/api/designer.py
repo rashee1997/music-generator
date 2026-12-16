@@ -374,6 +374,13 @@ def audition(pid, body, want_meta=False):
         notes.append(_audition_note(t, d, pitch, v, extra, n))
     if max(n['t'] + n['d'] for n in notes) * 60.0 / bpm > MAX_SECONDS:
         raise ValueError(f'an audition is at most {MAX_SECONDS:.0f} s')
+    expression = body.get('expression')    # [[beat, 0..1], ...]: the part's expression curve (a swell), as a score's 'dynamics'
+    if expression is not None:
+        if not (isinstance(expression, list) and 0 < len(expression) <= 64
+                and all(isinstance(x, list) and len(x) == 2 and all(isinstance(y, (int, float)) for y in x) and x[0] >= 0 and 0 <= x[1] <= 1.5
+                        for x in expression)):
+            raise ValueError('expression must be a list of [beat, level 0..1.5] points')
+        expression = sorted([float(b), float(v)] for b, v in expression)
     p_aud = json.loads(json.dumps(p))
     if kind == 'hybrid':
         if not p_aud.get('character'):
@@ -403,6 +410,8 @@ def audition(pid, body, want_meta=False):
             from humanize_engine.timemap import tempo_map_for
             tm = tempo_map_for({'bpm': bpm, 'ts': [4, 4]})
             tr = dict(name='audition', instrument=PREFIX[kind] + name, role=body.get('role') or 'melody', notes=notes)
+            if expression:
+                tr['dynamics'] = expression
             with rn._STATS_LOCK:                 # this audition's own report: the humanizer's numbers for its notes
                 for k in [k for k in rn.REPORT if k.startswith('audition')]:
                     del rn.REPORT[k]
@@ -419,6 +428,8 @@ def audition(pid, body, want_meta=False):
                     raise ValueError(f'layer "{ly.get("name")}" plays none of these notes (its pitch_range)')
                 y = rn.render_track(sub, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
                 y = hybrid.treat(y, ly, rn.SR)
+                if ly.get('expr_range'):
+                    y = y * rn._expr_layer_gain(ly, len(y), tm, None, tr.get('dynamics'))[:, None]
             else:
                 y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
             meta = _expressive(y, rn.SR, bpm, {k: dict(v) for k, v in rn.REPORT.items() if k.startswith('audition')})
@@ -605,6 +616,20 @@ def _example_problems(pid, kind, name, p):
     return rooms.analyze(pid, dict(preset=p)).get('problems') or []
 
 
+def _with_expr_zones(kind, p):
+    """An example with its first two voices (model) or layers (hybrid) handed over by expression: the first plays soft
+    expression, the second fades in as it rises (an equal-power crossfade over the fade width). p itself when it has
+    fewer than two."""
+    key, zk = ('voices', 'exprs') if kind == 'model' else ('layers', 'expr_range') if kind == 'hybrid' else (None, None)
+    items = p.get(key) if key else None
+    if not isinstance(items, list) or len(items) < 2 or not all(isinstance(x, dict) for x in items[:2]):
+        return p
+    q = json.loads(json.dumps(p))
+    q[key][0].update({zk: [0, 80], 'expr_fade': 24})
+    q[key][1].update({zk: [56, 127], 'expr_fade': 24})
+    return q
+
+
 def example(pid, body):
     """{kind} -> {preset, name}: a shipped preset of that kind that passes its designer's own check, the smallest one
     first so it reads as a schema sample. A model gets the fills its designer offers (a character from its summary)."""
@@ -631,6 +656,9 @@ def example(pid, body):
             p.update({k: v for k, v in fills(kind, p).items() if k != 'name'})
         try:
             if not _example_problems(pid, kind, n, p):
+                q = _with_expr_zones(kind, p)    # the sample also shows expression layers, when they still pass
+                if q is not p and not _example_problems(pid, kind, n, q):
+                    p = q
                 _EXAMPLES[kind] = dict(preset=p, name=n)
                 return _EXAMPLES[kind]
         except Exception:

@@ -876,6 +876,17 @@ def _mic_treat(x, layer):
     return x.astype(np.float32)
 
 
+def _expr_layer_gain(ly, n, tm, global_dyn, track_dyn):
+    """A hybrid layer's expression crossfade over its n-sample stem: the piece's and the part's expression
+    (the same curves a model part reads) as 0-127, through the layer's `expr_range` / `expr_fade`."""
+    g_pts, t_pts = curve_arrays(global_dyn), curve_arrays(track_dyn)
+    t_grid = np.arange(0.0, n / SR + 0.01, 0.01)
+    b = np.asarray(tm.beat(t_grid), dtype=float) * np.ones_like(t_grid)
+    lvl = np.asarray(curve_at(g_pts, b) * (curve_at(t_pts, b) if t_pts is not None else 1.0), dtype=float) * np.ones_like(t_grid)
+    x = np.interp(np.arange(n) / SR, t_grid, np.clip(lvl, 0.0, 1.0) * 127.0)
+    return hybrid.expr_gain(ly, x).astype(np.float32)
+
+
 def _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead):
     """One stem for `hybrid:<name>`: the same part through each layer (a model, a SoundFont program), treated and summed.
 
@@ -894,7 +905,10 @@ def _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead):
             y = _render_cached(sub, sub.get('name', ly['name']), tm, sfpath, global_dyn, cfg, seed, ts, swing)
         else:
             y = render_track(sub, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead)
-        parts.append(hybrid.treat(y, ly, SR))
+        y = hybrid.treat(y, ly, SR)
+        if ly.get('expr_range'):                     # an expression layer: fades in and out with the expression curve
+            y = y * _expr_layer_gain(ly, len(y), tm, global_dyn, tr.get('dynamics'))[:, None]
+        parts.append(y)
     _record(tr.get('name', 'hybrid'), hybrid=[ly['name'] for ly in p['layers']])
     return hybrid.mix(parts) if parts else np.zeros((SR // 10, 2), np.float32)
 

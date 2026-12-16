@@ -31,11 +31,12 @@ import presets
 KIND = 'hybrids'
 PREFIX = 'hybrid:'
 SOURCES = ('model', 'sf2', 'sfz')
-LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'vel_range', 'vel_xfade', 'env_mode', 'attack_ms', 'sustain_delay_ms', 'polarity_align', 'why', 'pan', 'mute'}
+LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'vel_range', 'vel_xfade', 'expr_range', 'expr_fade', 'env_mode', 'attack_ms', 'sustain_delay_ms', 'polarity_align', 'why', 'pan', 'mute'}
 TOP_KEYS = {'name', 'character', 'invention', 'sustain', 'range', 'layers', 'sources', 'notes', 'spatial', 'role', 'family', 'humanize',
             'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', 'polarity_align', 'macros', '_source'}
 RANGES = {'gain_db': (-40.0, 12.0), 'transpose': (-36, 36), 'delay_ms': (0.0, 250.0), 'hpf_hz': (20.0, 8000.0), 'lpf_hz': (200.0, 20000.0),
-          'velocity_scale': (0.1, 2.0), 'attack_ms': (1.0, 2000.0), 'sustain_delay_ms': (0.0, 1000.0), 'pan': (-1.0, 1.0)}
+          'velocity_scale': (0.1, 2.0), 'attack_ms': (1.0, 2000.0), 'sustain_delay_ms': (0.0, 1000.0), 'pan': (-1.0, 1.0),
+          'expr_fade': (0.0, 127.0)}
 ENV_MODES = ('full', 'attack', 'sustain')
 # what each layer number means, for the designer page (label, unit, help); the ranges are RANGES above
 LAYER_HELP = {
@@ -48,6 +49,7 @@ LAYER_HELP = {
     'velocity_scale': ('Vel scale', '×', 'Multiplies every velocity this layer receives'),
     'attack_ms': ('Attack window', 'ms', 'Env mode "attack": how long this layer is heard after the onset'),
     'sustain_delay_ms': ('Sustain fade', 'ms', 'Env mode "sustain": how long this layer takes to fade in after the onset'),
+    'expr_fade': ('Expr fade', 'expr', 'Expression steps over which this layer fades in outside its expression zone (a crossfade while notes are held)'),
 }
 MAX_LAYERS = 4                    # the designer's first page; more layers are allowed (each one is another model render)
 
@@ -141,6 +143,9 @@ def problems(p):
         pr = ly.get('pitch_range')
         if pr is not None and not (isinstance(pr, list) and len(pr) == 2 and all(_num(x) for x in pr) and 0 <= pr[0] < pr[1] <= 127):
             out.append(f'{w}.pitch_range must be [low, high] MIDI notes')
+        er = ly.get('expr_range')
+        if er is not None and not (isinstance(er, list) and len(er) == 2 and all(_num(x) for x in er) and 0 <= er[0] <= er[1] <= 127):
+            out.append(f'{w}.expr_range must be [low, high] expression values 0..127')
         for vrk in ('vel_range', 'vel_xfade'):
             vr = ly.get(vrk)
             if vr is not None and not (isinstance(vr, list) and len(vr) == 2 and all(_num(x) for x in vr) and 0 <= vr[0] <= vr[1] <= 127):
@@ -239,6 +244,16 @@ def layer_track(tr, ly):
     sub.update(notes=notes, instrument=('synth:' + ly['instrument']) if ly['source'] == 'model' else ly['instrument'],
                name=f'{tr.get("name", "hybrid")}.{ly["name"]}')
     return sub
+
+
+def expr_gain(ly, x127):
+    """How much of this layer plays at each expression value 0-127 (None when the layer has no expression zone):
+    1 inside `expr_range`, an equal-power fade over `expr_fade` steps outside it, as a model voice's `exprs`."""
+    er = ly.get('expr_range')
+    if not er:
+        return None
+    from instrument_engine import shaping
+    return shaping.expr_curve_gain(float(er[0]), float(er[1]), float(ly.get('expr_fade', 0) or 0), x127)
 
 
 def treat(y, ly, sr):

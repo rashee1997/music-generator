@@ -69,6 +69,9 @@ VOICE = {
     'key_fade': (0, 0, 48, 'st', 'Key fade', 'Semitones over which the voice fades in outside its key zone'),
     'vels': ([0, 127], 0, 127, 'vel', 'Velocity zone', 'Softest and hardest velocity this voice plays'),
     'vel_fade': (0, 0, 127, 'vel', 'Vel fade', 'Velocity steps over which the voice fades in outside its zone'),
+    'exprs': ([0, 127], 0, 127, 'expr', 'Expression zone',
+              'Lowest and highest expression (the score\'s expression curve, 0-127) this voice plays: a layer that fades in as a held note swells'),
+    'expr_fade': (0, 0, 127, 'expr', 'Expr fade', 'Expression steps over which the voice fades in outside its zone (a crossfade while the note is held)'),
     'pan': (0.0, -1.0, 1.0, '', 'Pan', '-1 left · 0 centre · +1 right'),
     'tune_cents': (0.0, -2400.0, 2400.0, 'cents', 'Tune', 'Fixed detune of this voice'),
 }
@@ -221,10 +224,10 @@ def env_problems(where, e, out):
 def voice_problems(v, where):
     """Every reason the playable layer of one voice is refused (empty = good)."""
     out = []
-    for k in ('keys', 'vels'):
+    for k in ('keys', 'vels', 'exprs'):
         if k in v:
             _pair(f'{where}.{k}', v[k], 0, 127, out)
-    _bounded(where, {k: v[k] for k in ('key_fade', 'vel_fade', 'pan', 'tune_cents') if k in v}, VOICE, out)
+    _bounded(where, {k: v[k] for k in ('key_fade', 'vel_fade', 'expr_fade', 'pan', 'tune_cents') if k in v}, VOICE, out)
     if 'amp' in v:
         env_problems(f'{where}.amp', v['amp'], out)
     f = v.get('filter')
@@ -396,6 +399,24 @@ def zone_gain(v, midi, vel):
             return 0.0
         g *= math.cos(0.5 * math.pi * d / fade)
     return g
+
+
+def expr_curve_gain(lo, hi, fade, x127):
+    """Gain over time for an expression zone [lo, hi] with an edge fade, given expression values 0-127 (array):
+    1 inside, the same equal-power cosine fade as the key and velocity zones outside, 0 past the fade."""
+    x = np.asarray(x127, dtype=np.float64)
+    d = np.where(x < lo, lo - x, np.where(x > hi, x - hi, 0.0))
+    if fade <= 0:
+        return (d <= 0).astype(np.float64)
+    return np.where(d <= 0, 1.0, np.where(d >= fade, 0.0, np.cos(0.5 * np.pi * np.minimum(d, fade) / fade)))
+
+
+def expr_gain(v, x127):
+    """How much of this voice plays at each expression value (None when the voice has no expression zone)."""
+    z = v.get('exprs')
+    if not z:
+        return None
+    return expr_curve_gain(float(z[0]), float(z[1]), float(v.get('expr_fade', 0) or 0), x127)
 
 
 def _seg(x0, x1, u, a):
