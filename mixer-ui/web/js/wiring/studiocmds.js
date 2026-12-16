@@ -100,8 +100,29 @@ export function installStudioCommands(studio) {
     run: async ({ testbed }) => clone(await tbView().set(clone(testbed))) });
   command('studio.testbed.guide', { title: 'The plain instructions for writing a test setup: allowed keys and ranges, inline invented instruments and how to cite sources, SFZ and SF2 parts, every effect with its parameters, EQ bands, rooms, placement, limits, saving and exports. Read it before studio.testbed.set', group: 'studio',
     args: {}, run: async () => ({ guide: await tbView().guide() }) });
-  command('studio.testbed.play', { title: 'Render and play the test setup\'s arrangement (each part through its own rack and placement, then the test rack)', group: 'studio',
-    run: async () => { await tbView().play(); return { playing: true }; } });
+  const PART = { part: { type: 'any', desc: 'a part by its name (or its index from 0 as a number)' }, group: { type: 'string', desc: 'a group name instead of a part' } };
+  command('studio.testbed.list', { title: 'The test setup\'s inline instruments (name, kind, which parts play each), its parts (index, name, instrument, group, mute, solo) and its groups, and which instrument is being edited', group: 'studio',
+    run: () => clone(tbView().list()) });
+  command('studio.testbed.edit', { title: 'Make one of the test setup\'s inline instruments the one being edited: Hear, keys, rack and exports then play it, and studio edits go back into the setup', group: 'studio',
+    args: { name: { type: 'string', desc: 'the instrument\'s name in the setup\'s instruments' } }, run: ({ name }) => clone(tbView().edit(name)) });
+  command('studio.testbed.play', { title: 'Render and play the test setup: one part, one group, every part of one inline instrument, or (with no argument) every part that is not muted, or only the soloed ones. Each part goes through its own rack and placement, then the test rack', group: 'studio',
+    args: { ...PART, instrument: { type: 'string', desc: 'an inline instrument: play the parts that use it' } },
+    run: async (a = {}) => { await tbView().play(a); return { playing: true }; } });
+  command('studio.testbed.solo', { title: 'Solo (or unsolo) a part or a group of the test setup; while anything is soloed only soloed parts play. Not saved', group: 'studio',
+    args: { ...PART, on: { type: 'boolean', desc: 'true to solo (default), false to unsolo' }, clear: { type: 'boolean', desc: 'clear every solo first' } },
+    run: (a) => clone(tbView().solo(a)) });
+  command('studio.testbed.mute', { title: 'Mute (or unmute) a part or a group of the test setup. Saved in the setup as "mute"', group: 'studio',
+    args: { ...PART, on: { type: 'boolean', desc: 'true to mute (default), false to unmute' } }, run: (a) => clone(tbView().mute(a)) });
+  command('studio.testbed.group', { title: 'Put a part of the test setup in a group (lowercase a-z 0-9 _, e.g. strings); an empty group takes it out', group: 'studio',
+    args: { part: { type: 'any', desc: 'a part by its name (or its index from 0 as a number)' }, group: { type: 'string', desc: 'the group name, or empty for none' } }, run: (a) => clone(tbView().group(a)) });
+  command('studio.testbed.instrument.set', { title: 'Add or replace one inline instrument of the test setup (a whole instrument/2 or hybrid preset). The engine checks the whole setup first; a refused one changes nothing', group: 'studio',
+    args: { name: { type: 'string', desc: 'lowercase a-z 0-9 _' }, preset: { type: 'object', desc: 'the whole preset: read studio.testbed.guide for the rules' } },
+    run: async (a) => clone(await tbView().setInstrument(clone(a))) });
+  command('studio.testbed.instrument.remove', { title: 'Remove an inline instrument from the test setup (refused while a part still plays it)', group: 'studio',
+    args: { name: { type: 'string', desc: 'its name' } }, run: async (a) => clone(await tbView().removeInstrument(a)) });
+  command('studio.testbed.export', { title: 'Download an export of the test setup: mix (with every rack and placement), dry (gains only), stems (one WAV per part in a zip), midi, or json. Mix, dry and stems use the parts that play now (solo and mute apply)', group: 'studio',
+    args: { what: { type: 'string', desc: 'mix | dry | stems | midi | json' } },
+    run: async ({ what }) => { await tbView().export(what); return { exported: what }; } });
 
   command('studio.save', { title: 'Save the design open in the designer into the project (its Save button)', group: 'studio', danger: true, args: VIEW,
     run: async ({ view }) => {
