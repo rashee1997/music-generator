@@ -25,7 +25,8 @@ ROOMS = ('small_room', 'studio', 'chamber', 'plate', 'hall', 'cathedral')      #
 EQ = {'low_db': (-12.0, 12.0, 0.0), 'mid_db': (-12.0, 12.0, 0.0), 'mid_hz': (200.0, 6000.0, 1000.0), 'high_db': (-12.0, 12.0, 0.0)}
 PLACE = {'azimuth': (-180.0, 180.0, 0.0), 'elevation': (-90.0, 90.0, 0.0), 'distance': (0.3, 50.0, 1.0), 'width': (0.0, 1.0, 1.0)}
 MAX_FX, MAX_PARTS, MAX_NOTES, MAX_SECONDS, MAX_INSTRUMENTS = 3, 8, 256, 32.0, 6
-TOP_KEYS = {'format', 'name', 'about', 'bpm', 'instruments', 'rack', 'place', 'parts'}
+TOP_KEYS = {'format', 'name', 'about', 'bpm', 'instruments', 'rack', 'place', 'parts', 'for_an_ai'}
+AI_KEY = 'for_an_ai'     # the guide carried inside an example, so one copy of the JSON is a whole prompt; ignored on Apply, dropped on save
 PART_KEYS = {'name', 'group', 'instrument', 'sfz', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute'}
 # the effects the browser test rack plays live (fx.js SUPPORT live/approx, reverb aside: the rack's room is the reverb);
 # every effect of the library can go in an instrument's saved fx chain, which the engine renders (fx_engine)
@@ -228,6 +229,9 @@ def problems(tb, pid=None):
         out.append(f'format must be "{FORMAT}"')
     if 'name' in tb and not (isinstance(tb['name'], str) and re.fullmatch(r'[a-z0-9_]{1,48}', tb['name'])):
         out.append('name must be lowercase letters, digits and _')
+    ai = tb.get(AI_KEY)
+    if ai is not None and not (isinstance(ai, str) or (isinstance(ai, list) and all(isinstance(x, str) for x in ai))):
+        out.append(f'{AI_KEY} must be text or a list of text lines (the instructions for an AI; ignored on Apply)')
     if 'about' in tb and not isinstance(tb['about'], str):
         out.append('about must be text (what this setup is for)')
     if 'bpm' in tb and not (_num(tb['bpm']) and 30 <= tb['bpm'] <= 300):
@@ -339,6 +343,7 @@ def guide():
         'One JSON holds invented instruments and a short arrangement that plays them, each part with its own test rack and place in 3D.',
         '',
         'TOP LEVEL: format "testbed/1", name (lowercase a-z 0-9 _), about, bpm (30-300), instruments {}, rack {}, place {}, parts [].',
+        f'"{AI_KEY}" holds these instructions inside an example; it is ignored on Apply and dropped on save, so keep it or leave it out.',
         f'LIMITS: at most {MAX_PARTS} parts, {MAX_NOTES} notes a part, {MAX_SECONDS:g} seconds of music, {MAX_INSTRUMENTS} inline instruments, {MAX_FX} rack effects.',
         '',
         'INSTRUMENTS: "instruments": {"<name>": <a whole preset>}. Each is checked by the engine exactly like a saved preset.',
@@ -493,7 +498,9 @@ def example(pid, body):
             raise ValueError('; '.join(problems(tb, pid)))
     except Exception:                                    # a project with no passing model preset: the plain example
         tb = json.loads(json.dumps(EXAMPLE))
-    return dict(testbed=tb, schema=schema_info())
+    info = schema_info()
+    tb = {AI_KEY: info['guide'].splitlines(), **tb}       # the instructions ride in the example: one copy is a whole prompt
+    return dict(testbed=tb, schema=info)
 
 
 def _dir(pid):
@@ -524,7 +531,7 @@ def save(pid, body):
         bad = ['name the test setup before saving it']
     if bad:
         return dict(ok=False, problems=bad)
-    tb = dict(tb, format=FORMAT)
+    tb = {k: v for k, v in dict(tb, format=FORMAT).items() if k != AI_KEY}
     os.makedirs(_dir(pid), exist_ok=True)
     path = os.path.join(_dir(pid), tb['name'] + '.json')
     with open(path, 'w', encoding='utf-8') as fh:
