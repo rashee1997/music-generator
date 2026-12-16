@@ -243,6 +243,12 @@ export function createDesigner(el, cb) {
   function pvBtn(key, title, fn, cls = 'ds-x') { const b = h('button', { class: cls, 'data-pv': key, 'data-title': title, title, onclick: fn }); setPv(b); return b; }
   function setPv(b) {
     const k = b.dataset.pv, wait = pendingKey === k, on = wait || playingKey === k, main = k === 'main';
+    if (k === 'arr') {                               // the arrangement: Rendering n% → Mixing → Stop while it plays → Play again
+      b.textContent = wait ? (tbProg.hidden || tbProg.value >= 1 ? '… Mixing (click to stop)' : `… Rendering ${Math.round(tbProg.value * 100)}% (click to stop)`) : on ? '■ Stop' : '▶ Play arrangement';
+      b.title = wait ? 'Rendering the parts and mixing them: click to cancel' : on ? 'Stop the arrangement' : b.dataset.title;
+      b.classList.toggle('playing', on); b.classList.toggle('busy', wait);
+      return;
+    }
     b.textContent = wait ? (main ? '… rendering' : '…') : on ? (main ? '■ Stop' : '■') : (main ? '▶ Hear' : '▶');
     b.title = wait ? 'Rendering through the engine… click to cancel' : on ? 'Stop' : b.dataset.title;
     b.classList.toggle('playing', on);
@@ -610,6 +616,11 @@ export function createDesigner(el, cb) {
   }
 
   function adopt(d) {
+    if (!String(d.name || '').trim()) {              // JSON with no name (an AI often leaves it out): keep the open one's, or take its title
+      const nm = String(d.title || d.id || d.label || (P && P.name) || `my_${kind === 'model' ? 'model' : 'hybrid'}`);
+      d = { name: nm.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 36) || 'my_instrument', ...d };
+      delete d.title; delete d.label;
+    }
     P = d;
     const k = guessKind(P, kind);
     if (k !== kind) { kind = k; drawLeft(); cb.toast(`This JSON is ${k === 'model' ? 'a modelled (instrument/2)' : 'a hybrid'} instrument: switched to ${k === 'model' ? 'Model' : 'Hybrid'}`); }
@@ -757,7 +768,7 @@ export function createDesigner(el, cb) {
     tbBar.replaceChildren(
       h('div', { class: 'ds-row' }, h('b', {}, tb.name ? `Setup ${tb.name}` : 'Setup'),
         h('span', { class: 'sub' }, `${names.length} instrument${names.length === 1 ? '' : 's'} · ${parts.length} part${parts.length === 1 ? '' : 's'} · ${tb.bpm || 96} bpm`),
-        h('button', { class: 'primary', title: 'Every part, each through its own rack and placement, mixed and heard through the test rack', onclick: () => playArrangement() }, '▶ Play arrangement'),
+        pvBtn('arr', 'Every part, each through its own rack and placement, mixed and heard through the test rack', () => (pendingKey === 'arr' || playingKey === 'arr' ? stopAll() : playArrangement()), 'primary'),
         tbExport,
         h('button', { title: 'Copy the whole setup as JSON (with your edits)', onclick: async () => { try { await navigator.clipboard.writeText(JSON.stringify(tbJson(), null, 2)); cb.toast('Setup JSON copied'); } catch { cb.toast('The browser blocked copying: use Export, Setup JSON', true); } } }, '⧉ Copy JSON'),
         h('button', { title: 'Save this setup in the project as presets/testbeds/<name>.json (it needs a name)', onclick: async () => {
@@ -781,6 +792,7 @@ export function createDesigner(el, cb) {
     tbStat.textContent = text; tbStat.className = `ds-tbstat ${state}`;
     tbProg.hidden = frac == null; if (frac != null) tbProg.value = frac;
     info.textContent = state === 'err' ? '' : text;
+    if (pendingKey === 'arr') syncPv();              // the Play button shows the progress too
   }
   const dynAt = (dyn, b) => {                       // a part's dynamics curve at a beat (1 when it has none)
     const d = [...(dyn || [])].sort((x, y) => x[0] - y[0]);
@@ -989,27 +1001,31 @@ export function createDesigner(el, cb) {
     lastLoud = `${got.toFixed(1)} LUFS (target ${t}${gain < want ? ', held by the -1 dBFS peak ceiling' : ''}), was ${m.toFixed(1)}`;
     return buf;
   }
-  async function arrangement(parts = audible()) {    // the parts that play, rendered, or null (a toast says why)
+  async function arrangement(parts = audible(), key = null) {   // the parts that play, rendered, or null (a toast says why)
     if (!P && parts.some((x) => x.instrument === '@design')) { cb.toast('An "@design" part needs an instrument open in the designer.', true); return null; }
     if (!parts.length) { cb.toast('This setup has no parts yet. Show an example for one with an arrangement; the rack and placement already apply to every take.'); return null; }
     stopAll(); busy = true; const my = ++audSeq;
+    if (key) { pendingKey = key; syncPv(); }           // the button flips to Rendering at once
     try {
       await rack.ready;
       const bufs = await renderParts(parts, my);
       return bufs && my === audSeq ? { parts, bufs, my } : null;
-    } catch (e) { if (my === audSeq) { say(`Could not render: ${e.message}`, 'err'); cb.toast(e.message, true); } return null; } finally { busy = false; }
+    } catch (e) { if (my === audSeq) { say(`Could not render: ${e.message}`, 'err'); cb.toast(e.message, true); } return null; }
+    finally { busy = false; if (key && my === audSeq && pendingKey === key) { pendingKey = null; syncPv(); } }
   }
   async function playArrangement(only = null, what = null) {
-    const a = await arrangement(only || audible()); if (!a) return;
+    const a = await arrangement(only || audible(), 'arr'); if (!a) return;
     try {
+      pendingKey = 'arr';                            // still busy: mixing
       say('mixing: each part through its rack (EQ, effects, room) and placement…', 'busy', 1);
       const buf = await mixParts(a.parts, a.bufs, true, false);
       if (a.my !== audSeq) return;
+      pendingKey = null;
       await play(buf, 'arr'); showAudition(buf);
       const label = what ? `${what} (${a.parts.length} part${a.parts.length > 1 ? 's' : ''})` : `arrangement${tb.name ? ` ${tb.name}` : ''} (${a.parts.length} parts)`;
       addTake(buf, label);
       say(`Playing ${label} · ${buf.duration.toFixed(1)} s · each part through its own rack and placement, then the test rack · ${lastLoud}`, 'done');
-    } catch (e) { say(`Could not play: ${e.message}`, 'err'); cb.toast(e.message, true); }
+    } catch (e) { if (pendingKey === 'arr') { pendingKey = null; syncPv(); } say(`Could not play: ${e.message}`, 'err'); cb.toast(e.message, true); }
   }
   const tbName = () => tb.name || 'test_setup';
   const slug = (x) => String(x || 'part').toLowerCase().replace(/[^a-z0-9_]+/g, '_');
