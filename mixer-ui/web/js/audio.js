@@ -1346,7 +1346,7 @@ export class AudioEngine {
   async _load(session, library, valuesOf) {
     this.stop();
     this.session = session; this.library = library; this.valuesOf = valuesOf;
-    this.buffers.clear(); this.stemDb.clear(); this._stemTok.clear(); this.sfzLocal.clear(); this._edit = new Map(); this.pos0 = 0;
+    this.buffers.clear(); this.stemDb.clear(); this._stemTok.clear(); this.sfzLocal.clear(); this._noteBufs = null; this._warm = null; this._edit = new Map(); this.pos0 = 0;
     const ctx = this.ensure();
     if (this.worklet == null) {
       try {
@@ -2521,29 +2521,70 @@ export class AudioEngine {
     if (!c || t.audio) return;
     if (ctx.state === 'suspended') ctx.resume();
     this._gateChain(t, true);                    // the note plays through the part's own chain
-    // Real sound first: a rendered stem sliced at this note's onset (the engine's instrument,
-    // not the sketch oscillator). Fall back to the sketch only before any render.
+    // An SFZ part: this one note rendered by the engine's own sampler in the browser (sfz-worker.js, the WASM build
+    // of the render's SFZ code), kept per pitch and loudness, so a key sounds at once after its first press.
+    if (t.sfz && this._sfzBrowser()) { this._auditionSfz(t, c, pitch, vel); return; }
+    // Otherwise real sound first: a rendered stem sliced at a note of this pitch, or at the nearest pitch within an
+    // octave played back faster or slower (the engine's instrument, not the sketch oscillator). The sketch plays only
+    // before any render.
     const buf = !this._sketch(t.name) && this.stemData(t.name);
     const tr = this.session && this.session.tracks.find((x) => x.name === t.name);
-    let sec = null, dur = 0.35;
+    let sec = null, dur = 0.35, rate = 1;
     if (buf && tr && tr.notes) {
       let best = null;
       for (const n of tr.notes) {
-        if (n.p === pitch && (best == null || n.t < best.t)) best = n;
+        if (!(n.p > 0) || Math.abs(n.p - pitch) > 12) continue;
+        const d = Math.abs(n.p - pitch), bd = best && Math.abs(best.p - pitch);
+        if (best == null || d < bd || (d === bd && n.t < best.t)) best = n;
       }
-      if (best != null) { sec = this.clock ? this.clock.sec(best.t) : 0; dur = Math.max(0.2, (best.d || 1) * (this.clock && this.clock.sec ? (this.clock.sec(best.t + best.d) - this.clock.sec(best.t)) / (best.d || 1) : 0.5)); }
+      if (best != null) {
+        rate = Math.pow(2, (pitch - best.p) / 12);
+        sec = this.clock ? this.clock.sec(best.t) : 0; dur = Math.max(0.2, (best.d || 1) * (this.clock && this.clock.sec ? (this.clock.sec(best.t + best.d) - this.clock.sec(best.t)) / (best.d || 1) : 0.5));
+      }
     }
     if (buf && sec != null && sec < buf.duration) {
-      const src = ctx.createBufferSource(); src.buffer = buf;
+      const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
       const g = ctx.createGain(); g.gain.value = Math.max(0.05, (vel || 100) / 127);
       src.connect(g); g.connect(c.input);
-      src.start(ctx.currentTime + 0.01, sec, Math.min(buf.duration - sec, Math.max(dur, 0.35)));
+      src.start(ctx.currentTime + 0.01, sec, Math.min(buf.duration - sec, Math.max(dur, 0.35) * rate));
       src.onended = () => this._gateChain(t);       // back to the engine once the note has played
       this.sources.push(src);
       return;
     }
     this.voice(t, c.input, ctx.currentTime + 0.01, 0.35, pitch, vel);
     setTimeout(() => this._gateChain(t), 1200);     // the sketch voice rings out in under a second
+  }
+
+  // One note of an SFZ part, rendered in the browser on the engine's sampler and kept (per part, pitch and a loudness
+  // step); the part's other pitches render in the background after its first key, so the rest answer at once too.
+  async _auditionSfz(t, c, pitch, vel) {
+    const ctx = this.ctx, v = Math.max(8, Math.min(127, Math.round((vel || 100) / 16) * 16 - 1));
+    const at = ctx.currentTime, t0 = performance.now();
+    let buf = null;
+    try { buf = await this._sfzNote(t, pitch, v); } catch (e) { console.warn('sfz note', t.name, e); }
+    if (!buf || performance.now() - t0 > 2000 || this.playing) { this._gateChain(t); return; }   // too late to be the key that was pressed
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(c.input);
+    src.start(Math.max(at, ctx.currentTime) + 0.005);
+    src.onended = () => this._gateChain(t);
+    this.sources.push(src);
+    this._sfzWarm(t, v);
+  }
+
+  _sfzNote(t, pitch, v) {
+    const m = this._noteBufs || (this._noteBufs = new Map()), key = `${t.name}|${pitch}|${v}`;
+    if (m.has(key)) return m.get(key);
+    const job = this.renderSfz(t, null, [[0, 1, pitch, v, null, null, null, null]]).catch((e) => { m.delete(key); throw e; });
+    m.set(key, job);
+    if (m.size > 400) m.delete(m.keys().next().value);
+    return job;
+  }
+
+  _sfzWarm(t, v) {
+    const w = this._warm || (this._warm = new Set()), key = `${t.name}|${v}`;
+    if (w.has(key)) return; w.add(key);
+    const tr = this.session && this.session.tracks.find((x) => x.name === t.name);
+    const ps = [...new Set(((tr && tr.notes) || []).map((n) => n.p).filter((p) => p > 0))].slice(0, 48);
+    (async () => { for (const p of ps) { try { await this._sfzNote(t, p, v); } catch { return; } } })();
   }
 
   stopSources() {
