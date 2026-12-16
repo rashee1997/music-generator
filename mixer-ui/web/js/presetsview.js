@@ -9,7 +9,11 @@
 // chem presets are read-only here (a gate row is relaxed with gate_profiles.py relax), and a kind that has its own
 // full designer (a room, an ambience, a hybrid, a voice) offers it as well.
 import { api } from './api.js';
+// presets kind -> the designer kind whose example (a shipped preset that passes its check) the JSON box can show
+const EXK = { instruments: 'model', hybrids: 'hybrid', vocals: 'vocal', sfx: 'sfx', environments: 'environment', spaces: 'space' };
 import { h } from './strip.js';
+import { jsonBox } from './jsonbox.js';
+import { fixRow } from './fixkit.js';
 import { choose, toast } from './ui.js';
 import { treeForm } from './treeform.js';
 import { expressiveView } from './expressive.js';
@@ -228,15 +232,9 @@ export function createPresetsView(cb) {
   }
 
   function rawEditor() {
-    const ta = h('textarea', { class: 'pv-raw', spellcheck: 'false' }, JSON.stringify(P, null, 2));
-    const msg = h('span', { class: 'sub' });
-    ta.addEventListener('keydown', (e) => e.stopPropagation());
-    ta.addEventListener('input', () => {
-      try { const v = JSON.parse(ta.value); if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('a preset is a JSON object'); P = v; msg.textContent = ''; ta.classList.remove('bad'); changed(false); }
-      catch (e) { msg.textContent = e.message; ta.classList.add('bad'); }
-    });
-    return h('div', { class: 'pv-rawbox' }, ta, msg);
+    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast, example: EXK[cur.kind] ? () => api.design.example(cb.pid(), cur.kind === 'instruments' && P && P.layers ? 'hybrid' : EXK[cur.kind]) : null });
   }
+
 
   const playBtn = h('button', { class: 'primary', onclick: () => (playing ? stop() : play()) }, '▶ Play');
   function drawPlay() { playBtn.textContent = playing ? '■ Stop' : busy ? '… rendering' : '▶ Play'; }
@@ -265,7 +263,7 @@ export function createPresetsView(cb) {
         : cur.kind === 'environments' ? 'An ambience is heard in its designer: Open in designer.' : `A ${cur.kind} preset has no sound of its own; it changes what the render does. Its check is below.`));
     }
     kids.push(h('div', { class: 'panelhead' }, 'Engine check'),
-      !cur ? '' : problems.length ? h('ul', { class: 'pv-checks' }, ...problems.map((p) => h('li', { class: 'bad' }, p.replace(/^[a-z_]+\/[a-z0-9_]+: /, ''))))
+      !cur ? '' : problems.length ? h('ul', { class: 'pv-checks' }, ...problems.map((p) => h('li', { class: 'bad' }, p.replace(/^[a-z_]+\/[a-z0-9_]+: /, ''), fixRow(p.replace(/^[a-z_]+\/[a-z0-9_]+: /, ''), () => P, (c) => { P = c; changed(true); }))))
         : h('div', { class: 'note ok' }, '✓ presets.py validate finds nothing wrong with it.'));
     right.replaceChildren(...kids);
   }

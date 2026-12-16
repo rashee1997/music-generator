@@ -7,7 +7,8 @@ const READ_ACTIONS = new Set(['forget', 'start', 'check', 'audition', 'analyze',
   'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'save',   // 'save' (the mixer's) reloads the session itself
   'history',   // the undo history is the page's own memory: it changes no file a save or the version covers
   'map',       // spatial/map only caches its analysis under analysis/spatial/
-  'fit']);     // picture/fit answers tempo points; the page stages them and the ordinary save writes them
+  'fit',       // picture/fit answers tempo points; the page stages them and the ordinary save writes them
+  'example']); // design/example only reads a shipped preset
 function announceWrite(method, path) {
   const m = method === 'POST' && /^\/api\/project\/([^/?]+)\/(.+?)(\?|$)/.exec(path);
   if (!m) return;
@@ -287,6 +288,7 @@ export const api = {
     rooms: (id) => call('GET', `/api/project/${id}/design/rooms`),
     start: (id, body) => call('POST', `/api/project/${id}/design/start`, body),
     check: (id, body) => call('POST', `/api/project/${id}/design/check`, body),
+    example: (id, kind) => call('POST', `/api/project/${id}/design/example`, { kind }),   // a preset its designer's check accepts
     save: (id, body) => call('POST', `/api/project/${id}/design/save`, body),
     async audition(id, body) {                     // a WAV of the engine's render
       const res = await fetch(base + `/api/project/${id}/design/audition`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

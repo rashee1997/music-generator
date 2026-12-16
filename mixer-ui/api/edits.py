@@ -324,6 +324,23 @@ def _save(pid, payload):
             if preset_keys:
                 kind, preset = _find_preset(inst)
                 level = [k for k in ('gain_db', 'reverb', 'widen') if k in preset_keys]
+                if kind == 'hybrids' and level and preset and ed.get('level_to_layers'):
+                    # the save dialog's fix: a hybrid has no level of its own, so the change moves every layer by the
+                    # same dB (their balance stays); reverb and width have no layer key, so they are left out (a warning)
+                    preset_keys.pop('gain_db', None)
+                    try:
+                        dv = float(ed['level_to_layers'])                    # the dB the page moved the part by
+                    except (TypeError, ValueError):
+                        dv = 0.0
+                    gone = [k for k in ('reverb', 'widen') if preset_keys.pop(k, None) is not None]
+                    if gone:
+                        warnings.append(f'{tname}: {", ".join(gone)} left out (a hybrid layer has no such key)')
+                    if dv:
+                        import hybrid
+                        lo, hi = hybrid.RANGES['gain_db']                   # each layer, clamped to its range
+                        preset_keys['layers'] = [dict(l, gain_db=round(min(hi, max(lo, float(l.get('gain_db', 0.0)) + dv)), 2))
+                                                 for l in preset.get('layers') or []]
+                    level = []
                 if not preset or kind not in ('instruments', 'vocals', 'environments', 'hybrids'):
                     problems.append(f'{tname}: no instrument/vocal/environment/hybrid preset for {inst!r}; level and '
                                     'placement need one (presets.py scaffold)')

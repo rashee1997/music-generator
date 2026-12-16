@@ -75,7 +75,7 @@ const ROLE_COLOR = { melody: '#ff8a5b', lead: '#ff8a5b', vocal: '#ff6fa8', count
 const colorOf = (t) => (t.role === 'environment' || t.component)
   ? stemColor(t.component || t.name)                                     // ambience: generated per stem, any stem count
   : (ROLE_COLOR[t.role] || '#c8cbd2');
-const EDIT_KEYS = ['gain_db', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg', 'library_profile', 'input_dryness',
+const EDIT_KEYS = ['gain_db', 'level_to_layers', 'send', 'widen', 'spatial', 'eq_mix', 'fx_mix', 'keys', 'trajectory', 'humanize_cfg', 'library_profile', 'input_dryness',
   'articulation_map', 'takes', 'comp_regions'];   // the last three: articulation_map.py and comping.py, written to the score
 
 const st = {
@@ -1422,13 +1422,27 @@ async function save(force = false) {
     }
     const ok = plan.ok && plan.changes.length;
     const warn = plan.warnings || [];
+    // a refusal with a one-click way out: the fix changes the page's edits, the dialog closes and the save runs again
+    let refix = null;
+    const fixFor = (p) => {
+      const m = /^(.+?): a hybrid preset holds placement, never a level/.exec(p), ed = m && st.edits[m[1]];
+      if (!ed) return '';
+      const tr = st.S.tracks.find((x) => x.name === m[1]), dv = +((+ed.gain_db || 0) - (+(tr && tr.gain_db) || 0)).toFixed(1);
+      const go = (f) => { refix = () => { f(); if (!Object.keys(ed).length) delete st.edits[m[1]]; }; $('modal').querySelector('.row.end button').click(); };
+      return h('div', { class: 'fixrow' }, h('span', { class: 'what' }, 'This instrument is a blend of layers, so it has no volume of its own. Fix:'),
+        'gain_db' in ed && dv ? h('button', { title: 'Every layer moves by the same amount, so the blend sounds the same, only louder or softer',
+          onclick: () => go(() => { ed.level_to_layers = dv; }) }, `Turn every layer ${dv > 0 ? 'up' : 'down'} by ${Math.abs(dv)} dB`) : '',
+        h('button', { title: 'Keep your other changes and drop the volume, room send and width change on this part',
+          onclick: () => go(() => { for (const k of ['gain_db', 'send', 'widen', 'level_to_layers']) delete ed[k]; }) }, 'Save without the level change'));
+    };
     const body = h('div', {},
-      plan.problems.length ? h('div', { class: 'note warn' }, h('b', {}, 'The engine refuses these:'), h('ul', {}, ...plan.problems.map((p) => h('li', {}, p)))) : '',
+      plan.problems.length ? h('div', { class: 'note warn issue' }, h('b', {}, 'The engine refuses these:'), h('ul', {}, ...plan.problems.map((p) => h('li', {}, p, fixFor(p))))) : '',
       warn.length ? h('div', { class: 'note warn' }, h('b', {}, 'Check before writing:'), h('ul', {}, ...warn.map((p) => h('li', {}, p)))) : '',
       plan.changes.length ? h('table', { class: 'changes' }, h('tr', {}, h('th', {}, 'File'), h('th', {}, 'Setting'), h('th', {}, 'Was'), h('th', {}, 'Becomes')),
         ...plan.changes.map((c) => h('tr', {}, h('td', {}, c.file), h('td', {}, c.key), h('td', {}, short(c.old)), h('td', {}, short(c.new))))) : h('div', { class: 'note' }, 'No file would change.'),
       h('div', { class: 'note' }, 'Every file is backed up to .ui_backups/ in the project before it is written.'));
     const yes = await modal('Save to the project presets', body, ok ? 'Write files' : null);
+    if (!yes && refix) { refix(); updateBar(); saving = false; return save(force); }
     if (!yes) return;
     const editedTracks = Array.from(new Set([
       ...Object.keys(sent.noteEdits || {}),

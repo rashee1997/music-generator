@@ -60,6 +60,7 @@ Routes
   GET  /api/project/<p>/design/catalog     what an instrument design can be made of (designer.py)
   POST /api/project/<p>/design/start       {kind: model|hybrid, from | world | blank}: a preset to edit
   POST /api/project/<p>/design/check       {kind, preset}: the engine's problems and the project's rules
+  POST /api/project/<p>/design/example     {kind: hybrid|model|vocal|sfx|environment|space}: a preset its designer's check accepts
   GET  /api/project/<p>/design/rooms       the spaces an audition can be heard in
   POST /api/project/<p>/design/audition    {kind, preset, notes?, room?, send?, solo?}: a WAV of the engine's render of a short phrase
                                               (header X-Expressive: GigaMIDI's NOMML/DNVR/DNODR of the take, scripts/expressive_metrics.py)
@@ -245,7 +246,7 @@ HOSTS = {'127.0.0.1', 'localhost', '[::1]', '::1'}
 # POST actions on /api/project/<p>/... that only read the project (auditions, checks, previews): every other one changes
 # files and runs under the project's write lock (common.project_lock), so two of them never interleave.
 READ_ACTIONS = {'forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
-                'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'fit'}
+                'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'fit', 'example'}
 
 
 
@@ -788,6 +789,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, designer.start(pid, body))
             if act == 'check':
                 return self._send(200, designer.check(pid, body))
+            if act == 'example':
+                return self._send(200, designer.example(pid, body))
             if act == 'audition':
                 wav, meta = designer.audition(pid, body, want_meta=True)
                 return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})

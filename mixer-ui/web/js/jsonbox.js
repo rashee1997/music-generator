@@ -1,0 +1,68 @@
+// jsonbox.js - paste JSON into a designer: the whole preset, or one part of it (a layer, a voice, a resonator, an
+// effect, a macro...). The page checks nothing itself: after an Apply the designer runs its engine's own check on the
+// whole preset (designer.py / ambience.py / rooms.py / presetlib.py), and a save is refused while it finds a problem.
+import { h } from './strip.js';
+
+const kindOf = (v) => (Array.isArray(v) ? 'array' : v && typeof v === 'object' ? 'object' : 'value');
+
+// every object or list inside the preset, four levels deep, as [path, label]; a list of plain numbers is a value
+function parts(P, depth = 4) {
+  const out = [];
+  const walk = (v, path, label, d) => {
+    if (d > depth || !v || typeof v !== 'object' || (Array.isArray(v) && v.every((x) => typeof x !== 'object'))) return;
+    if (path.length) out.push([path, label]);
+    if (Array.isArray(v)) v.forEach((x, i) => walk(x, [...path, i], `${label}[${i}]${x && typeof x === 'object' && x.name ? ` ${x.name}` : ''}`, d + 1));
+    else for (const [k, x] of Object.entries(v)) if (!k.startsWith('_')) walk(x, [...path, k], label ? `${label}.${k}` : k, d + 1);
+  };
+  walk(P, [], '', 0);
+  return out;
+}
+const at = (P, path) => path.reduce((o, k) => (o == null ? undefined : o[k]), P);
+
+/** opts: get() -> the preset, set(preset) after an Apply (the designer redraws and rechecks), toast(msg, bad),
+ *  example() -> a promise of {preset, name}: a shipped preset this designer's own check accepts (designer.py example). */
+export function jsonBox(opts) {
+  const P0 = opts.get() || {};
+  const list = parts(P0);
+  const sel = h('select', { title: 'Paste the whole preset, or only one part of it' },
+    h('option', { value: '' }, 'The whole preset'), ...list.map(([p, l], i) => h('option', { value: String(i) }, l)));
+  const ta = h('textarea', { class: 'mono rd-raw', rows: 16, spellcheck: 'false' });
+  const msg = h('div', { class: 'note' });
+  ta.addEventListener('keydown', (e) => e.stopPropagation());
+  const path = () => (sel.value === '' ? [] : list[Number(sel.value)][0]);
+  const load = () => { ta.value = JSON.stringify(path().length ? at(opts.get(), path()) : opts.get(), null, 2); ta.classList.remove('bad'); msg.textContent = ''; };
+  sel.onchange = load;
+  const apply = () => {
+    let d;
+    const bad = (m) => { ta.classList.add('bad'); msg.textContent = m; if (opts.toast) opts.toast(m, true); };
+    try { d = JSON.parse(ta.value); } catch (e) { bad(`Not JSON: ${e.message}`); return; }
+    const p = path(), P = opts.get();
+    if (!p.length) {
+      if (kindOf(d) !== 'object') { bad('A preset is one JSON object { ... }'); return; }
+      opts.set(d);
+    } else {
+      const was = at(P, p);
+      if (kindOf(d) !== kindOf(was)) { bad(`${sel.selectedOptions[0].textContent} is a JSON ${kindOf(was)}: paste one of those`); return; }
+      const copy = JSON.parse(JSON.stringify(P));
+      at(copy, p.slice(0, -1))[p[p.length - 1]] = d;
+      opts.set(copy);
+    }
+    ta.classList.remove('bad'); msg.textContent = 'Applied: the engine check runs on the whole preset (see its problems before saving).';
+  };
+  // an example the engine accepts: the whole preset, or the same part of it when the example has one. Shown, not applied.
+  const example = async () => {
+    try {
+      const ex = await opts.example(), p = path(), part = p.length ? at(ex.preset, p) : null;
+      const shown = p.length && part !== undefined && kindOf(part) === kindOf(at(opts.get(), p)) ? part : ex.preset;
+      ta.value = JSON.stringify(shown, null, 2); ta.classList.remove('bad');
+      if (shown === ex.preset && p.length) sel.value = '';
+      msg.textContent = `An example the engine accepts (${shown === ex.preset ? 'the whole' : 'this part of the'} shipped preset "${ex.name}"). Copy it, change it, or press Apply to use it.`;
+    } catch (e) { msg.textContent = `No example: ${e.message}`; }
+  };
+  const copy = async () => { try { await navigator.clipboard.writeText(ta.value); msg.textContent = 'Copied.'; } catch { ta.select(); msg.textContent = 'Selected: press Ctrl+C to copy.'; } };
+  load();
+  return h('div', { class: 'ds-jsonbox' }, h('div', { class: 'row' }, h('span', {}, 'Edit '), sel), ta,
+    h('div', { class: 'row' }, h('button', { onclick: apply }, 'Apply'), h('button', { onclick: load }, 'Refresh'),
+      opts.example ? h('button', { title: 'A shipped preset that passes this designer\'s check, as a schema sample', onclick: example }, 'Show an example') : null,
+      h('button', { onclick: copy }, 'Copy')), msg);
+}

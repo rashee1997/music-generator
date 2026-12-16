@@ -14,6 +14,8 @@
 // as a piano (A W S E D F T G Y H U J K, Z/X octave).
 import { api } from './api.js';
 import { h } from './strip.js';
+import { jsonBox } from './jsonbox.js';
+import { fixRow } from './fixkit.js';
 import { pitchName } from './beats.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView, expressiveShort } from './expressive.js';
@@ -31,6 +33,15 @@ function parseVal(s) {
   if (/^-?[\d.]+(\s*,\s*-?[\d.]+)+$/.test(s)) return s.split(',').map(Number);
   if (s === 'true' || s === 'false') return s === 'true';
   return s;
+}
+
+// the design kind a pasted preset is written in (designer.py detect_kind says the same): instrument/N or modal/N
+// (or voices) is a model, layers a hybrid; a JSON that says neither keeps the page's choice
+function guessKind(p, asked) {
+  if (!p || typeof p !== 'object') return asked;
+  if (/^(instrument|modal)\//.test(String(p.engine || '')) || Array.isArray(p.voices)) return 'model';
+  if (Array.isArray(p.layers)) return 'hybrid';
+  return asked;
 }
 
 export function createDesigner(el, cb) {
@@ -535,10 +546,16 @@ export function createDesigner(el, cb) {
   }
 
   function rawJson() {
-    const ta = h('textarea', { rows: 14, class: 'mono' }, JSON.stringify(P, null, 2));
-    ta.addEventListener('keydown', (e) => e.stopPropagation());
-    return h('details', { class: 'ds-card' }, h('summary', {}, 'The preset as JSON (every key the engine reads)'), ta,
-      h('button', { onclick: () => { try { P = JSON.parse(ta.value); drawMid(); changed(); } catch (e) { cb.toast(`Not JSON: ${e.message}`, true); } } }, 'Apply the JSON'));
+    return h('details', { class: 'ds-card' }, h('summary', {}, 'The preset as JSON (whole, or one layer, voice, resonator or effect)'),
+      jsonBox({ get: () => P, set: (d) => { adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind) }));
+  }
+
+
+  // a pasted or co-pilot design: switch Hybrid/Model to the schema it is written in, so it is checked and edited as what it is
+  function adopt(d) {
+    P = d;
+    const k = guessKind(P, kind);
+    if (k !== kind) { kind = k; drawLeft(); cb.toast(`This JSON is ${k === 'model' ? 'a modelled (instrument/2)' : 'a hybrid'} instrument: switched to ${k === 'model' ? 'Model' : 'Hybrid'}`); }
   }
 
   // ---------------------------------------------------------------- check, hear, save
@@ -547,14 +564,23 @@ export function createDesigner(el, cb) {
     timer = setTimeout(async () => {
       if (!P) return;
       try { status = await api.design.check(cb.pid(), { kind, preset: P }); } catch (e) { status = { problems: [e.message], rules: [] }; }
+      if ((status.kind === 'hybrid' || status.kind === 'model') && status.kind !== kind) { kind = status.kind; drawLeft(); drawMid(); }
       drawStatus();
     }, now ? 0 : 400);
   }
   const stat = h('div', { class: 'ds-status' });
+  // what the server read from the preset's own words for a missing name, character or invention: filled on a press
+  function fillRow() {
+    const F = status.fill || {}, keys = Object.keys(F);
+    if (!P || !keys.length) return [];
+    const show = keys.map((k) => `${k}: ${typeof F[k] === 'string' && F[k].length > 60 ? F[k].slice(0, 60) + '…' : F[k]}`).join(' · ');
+    return [h('div', { class: 'ds-r' }, h('button', { title: 'Read from the summary and notes; edit them after', onclick: () => { Object.assign(P, F); drawMid(); changed(); } }, `Fill in ${keys.join(', ')}`), ` ${show}`)];
+  }
   function drawStatus() {
     const n = status.problems.length + status.rules.length;
     stat.replaceChildren(n ? h('div', { class: 'ds-bad' }, `${n} to fix before saving`) : h('div', { class: 'ds-ok' }, '✓ The engine accepts this design'),
-      ...status.problems.map((p) => h('div', { class: 'ds-p' }, p)), ...status.rules.map((p) => h('div', { class: 'ds-r' }, p)));
+      ...status.problems.map((p) => h('div', { class: 'ds-p' }, p, fixRow(p, () => P, (c) => { P = c; drawMid(); changed(); }, status))), ...status.rules.map((p) => h('div', { class: 'ds-r' }, p, fixRow(p, () => P, (c) => { P = c; drawMid(); changed(); }, status))),
+      ...fillRow());
     saveBtn.disabled = libBtn.disabled = !!n || !P;
     cb.update();
   }
@@ -797,7 +823,7 @@ export function createDesigner(el, cb) {
     isNew: () => !!P && fresh,
     status: () => ({ problems: P ? status.problems.length + status.rules.length : 0 }),
     // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
-    design: { get: () => P, set(d) { P = d; cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
+    design: { get: () => P, set(d) { adopt(d); cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
     save: () => doSave(false),
     revert() { if (clean) { P = JSON.parse(clean); cache.clear(); drawMid(); drawRight(); recheck(true); resetHistory(); } },
     onKey,

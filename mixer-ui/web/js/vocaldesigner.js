@@ -17,6 +17,8 @@
 // Saved to presets/vocals/<name>.json; a part plays it by naming the preset as its instrument.
 import { api } from './api.js';
 import { h } from './strip.js';
+import { jsonBox } from './jsonbox.js';
+import { fixRow } from './fixkit.js';
 import { check, sel, text } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { stats as audStats, drawAudition } from './analysis.js';
@@ -175,7 +177,7 @@ export function createVocalDesigner(cb) {
   function drawStatus() {
     if (!chk) { statusBox.replaceChildren(h('span', { class: 'sub' }, 'checking…')); return; }
     const bad = [...chk.problems, ...chk.rules];
-    statusBox.replaceChildren(bad.length ? h('details', { class: 'vd-bad' }, h('summary', { class: 'ds-p' }, `✗ ${bad.length} problem${bad.length > 1 ? 's' : ''}`), ...bad.map((p) => h('div', { class: 'ds-p' }, p)))
+    statusBox.replaceChildren(bad.length ? h('details', { class: 'vd-bad' }, h('summary', { class: 'ds-p' }, `✗ ${bad.length} problem${bad.length > 1 ? 's' : ''}`), ...bad.map((p) => h('div', { class: 'ds-p' }, p, fixRow(p, () => P, (c) => { P = c; changed(true); }))))
       : h('span', { class: 'ds-ok' }, '✓ The vocal engine accepts this voice'));
   }
 
@@ -569,11 +571,9 @@ export function createVocalDesigner(cb) {
     return card('Save', kids);
   }
   function rawJson() {
-    const ta = h('textarea', { class: 'mono rd-raw', rows: 18, spellcheck: 'false' }, JSON.stringify(P, null, 2));
-    ta.addEventListener('keydown', (e) => e.stopPropagation());
-    return h('div', {}, ta, h('div', { class: 'row' }, h('button', { onclick: () => { try { P = JSON.parse(ta.value); changed(true); } catch (e) { ta.classList.add('bad'); cb.toast(`Not JSON: ${e.message}`, true); } } }, 'Apply'),
-      h('button', { onclick: () => { ta.value = JSON.stringify(P, null, 2); ta.classList.remove('bad'); } }, 'Refresh')));
+    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast: cb.toast, example: () => api.design.example(cb.pid(), 'vocal') });
   }
+
 
   async function save(overwrite, to) {
     if (!P) return false;

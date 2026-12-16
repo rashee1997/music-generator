@@ -12,6 +12,8 @@
 // Saving writes presets/sfx/<name>.json through presetlib (a shipped preset is never written).
 import { api } from './api.js';
 import { h } from './strip.js';
+import { jsonBox } from './jsonbox.js';
+import { fixRow } from './fixkit.js';
 import { choose, toast } from './ui.js';
 import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
@@ -186,8 +188,16 @@ export function createSfxDesigner(cb) {
     const level = h('div', { class: 'sx-level' }, ...LEVEL.map(([k, l, lo, hi, st]) => h('label', {}, l, ' ',
       num(P[k], lo, hi, st, (v) => { if (v == null) delete P[k]; else P[k] = v; changed(false); }))));
     mid.replaceChildren(head, level, wayEditor(way), spaceEditor(),
-      h('details', { class: 'sx-all' }, h('summary', {}, 'The whole preset'), treeForm(P, { onChange: () => changed(false), openDepth: 1 })));
+      h('details', { class: 'sx-all' }, h('summary', {}, 'The whole preset'), treeForm(P, { onChange: () => changed(false), openDepth: 1 })),
+      rawJson());
   }
+
+  // paste a whole preset: the engine's own check (presets.py validate) runs on it, and a save is refused while it finds a problem
+  function rawJson() {
+    return h('details', { class: 'sx-all' }, h('summary', {}, 'The preset as JSON (whole, or one layer or part)'),
+      jsonBox({ get: () => P, set: (d) => { if (typeof d.name === 'string' && !name) name = d.name; P = d; changed(true); }, toast, example: () => api.design.example(cb.pid(), 'sfx') }));
+  }
+
 
   // the effect's own space (texture.space), baked into the hit inside its length; `reverb` stays the mix's send
   const SPACE = [['mix', 'mix', 0, 1, 0.01], ['rt60_s', 'decay s', 0.1, 60, 0.1], ['hf_ratio', 'top decay', 0.05, 1, 0.05], ['predelay_ms', 'pre-delay ms', 0, 500, 1],
@@ -403,7 +413,7 @@ export function createSfxDesigner(cb) {
         h('span', { title: 'peak / RMS' }, `crest ${m.crest}`), h('span', { title: 'spectral centroid' }, `centre ${m.centroid_hz} Hz`)) : '',
       m ? h('div', { class: `note ${m.ok ? 'ok' : 'bad'}` }, m.ok ? '✓ The hit check passes (length, silence, crest, clicks).' : `✕ Hit check: ${m.why}`) : '',
       h('div', { class: 'panelhead' }, 'Engine check'),
-      problems.length ? h('ul', { class: 'pv-checks' }, ...problems.map((p) => h('li', { class: 'bad' }, p.replace(/^[a-z_]+\/[a-z0-9_]+: /, ''))))
+      problems.length ? h('ul', { class: 'pv-checks' }, ...problems.map((p) => h('li', { class: 'bad' }, p.replace(/^[a-z_]+\/[a-z0-9_]+: /, ''), fixRow(p.replace(/^[a-z_]+\/[a-z0-9_]+: /, ''), () => P, (c) => { P = c; changed(true); }))))
         : h('div', { class: 'note ok' }, '✓ presets.py validate finds nothing wrong with it.'),
       h('div', { class: 'panelhead' }, 'Use it'),
       h('button', { class: 'primary', disabled: !cb.placeAt || undefined, title: 'A new effects part with one hit of this effect at the playhead (save first)', onclick: place }, '＋ Place at the playhead'),

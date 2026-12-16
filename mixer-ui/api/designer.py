@@ -191,6 +191,50 @@ def start(pid, body):
     return _with_project(pdir, run)
 
 
+def detect_kind(p, asked):
+    """The design kind a pasted preset is written in, read from its own keys: an `engine` of instrument/N or modal/N
+    (or `voices`) is a model, `layers` a hybrid. Only the Instrument designer's two kinds switch; the page's choice
+    stands when the JSON says nothing, and a vocal or sampled `instrument` preset is never re-read."""
+    if not isinstance(p, dict) or asked not in ('hybrid', 'model'):
+        return asked
+    eng = str(p.get('engine') or '')
+    if eng.startswith(('instrument/', 'modal/')) or isinstance(p.get('voices'), list):
+        return 'model'
+    if isinstance(p.get('layers'), list):
+        return 'hybrid'
+    return asked
+
+
+def _slug(s):
+    s = re.sub(r'[^a-z0-9]+', '_', str(s).lower()).strip('_')
+    s = re.sub(r'^[^a-z]+', '', s)[:40].rstrip('_')
+    return s if NAME.match(s) else ''
+
+
+def fills(kind, p):
+    """What the designer can fill in for a pasted preset that lacks it, read from the preset's own words: a name and
+    a character from its summary ("Nacre-Viol: hollow, ..." -> nacre_viol, "Hollow, ..."), and invention: true when its
+    summary or notes call it invented. Offered on the page, never written without a press."""
+    out = {}
+    summ = str(p.get('summary') or '').strip()
+    head, _, tail = summ.partition(':')
+    if not NAME.match(str(p.get('name') or '')):
+        n = _slug(head if tail else summ.split('.')[0])
+        if n:
+            out['name'] = n
+    ch = str(p.get('character') or '').strip()
+    if (not ch or len(ch) < 20 or 'TODO' in ch) and kind != 'vocal':
+        cand = (tail or summ).strip()
+        if len(cand) < 20:
+            cand = str(p.get('notes') or '').split('. ')[0].strip()
+        if len(cand) >= 20:
+            out['character'] = cand if cand.endswith('.') else cand + '.'
+    if kind in ('model', 'hybrid') and p.get('invention') is None and \
+            re.search(r'\binvent(ed|ion)\b', summ + ' ' + str(p.get('notes') or ''), re.I):
+        out['invention'] = True
+    return out
+
+
 def _rules(kind, p, pdir):
     """The project gate's rules for a project preset, beyond the engine's own check."""
     out = []
@@ -233,18 +277,21 @@ def _engine_problems(kind, p):
 
 
 def check(pid, body):
-    """{kind, preset} -> {problems (the engine's), rules (the project's)}."""
+    """{kind, preset} -> {kind (as the JSON is written), problems (the engine's), rules (the project's), fill}.
+    A preset written in another kind's schema (an instrument/2 model pasted into the hybrid page) is checked as
+    what it is, and `kind` tells the page to switch; `fill` holds what the page can fill in for a missing field."""
     pdir = project_dir(pid)
     kind = body.get('kind')
     if kind not in KINDS:
         raise ValueError(f'kind must be one of {", ".join(KINDS)}')
+    kind = detect_kind(body.get('preset'), kind)
     p = _clean(kind, body.get('preset'))
     probs = _with_project(pdir, lambda: _engine_problems(kind, p))
     rules = _rules(kind, p, pdir)
     name = str(p.get('name') or '')
     if not NAME.match(name):
         rules.insert(0, 'name: lowercase letters, digits and _ (2 to 40), starting with a letter')
-    return dict(problems=probs, rules=rules)
+    return dict(kind=kind, problems=probs, rules=rules, fill=fills(kind, p))
 
 
 # a note's own performance keys, as written in a score or sent by the Vocal designer: the humanizer passes them
@@ -293,6 +340,7 @@ def audition(pid, body, want_meta=False):
     kind = body.get('kind')
     if kind not in KINDS:
         raise ValueError(f'kind must be one of {", ".join(KINDS)}')
+    kind = detect_kind(body.get('preset'), kind)
     p = _clean(kind, body.get('preset'))
     orig_name = str(p.get('name') or '')
     if kind == 'instrument' and not p.get('instrument') and not p.get('gm') and not isinstance(p.get('audio'), dict) and orig_name:
@@ -456,6 +504,7 @@ def save(pid, body):
     kind = body.get('kind')
     if kind not in KINDS:
         raise ValueError(f'kind must be one of {", ".join(KINDS)}')
+    kind = detect_kind(body.get('preset'), kind)
     p = _clean(kind, body.get('preset'))
     name = str(p.get('name') or '')
     res = check(pid, dict(kind=kind, preset=p))
@@ -509,3 +558,59 @@ def save(pid, body):
     bshown = write_all(pdir, out)                   # the preset and the score land together or not at all
     written = [_show(f, pdir) for f in out]
     return dict(ok=True, written=written, instrument=PREFIX[kind] + name, note=note, backup=bshown)
+
+
+# ---------------------------------------------------------------- examples
+# kind -> the presets folder its examples come from. Every designer page asks here for "a preset the engine accepts".
+EXAMPLE_KINDS = {'hybrid': 'hybrids', 'model': 'instruments', 'vocal': 'vocals', 'sfx': 'sfx', 'environment': 'environments',
+                 'space': 'spaces'}
+_EXAMPLES = {}
+
+
+def _example_problems(pid, kind, name, p):
+    """The same check the designer of `kind` runs before a save (and the project's rules)."""
+    if kind in ('hybrid', 'model', 'vocal'):
+        r = check(pid, dict(kind=kind, preset=p))
+        return r['problems'] + r['rules']
+    if kind == 'sfx':
+        import presetlib
+        return presetlib.check(pid, dict(kind='sfx', name=name, preset=p))['problems']
+    if kind == 'environment':
+        import ambience
+        r = ambience.check(pid, dict(preset=p))
+        return r['problems'] + r['rules']
+    import rooms
+    return rooms.analyze(pid, dict(preset=p)).get('problems') or []
+
+
+def example(pid, body):
+    """{kind} -> {preset, name}: a shipped preset of that kind that passes its designer's own check, the smallest one
+    first so it reads as a schema sample. A model gets the fills its designer offers (a character from its summary)."""
+    kind = body.get('kind')
+    if kind not in EXAMPLE_KINDS:
+        raise ValueError(f'kind must be one of {", ".join(EXAMPLE_KINDS)}')
+    if kind in _EXAMPLES:
+        return _EXAMPLES[kind]
+    pdir = project_dir(pid)
+
+    def shipped():
+        import presets
+        out = []
+        for n, p in presets.load(EXAMPLE_KINDS[kind]).items():
+            if isinstance(p, dict) and presets.is_shipped(EXAMPLE_KINDS[kind], n) and not n.startswith('_'):
+                if kind == 'model' and not str(p.get('engine') or '').startswith('instrument/'):
+                    continue
+                out.append((len(json.dumps(p)), n, {k: v for k, v in p.items() if not str(k).startswith('_')}))
+        return sorted(out, key=lambda x: (x[0], x[1]))
+    for _size, n, p in _with_project(pdir, shipped)[:25]:
+        p = json.loads(json.dumps(p))
+        p.setdefault('name', n) if kind != 'sfx' else None
+        if kind in ('model', 'hybrid'):
+            p.update({k: v for k, v in fills(kind, p).items() if k != 'name'})
+        try:
+            if not _example_problems(pid, kind, n, p):
+                _EXAMPLES[kind] = dict(preset=p, name=n)
+                return _EXAMPLES[kind]
+        except Exception:
+            continue
+    raise KeyError(f'no shipped {kind} preset passes the check to show as an example')
