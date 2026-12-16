@@ -21,7 +21,7 @@ import { fixRow } from './fixkit.js';
 import { card, check, db, num, sel, text, undb } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
-import { choose } from './ui.js';
+import { choose, startPreview } from './ui.js';
 import { stemColor } from './colors.js';
 import { downloadWav } from './wavfile.js';
 
@@ -153,8 +153,9 @@ export function createAmbienceDesigner(cb) {
       const mon = ctx.createGain(), s = ctx.createBufferSource();
       mon.gain.value = undb(monitorDb ?? 0); mon.connect(ctx.monitor || ctx.destination);
       s.buffer = b; s.loop = loop; s.connect(mon);
-      const at = ctx.currentTime + 0.03; s.start(at);
+      const at = ctx.currentTime + 0.03;
       s.onended = () => { if (nodes && nodes.src[0] === s) stopAudio(); };
+      startPreview(s, at);
       layerPending = null;
       nodes = { src: [s], gains: new Map([[n, mon]]), mon, layer: n }; t0 = at; drawTransport(); tickHead();
     } catch (e) { if (my === layerSeq) cb.toast(e.message, true); } finally {
@@ -563,8 +564,9 @@ export function createAmbienceDesigner(cb) {
       if (ctx.state === 'suspended') await ctx.resume();
       if (my !== layerSeq) return;
       filePending = null;
-      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start(); s.file = f; filePlaying = s;
+      const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.file = f; filePlaying = s;
       s.onended = () => { if (filePlaying === s) { filePlaying = null; drawTransport(); syncFileBtns(); } };
+      startPreview(s);
       drawTransport(); syncFileBtns();
     } catch (e) { if (my === layerSeq) cb.toast(e.message, true); } finally {
       if (my === layerSeq && filePending === f) { filePending = null; drawTransport(); syncFileBtns(); }

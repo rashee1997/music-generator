@@ -21,7 +21,7 @@ import { modelNote, warm as warmModel } from './modelvoice.js';
 import { wavBytes, downloadWav, downloadZip } from './wavfile.js';
 import { testRack, buildChain, stateOf } from './testrack.js';
 import { browseFolders } from './folderbrowser.js';
-import { $ } from './ui.js';
+import { $, startPreview } from './ui.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView, expressiveShort } from './expressive.js';
 import { knob, bound, seg, envEditor, filterEditor, lfoEditor, modMatrix, keymap, macroBar, learn, setLearn } from './synthkit.js';
@@ -898,7 +898,7 @@ export function createDesigner(el, cb) {
     if (my !== audSeq) return;                       // stopped (or replaced) while the audio context woke up
     const s = ctx.createBufferSource(); s.buffer = buf; s.connect(rack.input(ctx));
     s.onended = () => { if (playing === s) { playing = null; playingKey = null; syncPv(); } };
-    s.start(); playing = s; playingKey = key; syncPv();
+    startPreview(s); playing = s; playingKey = key; syncPv();
   }
   // the global stop: the sound, and any audition still rendering (its result is kept in the cache, not played)
   function stopAll() {
