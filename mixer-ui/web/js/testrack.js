@@ -33,6 +33,13 @@ export function stateOf(rack = {}, place = {}) {
   return S;
 }
 // EQ -> effects -> room -> placement, from `from` to `to`, in any context (live, or offline for an export or a mix)
+// a room on its own (wet only): the shared room an arrangement's groups send to, or null for an unknown preset
+export function roomConvolver(ctx, preset) {
+  const r = ROOMS[preset];
+  if (!r) return null;
+  const conv = ctx.createConvolver(); conv.buffer = makeIR(ctx, r);
+  return conv;
+}
 export function buildChain(ctx, from, to, S, lib) {
   const nodes = [], stops = [];
   const keep = (n) => { nodes.push(n); return n; };

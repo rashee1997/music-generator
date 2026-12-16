@@ -25,7 +25,20 @@ ROOMS = ('small_room', 'studio', 'chamber', 'plate', 'hall', 'cathedral')      #
 EQ = {'low_db': (-12.0, 12.0, 0.0), 'mid_db': (-12.0, 12.0, 0.0), 'mid_hz': (200.0, 6000.0, 1000.0), 'high_db': (-12.0, 12.0, 0.0)}
 PLACE = {'azimuth': (-180.0, 180.0, 0.0), 'elevation': (-90.0, 90.0, 0.0), 'distance': (0.3, 50.0, 1.0), 'width': (0.0, 1.0, 1.0)}
 MAX_FX, MAX_PARTS, MAX_NOTES, MAX_SECONDS, MAX_INSTRUMENTS = 3, 8, 256, 32.0, 6
-TOP_KEYS = {'format', 'name', 'about', 'bpm', 'instruments', 'rack', 'place', 'parts', 'for_an_ai'}
+TOP_KEYS = {'format', 'name', 'about', 'research', 'bpm', 'instruments', 'rack', 'place', 'parts', 'room', 'groups', 'loudness_lufs', 'for_an_ai'}
+RESEARCH_KEYS = {'goal', 'references', 'sources', 'choices'}
+LUFS_RANGE = (-36.0, -6.0)
+# glue per part group: a light bus compressor and a send to the setup's one shared room, so the parts sound like one
+# arrangement. Starting values (not measured). threshold dBFS, ratio, attack/release ms, makeup dB, send 0..1
+GLUE = {
+    'none':         dict(threshold=0, ratio=1, attack=10, release=100, makeup=0, send=0, about='no glue'),
+    'light':        dict(threshold=-18, ratio=2, attack=30, release=250, makeup=1, send=0.15, about='gentle bus compression, a little room'),
+    'strings_pad':  dict(threshold=-20, ratio=1.8, attack=40, release=400, makeup=1, send=0.3, about='slow glue and more room for sustained parts'),
+    'percussion':   dict(threshold=-16, ratio=3, attack=8, release=120, makeup=1.5, send=0.08, about='tighter, faster glue and little room for hits'),
+    'lead':         dict(threshold=-16, ratio=2.5, attack=15, release=180, makeup=1, send=0.12, about='holds a melody steady in front'),
+    'ambient_wash': dict(threshold=-24, ratio=1.5, attack=60, release=600, makeup=1, send=0.45, about='soft glue, deep in the room'),
+}
+GROUP_KEYS = {'glue', 'send', 'gain_db'}
 AI_KEY = 'for_an_ai'     # the guide carried inside an example, so one copy of the JSON is a whole prompt; ignored on Apply, dropped on save
 PART_KEYS = {'name', 'group', 'instrument', 'sfz', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute'}
 # the effects the browser test rack plays live (fx.js SUPPORT live/approx, reverb aside: the rack's room is the reverb);
@@ -253,6 +266,39 @@ def problems(tb, pid=None):
         _rack_problems('rack', tb['rack'], out, fx_types)
     if 'place' in tb:
         _bounded('place', tb['place'], PLACE, out)
+    if tb.get('room') is not None and tb.get('room') not in ROOMS:
+        out.append(f'room is the shared room the groups send to: one of {", ".join(ROOMS)}, or null')
+    if 'groups' in tb:
+        g = tb['groups']
+        if not isinstance(g, dict):
+            out.append('groups must be an object {"<group>": {"glue": "<preset>", "send": 0..1}}')
+        else:
+            for k, v in g.items():
+                if not (isinstance(k, str) and NAME.fullmatch(k)):
+                    out.append(f'groups: "{k}" is not a group name (lowercase a-z 0-9 _)')
+                if not isinstance(v, dict):
+                    out.append(f'groups.{k} must be an object {{"glue", "send"}}')
+                    continue
+                out += [f'groups.{k}: unknown key "{x}" (known: glue, send)' for x in v if x not in GROUP_KEYS]
+                if v.get('glue') is not None and v.get('glue') not in GLUE:
+                    out.append(f'groups.{k}.glue must be one of {", ".join(GLUE)}')
+                if 'send' in v and not (_num(v['send']) and 0 <= v['send'] <= 1):
+                    out.append(f'groups.{k}.send needs a number from 0 to 1')
+                if 'gain_db' in v and not (_num(v['gain_db']) and -40 <= v['gain_db'] <= 12):
+                    out.append(f'groups.{k}.gain_db needs a number from -40 to 12')
+    if 'loudness_lufs' in tb and tb['loudness_lufs'] is not None and not (_num(tb['loudness_lufs']) and LUFS_RANGE[0] <= tb['loudness_lufs'] <= LUFS_RANGE[1]):
+        out.append(f'loudness_lufs needs a number from {_fmt(LUFS_RANGE[0])} to {_fmt(LUFS_RANGE[1])} (or leave it out)')
+    if 'research' in tb:
+        r = tb['research']
+        if not isinstance(r, dict):
+            out.append('research must be an object {"goal", "references", "sources", "choices"}')
+        else:
+            out += [f'research: unknown key "{x}" (known: {", ".join(sorted(RESEARCH_KEYS))})' for x in r if x not in RESEARCH_KEYS]
+            if 'goal' in r and not (isinstance(r['goal'], str) and r['goal'].strip()):
+                out.append('research.goal is one sentence: what the listener should feel or hear')
+            for k in ('references', 'sources', 'choices'):
+                if k in r and not (isinstance(r[k], list) and all(isinstance(x, str) and x.strip() for x in r[k])):
+                    out.append(f'research.{k} must be a list of strings')
     parts = tb.get('parts')
     if parts is not None:
         if not isinstance(parts, list) or len(parts) > MAX_PARTS:
@@ -315,71 +361,151 @@ def _fmt(x):
     return 'none' if x is None else (f'{x:g}' if isinstance(x, (int, float)) else str(x))
 
 
-def _hybrid_lines():
-    """The hybrid layer schema for the guide, from the engine's own lists (hybrid.py), so it never drifts."""
-    try:
-        import hybrid
-    except Exception:
-        return []
-    nums = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b) in hybrid.RANGES.items() if k not in ('expr_fade', 'attack_ms', 'sustain_delay_ms'))
-    return [
-        '  A layer: name (unique), source (model | sf2 | sfz), instrument, why; then any of ' + nums + '; mute, polarity_align (true/false).',
-        '  Layer zones: pitch_range [low, high] MIDI notes; vel_range [low, high] and vel_xfade [from, to] velocities 0..127'
-        ' (a soft layer under a hard one); expr_range [low, high] 0..127 with expr_fade 0..127: the layer fades in and out'
-        ' (equal-power) as the part\'s dynamics curve moves while a note is held, so a swell can bring in a brighter layer.',
-        f'  Layer role: env_mode {" | ".join(hybrid.ENV_MODES)} (attack: heard at the onset for attack_ms 1..2000;'
-        ' sustain: fades in after the onset over sustain_delay_ms 0..1000).',
-        f'  Hybrid top level: name, character, invention, sustain, range [low, high], family, sources, phase_align, fx, macros;'
-        f' the designer shows {hybrid.MAX_LAYERS} layers.',
-        '- instrument/2 voice zones: keys, vels and exprs [low, high] 0..127 with key_fade, vel_fade and expr_fade.',
-    ]
+WORKED = {
+    'research': {
+        'goal': 'A calm dusk: a breathy flute over a string pad that swells and settles, heard from a seat in a small hall.',
+        'references': ['Slow film-score pads under a solo wind: the pad swells under long notes, the solo sits in front'],
+        'sources': ['General MIDI program list (GM 1 spec): strings = program 49, flute = program 74',
+                    'EBU R 128 / ITU-R BS.1770: loudness in LUFS; -16 LUFS is a common streaming preview level',
+                    'Pad layer balance, glue and send: starting values chosen by ear, not measured'],
+        'choices': ['Pad swells to 1.0 at beat 6 so the bowed layer (expr 70..127) enters only at the peak',
+                    'Flute 30 degrees left and closer (3 m) than the pad (5 m) so it reads as the soloist']},
+    'format': FORMAT, 'name': 'flute_over_pad', 'about': 'A flute line over an invented two-layer pad', 'bpm': 90,
+    'room': 'hall', 'loudness_lufs': -16,
+    'groups': {'strings': {'glue': 'strings_pad', 'gain_db': -2}, 'winds': {'glue': 'lead', 'send': 0.2}},
+    'instruments': {'soft_pad': {
+        'invention': True, 'character': 'An invented pad: a GM string bed with a bowed cello model that comes in on swells.',
+        'sources': ['Layer balance and zones: starting values, not measured.'], 'sustain': True, 'range': [36, 84],
+        'layers': [
+            {'name': 'bed', 'source': 'sf2', 'instrument': 'strings', 'gain_db': -3, 'why': 'a General MIDI string section as the bed'},
+            {'name': 'bow', 'source': 'model', 'instrument': 'cello_family', 'gain_db': -6, 'expr_range': [70, 127], 'expr_fade': 24,
+             'why': 'the bowed model adds grain only when the part swells'}]}},
+    'parts': [
+        {'name': 'pad', 'group': 'strings', 'instrument': 'inst:soft_pad', 'notes': [[0, 4, 60, 0.5], [0, 4, 64, 0.5], [4, 4, 65, 0.5]],
+         'dynamics': [[0, 0.3], [6, 1.0], [8, 0.5]], 'rack': {'on': True, 'room': {'preset': 'hall', 'amount': 0.4}},
+         'place': {'azimuth': 0, 'elevation': 0, 'distance': 5, 'width': 1}},
+        {'name': 'flute', 'group': 'winds', 'instrument': 'flute', 'notes': [[0, 1, 72, 0.7], [1, 1, 74, 0.7], [2, 2, 76, 0.8]],
+         'gain_db': -2, 'rack': {'on': True, 'fx': [{'type': 'delay', 'mix': 0.2}]}, 'place': {'azimuth': -30, 'elevation': 0, 'distance': 3, 'width': 0.3}},
+    ],
+}
 
 
 def guide():
-    """Plain instructions for an AI or agent writing a test setup: shown under "Show an example" and given to the co-pilot."""
+    """The instructions for an AI or agent writing a test setup: carried inside the example JSON (for_an_ai) and given to
+    the co-pilot. Short and exact: every field with its type and range, the rules, one worked example, the effect list."""
     lib, rack = _fx_lib(), _fx_types()
+    try:
+        import hybrid
+        rng = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b) in hybrid.RANGES.items())
+        modes, max_layers = ' | '.join(hybrid.ENV_MODES), hybrid.MAX_LAYERS
+    except Exception:
+        rng, modes, max_layers = 'gain_db -40..12, transpose -36..36, pan -1..1', 'full | attack | sustain', 4
+    try:
+        from instrument_engine import schema as ie
+        excite, reson = ' | '.join(ie.EXCITERS_V2), ' | '.join(ie.RESONATORS_V2)
+    except Exception:
+        excite, reson = 'impact | friction | burst | noise | periodic | blow', 'modal | waveguide | formant | bandpass | body | reed_bore | contact | none'
+    eq = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b, _c) in EQ.items())
+    place = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b, _c) in PLACE.items())
     L = [
-        'FOR AN AI / AGENT: writing a test setup (testbed/1)',
-        'One JSON holds invented instruments and a short arrangement that plays them, each part with its own test rack and place in 3D.',
+        'TESTBED/1: HOW TO WRITE IT (for an AI agent)',
+        'Write ONE JSON object. Use only the keys listed here. Numbers are plain numbers, never strings.',
         '',
-        'TOP LEVEL: format "testbed/1", name (lowercase a-z 0-9 _), about, bpm (30-300), instruments {}, rack {}, place {}, parts [].',
-        f'"{AI_KEY}" holds these instructions inside an example; it is ignored on Apply and dropped on save, so keep it or leave it out.',
-        f'LIMITS: at most {MAX_PARTS} parts, {MAX_NOTES} notes a part, {MAX_SECONDS:g} seconds of music, {MAX_INSTRUMENTS} inline instruments, {MAX_FX} rack effects.',
+        'HOW TO WORK (in this order)',
+        '1. GOAL: start from what the user wants: a mood, a style, a scene, a reference track or a sound they describe.'
+        ' Write it in research.goal as one sentence a listener would recognise. Ask one question if the goal is unclear.',
+        '2. RESEARCH FIRST: before writing any number, look up the instruments, playing techniques, rooms and loudness'
+        ' that serve the goal. Put each fact you rely on in research.sources with where it comes from (a book, paper,'
+        ' measurement, spec or the repo\'s knowledge base). Values you choose by ear are written as "starting values, not'
+        ' measured". Never invent a citation.',
+        '3. CHOOSE, CREATIVELY: pick the instruments (invent new ones when the goal needs a sound that does not exist),'
+        ' the parts and their roles (melody, pad, bass, pulse, colour), the groups and their glue, the room, the placement'
+        ' and the loudness, each because it moves the sound toward the goal. Write the main reasons in research.choices.',
+        '4. WRITE THE JSON with the fields below, then keep only what the check accepts. The designer lists every problem.',
+        '5. LISTEN AND ADJUST: Play arrangement, then change volumes, glue, send or zones until it matches the goal.',
         '',
-        'INSTRUMENTS: "instruments": {"<name>": <a whole preset>}. Each is checked by the engine exactly like a saved preset.',
-        '- instrument/2 model: "engine": "instrument/2", "voices" [...] and the rest of an instrument/2 preset (copy a shipped one as a start).',
-        '- hybrid: "layers" [...] with at least 2 layers of different sources (model, sf2, sfz), each with a "why" of 12+ characters.',
-        *_hybrid_lines(),
-        '- An invented instrument needs "invention": true, a "character" sentence and "sources" that name what the numbers rest on'
-        ' (a paper, a measurement, a book, or "starting values" when they are guesses). Never cite a source you have not read.',
-        '- A hybrid model layer may name an inline model of the same setup ("source": "model", "instrument": "<inline name>").',
+        'TOP LEVEL',
+        '- format: "testbed/1" (required)',
+        '- name: string, lowercase a-z 0-9 _, 1..48 chars (needed to save)',
+        '- research: {"goal": string, "references": [strings], "sources": [strings], "choices": [strings]}: write it first',
+        '- about: string, one sentence',
+        '- bpm: number 30..300 (default 96); time is 4/4',
+        f'- instruments: object {{"<name>": INSTRUMENT}}, at most {MAX_INSTRUMENTS}; a part plays one as "inst:<name>"',
+        '- rack: RACK for the whole mix (optional)',
+        '- place: PLACE (optional)',
+        f'- parts: array of PART, 1..{MAX_PARTS} (required)',
+        '- room: the shared room every group sends to: ' + ' | '.join(ROOMS) + ' (default hall when a group sends)',
+        '- groups: object {"<group>": {"glue": GLUE, "send": 0..1, "gain_db": -40..12}}: the bus each part group plays through',
+        '- loudness_lufs: number %s..%s: the whole arrangement is normalised to this integrated loudness (peaks held under'
+        ' -1 dBFS); leave it out to keep the mix level' % (_fmt(LUFS_RANGE[0]), _fmt(LUFS_RANGE[1])),
+        f'- {AI_KEY}: these lines; ignored when applied, dropped on save',
         '',
-        'PART INSTRUMENTS ("instrument" on a part):',
-        '- "inst:<name>" plays one of this setup\'s instruments.',
-        '- "@design" plays the preset open in the designer.',
-        '- "sfz:<library>/<instrument>" plays a registered SFZ library (add one with + Add SFZ library first; an unregistered library is refused).',
-        '- A General MIDI name (piano, cello, flute, strings, choir_aahs ...) plays the SoundFont (SF2) program of that name.',
-        '- synth:<model> or hybrid:<name> plays a saved preset.',
-        '- A hybrid sf2 layer uses a GM name ({"source": "sf2", "instrument": "strings"}); an sfz layer uses {"source": "sfz",'
-        ' "library": "<lib>", "instrument": "<inst>"} (or "patch" for one patch of the library); the library must be registered.',
+        'PART',
+        '- name: string, lowercase a-z 0-9 _',
+        '- group: string, lowercase a-z 0-9 _ (strings, keys, percussion...): parts in one group solo and mute together',
+        '- instrument: string, one of',
+        '    "inst:<name>"           an instrument of this setup (must exist in instruments)',
+        '    "<gm name>"             a General MIDI instrument: piano, cello, flute, strings, choir_aahs ...',
+        '    "sfz:<library>/<inst>"  a registered SFZ library (unregistered is refused)',
+        '    "hybrid:<name>", "synth:<name>"  a saved preset',
+        '    "@design"               the instrument open in the designer',
+        f'- notes: array of [start_beat >= 0, length_beats > 0, midi_note 0..127 integer, velocity 0..1], at most {MAX_NOTES}',
+        '- dynamics: array of [beat >= 0, level 0..1.5]. Expression = min(level, 1) x 127; it fades layers and voices in and out',
+        '- gain_db: number -40..12 (default 0)',
+        '- mute: true | false',
+        '- rack: RACK, place: PLACE (optional, per part)',
+        f'The whole arrangement lasts at most {MAX_SECONDS:g} seconds.',
         '',
-        'PARTS: name, group, instrument, notes, dynamics, rack, place, gain_db (-40..12), mute.',
-        '- group: a name such as strings or percussion; parts in one group play, solo and mute together in the designer.',
-        '- notes: [[start_beat, length_beats, midi_pitch 0-127, velocity 0-1], ...] (or {t, d, p, v}).',
-        '- dynamics: [[beat, level 0-1.5], ...], a curve that also drives expression layers (exprs / expr_range).',
+        'RACK = {"on": true, "eq": EQ, "fx": [FX, ...], "room": ROOM or null} (every key optional)',
+        f'- EQ: {eq} (dB; mid_hz in Hz)',
+        f'- FX: at most {MAX_FX}, in order: {{"type": <one of the rack types below>, "mix": 0..1, <that effect\'s parameters>}}',
+        '- ROOM: {"preset": ' + ' | '.join(ROOMS) + ', "amount": 0..1}. There is no "reverb" FX: the room is the reverb.',
+        f'PLACE = {{{place}}} (degrees; azimuth -90 = left, 90 = right; distance in metres; width 0 = mono)',
+        'GLUE (a light bus compressor plus a send to the shared room; starting values, not measured): '
+        + '; '.join(f'{k} = {v["about"]} (send {_fmt(v["send"])})' for k, v in GLUE.items())
+        + '. "send" overrides the preset\'s send. Parts with no group, or a group not listed, play with no glue.',
         '',
-        'RACK (listen-only test rack, on the whole setup or a part): {"on": true, "eq": {...}, "fx": [...], "room": {"preset", "amount"}}.',
-        '- EQ: ' + ', '.join(f'{k} {_fmt(a)} to {_fmt(b)} (default {_fmt(c)})' for k, (a, b, c) in EQ.items()) + '.',
-        '- Rooms: ' + ', '.join(ROOMS) + '; amount 0 to 1. The room is the rack\'s reverb, so "reverb" is not a rack effect.',
-        f'- fx: up to {MAX_FX} items {{"type", "mix" 0-1, any of that effect\'s parameters}}. Rack effect types: ' + ', '.join(sorted(rack)) + '.',
-        'PLACE: ' + ', '.join(f'{k} {_fmt(a)} to {_fmt(b)} (default {_fmt(c)})' for k, (a, b, c) in PLACE.items())
-        + ' (degrees, metres; azimuth negative = left).',
+        'INSTRUMENT: HYBRID (one part played through 2..%d layers, summed)' % max_layers,
+        '- top: name, character (one sentence, required), invention true|false, sustain true|false, range [low, high] MIDI,'
+        ' family, sources [strings] (required), phase_align true|false, fx [FX ...] (its own insert chain), layers (required)',
+        '- layer: name (unique), source "model" | "sf2" | "sfz", instrument, why (12+ chars, required)',
+        '    source "model": instrument = a saved or inline instrument/2 model name',
+        '    source "sf2": instrument = a General MIDI name; source "sfz": library + instrument (or patch), registered',
+        f'- layer numbers: {rng}',
+        '- layer zones: pitch_range [low, high] 0..127; vel_range [low, high] 0..127; vel_xfade [from, to] 0..127;'
+        ' expr_range [low, high] 0..127 with expr_fade 0..127',
+        f'- layer role: env_mode {modes}; mute true|false; polarity_align true|false',
+        '- at least 2 layers, and not all of the same source',
         '',
-        'TEST RACK vs SAVED FX CHAIN: the rack is played by the browser for listening and exporting tests only; it is never saved into an'
-        ' instrument. An instrument\'s own "fx" list (inside its preset) is its insert chain, rendered by the engine (fx_engine) on every'
-        ' part that plays it, and it can use every effect below. Put a sound into the preset only when it is part of the instrument.',
+        'INSTRUMENT: MODEL (instrument/2): copy one from the example and change its numbers',
+        '- top: "engine": "instrument/2", name, range [low, high], sustain, character, invention, sources, voices (required), fx',
+        f'- voice: name, gain_db, pan -1..1, excite {{"kind": {excite}, ...}}, resonators [{{"kind": {reson}, ...}}],'
+        ' events {"kind": "single" | "continuous"}',
+        '- voice zones: keys, vels, exprs [low, high] 0..127 with key_fade, vel_fade, expr_fade',
         '',
-        'EFFECTS (parameter min..max, default; * = the test rack plays it):',
+        'RULES',
+        '1. Every "inst:<name>" must name a key of instruments.',
+        '2. Velocity is 0..1 (not 0..127). Zones and expression are 0..127.',
+        '3. An invented instrument has "invention": true and "sources" that say what the numbers rest on;'
+        ' write "starting values, not measured" when they are guesses. Never cite a source you have not read.',
+        '4. Put a sound in an instrument\'s own fx only when it is part of the instrument; the RACK is for listening tests only.',
+        '5. Unknown keys are refused. The designer checks the JSON and lists every problem.',
+        '',
+        'VOLUMES: part gain_db, then group gain_db, then the group glue, then loudness_lufs on the whole mix.',
+        '',
+        'WORKED EXAMPLE (valid; research first, one invented hybrid and a GM flute):',
+        json.dumps(WORKED, separators=(',', ':')),
+        '',
+        'IN THE DESIGNER: paste into the JSON box and press Apply. The bar on top shows the arrangement: each instrument with'
+        ' its layers or voices under its parts. Play arrangement hears every part through its rack; Export gives a WAV,'
+        ' stems, MIDI or the JSON; Save setup stores it in presets/testbeds.',
+        'CO-PILOT: studio.testbed.guide, .get, .set {testbed}, .list, .edit {name}, .play {part | group | instrument},'
+        ' .solo {part | group, on, clear}, .mute {part | group, on}, .group {part, group}, .glue {group, glue, send}, .room {room},'
+        ' .instrument.set {name, preset},'
+        ' .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}. A part is named by its name or its index from 0.',
+        '',
+        'RACK FX TYPES: ' + ', '.join(sorted(rack)) + '.',
+        'EFFECT PARAMETERS (name min..max (default); * = also a rack type; every effect also takes mix 0..1):',
     ]
     for t in sorted(lib):
         prm = lib[t].get('params') or {}
@@ -388,23 +514,8 @@ def guide():
             if 'choices' in v:
                 bits.append(f'{k} [{"|".join(map(str, v["choices"]))}]')
             else:
-                bits.append(f'{k} {_fmt(v.get("min"))}..{_fmt(v.get("max"))}{(" " + v["unit"]) if v.get("unit") else ""} ({_fmt(v.get("default"))})')
+                bits.append(f'{k} {_fmt(v.get("min"))}..{_fmt(v.get("max"))} ({_fmt(v.get("default"))})')
         L.append(f'- {t}{" *" if t in rack else ""}: ' + ('; '.join(bits) or 'no parameters'))
-    L += [
-        'Every effect also takes mix 0..1. Safe ranges: keep wet/feedback levels under their defaults + 6 dB, feedback below 0.8,'
-        ' and drive/distortion low until you have heard it.',
-        '',
-        'SAVING: Open an inline instrument in the designer (its button in the setup bar), then Save (this project) or Save to'
-        ' library (every project). Save setup stores the whole JSON in this project\'s presets/testbeds.',
-        'IN THE DESIGNER: paste the setup into the designer\'s JSON box and Apply. Its first instrument opens as usual (layers or'
-        ' voices); a bar on top switches instruments (edits go back into the setup), plays the arrangement and exports it.',
-        'CO-PILOT COMMANDS: studio.testbed.guide (this text), .get, .set {testbed}, .list (instruments, parts, groups, solo/mute),'
-        ' .edit {name}, .play {part | group | instrument, or nothing for all}, .solo {part | group, on, clear}, .mute {part | group, on},'
-        ' .group {part, group}, .instrument.set {name, preset}, .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}.'
-        ' A part is named by its name or its index from 0. HTTP: POST /api/project/<id>/design/testbed/(check|example|list|load|save|part|guide).',
-        'EXPORTS: mix with racks, mix dry, stems (one WAV a part, zipped), MIDI of the parts, the setup JSON, and per-note samples of an'
-        ' inline instrument (Open in designer, then Export samples).',
-    ]
     return '\n'.join(L)
 
 
@@ -464,14 +575,23 @@ def multi_example(pid, with_libs=True):
         parts.append({'name': 'sampled', 'group': 'samples', 'instrument': f'sfz:{lib}/{libs[lib][0]}', 'notes': [[2, 2, 67, 0.6], [6, 2, 64, 0.6]],
                       'dynamics': [[0, 0.8], [8, 0.8]], 'gain_db': -6,
                       'place': {'azimuth': 50, 'elevation': 0, 'distance': 6, 'width': 0.5}})
-    return {'format': FORMAT, 'name': 'glass_and_ember', 'bpm': 84,
+    research = {'goal': 'A glassy, slowly blooming cue: struck glass bells over a warm string pad and a low cello, heard from the middle of a hall.',
+                'references': ['Ambient film cues where a bell motif rings over a sustained string bed'],
+                'sources': ['Glass bell model: copied from a shipped model preset, with invented expression zones (starting values, not measured)',
+                            'General MIDI program list (GM 1 spec): strings = program 49, cello = program 43',
+                            'EBU R 128 / ITU-R BS.1770: loudness in LUFS; -16 LUFS is a common streaming preview level',
+                            'Glue, sends and group volumes: starting values chosen by ear, not measured'],
+                'choices': ['Bells left and high, pad centred and wide, cello right: three clear places',
+                            'Strings group gets strings_pad glue and -2 dB so the bells stay in front']}
+    return {'research': research, 'format': FORMAT, 'name': 'glass_and_ember', 'bpm': 84, 'loudness_lufs': -16,
             'about': 'Two invented instruments (a glass bell model and a string hybrid) with a GM cello, each placed and racked',
             'instruments': {'glass_bell': model, 'ember_strings': hybrid},
-            'rack': {'on': True, 'room': {'preset': 'hall', 'amount': 0.2}}, 'parts': parts}
+            'rack': {'on': True, 'room': {'preset': 'hall', 'amount': 0.2}}, 'room': 'hall',
+            'groups': {'keys': {'glue': 'light'}, 'strings': {'glue': 'strings_pad', 'gain_db': -2}, 'samples': {'glue': 'light'}}, 'parts': parts}
 
 
 def schema_info():
-    return dict(format=FORMAT, rooms=list(ROOMS), eq={k: list(v) for k, v in EQ.items()}, place={k: list(v) for k, v in PLACE.items()},
+    return dict(format=FORMAT, rooms=list(ROOMS), glue=GLUE, eq={k: list(v) for k, v in EQ.items()}, place={k: list(v) for k, v in PLACE.items()},
                 limits=dict(fx=MAX_FX, parts=MAX_PARTS, notes=MAX_NOTES, seconds=MAX_SECONDS, instruments=MAX_INSTRUMENTS),
                 help=HELP, fx=sorted(_fx_types()), guide=guide(), gm=_gm())
 
@@ -591,7 +711,12 @@ def part(pid, body):
             tr['sfz'] = blk
         if p.get('dynamics'):
             tr['dynamics'] = sorted(p['dynamics'])
-        return rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5), rn.SR
+        y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
+        own = (insts.get(p['instrument'][5:]) or {}).get('fx') if p['instrument'].startswith('inst:') else None
+        if own:                                          # the instrument's own insert chain, as the mixer and the designer's Hear run it
+            import fx_engine
+            y = fx_engine.apply(np.asarray(y, dtype=np.float32), rn.SR, own, seed=7)
+        return y, rn.SR
     y, sr = _staged(pid, insts, run)
     y = np.asarray(y, dtype=np.float32)
     if y.ndim == 2 and y.shape[0] in (1, 2) and y.shape[1] > 2:

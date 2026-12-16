@@ -115,6 +115,11 @@ export function installStudioCommands(studio) {
     args: { ...PART, on: { type: 'boolean', desc: 'true to mute (default), false to unmute' } }, run: (a) => clone(tbView().mute(a)) });
   command('studio.testbed.group', { title: 'Put a part of the test setup in a group (lowercase a-z 0-9 _, e.g. strings); an empty group takes it out', group: 'studio',
     args: { part: { type: 'any', desc: 'a part by its name (or its index from 0 as a number)' }, group: { type: 'string', desc: 'the group name, or empty for none' } }, run: (a) => clone(tbView().group(a)) });
+  command('studio.testbed.glue', { title: 'Set the glue a group of the test setup plays through: a light bus compressor and a send to the shared room (none, light, strings_pad, percussion, lead, ambient_wash)', group: 'studio',
+    args: { group: { type: 'string', desc: 'the group name' }, glue: { type: 'string', desc: 'the glue preset (none removes it)' }, send: { type: 'number', desc: 'optional: the send to the shared room, 0..1 (overrides the preset)' } },
+    run: (a) => clone(tbView().glue(a)) });
+  command('studio.testbed.room', { title: 'Set the one shared room every group of the test setup sends to (small_room, studio, chamber, plate, hall, cathedral)', group: 'studio',
+    args: { room: { type: 'string', desc: 'the room preset' } }, run: (a) => clone(tbView().room(a)) });
   command('studio.testbed.instrument.set', { title: 'Add or replace one inline instrument of the test setup (a whole instrument/2 or hybrid preset). The engine checks the whole setup first; a refused one changes nothing', group: 'studio',
     args: { name: { type: 'string', desc: 'lowercase a-z 0-9 _' }, preset: { type: 'object', desc: 'the whole preset: read studio.testbed.guide for the rules' } },
     run: async (a) => clone(await tbView().setInstrument(clone(a))) });

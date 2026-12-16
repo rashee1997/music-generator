@@ -19,7 +19,7 @@ import { fixRow } from './fixkit.js';
 import { pitchName } from './beats.js';
 import { modelNote, warm as warmModel } from './modelvoice.js';
 import { wavBytes, downloadWav, downloadZip } from './wavfile.js';
-import { testRack, buildChain, stateOf } from './testrack.js';
+import { testRack, buildChain, stateOf, roomConvolver } from './testrack.js';
 import { browseFolders } from './folderbrowser.js';
 import { $, startPreview } from './ui.js';
 import { stats as audStats, drawAudition } from './analysis.js';
@@ -703,6 +703,8 @@ export function createDesigner(el, cb) {
   let tb = { bpm: 96, parts: [], instruments: {} }, tbSchema = null;
   const tbJson = () => ({ format: 'testbed/1', ...(tb.name ? { name: tb.name } : {}), ...(tb.about ? { about: tb.about } : {}), bpm: tb.bpm || 96,
     ...(tb.instruments && Object.keys(tb.instruments).length ? { instruments: tb.instruments } : {}), ...rack.json(),
+    ...(tb.research ? { research: tb.research } : {}), ...(tb.room ? { room: tb.room } : {}), ...(tb.groups && Object.keys(tb.groups).length ? { groups: tb.groups } : {}),
+    ...(tb.loudness_lufs != null ? { loudness_lufs: tb.loudness_lufs } : {}),
     ...(tb.parts && tb.parts.length ? { parts: tb.parts } : {}) });
   const tbLoad = h('select', { title: 'A template, or a setup saved in this project (presets/testbeds/)' }, h('option', { value: '' }, 'Load a setup or template…'));
   async function tbList() {
@@ -723,10 +725,16 @@ export function createDesigner(el, cb) {
   function syncInline() {                           // the edited design written back into the setup's instruments
     const { name: _n, ...rest } = JSON.parse(JSON.stringify(P));
     tb.instruments = { ...tb.instruments, [tbEditing]: rest };
+    drawArr();
   }
   let solo = new Set();                              // parts (by index) heard alone; not saved, mute is
   const editingNow = (n) => tbEditing === n && P && P.name === n;
   const groupOf = (pt) => pt.group || '';
+  const glueOf = (g) => {                            // a group's glue: its preset with its own send, or null
+    const e = (tb.groups || {})[g], lib = (tbSchema && tbSchema.glue) || {};
+    if (!e || !e.glue || !lib[e.glue]) return null;
+    return { ...lib[e.glue], ...(e.send != null ? { send: +e.send } : {}) };
+  };
   const audible = () => (tb.parts || []).filter((pt, i) => (solo.size ? solo.has(i) : !pt.mute));
   // a setup with several instruments (testbed/1, pasted in the JSON box or written by the co-pilot): one bar on top of the
   // designer. Its instruments open here one at a time (the normal view, layers or voices), the arrangement plays and exports.
@@ -755,10 +763,107 @@ export function createDesigner(el, cb) {
         h('button', { title: 'Save this setup in the project as presets/testbeds/<name>.json (it needs a name)', onclick: async () => {
           try { const r = await api.design.testbed.save(cb.pid(), tbJson()); cb.toast(`Setup saved: ${r.path}`); tbList(); } catch (e) { cb.toast(e.message, true); } } }, 'Save setup'),
         h('button', { title: 'Close the setup: back to one instrument (the one open stays open)', onclick: () => {
-          tb = { bpm: 96, parts: [], instruments: {} }; tbEditing = null; solo = new Set(); rack.setJson({}, {}); drawInsts(); } }, '✕')),
+          tb = { bpm: 96, parts: [], instruments: {}, room: null, groups: {} }; tbEditing = null; solo = new Set(); rack.setJson({}, {}); drawInsts(); } }, '✕')),
       h('div', { class: 'ds-row' }, ...names.map((n) => h('button', { class: editingNow(n) ? 'primary' : '', title: `Open ${n} here: its ${instKind(tb.instruments[n]) === 'model' ? 'voices' : 'layers'}, Hear and Save work on it, and edits go back into the setup`,
         onclick: () => openInst(n) }, `${n} · ${instKind(tb.instruments[n])}${uses(n) ? ` · ${uses(n)} part${uses(n) > 1 ? 's' : ''}` : ''}`)),
-      others.length ? h('span', { class: 'sub' }, `also: ${others.map((pt) => `${pt.name || 'part'} (${pt.instrument})`).join(', ')}`) : null));
+      others.length ? h('span', { class: 'sub' }, `also: ${others.map((pt) => `${pt.name || 'part'} (${pt.instrument})`).join(', ')}`) : null),
+      h('div', { class: 'ds-row' }, tbProg, tbStat), tbArr);
+    drawArr();
+  }
+  // ---------------------------------------------------------------- the arrangement: every part on a timeline, grouped by
+  // instrument; under each part the instrument's layers (hybrid) or voices (model) with the notes each one plays
+  const tbArr = h('div', { class: 'ds-arr' });
+  const tbStat = h('span', { class: 'ds-tbstat' }), tbProg = h('progress', { max: 1, value: 0, hidden: true });
+  const arrFold = new Set();                        // instruments whose layers / voices are folded away
+  let arrBeats = 16, arrT0 = null, arrRaf = 0;
+  const arrPh = h('div', { class: 'ph', hidden: true });
+  function say(text, state = 'busy', frac = null) { // what the arrangement is doing: rendering (with progress), done or an error
+    tbStat.textContent = text; tbStat.className = `ds-tbstat ${state}`;
+    tbProg.hidden = frac == null; if (frac != null) tbProg.value = frac;
+    info.textContent = state === 'err' ? '' : text;
+  }
+  const dynAt = (dyn, b) => {                       // a part's dynamics curve at a beat (1 when it has none)
+    const d = [...(dyn || [])].sort((x, y) => x[0] - y[0]);
+    if (!d.length) return 1;
+    if (b <= d[0][0]) return +d[0][1];
+    for (let i = 1; i < d.length; i++) if (b <= d[i][0]) { const [b0, l0] = d[i - 1], [b1, l1] = d[i]; return +l0 + (l1 - l0) * (b - b0) / ((b1 - b0) || 1); }
+    return +d[d.length - 1][1];
+  };
+  function zoneWeight(o, p, v, e) {                 // 0..1: how much a layer or voice sounds on a note (keys, velocity, expression zones)
+    if (!o || o.mute) return 0;
+    const k = o.pitch_range || o.keys, vr = o.vel_range || o.vels, er = o.expr_range || o.exprs, f = +o.expr_fade || 0;
+    if (Array.isArray(k) && (p < k[0] || p > k[1])) return 0;
+    if (Array.isArray(vr) && (v * 127 < vr[0] || v * 127 > vr[1])) return 0;
+    if (!Array.isArray(er) || (e >= er[0] && e <= er[1])) return 1;
+    return f > 0 ? Math.max(0, 1 - (e < er[0] ? er[0] - e : e - er[1]) / f) : 0;
+  }
+  function drawArr() {
+    const parts = tb.parts || [], insts = tb.instruments || {};
+    if (!parts.length) { tbArr.replaceChildren(); return; }
+    const notesOf = parts.map((pt) => tbNotes(pt.notes));
+    arrBeats = Math.max(4, Math.ceil(Math.max(0, ...notesOf.flat().map(([t, d]) => t + d)) / 4) * 4);
+    const groups = new Map();
+    parts.forEach((pt, i) => { const r = String(pt.instrument), n = r.startsWith('inst:') && insts[r.slice(5)] ? r.slice(5) : ''; if (!groups.has(n)) groups.set(n, []); groups.get(n).push(i); });
+    const lane = (notes, lo, hi, cls) => {
+      const el = h('div', { class: 'an', style: `background-size:${100 / arrBeats}% 100%` });
+      for (const [t, d, p, w] of notes) {
+        const y = hi > lo ? (hi - p) / (hi - lo) : 0.5;
+        el.append(h('div', { class: `nt ${cls}`, style: `left:${100 * t / arrBeats}%;width:${Math.max(0.4, 100 * d / arrBeats)}%;top:calc(${(y * 70 + 10).toFixed(1)}% - 2px);opacity:${(0.25 + 0.75 * w).toFixed(2)}` }));
+      }
+      return el;
+    };
+    const ruler = h('div', { class: 'ar ruler' }, h('div', { class: 'al' }, `${tb.bpm || 96} bpm · 4/4`),
+      h('div', { class: 'an' }, ...Array.from({ length: arrBeats / 4 }, (_, b) => h('span', { style: `left:${100 * b * 4 / arrBeats}%` }, String(b + 1)))));
+    const rows = [ruler];
+    const gnames = [...new Set(parts.map(groupOf).filter(Boolean))], lib = (tbSchema && tbSchema.glue) || {};
+    if (Object.keys(lib).length) {                    // the mix row: group volume + glue, shared room, loudness target
+      const tidy = (gs, g) => { const e = gs[g] || {}; if ((!e.glue || e.glue === 'none') && !+e.gain_db && !+e.send) delete gs[g]; };
+      const setGlue = (g, v) => { const gs = { ...(tb.groups || {}) }; gs[g] = { ...(gs[g] || {}) }; if (v && v !== 'none') gs[g].glue = v; else delete gs[g].glue; tidy(gs, g); tb.groups = gs; drawArr(); };
+      const setGdb = (g, v) => { const gs = { ...(tb.groups || {}) }; gs[g] = { ...(gs[g] || {}) }; const x = Math.max(-40, Math.min(12, +v || 0)); if (x) gs[g].gain_db = x; else delete gs[g].gain_db; tidy(gs, g); tb.groups = gs; };
+      const lufsIn = h('input', { type: 'number', step: 1, min: -36, max: -6, placeholder: 'off', value: tb.loudness_lufs ?? '', style: 'width:4.5em',
+        title: 'Loudness target for the whole arrangement in LUFS (empty = off). Plays and exports are turned to this, with peaks kept under -1 dBFS. Streaming is about -14, film and ambient about -23 to -16.',
+        onchange: (e) => { const v = e.target.value.trim(); tb.loudness_lufs = v === '' ? null : Math.max(-36, Math.min(-6, +v)); e.target.value = tb.loudness_lufs ?? ''; } });
+      const roomSel = h('select', { title: 'The one room every group sends to (each group\'s send sets how much)', onchange: (e) => { tb.room = e.target.value; } },
+        ...((tbSchema && tbSchema.rooms) || ['hall']).map((r) => h('option', { value: r, selected: (tb.room || 'hall') === r }, r.replace('_', ' '))));
+      rows.push(h('div', { class: 'ar glue' }, h('div', { class: 'al' }, 'Mix', h('small', {}, gnames.length ? ' groups, room, loudness' : ' loudness')),
+        h('div', { class: 'ag' }, ...gnames.map((g) => h('label', { title: `The bus the ${g} group plays through: ${Object.entries(lib).map(([k, v]) => `${k}: ${v.about}`).join('; ')}` }, `${g} `,
+          h('select', { onchange: (e) => setGlue(g, e.target.value) }, ...Object.keys(lib).map((k) => h('option', { value: k, selected: (((tb.groups || {})[g] || {}).glue || 'none') === k }, k.replace('_', ' ')))),
+          h('input', { type: 'number', step: 0.5, min: -40, max: 12, value: +(((tb.groups || {})[g] || {}).gain_db || 0), style: 'width:4em', title: `Volume of the ${g} group in dB (before its glue)`, onchange: (e) => setGdb(g, e.target.value) }), ' dB')),
+        gnames.length ? h('label', {}, 'shared room ', roomSel) : null, h('label', {}, 'loudness ', lufsIn, ' LUFS'))));
+    }
+    for (const [n, idx] of groups) {
+      const p = n ? insts[n] : null, mk = p ? instKind(p) : '', list = p ? ((mk === 'model' ? p.voices : p.layers) || []) : [];
+      const word = mk === 'model' ? 'voice' : 'layer', open = n && !arrFold.has(n);
+      rows.push(h('div', { class: 'ar head', title: n ? `${n}: click to ${open ? 'fold' : 'show'} its ${word}s` : '', onclick: () => { if (!n) return; if (arrFold.has(n)) arrFold.delete(n); else arrFold.add(n); drawArr(); } },
+        h('div', { class: 'al' }, n ? `${open ? '▾' : '▸'} ${n}` : 'Other parts', h('small', {}, n ? ` ${mk} · ${list.length} ${word}s` : ' GM, SFZ or saved presets')),
+        h('div', { class: 'an' })));
+      for (const i of idx) {
+        const pt = parts[i], ns = notesOf[i], ps = ns.map((x) => x[2]), lo = Math.min(...ps, 127), hi = Math.max(...ps, 0);
+        const off = pt.mute || (solo.size && !solo.has(i));
+        rows.push(h('div', { class: `ar part${off ? ' off' : ''}`, title: `${pt.name || `part ${i + 1}`}: ${pt.instrument}${pt.group ? `, group ${pt.group}` : ''}. Click to hear this part alone (with its rack)`, onclick: () => playSet([i], pt.name || `part ${i + 1}`) },
+          h('div', { class: 'al' }, `♪ ${pt.name || `part ${i + 1}`}`, h('small', {}, `${pt.group ? ` · ${pt.group}` : ''}${n ? '' : ` · ${pt.instrument}`}${pt.rack && pt.rack.on !== false && ((pt.rack.fx || []).length || pt.rack.room || pt.rack.eq) ? ' · fx' : ''}`),
+            h('input', { class: 'adb', type: 'number', step: 0.5, min: -40, max: 12, value: +pt.gain_db || 0, title: 'Volume of this part in dB',
+              onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation(),
+              onchange: (e) => { const x = Math.max(-40, Math.min(12, +e.target.value || 0)); e.target.value = x; if (x) pt.gain_db = x; else delete pt.gain_db; } }), h('small', {}, 'dB')),
+          lane(ns.map(([t, d, pp]) => [t, d, pp, 1]), lo, hi, 'p')));
+        if (open) list.forEach((o, zi) => {
+          const zn = ns.map(([t, d, pp, v]) => [t, d, pp, zoneWeight(o, pp, v, Math.min(1, Math.max(0, dynAt(pt.dynamics, t))) * 127)]).filter((x) => x[3] > 0);
+          rows.push(h('div', { class: `ar zone${o.mute ? ' off' : ''}`, title: `${o.name || `${word} ${zi + 1}`}: the notes of ${pt.name || 'this part'} it plays (its key, velocity and expression zones; fainter = fading out). Click to edit it`,
+            onclick: () => { openInst(n); setTimeout(() => goTo(`${word}${zi}`), 0); } },
+          h('div', { class: 'al' }, `↳ ${o.name || `${word} ${zi + 1}`}`, h('small', {}, ` ${mk === 'model' ? 'voice' : o.source || ''}${o.mute ? ' · muted' : ''}${zn.length ? '' : ' · plays none'}`)),
+          lane(zn, lo, hi, 'z')));
+        });
+      }
+    }
+    tbArr.replaceChildren(...rows, arrPh);
+  }
+  function arrTick() {                              // the playhead while the arrangement plays
+    cancelAnimationFrame(arrRaf);
+    if (playingKey !== 'arr' || arrT0 == null || !tbArr.isConnected) { arrPh.hidden = true; return; }
+    const b = (cb.ctx().currentTime - arrT0) * (tb.bpm || 96) / 60;
+    if (b > arrBeats) { arrPh.hidden = true; return; }
+    arrPh.hidden = false; arrPh.style.left = `calc(var(--al) + (100% - var(--al)) * ${(b / arrBeats).toFixed(4)})`;
+    arrRaf = requestAnimationFrame(arrTick);
   }
   function partIdx(ref) {                          // a part by its index (from 0) or its name
     const parts = tb.parts || [];
@@ -787,7 +892,7 @@ export function createDesigner(el, cb) {
     const r = await api.design.testbed.check(cb.pid(), d);
     if (r.problems.length) throw new Error(`The setup check found ${r.problems.length} problem${r.problems.length > 1 ? 's' : ''}: ${r.problems.join(' · ')}`);
     rack.setJson(d.rack || {}, d.place || {});
-    tb = { name: d.name, about: d.about, bpm: d.bpm || 96, parts: d.parts || [], instruments: d.instruments || {} };
+    tb = { name: d.name, about: d.about, bpm: d.bpm || 96, parts: d.parts || [], instruments: d.instruments || {}, room: d.room || null, groups: d.groups || {}, loudness_lufs: d.loudness_lufs ?? null, research: d.research || null };
     solo = new Set(); if (tbEditing && !tb.instruments[tbEditing]) tbEditing = null;
     drawInsts();
     return tbJson();
@@ -800,7 +905,7 @@ export function createDesigner(el, cb) {
       const inst = pt.instrument === '@design' ? P : pt.instrument.startsWith('inst:') ? tb.instruments[pt.instrument.slice(5)] : null;
       const key = JSON.stringify([pt.instrument, pt.sfz, pt.notes, pt.dynamics, tb.bpm, inst, pt.instrument.startsWith('inst:') ? tb.instruments : null]);
       if (partBufs.has(key)) { bufs.push(partBufs.get(key)); continue; }
-      info.textContent = `rendering ${pt.name || pt.instrument} (${i + 1} of ${parts.length})…`;
+      say(`rendering ${pt.name || pt.instrument} (${i + 1} of ${parts.length})…`, 'busy', i / parts.length);
       try {
         if (pt.instrument === '@design') bufs.push((await renderTake(tbNotes(pt.notes), { expression: pt.dynamics || null }, tb.bpm || 96)).buf);
         else bufs.push(await cb.ctx().decodeAudioData(await api.design.testbed.part(cb.pid(), pt, tb.bpm || 96, tb.instruments || {})));
@@ -812,20 +917,76 @@ export function createDesigner(el, cb) {
     return bufs;
   }
   // wet: every part through its own rack and placement (and, with master, then the setup's test rack); dry: gains only
-  async function mixParts(parts, bufs, wet, master) {
-    const sr = 48000, tail = wet ? (parts.some((x) => x.rack && x.rack.room) || master ? 5 * sr : sr / 2) : sr / 4;
+  async function mixParts(parts, bufs, wet, master, loud = true) {
+    const sr = 48000, tail = wet ? (parts.some((x) => (x.rack && x.rack.room) || (groupOf(x) && (glueOf(groupOf(x)) || {}).send)) || master ? 5 * sr : sr / 2) : sr / 4;
     const oc = new OfflineAudioContext(2, Math.max(1, ...bufs.map((b) => Math.ceil(b.duration * sr))) + tail, sr);
     const stops = [], bus = oc.createGain();
     if (master) { const m = rack.json(); stops.push(...buildChain(oc, bus, oc.destination, stateOf(m.rack || {}, m.place || {}), rack.lib()).stops); } else bus.connect(oc.destination);
+    const glued = new Map();                         // group -> its bus: a light compressor and a send to the one shared room
+    let shared = null;
+    const busOf = (pt) => {
+      const gname = groupOf(pt), gdb = gname ? +(((tb.groups || {})[gname] || {}).gain_db || 0) : 0;
+      const gl = (wet && gname ? glueOf(gname) : null) || { threshold: 0, ratio: 1, attack: 10, release: 100, makeup: 0, send: 0 };
+      if (!gname || (gl.ratio <= 1 && !gl.send && !gdb)) return bus;
+      if (glued.has(gname)) return glued.get(gname);
+      const inp = oc.createGain(), comp = oc.createDynamicsCompressor(), mk = oc.createGain();
+      inp.gain.value = Math.pow(10, gdb / 20);       // the group's volume, before its glue
+      comp.threshold.value = gl.threshold; comp.ratio.value = Math.max(1, gl.ratio); comp.knee.value = 6;
+      comp.attack.value = gl.attack / 1000; comp.release.value = gl.release / 1000; mk.gain.value = Math.pow(10, (gl.makeup || 0) / 20);
+      inp.connect(comp); comp.connect(mk); mk.connect(bus);
+      if (gl.send > 0) {
+        if (!shared) { shared = roomConvolver(oc, tb.room || 'hall'); if (shared) shared.connect(bus); }
+        if (shared) { const sg = oc.createGain(); sg.gain.value = gl.send; mk.connect(sg); sg.connect(shared); }
+      }
+      glued.set(gname, inp);
+      return inp;
+    };
     parts.forEach((pt, i) => {
       const src = oc.createBufferSource(); src.buffer = bufs[i];
       const g = oc.createGain(); g.gain.value = Math.pow(10, (+pt.gain_db || 0) / 20);
       src.connect(g);
-      if (wet) stops.push(...buildChain(oc, g, bus, stateOf(pt.rack || {}, pt.place || {}), rack.lib()).stops); else g.connect(bus);
+      if (wet) stops.push(...buildChain(oc, g, busOf(pt), stateOf(pt.rack || {}, pt.place || {}), rack.lib()).stops); else g.connect(bus);
       src.start(0);
     });
     const buf = await oc.startRendering();
     stops.forEach((f) => { try { f(); } catch { /* */ } });
+    return wet && loud ? toLoudness(buf) : buf;
+  }
+  // integrated loudness (ITU-R BS.1770: K-weighting, 400 ms blocks, -70 LUFS and -10 LU gates), LUFS; -Infinity when silent
+  function lufsOf(buf) {
+    const sr = buf.sampleRate;                     // the K-weighting coefficients are the 48 kHz ones (mixes here are 48 kHz)
+    const b1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], a1 = [-1.69065929318241, 0.73248077421585];
+    const a2 = [-1.99004745483398, 0.99007225036621];
+    const n = buf.length, blk = Math.round(0.4 * sr), hop = Math.round(0.1 * sr), sq = new Float64Array(n);
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const x = buf.getChannelData(c);
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0, z1 = 0, z2 = 0;
+      for (let i = 0; i < n; i++) {
+        const y = b1[0] * x[i] + b1[1] * x1 + b1[2] * x2 - a1[0] * y1 - a1[1] * y2;   // shelf
+        const z = y - 2 * y1 + y2 - a2[0] * z1 - a2[1] * z2;                          // high-pass
+        x2 = x1; x1 = x[i]; y2 = y1; y1 = y; z2 = z1; z1 = z;
+        sq[i] += z * z;
+      }
+    }
+    const pw = [];
+    for (let s0 = 0; s0 + blk <= n; s0 += hop) { let e = 0; for (let i = s0; i < s0 + blk; i++) e += sq[i]; pw.push(e / blk); }
+    const L = (p) => -0.691 + 10 * Math.log10(p);
+    let g = pw.filter((p) => L(p) > -70);
+    if (!g.length) return -Infinity;
+    const rel = L(g.reduce((a, b) => a + b, 0) / g.length) - 10;
+    g = g.filter((p) => L(p) > rel);
+    return g.length ? L(g.reduce((a, b) => a + b, 0) / g.length) : -Infinity;
+  }
+  let lastLoud = '';
+  function toLoudness(buf) {                         // the mix to the setup's loudness target (peaks under -1 dBFS); says what it measured
+    const m = lufsOf(buf);
+    let peak = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > peak) peak = a; } }
+    const t = tb.loudness_lufs;
+    if (t == null || !isFinite(m)) { lastLoud = isFinite(m) ? `${m.toFixed(1)} LUFS, peak ${(20 * Math.log10(peak || 1e-9)).toFixed(1)} dBFS` : 'silent'; return buf; }
+    const want = Math.pow(10, (t - m) / 20), ceil = 0.891 / (peak || 1), gain = Math.min(want, ceil);
+    for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] *= gain; }
+    const got = m + 20 * Math.log10(gain);
+    lastLoud = `${got.toFixed(1)} LUFS (target ${t}${gain < want ? ', held by the -1 dBFS peak ceiling' : ''}), was ${m.toFixed(1)}`;
     return buf;
   }
   async function arrangement(parts = audible()) {    // the parts that play, rendered, or null (a toast says why)
@@ -836,18 +997,19 @@ export function createDesigner(el, cb) {
       await rack.ready;
       const bufs = await renderParts(parts, my);
       return bufs && my === audSeq ? { parts, bufs, my } : null;
-    } catch (e) { if (my === audSeq) { info.textContent = ''; cb.toast(e.message, true); } return null; } finally { busy = false; }
+    } catch (e) { if (my === audSeq) { say(`Could not render: ${e.message}`, 'err'); cb.toast(e.message, true); } return null; } finally { busy = false; }
   }
   async function playArrangement(only = null, what = null) {
     const a = await arrangement(only || audible()); if (!a) return;
     try {
+      say('mixing: each part through its rack (EQ, effects, room) and placement…', 'busy', 1);
       const buf = await mixParts(a.parts, a.bufs, true, false);
       if (a.my !== audSeq) return;
       await play(buf, 'arr'); showAudition(buf);
       const label = what ? `${what} (${a.parts.length} part${a.parts.length > 1 ? 's' : ''})` : `arrangement${tb.name ? ` ${tb.name}` : ''} (${a.parts.length} parts)`;
       addTake(buf, label);
-      info.textContent = `${label} · ${buf.duration.toFixed(1)} s · each part through its own rack and placement, then the test rack`;
-    } catch (e) { info.textContent = ''; cb.toast(e.message, true); }
+      say(`Playing ${label} · ${buf.duration.toFixed(1)} s · each part through its own rack and placement, then the test rack · ${lastLoud}`, 'done');
+    } catch (e) { say(`Could not play: ${e.message}`, 'err'); cb.toast(e.message, true); }
   }
   const tbName = () => tb.name || 'test_setup';
   const slug = (x) => String(x || 'part').toLowerCase().replace(/[^a-z0-9_]+/g, '_');
@@ -857,19 +1019,23 @@ export function createDesigner(el, cb) {
   }
   async function exportMix(wet) {
     const a = await arrangement(); if (!a) return;
-    try { downloadWav(await mixParts(a.parts, a.bufs, wet, wet), `${tbName()}_${wet ? 'with_racks' : 'dry'}.wav`); info.textContent = `Exported the ${wet ? 'mix with every rack, placement and the test rack' : 'dry mix (part gains only)'}.`; } catch (e) { cb.toast(e.message, true); }
+    try {
+      say(`mixing the ${wet ? 'arrangement with its racks' : 'dry arrangement'}…`, 'busy', 1);
+      downloadWav(await mixParts(a.parts, a.bufs, wet, wet), `${tbName()}_${wet ? 'with_racks' : 'dry'}.wav`);
+      say(`Exported ${tbName()}_${wet ? 'with_racks' : 'dry'}.wav: the ${wet ? 'mix with every rack, placement and the test rack' : 'dry mix (part gains only)'}${wet ? ` · ${lastLoud}` : ''}.`, 'done');
+    } catch (e) { say(`Export failed: ${e.message}`, 'err'); cb.toast(e.message, true); }
   }
   async function exportStems() {
     const a = await arrangement(); if (!a) return;
     try {
       const files = [];
       for (const [i, pt] of a.parts.entries()) {
-        info.textContent = `stem ${i + 1} of ${a.parts.length}…`;
-        files.push({ name: `${String(i + 1).padStart(2, '0')}_${slug(pt.name || pt.instrument)}.wav`, data: wavBytes(await mixParts([pt], [a.bufs[i]], true, false)) });
+        say(`mixing stem ${i + 1} of ${a.parts.length}…`, 'busy', i / a.parts.length);
+        files.push({ name: `${String(i + 1).padStart(2, '0')}_${slug(pt.name || pt.instrument)}.wav`, data: wavBytes(await mixParts([pt], [a.bufs[i]], true, false, false)) });
       }
       downloadZip(files, `${tbName()}_stems.zip`);
-      info.textContent = `Exported ${files.length} stems, each part through its own rack and placement, all the same length so they line up.`;
-    } catch (e) { cb.toast(e.message, true); }
+      say(`Exported ${tbName()}_stems.zip: ${files.length} stems, each part through its own rack and placement, all the same length so they line up.`, 'done');
+    } catch (e) { say(`Export failed: ${e.message}`, 'err'); cb.toast(e.message, true); }
   }
   function midiBytes() {                            // a type-1 MIDI file: a tempo track, then one track per part (GM program when the part is a GM name)
     const ppq = 480, bpm = tb.bpm || 96, gm = (tbSchema && tbSchema.gm) || {};
@@ -908,6 +1074,7 @@ export function createDesigner(el, cb) {
     const s = ctx.createBufferSource(); s.buffer = buf; s.connect(rack.input(ctx));
     s.onended = () => { if (playing === s) { playing = null; playingKey = null; syncPv(); } };
     startPreview(s); playing = s; playingKey = key; syncPv();
+    if (key === 'arr') { arrT0 = ctx.currentTime; arrTick(); }
   }
   // the global stop: the sound, and any audition still rendering (its result is kept in the cache, not played)
   function stopAll() {
@@ -915,6 +1082,7 @@ export function createDesigner(el, cb) {
     if (pendingKey != null || /^rendering/.test(info.textContent)) info.textContent = '';
     pendingKey = null; playingKey = null;
     if (playing) { const p = playing; playing = null; try { p.stop(); } catch { /* ended */ } }
+    if (tbStat.classList.contains('busy')) say('Stopped.', 'done');
     syncPv();
   }
   function addTake(buf, label) {
@@ -1212,6 +1380,20 @@ export function createDesigner(el, cb) {
         const i = partIdx(part), g = String(group || '').toLowerCase();
         if (g && !/^[a-z0-9_]{1,48}$/.test(g)) throw new Error('a group is a name: lowercase letters, digits and _');
         if (g) tb.parts[i].group = g; else delete tb.parts[i].group; drawInsts(); return tbList_();
+      },
+      glue: ({ group, glue = 'light', send = null }) => {
+        const g = String(group || ''), lib = (tbSchema && tbSchema.glue) || {};
+        if (!(tb.parts || []).some((pt) => groupOf(pt) === g)) throw new Error(`no part in group "${g}"`);
+        if (!lib[glue]) throw new Error(`glue is one of ${Object.keys(lib).join(', ')}`);
+        if (send != null && !(+send >= 0 && +send <= 1)) throw new Error('send is 0..1');
+        const gs = { ...(tb.groups || {}) };
+        if (glue === 'none') delete gs[g]; else gs[g] = { glue, ...(send != null ? { send: +send } : {}) };
+        tb.groups = gs; drawInsts(); return { groups: tb.groups, room: tb.room || 'hall' };
+      },
+      room: ({ room }) => {
+        const rooms = (tbSchema && tbSchema.rooms) || [];
+        if (!rooms.includes(room)) throw new Error(`room is one of ${rooms.join(', ')}`);
+        tb.room = room; drawInsts(); return { groups: tb.groups || {}, room };
       },
       setInstrument: async ({ name, preset }) => {
         const r = await tbSet({ ...tbJson(), instruments: { ...(tb.instruments || {}), [name]: preset } });
