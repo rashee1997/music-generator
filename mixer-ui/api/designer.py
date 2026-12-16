@@ -191,6 +191,50 @@ def start(pid, body):
     return _with_project(pdir, run)
 
 
+def detect_kind(p, asked):
+    """The design kind a pasted preset is written in, read from its own keys: an `engine` of instrument/N or modal/N
+    (or `voices`) is a model, `layers` a hybrid. Only the Instrument designer's two kinds switch; the page's choice
+    stands when the JSON says nothing, and a vocal or sampled `instrument` preset is never re-read."""
+    if not isinstance(p, dict) or asked not in ('hybrid', 'model'):
+        return asked
+    eng = str(p.get('engine') or '')
+    if eng.startswith(('instrument/', 'modal/')) or isinstance(p.get('voices'), list):
+        return 'model'
+    if isinstance(p.get('layers'), list):
+        return 'hybrid'
+    return asked
+
+
+def _slug(s):
+    s = re.sub(r'[^a-z0-9]+', '_', str(s).lower()).strip('_')
+    s = re.sub(r'^[^a-z]+', '', s)[:40].rstrip('_')
+    return s if NAME.match(s) else ''
+
+
+def fills(kind, p):
+    """What the designer can fill in for a pasted preset that lacks it, read from the preset's own words: a name and
+    a character from its summary ("Nacre-Viol: hollow, ..." -> nacre_viol, "Hollow, ..."), and invention: true when its
+    summary or notes call it invented. Offered on the page, never written without a press."""
+    out = {}
+    summ = str(p.get('summary') or '').strip()
+    head, _, tail = summ.partition(':')
+    if not NAME.match(str(p.get('name') or '')):
+        n = _slug(head if tail else summ.split('.')[0])
+        if n:
+            out['name'] = n
+    ch = str(p.get('character') or '').strip()
+    if (not ch or len(ch) < 20 or 'TODO' in ch) and kind != 'vocal':
+        cand = (tail or summ).strip()
+        if len(cand) < 20:
+            cand = str(p.get('notes') or '').split('. ')[0].strip()
+        if len(cand) >= 20:
+            out['character'] = cand if cand.endswith('.') else cand + '.'
+    if kind in ('model', 'hybrid') and p.get('invention') is None and \
+            re.search(r'\binvent(ed|ion)\b', summ + ' ' + str(p.get('notes') or ''), re.I):
+        out['invention'] = True
+    return out
+
+
 def _rules(kind, p, pdir):
     """The project gate's rules for a project preset, beyond the engine's own check."""
     out = []
@@ -233,18 +277,21 @@ def _engine_problems(kind, p):
 
 
 def check(pid, body):
-    """{kind, preset} -> {problems (the engine's), rules (the project's)}."""
+    """{kind, preset} -> {kind (as the JSON is written), problems (the engine's), rules (the project's), fill}.
+    A preset written in another kind's schema (an instrument/2 model pasted into the hybrid page) is checked as
+    what it is, and `kind` tells the page to switch; `fill` holds what the page can fill in for a missing field."""
     pdir = project_dir(pid)
     kind = body.get('kind')
     if kind not in KINDS:
         raise ValueError(f'kind must be one of {", ".join(KINDS)}')
+    kind = detect_kind(body.get('preset'), kind)
     p = _clean(kind, body.get('preset'))
     probs = _with_project(pdir, lambda: _engine_problems(kind, p))
     rules = _rules(kind, p, pdir)
     name = str(p.get('name') or '')
     if not NAME.match(name):
         rules.insert(0, 'name: lowercase letters, digits and _ (2 to 40), starting with a letter')
-    return dict(problems=probs, rules=rules)
+    return dict(kind=kind, problems=probs, rules=rules, fill=fills(kind, p))
 
 
 # a note's own performance keys, as written in a score or sent by the Vocal designer: the humanizer passes them
@@ -293,6 +340,7 @@ def audition(pid, body, want_meta=False):
     kind = body.get('kind')
     if kind not in KINDS:
         raise ValueError(f'kind must be one of {", ".join(KINDS)}')
+    kind = detect_kind(body.get('preset'), kind)
     p = _clean(kind, body.get('preset'))
     orig_name = str(p.get('name') or '')
     if kind == 'instrument' and not p.get('instrument') and not p.get('gm') and not isinstance(p.get('audio'), dict) and orig_name:
@@ -456,6 +504,7 @@ def save(pid, body):
     kind = body.get('kind')
     if kind not in KINDS:
         raise ValueError(f'kind must be one of {", ".join(KINDS)}')
+    kind = detect_kind(body.get('preset'), kind)
     p = _clean(kind, body.get('preset'))
     name = str(p.get('name') or '')
     res = check(pid, dict(kind=kind, preset=p))
