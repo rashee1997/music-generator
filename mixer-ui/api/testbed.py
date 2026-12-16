@@ -3,7 +3,9 @@
 It is not part of any instrument. It holds the designer's test rack (EQ, up to three effects, a room), where the sound
 sits (azimuth, elevation, distance, width), and optionally an arrangement: several parts played together, each an
 ordinary score track (name, instrument, notes, dynamics) with its own rack and placement, so an instrument can be
-heard in context. A part whose instrument is "@design" plays the preset being edited. Setups are saved per project in
+heard in context. A part whose instrument is "@design" plays the preset being edited; "inst:<name>" plays one of the
+setup's own `instruments` (whole instrument/2 or hybrid presets written inline, checked by the engine like a saved
+one); "sfz:<library>/<instrument>" a registered SFZ library; a General MIDI name the SoundFont. Setups are saved per project in
 presets/testbeds/<name>.json. The rack itself runs in the browser (testrack.js); the parts are rendered here by the
 engine, exactly as a score renders them.
 """
@@ -11,6 +13,8 @@ import io
 import json
 import os
 import re
+import shutil
+import tempfile
 
 from common import ROOT, _load_json
 from projects import project_dir
@@ -20,16 +24,23 @@ FOLDER = os.path.join('presets', 'testbeds')
 ROOMS = ('small_room', 'studio', 'chamber', 'plate', 'hall', 'cathedral')      # testrack.js ROOMS
 EQ = {'low_db': (-12.0, 12.0, 0.0), 'mid_db': (-12.0, 12.0, 0.0), 'mid_hz': (200.0, 6000.0, 1000.0), 'high_db': (-12.0, 12.0, 0.0)}
 PLACE = {'azimuth': (-180.0, 180.0, 0.0), 'elevation': (-90.0, 90.0, 0.0), 'distance': (0.3, 50.0, 1.0), 'width': (0.0, 1.0, 1.0)}
-MAX_FX, MAX_PARTS, MAX_NOTES, MAX_SECONDS = 3, 8, 256, 32.0
-TOP_KEYS = {'format', 'name', 'about', 'bpm', 'rack', 'place', 'parts'}
-PART_KEYS = {'name', 'instrument', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute'}
+MAX_FX, MAX_PARTS, MAX_NOTES, MAX_SECONDS, MAX_INSTRUMENTS = 3, 8, 256, 32.0, 6
+TOP_KEYS = {'format', 'name', 'about', 'bpm', 'instruments', 'rack', 'place', 'parts'}
+PART_KEYS = {'name', 'instrument', 'sfz', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute'}
+# the effects the browser test rack plays live (fx.js SUPPORT live/approx, reverb aside: the rack's room is the reverb);
+# every effect of the library can go in an instrument's saved fx chain, which the engine renders (fx_engine)
+RACK_FX = ('delay', 'tremolo', 'autopan', 'ring_mod', 'compressor', 'stereo_width', 'chorus', 'flanger', 'phaser',
+           'ping_delay', 'distortion', 'saturator', 'bitcrush', 'gate_pulse', 'tilt_eq', 'filter_sweep', 'exciter', 'air',
+           'parallel_comp', 'band_width', 'tape_wobble', 'resonator_bank', 'transient', 'de_esser')
+NAME = re.compile(r'[a-z0-9_]{1,48}')
 HELP = {
     'rack.eq': 'low_db (120 Hz shelf), mid_db at mid_hz (a bell), high_db (8 kHz shelf): dB -12..12, mid_hz 200..6000',
-    'rack.fx': f'up to {MAX_FX} effects in order: {{type, mix 0..1}}; type is an effect of the fx library (not reverb: use the room)',
+    'instruments': f'up to {MAX_INSTRUMENTS} invented instruments by name: a whole instrument/2 or hybrid preset each, checked by the engine; parts play them as "inst:<name>"',
+    'rack.fx': f'up to {MAX_FX} effects in order: {{type, mix 0..1, any of its parameters}}; type is an effect the test rack plays (not reverb: use the room)',
     'rack.room': f'{{preset: {"|".join(ROOMS)}, amount 0..1}}, or null for none',
     'place': 'azimuth -180..180 degrees (0 ahead, 90 right, -90 left), elevation -90..90, distance 0.3..50 m, width 0..1 (0 mono)',
     'parts': f'up to {MAX_PARTS} score tracks played together: {{name, instrument ("@design" = the preset being edited, '
-             'synth:<model>, hybrid:<name>, a GM name), notes [[beat, beats, midi, vel 0..1], ...], dynamics [[beat, 0..1], ...], '
+             'inst:<name>, sfz:<library>/<instrument>, synth:<model>, hybrid:<name>, a GM name), notes [[beat, beats, midi, vel 0..1], ...], dynamics [[beat, 0..1.5], ...], '
              'gain_db -40..12, mute, rack, place}',
 }
 
@@ -38,9 +49,13 @@ def _num(x):
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
+def _fx_lib():
+    return (_load_json(os.path.join(ROOT, 'references', 'data', 'presets', 'fx', 'effects.json'), {}) or {}).get('effects') or {}
+
+
 def _fx_types():
-    lib = _load_json(os.path.join(ROOT, 'references', 'data', 'presets', 'fx', 'effects.json'), {}) or {}
-    return {k for k in (lib.get('effects') or {}) if k != 'reverb'}
+    lib = _fx_lib()
+    return {k: (lib[k].get('params') or {}) for k in RACK_FX if k in lib}
 
 
 def _bounded(where, obj, spec, out):
@@ -72,13 +87,25 @@ def _rack_problems(where, r, out, fx_types):
         else:
             for i, e in enumerate(fx):
                 w = f'{where}.fx[{i}]'
-                if not isinstance(e, dict) or set(e) - {'type', 'mix'}:
-                    out.append(f'{w} must be {{type, mix}}')
+                if not isinstance(e, dict):
+                    out.append(f'{w} must be {{type, mix, ...its parameters}}')
                     continue
                 if e.get('type') not in fx_types:
-                    out.append(f'{w}.type={e.get("type")!r} is not an effect of the fx library ({", ".join(sorted(fx_types)[:12])}…)')
+                    out.append(f'{w}.type={e.get("type")!r} is not an effect the test rack plays ({", ".join(sorted(fx_types))})')
+                    continue
                 if 'mix' in e and not (_num(e['mix']) and 0 <= e['mix'] <= 1):
                     out.append(f'{w}.mix needs a number from 0 to 1')
+                prm = fx_types[e['type']]
+                for k, x in e.items():
+                    if k in ('type', 'mix'):
+                        continue
+                    if k not in prm:
+                        out.append(f'{w}.{k} is not a parameter of {e["type"]} ({", ".join(prm) or "none"})')
+                    elif 'choices' in prm[k]:
+                        if x not in prm[k]['choices']:
+                            out.append(f'{w}.{k}={x!r}: one of {", ".join(map(str, prm[k]["choices"]))}')
+                    elif not _num(x) or not (prm[k].get('min') if prm[k].get('min') is not None else -1e9) <= x <= (prm[k].get('max') if prm[k].get('max') is not None else 1e9):
+                        out.append(f'{w}.{k}={x!r}: needs a number from {prm[k].get("min")} to {prm[k].get("max")}')
     room = r.get('room')
     if room is not None:
         if not isinstance(room, dict) or set(room) - {'preset', 'amount'}:
@@ -111,8 +138,85 @@ def note_list(where, notes, out):
     return res
 
 
-def problems(tb):
-    """Every reason a test setup is refused (empty = good)."""
+def inst_kind(p):
+    """'model' (instrument/2: engine or voices) or 'hybrid' (layers) for an inline instrument, None otherwise."""
+    if not isinstance(p, dict):
+        return None
+    if str(p.get('engine') or '').startswith('instrument/') or 'voices' in p:
+        return 'model'
+    return 'hybrid' if 'layers' in p else None
+
+
+def _staged(pid, instruments, fn):
+    """Run fn with the setup's own instruments written where the engine finds them (a temporary root that wins over
+    the project), so "inst:<name>" plays as synth:<name> / hybrid:<name> and a hybrid layer can name an inline model."""
+    import designer
+    tmp = tempfile.mkdtemp(prefix='mixer_testbed_')
+    try:
+        for n, p in (instruments or {}).items():
+            k = inst_kind(p)
+            if not k:
+                continue
+            d = os.path.join(tmp, 'presets', designer.KINDS[k])
+            os.makedirs(d, exist_ok=True)
+            with open(os.path.join(d, n + '.json'), 'w', encoding='utf-8') as fh:
+                json.dump(dict(p, name=n), fh)
+        return designer._with_project(project_dir(pid), fn, extra_root=tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def resolved(part, instruments):
+    """(instrument, sfz block or None) a score track plays for a part's instrument reference."""
+    ref = part['instrument']
+    if ref.startswith('inst:'):
+        n = ref[5:]
+        return ('synth:' if inst_kind((instruments or {}).get(n)) == 'model' else 'hybrid:') + n, None
+    if ref.startswith('sfz:'):
+        lib, _, inst = ref[4:].partition('/')
+        return inst or 'piano', dict(library=lib, **({'instrument': inst} if inst else {}))
+    return ref, part.get('sfz')
+
+
+def _engine_problems(pid, tb, out):
+    """The engine's own checks on the setup's instruments and the SFZ libraries its parts name (needs the project)."""
+    insts = tb.get('instruments') if isinstance(tb.get('instruments'), dict) else {}
+    libs_needed = set()
+    for i, p in enumerate(tb.get('parts') or []):
+        if isinstance(p, dict) and isinstance(p.get('instrument'), str):
+            _inst, blk = resolved(p, insts)
+            if blk and blk.get('library'):
+                libs_needed.add((f'parts[{i}]', blk['library'], blk.get('instrument')))
+    for n, p in insts.items():
+        for j, ly in enumerate(p.get('layers') or [] if isinstance(p, dict) else []):
+            if isinstance(ly, dict) and ly.get('source') == 'sfz':
+                libs_needed.add((f'instruments.{n}.layers[{j}]', ly.get('library'), ly.get('instrument')))
+
+    def run():
+        import designer
+        import presets
+        res = []
+        for n, p in insts.items():
+            k = inst_kind(p)
+            try:
+                res += [f'instruments.{n}: {b}' for b in designer._engine_problems(k, designer._clean(k, dict(p, name=n)))]
+            except Exception as exc:                     # a malformed preset is a problem, not a crash
+                res.append(f'instruments.{n}: {exc}')
+        libs = presets.load('sfzlib')
+        for where, lib, inst in sorted(libs_needed, key=str):
+            e = libs.get(lib)
+            if not e:
+                res.append(f'{where}: SFZ library "{lib}" is not registered in this project or your library '
+                           f'(add it with + Add SFZ library; registered: {", ".join(sorted(libs)) or "none"})')
+            elif inst and inst not in (e.get('instruments') or {}):
+                res.append(f'{where}: "{lib}" has no instrument "{inst}" ({", ".join(sorted(e.get("instruments") or {})[:12])})')
+        return res
+    out += _staged(pid, insts, run)
+
+
+def problems(tb, pid=None):
+    """Every reason a test setup is refused (empty = good). With a project, the setup's inline instruments are
+    also checked by the engine exactly as the designer checks a preset, and the SFZ libraries its parts name."""
     out = []
     if not isinstance(tb, dict):
         return ['a test setup must be a JSON object']
@@ -128,6 +232,18 @@ def problems(tb):
     if 'bpm' in tb and not (_num(tb['bpm']) and 30 <= tb['bpm'] <= 300):
         out.append('bpm needs a number from 30 to 300')
     fx_types = _fx_types()
+    insts = tb.get('instruments')
+    if insts is not None:
+        if not isinstance(insts, dict) or len(insts) > MAX_INSTRUMENTS:
+            out.append(f'instruments must be an object of at most {MAX_INSTRUMENTS} named presets')
+            insts = {}
+        for n, p in insts.items():
+            if not NAME.fullmatch(str(n)):
+                out.append(f'instruments.{n}: a name is lowercase letters, digits and _')
+            if not inst_kind(p):
+                out.append(f'instruments.{n} must be a whole instrument/2 preset (engine "instrument/2", voices) or a hybrid (layers)')
+    else:
+        insts = {}
     if 'rack' in tb:
         _rack_problems('rack', tb['rack'], out, fx_types)
     if 'place' in tb:
@@ -146,8 +262,16 @@ def problems(tb):
             for k in p:
                 if k not in PART_KEYS:
                     out.append(f'{w}.{k} is not a part key (allowed: {", ".join(sorted(PART_KEYS))})')
-            if not isinstance(p.get('instrument'), str) or not p['instrument']:
-                out.append(f'{w}.instrument must name an instrument ("@design", synth:<model>, hybrid:<name>, a GM name)')
+            ref = p.get('instrument')
+            if not isinstance(ref, str) or not ref:
+                out.append(f'{w}.instrument must name an instrument ("@design", inst:<name>, sfz:<library>/<instrument>, '
+                           'synth:<model>, hybrid:<name>, or a General MIDI name)')
+            elif ref.startswith('inst:') and ref[5:] not in insts:
+                out.append(f'{w}.instrument "{ref}": no instrument "{ref[5:]}" in this setup\'s instruments ({", ".join(insts) or "none"})')
+            elif ref.startswith('sfz:') and not re.fullmatch(r'sfz:[^/\s]+(/[^/]+)?', ref):
+                out.append(f'{w}.instrument "{ref}" must be sfz:<library>/<instrument>')
+            if 'sfz' in p and not (isinstance(p['sfz'], dict) and isinstance(p['sfz'].get('library'), str)):
+                out.append(f'{w}.sfz must be {{library, instrument | patch}}')
             ns = note_list(f'{w}.notes', p.get('notes'), out)
             if ns and max(t + d for t, d, _p, _v in ns) * 60.0 / bpm > MAX_SECONDS:
                 out.append(f'{w} lasts longer than {MAX_SECONDS:.0f} s at {bpm:g} bpm')
@@ -163,36 +287,181 @@ def problems(tb):
                 _rack_problems(f'{w}.rack', p['rack'], out, fx_types)
             if 'place' in p:
                 _bounded(f'{w}.place', p['place'], PLACE, out)
+    if pid is not None and not out:
+        _engine_problems(pid, tb, out)
     return out
 
 
 EXAMPLE = {
-    'format': FORMAT, 'name': 'design_with_cello_and_pad', 'about': 'The design as a lead in a hall, with a cello under it', 'bpm': 90,
+    'format': FORMAT, 'name': 'design_with_cello', 'about': 'The design as a lead in a hall, with a cello under it', 'bpm': 90,
     'rack': {'on': True, 'eq': {'low_db': 0, 'mid_db': -1.5, 'mid_hz': 2500, 'high_db': 1}, 'fx': [], 'room': {'preset': 'hall', 'amount': 0.3}},
-    'place': {'azimuth': 0, 'elevation': 0, 'distance': 2, 'width': 0.8},
     'parts': [
         {'name': 'lead', 'instrument': '@design', 'notes': [[0, 2, 67, 0.7], [2, 1, 69, 0.75], [3, 3, 71, 0.8]],
          'dynamics': [[0, 0.3], [3, 1.0], [6, 0.5]], 'place': {'azimuth': -20, 'elevation': 0, 'distance': 2, 'width': 0.5}},
         {'name': 'bass', 'instrument': 'cello', 'notes': [[0, 3, 43, 0.6], [3, 3, 47, 0.6]], 'gain_db': -4,
-         'rack': {'eq': {'low_db': 2, 'mid_db': 0, 'mid_hz': 1000, 'high_db': -3}},
          'place': {'azimuth': 30, 'elevation': 0, 'distance': 4, 'width': 0.6}},
     ],
 }
 
 
+def _fmt(x):
+    return 'none' if x is None else (f'{x:g}' if isinstance(x, (int, float)) else str(x))
+
+
+def guide():
+    """Plain instructions for an AI or agent writing a test setup: shown under "Show an example" and given to the co-pilot."""
+    lib, rack = _fx_lib(), _fx_types()
+    L = [
+        'FOR AN AI / AGENT: writing a test setup (testbed/1)',
+        'One JSON holds invented instruments and a short arrangement that plays them, each part with its own test rack and place in 3D.',
+        '',
+        'TOP LEVEL: format "testbed/1", name (lowercase a-z 0-9 _), about, bpm (30-300), instruments {}, rack {}, place {}, parts [].',
+        f'LIMITS: at most {MAX_PARTS} parts, {MAX_NOTES} notes a part, {MAX_SECONDS:g} seconds of music, {MAX_INSTRUMENTS} inline instruments, {MAX_FX} rack effects.',
+        '',
+        'INSTRUMENTS: "instruments": {"<name>": <a whole preset>}. Each is checked by the engine exactly like a saved preset.',
+        '- instrument/2 model: "engine": "instrument/2", "voices" [...] and the rest of an instrument/2 preset (copy a shipped one as a start).',
+        '- hybrid: "layers" [...] with at least 2 layers of different sources (model, sf2, sfz), each with a "why" of 12+ characters.',
+        '- An invented instrument needs "invention": true, a "character" sentence and "sources" that name what the numbers rest on'
+        ' (a paper, a measurement, a book, or "starting values" when they are guesses). Never cite a source you have not read.',
+        '- A hybrid model layer may name an inline model of the same setup ("source": "model", "instrument": "<inline name>").',
+        '',
+        'PART INSTRUMENTS ("instrument" on a part):',
+        '- "inst:<name>" plays one of this setup\'s instruments.',
+        '- "@design" plays the preset open in the designer.',
+        '- "sfz:<library>/<instrument>" plays a registered SFZ library (add one with + Add SFZ library first; an unregistered library is refused).',
+        '- A General MIDI name (piano, cello, flute, strings, choir_aahs ...) plays the SoundFont (SF2) program of that name.',
+        '- synth:<model> or hybrid:<name> plays a saved preset.',
+        '- A hybrid sf2 layer uses a GM name; an sfz layer uses {"source": "sfz", "library": "<lib>", "instrument": "<inst>"}.',
+        '',
+        'PARTS: name, instrument, notes, dynamics, rack, place, gain_db (-40..12), mute.',
+        '- notes: [[start_beat, length_beats, midi_pitch 0-127, velocity 0-1], ...] (or {t, d, p, v}).',
+        '- dynamics: [[beat, level 0-1.5], ...], a curve that also drives expression layers (exprs / expr_range).',
+        '',
+        'RACK (listen-only test rack, on the whole setup or a part): {"on": true, "eq": {...}, "fx": [...], "room": {"preset", "amount"}}.',
+        '- EQ: ' + ', '.join(f'{k} {_fmt(a)} to {_fmt(b)} (default {_fmt(c)})' for k, (a, b, c) in EQ.items()) + '.',
+        '- Rooms: ' + ', '.join(ROOMS) + '; amount 0 to 1. The room is the rack\'s reverb, so "reverb" is not a rack effect.',
+        f'- fx: up to {MAX_FX} items {{"type", "mix" 0-1, any of that effect\'s parameters}}. Rack effect types: ' + ', '.join(sorted(rack)) + '.',
+        'PLACE: ' + ', '.join(f'{k} {_fmt(a)} to {_fmt(b)} (default {_fmt(c)})' for k, (a, b, c) in PLACE.items())
+        + ' (degrees, metres; azimuth negative = left).',
+        '',
+        'TEST RACK vs SAVED FX CHAIN: the rack is played by the browser for listening and exporting tests only; it is never saved into an'
+        ' instrument. An instrument\'s own "fx" list (inside its preset) is its insert chain, rendered by the engine (fx_engine) on every'
+        ' part that plays it, and it can use every effect below. Put a sound into the preset only when it is part of the instrument.',
+        '',
+        'EFFECTS (parameter min..max, default; * = the test rack plays it):',
+    ]
+    for t in sorted(lib):
+        prm = lib[t].get('params') or {}
+        bits = []
+        for k, v in prm.items():
+            if 'choices' in v:
+                bits.append(f'{k} [{"|".join(map(str, v["choices"]))}]')
+            else:
+                bits.append(f'{k} {_fmt(v.get("min"))}..{_fmt(v.get("max"))}{(" " + v["unit"]) if v.get("unit") else ""} ({_fmt(v.get("default"))})')
+        L.append(f'- {t}{" *" if t in rack else ""}: ' + ('; '.join(bits) or 'no parameters'))
+    L += [
+        'Every effect also takes mix 0..1. Safe ranges: keep wet/feedback levels under their defaults + 6 dB, feedback below 0.8,'
+        ' and drive/distortion low until you have heard it.',
+        '',
+        'SAVING: Open an inline instrument in the designer (Open in designer), then Save (this project) or Save to library (every'
+        ' project). Save setup stores the whole JSON in this project\'s presets/testbeds.',
+        'EXPORTS: mix with racks, mix dry, stems (one WAV a part, zipped), MIDI of the parts, the setup JSON, and per-note samples of an'
+        ' inline instrument (Open in designer, then Export samples).',
+    ]
+    return '\n'.join(L)
+
+
+def _libs(pid):
+    def run():
+        import presets
+        return {k: sorted((v.get('instruments') or {})) for k, v in presets.load('sfzlib').items() if isinstance(v, dict)}
+    try:
+        return designer_mod()._with_project(project_dir(pid), run)
+    except Exception:
+        return {}
+
+
+def designer_mod():
+    import designer
+    return designer
+
+
+def multi_example(pid):
+    """A multi-instrument setup built from this project's own presets: an invented instrument/2 model with expression
+    layers, an invented hybrid (sf2 + sfz layer when an SFZ library is registered, else sf2 + the inline model), a GM part
+    and, with a library, an SFZ part; every part with notes, dynamics, rack and place, one with EQ and two effects."""
+    d = designer_mod()
+    model = json.loads(json.dumps(d.example(pid, {'kind': 'model'})['preset']))
+    model.update(name='glass_bell', invention=True,
+                 character='An invented glass bell: a struck bar model whose upper partials take over as the part swells.',
+                 sources=list(model.get('sources') or []) + ['Expression zones and fade: starting values, not measured.'])
+    model.pop('fx', None)
+    libs = {k: v for k, v in _libs(pid).items() if v}
+    lib = sorted(libs)[0] if libs else None
+    second = ({'name': 'body', 'source': 'sfz', 'library': lib, 'instrument': libs[lib][0], 'gain_db': -4.0,
+               'why': 'sampled body from the registered SFZ library'} if lib else
+              {'name': 'shimmer', 'source': 'model', 'instrument': 'glass_bell', 'gain_db': -8.0, 'expr_range': [70, 127],
+               'expr_fade': 24, 'why': 'the inline glass bell adds a bright top as the swell rises'})
+    hybrid = {'name': 'ember_strings', 'invention': True, 'sustain': True, 'range': [36, 96], 'family': 'bowed',
+              'character': 'An invented string pad: a sampled string section with a second layer that blooms on swells.',
+              'sources': ['Layer balance and ranges: starting values, not measured.'],
+              'layers': [{'name': 'bed', 'source': 'sf2', 'instrument': 'strings', 'gain_db': -3.0,
+                          'why': 'General MIDI string section as the sustained bed'}, second]}
+    parts = [
+        {'name': 'bells', 'instrument': 'inst:glass_bell',
+         'notes': [[0, 1, 72, 0.7], [1, 1, 76, 0.7], [2, 2, 79, 0.8], [4, 1, 77, 0.7], [5, 3, 72, 0.75]],
+         'dynamics': [[0, 0.3], [4, 1.2], [8, 0.6]],
+         'rack': {'on': True, 'eq': {'low_db': -3, 'mid_db': 2, 'mid_hz': 2500, 'high_db': 1.5},
+                  'fx': [{'type': 'chorus', 'mix': 0.5, 'rate_hz': 0.6, 'depth_ms': 3},
+                         {'type': 'delay', 'mix': 0.3}], 'room': {'preset': 'hall', 'amount': 0.35}},
+         'place': {'azimuth': -30, 'elevation': 10, 'distance': 3, 'width': 0.4}},
+        {'name': 'pad', 'instrument': 'inst:ember_strings', 'notes': [[0, 4, 60, 0.55], [0, 4, 64, 0.5], [4, 4, 65, 0.55], [4, 4, 69, 0.5]],
+         'dynamics': [[0, 0.2], [6, 1.0], [8, 0.4]], 'gain_db': -3,
+         'rack': {'on': True, 'eq': {'low_db': 1, 'mid_db': 0, 'mid_hz': 1000, 'high_db': -2}, 'room': {'preset': 'chamber', 'amount': 0.4}},
+         'place': {'azimuth': 0, 'elevation': 0, 'distance': 5, 'width': 1}},
+        {'name': 'bass', 'instrument': 'cello', 'notes': [[0, 4, 36, 0.6], [4, 4, 41, 0.6]], 'dynamics': [[0, 0.7], [8, 0.7]],
+         'gain_db': -4, 'rack': {'on': True, 'eq': {'low_db': 2, 'mid_db': 0, 'mid_hz': 1000, 'high_db': -3}},
+         'place': {'azimuth': 25, 'elevation': 0, 'distance': 4, 'width': 0.6}},
+    ]
+    if lib and len(parts) < MAX_PARTS:
+        parts.append({'name': 'sampled', 'instrument': f'sfz:{lib}/{libs[lib][0]}', 'notes': [[2, 2, 67, 0.6], [6, 2, 64, 0.6]],
+                      'dynamics': [[0, 0.8], [8, 0.8]], 'gain_db': -6,
+                      'place': {'azimuth': 50, 'elevation': 0, 'distance': 6, 'width': 0.5}})
+    return {'format': FORMAT, 'name': 'glass_and_ember', 'bpm': 84,
+            'about': 'Two invented instruments (a glass bell model and a string hybrid) with a GM cello, each placed and racked',
+            'instruments': {'glass_bell': model, 'ember_strings': hybrid},
+            'rack': {'on': True, 'room': {'preset': 'hall', 'amount': 0.2}}, 'parts': parts}
+
+
 def schema_info():
     return dict(format=FORMAT, rooms=list(ROOMS), eq={k: list(v) for k, v in EQ.items()}, place={k: list(v) for k, v in PLACE.items()},
-                limits=dict(fx=MAX_FX, parts=MAX_PARTS, notes=MAX_NOTES, seconds=MAX_SECONDS), help=HELP, fx=sorted(_fx_types()))
+                limits=dict(fx=MAX_FX, parts=MAX_PARTS, notes=MAX_NOTES, seconds=MAX_SECONDS, instruments=MAX_INSTRUMENTS),
+                help=HELP, fx=sorted(_fx_types()), guide=guide(), gm=_gm())
+
+
+def _gm():
+    """General MIDI name -> program (0-127), for the MIDI export of GM parts."""
+    try:
+        import soundbank
+        return {k: int(v) for k, v in soundbank.GM.items() if isinstance(v, int) and 0 <= v < 128}
+    except Exception:
+        return {}
 
 
 # ---------------------------------------------------------------- the API
 def check(pid, body):
     tb = body.get('testbed')
-    return dict(problems=problems(tb))
+    return dict(problems=problems(tb, pid))
 
 
 def example(pid, body):
-    return dict(testbed=json.loads(json.dumps(EXAMPLE)), schema=schema_info())
+    try:
+        tb = multi_example(pid)
+        if problems(tb, pid):
+            raise ValueError('; '.join(problems(tb, pid)))
+    except Exception:                                    # a project with no passing model preset: the plain example
+        tb = json.loads(json.dumps(EXAMPLE))
+    return dict(testbed=tb, schema=schema_info())
 
 
 def _dir(pid):
@@ -218,7 +487,7 @@ def load(pid, body):
 
 def save(pid, body):
     tb = body.get('testbed')
-    bad = problems(tb)
+    bad = problems(tb, pid)
     if not bad and not tb.get('name'):
         bad = ['name the test setup before saving it']
     if bad:
@@ -232,30 +501,32 @@ def save(pid, body):
 
 
 def part(pid, body):
-    """{part, bpm} -> a WAV of one arrangement part, rendered by the engine as a score track (dry: the rack and the
-    placement are the browser's). "@design" parts are rendered by the designer's own audition instead."""
-    p, bpm = body.get('part'), float(body.get('bpm') or 96)
-    bad = problems({'bpm': bpm, 'parts': [p]})
+    """{part, bpm, instruments?} -> a WAV of one arrangement part, rendered by the engine as a score track (dry: the
+    rack and the placement are the browser's). "inst:" parts play the setup's own instruments; "@design" parts are
+    rendered by the designer's own audition instead."""
+    p, bpm, insts = body.get('part'), float(body.get('bpm') or 96), body.get('instruments') or {}
+    bad = problems({'bpm': bpm, 'instruments': insts, 'parts': [p]}, pid)
     if bad:
         raise ValueError('; '.join(bad))
     if p['instrument'] == '@design':
         raise ValueError('an "@design" part is rendered by the designer audition')
     import numpy as np
     import soundfile as sf
-    import designer
     notes = [dict(t=t, d=d, p=int(round(m)), v=v) for t, d, m, v in note_list('notes', p['notes'], [])]
-    pdir = project_dir(pid)
 
     def run():
         import render_natural as rn
         import soundbank
         from humanize_engine.timemap import tempo_map_for
         tm = tempo_map_for({'bpm': bpm, 'ts': [4, 4]})
-        tr = dict(name=p.get('name') or 'part', instrument=p['instrument'], role='melody', notes=notes)
+        inst, blk = resolved(p, insts)
+        tr = dict(name=p.get('name') or 'part', instrument=inst, role='melody', notes=notes)
+        if blk:
+            tr['sfz'] = blk
         if p.get('dynamics'):
             tr['dynamics'] = sorted(p['dynamics'])
         return rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5), rn.SR
-    y, sr = designer._with_project(pdir, run)
+    y, sr = _staged(pid, insts, run)
     y = np.asarray(y, dtype=np.float32)
     if y.ndim == 2 and y.shape[0] in (1, 2) and y.shape[1] > 2:
         y = y.T

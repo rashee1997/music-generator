@@ -1661,3 +1661,5 @@ dialog.rd:not([open]) { display: none; }
 .ds-exmap polygon.full { fill: currentColor; fill-opacity: .08; }
 .ds-exmap text { font-size: 9px; fill: currentColor; }
 .ds-exmap text.ax { opacity: .6; }
+.ds-guide { max-height: 360px; overflow: auto; white-space: pre-wrap; font-size: 11.5px; line-height: 1.45; padding: 8px; border: 1px solid var(--line, #333); border-radius: 6px; }
+.ds-tb-insts .ds-row { flex-wrap: wrap; gap: 6px; align-items: center; }
