@@ -24,6 +24,8 @@ Checks (every problem is listed at once, nothing is guessed):
   5. every non-built-in instrument / vocal track names a preset that exists exactly (no substring guessing)
   6. ambience and room come only from presets of this project: environments (character, a bed, known primitives and keys,
      no ambience built in scripts) and the score's space (presets/spaces/)
+  7. an ambience of the project's own cites the biome measurement knowledge base: the direction sheet's "biome" block
+     (biome_kb.py)
 
     python3 scripts/project_gate.py <project> [score.json]      # exit 1 when anything is missing
 """
@@ -556,6 +558,13 @@ def ambience_problems(score, project):
     return out
 
 
+def biome_problems(score, project):
+    """An ambience of the project's own rests on cited biome measurements: the direction sheet's `biome` block names the
+    biome(s) and the knowledge-base entries (knowledgebase/data/biome_measurements.json) the presets were written from."""
+    import biome_kb
+    return biome_kb.project_problems(score, project, _owned)
+
+
 SOURCE_HEAD = re.compile(r'^#+\s*real-world references:\s*(.+?)\s*$', re.I | re.M)
 
 
@@ -1075,7 +1084,7 @@ def problems(score, project):
     out = [f'missing folder {d}/ (run: setup_project.py --new-project <dir>)' for d in SCAFFOLD if not (project / d).is_dir()]
     out += research_problems(project) + direction_problems(project) + preset_file_problems(project)
     if score is not None:
-        out += track_problems(score, project) + stage_problems(score, project) + ambience_problems(score, project) + reference_problems(score, project) + space_problems(score, project) + mix_preset_problems(score, project) + immersive_problems(score, project)
+        out += track_problems(score, project) + stage_problems(score, project) + ambience_problems(score, project) + biome_problems(score, project) + reference_problems(score, project) + space_problems(score, project) + mix_preset_problems(score, project) + immersive_problems(score, project)
         out += gate_problems(score, project) + output_problems(score)
     return out
 

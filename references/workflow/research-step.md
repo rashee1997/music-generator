@@ -53,6 +53,14 @@ The first four become the four blocks of the direction sheet (CHECKLIST.md 4.3b)
        shares and event rate, never the audio. Measure at least two recordings of the sound when you can; one is a weak anchor;
      - if nothing measurable exists, write `No measurement found: ESTIMATE <reason>` so the preset is marked as unmeasured, not made to look measured.
      The preset lists these slugs in `"sources"`. The project gate blocks a score whose `env:` or `sfx:` preset has none.
+   - **Step 0.2c - Biome measurements (required for every ambience):** an ambience made of the project's own `env:` presets rests on
+     the measured biome knowledge base (`knowledgebase/sound-design/biome-measurements.md`, data in
+     `knowledgebase/data/biome_measurements.json`). `python3 scripts/biome_kb.py list [biome]` shows the biomes and their entries, and
+     `research_kb.py ... --biomes tropical_rainforest` copies them into the note. The direction sheet carries
+     `"biome": {"biomes": [...], "measurements": [entry ids], "deviations": {"<biome>": "<reason>"}}`: every declared biome cites at
+     least one entry of that biome, or gives one line of reason (a biome the knowledge base has no entry for yet). A city, a room,
+     a vehicle or another world is `"built"` with a reason. The project gate blocks a missing block, an unknown biome, an id that is
+     not in the knowledge base or that names a gap, and a biome with neither a citation nor a reason.
    - **Preset brief (in the report):** for every room and every ambience the user asked for, write what is audible, which parts are beds and
      which are spots, the weather, and the room's size and surfaces. The presets are written from this brief (`environments-as-presets.md`).
    - **Step 0.3 - Structured Research Report:** Synthesize findings from both the internal knowledge base and web research into a structured note saved in `reports/research_<topic>.md`. Never guess acoustic values or use generic hardcoded presets. Rain, water, wind, fire, birds and insects are ambience (`env:` presets), not `sfx:`.
