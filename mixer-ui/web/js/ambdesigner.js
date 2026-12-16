@@ -17,6 +17,7 @@
 import { api } from './api.js';
 import { h } from './strip.js';
 import { jsonBox } from './jsonbox.js';
+import { fixRow } from './fixkit.js';
 import { card, check, db, num, sel, text, undb } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
@@ -288,7 +289,7 @@ export function createAmbienceDesigner(cb) {
   function drawStatus() {
     if (!statusBox.isConnected && !P) return;
     if (!chk) { statusBox.replaceChildren(h('span', { class: 'sub' }, 'checking…')); return; }
-    statusBox.replaceChildren(...chk.problems.map((p) => h('div', { class: 'ds-p' }, '✗ ', p)), ...chk.rules.map((p) => h('div', { class: 'ds-r' }, '✗ ', p)),
+    statusBox.replaceChildren(...chk.problems.map((p) => h('div', { class: 'ds-p' }, '✗ ', p, fixRow(p, () => P, (c) => { P = c; chR(); }))), ...chk.rules.map((p) => h('div', { class: 'ds-r' }, '✗ ', p, fixRow(p, () => P, (c) => { P = c; chR(); }))),
       ...chk.hints.map((p) => h('div', { class: 'ds-r' }, '⚠ ', p)),
       !chk.problems.length && !chk.rules.length ? h('div', { class: 'ds-ok' }, `✓ The engine accepts it${chk.is_bed ? ' · it keeps sounding (a bed)' : ' · it is a spot (nothing keeps sounding)'}`) : '');
   }
@@ -663,7 +664,7 @@ export function createAmbienceDesigner(cb) {
   }
 
   function rawJson() {
-    return jsonBox({ get: () => P, set: (d) => { P = d; sel_ = 0; chR(); }, toast: cb.toast });
+    return jsonBox({ get: () => P, set: (d) => { P = d; sel_ = 0; chR(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), 'environment') });
   }
 
 

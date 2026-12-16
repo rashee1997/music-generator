@@ -133,10 +133,15 @@ export function createCopilot({ studio } = {}) {
   function show(on) {
     open = on; el.hidden = !on; document.body.classList.toggle('copilot-open', on); toggleBtn.classList.toggle('on', on);
     localStorage.setItem(`${STORE}open`, on ? '1' : '0');
+    document.querySelectorAll('.copilot-toggle').forEach((b) => b.classList.toggle('on', on));
     window.dispatchEvent(new Event('resize'));          // the canvases take the new width
     if (on) { refreshSettings(); syncProject(); setTimeout(() => input.focus(), 0); }
   }
   toggleBtn.addEventListener('click', () => show(!open));
+  // the designer pages cover the mixer's header (and its Co-pilot button): their own Co-pilot button sends this
+  window.addEventListener('copilot-toggle', () => show(!open));
+  // keys typed in the settings (a model name, a key) are not the mixer's or a designer's shortcuts (Space, Delete, Esc)
+  form.addEventListener('keydown', (e) => e.stopPropagation());
   closeBtn.addEventListener('click', () => show(false));
   window.addEventListener('keydown', (e) => {
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyI') { e.preventDefault(); e.stopPropagation(); show(!open); }
@@ -148,7 +153,12 @@ export function createCopilot({ studio } = {}) {
   sendBtn.addEventListener('click', submit);
   stopBtn.addEventListener('click', () => { if (busy) busy.abort(); });
   newBtn.addEventListener('click', () => { if (busy) return; messages = []; allowAll = false; persist(); draw(); });
-  setBtn.addEventListener('click', () => { form.hidden = !form.hidden; if (!form.hidden) drawSettings(); });
+  setBtn.addEventListener('click', async () => {
+    form.hidden = !form.hidden;
+    if (form.hidden) return;
+    if (!settings) await refreshSettings();               // a first read that failed (server busy, page opened offline) is tried again
+    drawSettings(); form.scrollIntoView({ block: 'nearest' });
+  });
 
   // ------------------------------------------------------------------------------------------------ the chat, per project
   const projectState = () => (control.state('project').project || null);

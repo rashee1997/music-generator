@@ -558,3 +558,59 @@ def save(pid, body):
     bshown = write_all(pdir, out)                   # the preset and the score land together or not at all
     written = [_show(f, pdir) for f in out]
     return dict(ok=True, written=written, instrument=PREFIX[kind] + name, note=note, backup=bshown)
+
+
+# ---------------------------------------------------------------- examples
+# kind -> the presets folder its examples come from. Every designer page asks here for "a preset the engine accepts".
+EXAMPLE_KINDS = {'hybrid': 'hybrids', 'model': 'instruments', 'vocal': 'vocals', 'sfx': 'sfx', 'environment': 'environments',
+                 'space': 'spaces'}
+_EXAMPLES = {}
+
+
+def _example_problems(pid, kind, name, p):
+    """The same check the designer of `kind` runs before a save (and the project's rules)."""
+    if kind in ('hybrid', 'model', 'vocal'):
+        r = check(pid, dict(kind=kind, preset=p))
+        return r['problems'] + r['rules']
+    if kind == 'sfx':
+        import presetlib
+        return presetlib.check(pid, dict(kind='sfx', name=name, preset=p))['problems']
+    if kind == 'environment':
+        import ambience
+        r = ambience.check(pid, dict(preset=p))
+        return r['problems'] + r['rules']
+    import rooms
+    return rooms.analyze(pid, dict(preset=p)).get('problems') or []
+
+
+def example(pid, body):
+    """{kind} -> {preset, name}: a shipped preset of that kind that passes its designer's own check, the smallest one
+    first so it reads as a schema sample. A model gets the fills its designer offers (a character from its summary)."""
+    kind = body.get('kind')
+    if kind not in EXAMPLE_KINDS:
+        raise ValueError(f'kind must be one of {", ".join(EXAMPLE_KINDS)}')
+    if kind in _EXAMPLES:
+        return _EXAMPLES[kind]
+    pdir = project_dir(pid)
+
+    def shipped():
+        import presets
+        out = []
+        for n, p in presets.load(EXAMPLE_KINDS[kind]).items():
+            if isinstance(p, dict) and presets.is_shipped(EXAMPLE_KINDS[kind], n) and not n.startswith('_'):
+                if kind == 'model' and not str(p.get('engine') or '').startswith('instrument/'):
+                    continue
+                out.append((len(json.dumps(p)), n, {k: v for k, v in p.items() if not str(k).startswith('_')}))
+        return sorted(out, key=lambda x: (x[0], x[1]))
+    for _size, n, p in _with_project(pdir, shipped)[:25]:
+        p = json.loads(json.dumps(p))
+        p.setdefault('name', n) if kind != 'sfx' else None
+        if kind in ('model', 'hybrid'):
+            p.update({k: v for k, v in fills(kind, p).items() if k != 'name'})
+        try:
+            if not _example_problems(pid, kind, n, p):
+                _EXAMPLES[kind] = dict(preset=p, name=n)
+                return _EXAMPLES[kind]
+        except Exception:
+            continue
+    raise KeyError(f'no shipped {kind} preset passes the check to show as an example')

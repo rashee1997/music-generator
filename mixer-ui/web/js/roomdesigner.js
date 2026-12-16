@@ -16,6 +16,7 @@
 import { api } from './api.js';
 import { h } from './strip.js';
 import { jsonBox } from './jsonbox.js';
+import { fixRow } from './fixkit.js';
 import { card, check, num, sel, text } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { choose } from './ui.js';
@@ -281,7 +282,7 @@ export function createRoomDesigner(cb) {
   function drawStatus() {
     if (!A) { statusBox.replaceChildren(); return; }
     statusBox.replaceChildren(
-      ...A.problems.map((p) => h('div', { class: 'ds-p' }, '✗ ', p)),
+      ...A.problems.map((p) => h('div', { class: 'ds-p' }, '✗ ', p, fixRow(p, () => P, (c) => { P = c; changed(true); }))),
       ...A.warnings.map((w) => h('div', { class: 'ds-r' }, '⚠ ', w, /declares .* but Eyring/.test(w) && (A.geometry || {}).eyring_mid
         ? h('button', { class: 'ds-x', title: 'Write the room\'s own decay into room.rt60', onclick: () => { (P.room || (P.room = {})).rt60 = +(PG() ? A.geometry.traced_mid : A.geometry.eyring_mid).toFixed(2); changed(true); } }, PG() ? 'Use the traced value' : 'Use the Eyring value') : '')),
       focusScene == null && PG() && A.geometry.agreement && Math.abs(A.geometry.agreement - 1) > 0.15 && !A.warnings.some((w) => /declares .* but Eyring/.test(w)) ? h('div', { class: 'ds-r' }, `⚠ room.rt60 (${(P.room || {}).rt60} s) is not the traced ${A.geometry.traced_mid} s of this room`,
@@ -691,7 +692,7 @@ export function createRoomDesigner(cb) {
     return c;
   }
   function rawJson() {
-    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast: cb.toast });
+    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast: cb.toast, example: () => api.design.example(cb.pid(), 'space') });
   }
 
 

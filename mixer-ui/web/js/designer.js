@@ -15,6 +15,7 @@
 import { api } from './api.js';
 import { h } from './strip.js';
 import { jsonBox } from './jsonbox.js';
+import { fixRow } from './fixkit.js';
 import { pitchName } from './beats.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView, expressiveShort } from './expressive.js';
@@ -546,7 +547,7 @@ export function createDesigner(el, cb) {
 
   function rawJson() {
     return h('details', { class: 'ds-card' }, h('summary', {}, 'The preset as JSON (whole, or one layer, voice, resonator or effect)'),
-      jsonBox({ get: () => P, set: (d) => { adopt(d); drawMid(); changed(); }, toast: cb.toast }));
+      jsonBox({ get: () => P, set: (d) => { adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind) }));
   }
 
 
@@ -578,7 +579,7 @@ export function createDesigner(el, cb) {
   function drawStatus() {
     const n = status.problems.length + status.rules.length;
     stat.replaceChildren(n ? h('div', { class: 'ds-bad' }, `${n} to fix before saving`) : h('div', { class: 'ds-ok' }, '✓ The engine accepts this design'),
-      ...status.problems.map((p) => h('div', { class: 'ds-p' }, p)), ...status.rules.map((p) => h('div', { class: 'ds-r' }, p)),
+      ...status.problems.map((p) => h('div', { class: 'ds-p' }, p, fixRow(p, () => P, (c) => { P = c; drawMid(); changed(); }, status))), ...status.rules.map((p) => h('div', { class: 'ds-r' }, p, fixRow(p, () => P, (c) => { P = c; drawMid(); changed(); }, status))),
       ...fillRow());
     saveBtn.disabled = libBtn.disabled = !!n || !P;
     cb.update();

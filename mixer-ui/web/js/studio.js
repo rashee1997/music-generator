@@ -28,7 +28,10 @@ export function createStudio(views, opts = {}) {
   const saveBtn = h('button', { class: 'primary', title: 'Write this design into the project (Ctrl+S)' }, 'Save');
   const back = h('button', { class: 'st-back', title: 'Back to the mix (Esc)' }, '← Back to mix');
   const body = h('div', { class: 'st-body' });
-  root.append(h('header', { class: 'st-head' }, back, tabs, h('span', { class: 'st-sep' }), what, state, h('span', { class: 'grow' }), revertBtn, saveBtn), body);
+  // the co-pilot works on the designers too (Alt+I): this page covers the mixer's header, so it carries its own button
+  const copilotBtn = h('button', { class: 'copilot-toggle', title: 'AI co-pilot: ask it to design or fix this preset (Alt+I)',
+    onclick: () => window.dispatchEvent(new Event('copilot-toggle')) }, 'Co-pilot');
+  root.append(h('header', { class: 'st-head' }, back, tabs, h('span', { class: 'st-sep' }), what, state, h('span', { class: 'grow' }), revertBtn, saveBtn, copilotBtn), body);
   document.body.append(root);
 
   let cur = null, open = false, saving = false;

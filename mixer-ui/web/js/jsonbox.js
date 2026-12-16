@@ -19,7 +19,8 @@ function parts(P, depth = 4) {
 }
 const at = (P, path) => path.reduce((o, k) => (o == null ? undefined : o[k]), P);
 
-/** opts: get() -> the preset, set(preset) after an Apply (the designer redraws and rechecks), toast(msg, bad). */
+/** opts: get() -> the preset, set(preset) after an Apply (the designer redraws and rechecks), toast(msg, bad),
+ *  example() -> a promise of {preset, name}: a shipped preset this designer's own check accepts (designer.py example). */
 export function jsonBox(opts) {
   const P0 = opts.get() || {};
   const list = parts(P0);
@@ -48,7 +49,20 @@ export function jsonBox(opts) {
     }
     ta.classList.remove('bad'); msg.textContent = 'Applied: the engine check runs on the whole preset (see its problems before saving).';
   };
+  // an example the engine accepts: the whole preset, or the same part of it when the example has one. Shown, not applied.
+  const example = async () => {
+    try {
+      const ex = await opts.example(), p = path(), part = p.length ? at(ex.preset, p) : null;
+      const shown = p.length && part !== undefined && kindOf(part) === kindOf(at(opts.get(), p)) ? part : ex.preset;
+      ta.value = JSON.stringify(shown, null, 2); ta.classList.remove('bad');
+      if (shown === ex.preset && p.length) sel.value = '';
+      msg.textContent = `An example the engine accepts (${shown === ex.preset ? 'the whole' : 'this part of the'} shipped preset "${ex.name}"). Copy it, change it, or press Apply to use it.`;
+    } catch (e) { msg.textContent = `No example: ${e.message}`; }
+  };
+  const copy = async () => { try { await navigator.clipboard.writeText(ta.value); msg.textContent = 'Copied.'; } catch { ta.select(); msg.textContent = 'Selected: press Ctrl+C to copy.'; } };
   load();
   return h('div', { class: 'ds-jsonbox' }, h('div', { class: 'row' }, h('span', {}, 'Edit '), sel), ta,
-    h('div', { class: 'row' }, h('button', { onclick: apply }, 'Apply'), h('button', { onclick: load }, 'Refresh')), msg);
+    h('div', { class: 'row' }, h('button', { onclick: apply }, 'Apply'), h('button', { onclick: load }, 'Refresh'),
+      opts.example ? h('button', { title: 'A shipped preset that passes this designer\'s check, as a schema sample', onclick: example }, 'Show an example') : null,
+      h('button', { onclick: copy }, 'Copy')), msg);
 }
