@@ -170,6 +170,8 @@ Routes
   POST /api/project/<p>/picture/fit        {t, bar?, anchor_bar?, tempo_points?, keep?}: tempo points that put a bar line
                                            on the timeline time t (barfit.py); nothing is written, the page saves them
   POST /api/project/<p>/spotting/reel      {reel}: deliver/reel.py as a job, the certified masters placed on the reel
+  POST /api/project/<p>/live/print-page   a part the page rendered itself, printed with the engine's effects: body = 4-byte length,
+                                           {track, chain} JSON, the part's WAV; answer = the printed WAV (livefx.print_page)
   POST /api/project/<p>/components/mix    {track, edits: {part: {gain_db?, mute?}}, solo?}: the track's components summed with the
                                            page's unsaved edits, as a WAV laid out like the track's stem (envmix.py)
   POST /api/project/<p>/sfz/preview       {track, score?, sr?}: what the page's own sampler (preview_dsp.wasm ABI 11,
@@ -523,6 +525,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._guard(lambda: self._locked(parts[2], self._sfx_upload))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['ambience', 'upload']:
             return self._guard(lambda: self._locked(parts[2], self._amb_upload))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['live', 'print-page']:
+            return self._guard(lambda: self._print_page(parts[2]))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['picture', 'upload']:
             return self._guard(lambda: self._video_upload(parts[2]))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sounds', 'keep']:
@@ -569,6 +573,13 @@ class Handler(BaseHTTPRequestHandler):
         data = self.rfile.read(n) if n else b''
         q = {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
         return self._send(200, ambience.upload(pid, data, q))
+
+    def _print_page(self, pid):
+        """A part the page rendered (no stem on disk) printed with the engine's effects: the request is the chain then the
+        part's WAV (livefx.print_page); the answer is the printed WAV. No project lock: a print takes seconds."""
+        n = self._length(1 << 30)
+        data = self.rfile.read(n) if n else b''
+        return self._send(200, livefx.print_page(pid, data), 'audio/wav')
 
     def _video_upload(self, pid):
         """A video file as the raw request body, streamed to disk (film.receive_video); its name in ?filename=. The

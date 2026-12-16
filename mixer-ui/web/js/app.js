@@ -118,6 +118,9 @@ audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem
   });
 };
 audio.componentsMixUrl = api.componentsMixUrl;
+// a part the page rendered itself (an SFZ part) has no stem on the server: its audio goes up and the engine prints the
+// effects (fx_engine: every effect the render runs), unless ENGINE_PRINT=browser
+audio.pagePrintUrl = (typeof localStorage !== 'undefined' && localStorage.getItem('ENGINE_PRINT') === 'browser') ? null : api.livePrintPageUrl;
 audio.sfzSourceOf = () => (st.pid ? { pid: st.pid, preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
   score: (st.S && st.S.score_file) || null } : null);
 audio.editNotesOf = (name) => {      // an SFZ part's edited notes as the save sends them (the server applies them to the score's notes)
