@@ -18,6 +18,7 @@ import { jsonBox } from './jsonbox.js';
 import { fixRow } from './fixkit.js';
 import { pitchName } from './beats.js';
 import { wavBytes, downloadWav } from './wavfile.js';
+import { testRack } from './testrack.js';
 import { browseFolders } from './folderbrowser.js';
 import { $ } from './ui.js';
 import { stats as audStats, drawAudition } from './analysis.js';
@@ -634,6 +635,7 @@ export function createDesigner(el, cb) {
   }
 
   // ---------------------------------------------------------------- takes: every audition heard, replayable, one of them the A of an A/B
+  const rack = testRack();                          // EQ, effects and a room on every take, live, for listening only
   const takesBox = h('div', { class: 'ds-takes' });
   async function play(buf, key = null) {
     if (playing) { const p = playing; playing = null; try { p.stop(); } catch { /* ended */ } }
@@ -641,7 +643,7 @@ export function createDesigner(el, cb) {
     const my = audSeq;
     const ctx = cb.ctx(); if (ctx.state === 'suspended') await ctx.resume();
     if (my !== audSeq) return;                       // stopped (or replaced) while the audio context woke up
-    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination);
+    const s = ctx.createBufferSource(); s.buffer = buf; s.connect(rack.input(ctx));
     s.onended = () => { if (playing === s) { playing = null; playingKey = null; syncPv(); } };
     s.start(); playing = s; playingKey = key; syncPv();
   }
@@ -842,7 +844,7 @@ export function createDesigner(el, cb) {
         h('button', { title: 'Save the last thing you heard (the engine\'s render) as a 24-bit WAV, for another DAW, a sampler or a game', onclick: () => { if (lastBuf) downloadWav(lastBuf, `${(P && P.name) || 'instrument'}_${new Date().toISOString().slice(11, 19).replace(/:/g, '')}`); else info.textContent = 'Press Hear first, then Export WAV saves what you heard.'; } }, '⇩ Export WAV'), info),
       h('div', { class: 'ds-row' }, h('span', { class: 'lbl' }, 'heard'), roomSel, send, sendLbl),
       kbWrap, h('div', { class: 'note' }, 'Keys A W S E D F T G Y H U J K play from the pitch above; Z / X shift an octave; Space plays the phrase or stops everything.'),
-      view, readout,
+      view, readout, rack.el,
       h('div', { class: 'ds-h' }, 'Takes'), takesBox,
       h('div', { class: 'ds-h' }, 'Save'), then, thenBox, h('div', { class: 'ds-row' }, saveBtn, libBtn),
       h('div', { class: 'note' }, kind === 'hybrid' ? 'Written to presets/hybrids/<name>.json, played as hybrid:<name>.' : 'Written to presets/instruments/<name>.json, played as synth:<name>.'));

@@ -1643,3 +1643,15 @@ dialog.rd:not([open]) { display: none; }
 .lufs { font-size: 11px; color: var(--muted, #9aa); margin-left: 6px; white-space: nowrap; }
 .lufs.off { color: #d9a441; }
 .ovf .lufs { display: none; }
+
+/* designer test rack: EQ, effects and a room on every take, as cards that wrap on a narrow window */
+.ds-rack { margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+.ds-rk-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ds-rk-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.ds-rk-card { border: 1px solid var(--line, #333); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ds-rk-h { font-weight: 600; }
+.ds-rk-lbl { font-size: 12px; opacity: .75; }
+.ds-rk-row { display: flex; align-items: center; gap: 6px; }
+.ds-rk-row input[type=range] { flex: 1; min-width: 0; }
+.ds-rk-slot { display: flex; flex-direction: column; gap: 2px; }
+.ds-rk-card select { max-width: 100%; }
