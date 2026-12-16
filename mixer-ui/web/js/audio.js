@@ -223,6 +223,7 @@ export class AudioEngine {
     this.wasmMotion = new Map();   // stemIdx -> the chain motion whose pose track the worklet holds
     this._stemTok = new Map();
     this.sfzLocal = new Set();     // parts whose stem the page rendered itself (sfz-worker.js): it starts at 0 s
+    this.componentsMixUrl = (pid) => `/api/project/${pid}/components/mix`;
     this.sfzSourceOf = null;       // () => {preview, sample, score}: the URLs of mixer-ui/api/sfzpreview.py for the project
     this._sfzWorkers = []; this._sfzJobs = new Map(); this._sfzSeq = 0;
     // parts with insert effects play a print of their pre-fader chain in the engine: name -> {key, failed}
@@ -1179,6 +1180,37 @@ export class AudioEngine {
     if (e.orig) { this._swapStem(t, e.orig); e.orig = null; }
     e.done = '';
     this._refreshOwners();
+  }
+
+  // ---------------------------------------------------------------- an environment part heard from its components
+  // The part's stems/components/<part>__<layer>.wav files summed by the server with the page's unsaved gain / mute edits
+  // (POST /components/mix, envmix.py), swapped in for the bed when it arrives; taking every edit back swaps the bed back.
+  setComponentMix(t, edits, solo) {
+    const src = this.sfzSourceOf && this.sfzSourceOf(); if (!src || !this.session) return;
+    const map = this._edit || (this._edit = new Map());
+    let e = map.get(t.name);
+    if (!e) { e = { want: '', done: '', orig: null, timer: 0, seq: 0 }; map.set(t.name, e); }
+    const sl = solo && solo.length ? solo : null, clean = (edits && Object.keys(edits).length) || sl ? edits || {} : null, want = clean ? 'c:' + JSON.stringify([clean, sl]) : '';
+    e.want = want; if (e.timer) { clearTimeout(e.timer); e.timer = 0; }
+    if (want === e.done) return;
+    if (!want) { this._editBack(t, e); return; }
+    e.timer = setTimeout(() => { e.timer = 0; this._compRender(t, e, clean, want, src.pid, sl); }, 250);
+  }
+
+  async _compRender(t, e, edits, want, pid, solo) {
+    const seq = ++e.seq;
+    try {
+      const res = await fetch(this.componentsMixUrl(pid), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ track: t.name, edits, solo: solo || undefined }) });
+      if (!res.ok) { let j = null; try { j = await res.json(); } catch { /* */ } throw new Error((j && j.error) || `HTTP ${res.status}`); }
+      const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+      if (seq !== e.seq || e.want !== want || !this.session) return;
+      if (!e.orig) e.orig = this.buffers.get(t.name) || null;
+      this._swapStem(t, buf);
+      e.done = want; this._refreshOwners();
+      this.onEditRendered && this.onEditRendered(t.name);
+    } catch (err) {
+      console.warn('component mix', t.name, err); this._notice && this._notice(`${t.name}: ${err.message || err}`);
+    }
   }
 
   _swapStem(t, buf) {

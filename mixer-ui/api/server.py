@@ -170,6 +170,8 @@ Routes
   POST /api/project/<p>/picture/fit        {t, bar?, anchor_bar?, tempo_points?, keep?}: tempo points that put a bar line
                                            on the timeline time t (barfit.py); nothing is written, the page saves them
   POST /api/project/<p>/spotting/reel      {reel}: deliver/reel.py as a job, the certified masters placed on the reel
+  POST /api/project/<p>/components/mix    {track, edits: {part: {gain_db?, mute?}}, solo?}: the track's components summed with the
+                                           page's unsaved edits, as a WAV laid out like the track's stem (envmix.py)
   POST /api/project/<p>/sfz/preview       {track, score?, sr?}: what the page's own sampler (preview_dsp.wasm ABI 11,
                                            sfz-worker.js) needs to play an SFZ part: its patches' text, the notes as the
                                            render prepares them, the dynamics curve and the round-robin draws (sfzpreview.py)
@@ -232,6 +234,7 @@ import renderq  # noqa: E402
 import rooms  # noqa: E402
 import session  # noqa: E402
 import sfzpreview  # noqa: E402
+import envmix  # noqa: E402
 
 LOOPBACK = re.compile(r'^https?://(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$')
 WEB = {'dir': common.WEB_DIR}
@@ -780,6 +783,9 @@ class Handler(BaseHTTPRequestHandler):
             if act == 'save':
                 res = designer.save(pid, body)
                 return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['components', 'mix']:
+            wav, meta = envmix.mix(parts[2], body)
+            return self._send(200, wav, 'audio/wav', {'X-Components': json.dumps(meta, separators=(',', ':'))})
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] in ('room', 'ambience'):
             pid, act, mod = parts[2], parts[4], (rooms if parts[3] == 'room' else ambience)
             if act == 'start':
