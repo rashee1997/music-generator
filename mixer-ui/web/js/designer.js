@@ -1035,6 +1035,18 @@ export function createDesigner(el, cb) {
     return bufs;
   }
   // wet: every part through its own rack and placement (and, with master, then the setup's test rack); dry: gains only
+  // every part's dry render is brought to one loudness before its gain_db: an SFZ library, an SF2 patch and a modelled
+  // instrument come out of the engine 20-30 dB apart (a sparse modelled tick near -32 dBFS RMS, a layered piano far
+  // hotter), so in the full mix the hottest part hid the rest while each part on its own (turned to the loudness target)
+  // sounded fine. gain_db, the group and the dynamics then set the balance, as the guide says.
+  const PART_LUFS = -23, STAGE_MAX_DB = 30;
+  const partLufs = new WeakMap();                    // a dry render's loudness, measured once
+  const lufsOnce = (buf) => { if (!partLufs.has(buf)) partLufs.set(buf, lufsOf(buf)); return partLufs.get(buf); };
+  function stageDb(buf) {                            // dB that brings this dry render to PART_LUFS (0 for silence)
+    const m = buf ? lufsOnce(buf) : -Infinity;
+    return isFinite(m) ? Math.max(-STAGE_MAX_DB, Math.min(STAGE_MAX_DB, PART_LUFS - m)) : 0;
+  }
+  const silentOf = (parts, bufs) => parts.filter((pt, i) => !(lufsOnce(bufs[i]) > -70)).map((pt) => pt.name || pt.instrument);
   const mixes = new Map();                           // the last finished mixes: a Play with nothing changed starts at once
   async function mixParts(parts, bufs, wet, master, loud = true) {
     const mkey = JSON.stringify(canon([parts.map((pt) => [partKey(pt), pt.gain_db ?? 0, wet ? pt.rack ?? null : null, wet ? pt.place ?? null : null, groupOf(pt)]),
@@ -1076,7 +1088,7 @@ export function createDesigner(el, cb) {
     };
     parts.forEach((pt, i) => {
       const src = oc.createBufferSource(); src.buffer = bufs[i];
-      const g = oc.createGain(); g.gain.value = Math.pow(10, (+pt.gain_db || 0) / 20);
+      const g = oc.createGain(); g.gain.value = Math.pow(10, ((+pt.gain_db || 0) + stageDb(bufs[i])) / 20);
       src.connect(g);
       if (wet) stops.push(...buildChain(oc, g, busOf(pt), stateOf(pt.rack || {}, pt.place || {}), rack.lib()).stops); else g.connect(bus);
       src.start(0);
@@ -1132,7 +1144,13 @@ export function createDesigner(el, cb) {
     try {
       await rack.ready;
       const bufs = await renderParts(parts, my);
-      return bufs && my === audSeq ? { parts, bufs, my } : null;
+      if (!bufs || my !== audSeq) return null;
+      const quiet = silentOf(parts, bufs), all = (tb.parts || []).length;
+      const aud = audible(), fromMix = aud.length === parts.length && aud.every((x, i) => x === parts[i]);   // not a part heard alone
+      const left = fromMix && parts.length < all ? `${all - parts.length} of ${all} parts are muted or soloed out` : '';
+      const warn = [quiet.length ? `${quiet.join(', ')} rendered silent: check ${quiet.length > 1 ? 'their' : 'its'} instrument and notes` : '', left].filter(Boolean).join(' · ');
+      if (warn) cb.toast(warn, !!quiet.length);
+      return { parts, bufs, my, warn };
     } catch (e) { if (my === audSeq) { say(`Could not render: ${e.message}`, 'err'); cb.toast(e.message, true); } return null; }
     finally { busy = false; if (key && my === audSeq && pendingKey === key) { pendingKey = null; syncPv(); } }
   }
@@ -1147,7 +1165,7 @@ export function createDesigner(el, cb) {
       await play(buf, 'arr'); showAudition(buf);
       const label = what ? `${what} (${a.parts.length} part${a.parts.length > 1 ? 's' : ''})` : `arrangement${tb.name ? ` ${tb.name}` : ''} (${a.parts.length} parts)`;
       addTake(buf, label);
-      say(`Playing ${label} · ${buf.duration.toFixed(1)} s · each part through its own rack and placement, then the test rack · ${lastLoud}`, 'done');
+      say(`Playing ${label} · ${buf.duration.toFixed(1)} s · each part through its own rack and placement, then the test rack · ${lastLoud}${a.warn ? ` · ${a.warn}` : ''}`, a.warn && /silent/.test(a.warn) ? 'err' : 'done');
     } catch (e) { if (pendingKey === 'arr') { pendingKey = null; syncPv(); } say(`Could not play: ${e.message}`, 'err'); cb.toast(e.message, true); }
   }
   const tbName = () => tb.name || 'test_setup';
@@ -1161,7 +1179,7 @@ export function createDesigner(el, cb) {
     try {
       say(`mixing the ${wet ? 'arrangement with its racks' : 'dry arrangement'}…`, 'busy', 1);
       downloadWav(await mixParts(a.parts, a.bufs, wet, wet), `${tbName()}_${wet ? 'with_racks' : 'dry'}.wav`);
-      say(`Exported ${tbName()}_${wet ? 'with_racks' : 'dry'}.wav: the ${wet ? 'mix with every rack, placement and the test rack' : 'dry mix (part gains only)'}${wet ? ` · ${lastLoud}` : ''}.`, 'done');
+      say(`Exported ${tbName()}_${wet ? 'with_racks' : 'dry'}.wav: the ${wet ? 'mix with every rack, placement and the test rack' : 'dry mix (part gains only)'}${wet ? ` · ${lastLoud}` : ''}.${a.warn ? ` ${a.warn}.` : ''}`, a.warn && /silent/.test(a.warn) ? 'err' : 'done');
     } catch (e) { say(`Export failed: ${e.message}`, 'err'); cb.toast(e.message, true); }
   }
   async function exportStems() {

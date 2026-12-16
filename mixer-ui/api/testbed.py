@@ -580,7 +580,9 @@ def guide():
         '4. Put a sound in an instrument\'s own fx only when it is part of the instrument; the RACK is for listening tests only.',
         '5. Unknown keys are refused. The designer checks the JSON and lists every problem.',
         '',
-        'VOLUMES: part gain_db, then group gain_db, then the group glue, then loudness_lufs on the whole mix.',
+        'VOLUMES: each part\'s dry render is first matched to -23 LUFS (a modelled, SF2 or SFZ instrument starts level with'
+        ' the rest), then part gain_db, then group gain_db, then the group glue, then loudness_lufs on the whole mix.'
+        ' So gain_db is the balance: 0 = level with the others.',
         '',
         'WORKED EXAMPLE (valid; research first, one invented hybrid and a GM flute):',
         json.dumps(WORKED, separators=(',', ':')),
