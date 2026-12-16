@@ -12,6 +12,8 @@
     "- rack: RACK for the whole mix (optional)",
     "- place: PLACE (optional)",
     "- parts: array of PART, 1..8 (required)",
+    "- room: the shared room every group sends to: small_room | studio | chamber | plate | hall | cathedral (default hall when a group sends)",
+    "- groups: object {\"<group>\": {\"glue\": GLUE, \"send\": 0..1}}: the bus each part group plays through",
     "- for_an_ai: these lines; ignored when applied, dropped on save",
     "",
     "PART",
@@ -35,6 +37,7 @@
     "- FX: at most 3, in order: {\"type\": <one of the rack types below>, \"mix\": 0..1, <that effect's parameters>}",
     "- ROOM: {\"preset\": small_room | studio | chamber | plate | hall | cathedral, \"amount\": 0..1}. There is no \"reverb\" FX: the room is the reverb.",
     "PLACE = {azimuth -180..180, elevation -90..90, distance 0.3..50, width 0..1} (degrees; azimuth -90 = left, 90 = right; distance in metres; width 0 = mono)",
+    "GLUE (a light bus compressor plus a send to the shared room; starting values, not measured): none = no glue (send 0); light = gentle bus compression, a little room (send 0.15); strings_pad = slow glue and more room for sustained parts (send 0.3); percussion = tighter, faster glue and little room for hits (send 0.08); lead = holds a melody steady in front (send 0.12); ambient_wash = soft glue, deep in the room (send 0.45). \"send\" overrides the preset's send. Parts with no group, or a group not listed, play with no glue.",
     "",
     "INSTRUMENT: HYBRID (one part played through 2..4 layers, summed)",
     "- top: name, character (one sentence, required), invention true|false, sustain true|false, range [low, high] MIDI, family, sources [strings] (required), phase_align true|false, fx [FX ...] (its own insert chain), layers (required)",
@@ -59,10 +62,10 @@
     "5. Unknown keys are refused. The designer checks the JSON and lists every problem.",
     "",
     "WORKED EXAMPLE (valid; one invented hybrid and a GM flute):",
-    "{\"format\":\"testbed/1\",\"name\":\"flute_over_pad\",\"about\":\"A flute line over an invented two-layer pad\",\"bpm\":90,\"instruments\":{\"soft_pad\":{\"invention\":true,\"character\":\"An invented pad: a GM string bed with a bowed cello model that comes in on swells.\",\"sources\":[\"Layer balance and zones: starting values, not measured.\"],\"sustain\":true,\"range\":[36,84],\"layers\":[{\"name\":\"bed\",\"source\":\"sf2\",\"instrument\":\"strings\",\"gain_db\":-3,\"why\":\"a General MIDI string section as the bed\"},{\"name\":\"bow\",\"source\":\"model\",\"instrument\":\"cello_family\",\"gain_db\":-6,\"expr_range\":[70,127],\"expr_fade\":24,\"why\":\"the bowed model adds grain only when the part swells\"}]}},\"parts\":[{\"name\":\"pad\",\"group\":\"strings\",\"instrument\":\"inst:soft_pad\",\"notes\":[[0,4,60,0.5],[0,4,64,0.5],[4,4,65,0.5]],\"dynamics\":[[0,0.3],[6,1.0],[8,0.5]],\"rack\":{\"on\":true,\"room\":{\"preset\":\"hall\",\"amount\":0.4}},\"place\":{\"azimuth\":0,\"elevation\":0,\"distance\":5,\"width\":1}},{\"name\":\"flute\",\"group\":\"winds\",\"instrument\":\"flute\",\"notes\":[[0,1,72,0.7],[1,1,74,0.7],[2,2,76,0.8]],\"gain_db\":-2,\"rack\":{\"on\":true,\"fx\":[{\"type\":\"delay\",\"mix\":0.2}]},\"place\":{\"azimuth\":-30,\"elevation\":0,\"distance\":3,\"width\":0.3}}]}",
+    "{\"format\":\"testbed/1\",\"name\":\"flute_over_pad\",\"about\":\"A flute line over an invented two-layer pad\",\"bpm\":90,\"room\":\"hall\",\"groups\":{\"strings\":{\"glue\":\"strings_pad\"},\"winds\":{\"glue\":\"lead\",\"send\":0.2}},\"instruments\":{\"soft_pad\":{\"invention\":true,\"character\":\"An invented pad: a GM string bed with a bowed cello model that comes in on swells.\",\"sources\":[\"Layer balance and zones: starting values, not measured.\"],\"sustain\":true,\"range\":[36,84],\"layers\":[{\"name\":\"bed\",\"source\":\"sf2\",\"instrument\":\"strings\",\"gain_db\":-3,\"why\":\"a General MIDI string section as the bed\"},{\"name\":\"bow\",\"source\":\"model\",\"instrument\":\"cello_family\",\"gain_db\":-6,\"expr_range\":[70,127],\"expr_fade\":24,\"why\":\"the bowed model adds grain only when the part swells\"}]}},\"parts\":[{\"name\":\"pad\",\"group\":\"strings\",\"instrument\":\"inst:soft_pad\",\"notes\":[[0,4,60,0.5],[0,4,64,0.5],[4,4,65,0.5]],\"dynamics\":[[0,0.3],[6,1.0],[8,0.5]],\"rack\":{\"on\":true,\"room\":{\"preset\":\"hall\",\"amount\":0.4}},\"place\":{\"azimuth\":0,\"elevation\":0,\"distance\":5,\"width\":1}},{\"name\":\"flute\",\"group\":\"winds\",\"instrument\":\"flute\",\"notes\":[[0,1,72,0.7],[1,1,74,0.7],[2,2,76,0.8]],\"gain_db\":-2,\"rack\":{\"on\":true,\"fx\":[{\"type\":\"delay\",\"mix\":0.2}]},\"place\":{\"azimuth\":-30,\"elevation\":0,\"distance\":3,\"width\":0.3}}]}",
     "",
     "IN THE DESIGNER: paste into the JSON box and press Apply. The bar on top shows the arrangement: each instrument with its layers or voices under its parts. Play arrangement hears every part through its rack; Export gives a WAV, stems, MIDI or the JSON; Save setup stores it in presets/testbeds.",
-    "CO-PILOT: studio.testbed.guide, .get, .set {testbed}, .list, .edit {name}, .play {part | group | instrument}, .solo {part | group, on, clear}, .mute {part | group, on}, .group {part, group}, .instrument.set {name, preset}, .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}. A part is named by its name or its index from 0.",
+    "CO-PILOT: studio.testbed.guide, .get, .set {testbed}, .list, .edit {name}, .play {part | group | instrument}, .solo {part | group, on, clear}, .mute {part | group, on}, .group {part, group}, .glue {group, glue, send}, .room {room}, .instrument.set {name, preset}, .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}. A part is named by its name or its index from 0.",
     "",
     "RACK FX TYPES: air, autopan, band_width, bitcrush, chorus, compressor, de_esser, delay, distortion, exciter, filter_sweep, flanger, gate_pulse, parallel_comp, phaser, ping_delay, resonator_bank, ring_mod, saturator, stereo_width, tape_wobble, tilt_eq, transient, tremolo.",
     "EFFECT PARAMETERS (name min..max (default); * = also a rack type; every effect also takes mix 0..1):",
@@ -252,6 +255,15 @@
     "room": {
       "preset": "hall",
       "amount": 0.2
+    }
+  },
+  "room": "hall",
+  "groups": {
+    "keys": {
+      "glue": "light"
+    },
+    "strings": {
+      "glue": "strings_pad"
     }
   },
   "parts": [

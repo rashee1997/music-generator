@@ -19,7 +19,7 @@ import { fixRow } from './fixkit.js';
 import { pitchName } from './beats.js';
 import { modelNote, warm as warmModel } from './modelvoice.js';
 import { wavBytes, downloadWav, downloadZip } from './wavfile.js';
-import { testRack, buildChain, stateOf } from './testrack.js';
+import { testRack, buildChain, stateOf, roomConvolver } from './testrack.js';
 import { browseFolders } from './folderbrowser.js';
 import { $, startPreview } from './ui.js';
 import { stats as audStats, drawAudition } from './analysis.js';
@@ -703,6 +703,7 @@ export function createDesigner(el, cb) {
   let tb = { bpm: 96, parts: [], instruments: {} }, tbSchema = null;
   const tbJson = () => ({ format: 'testbed/1', ...(tb.name ? { name: tb.name } : {}), ...(tb.about ? { about: tb.about } : {}), bpm: tb.bpm || 96,
     ...(tb.instruments && Object.keys(tb.instruments).length ? { instruments: tb.instruments } : {}), ...rack.json(),
+    ...(tb.room ? { room: tb.room } : {}), ...(tb.groups && Object.keys(tb.groups).length ? { groups: tb.groups } : {}),
     ...(tb.parts && tb.parts.length ? { parts: tb.parts } : {}) });
   const tbLoad = h('select', { title: 'A template, or a setup saved in this project (presets/testbeds/)' }, h('option', { value: '' }, 'Load a setup or template…'));
   async function tbList() {
@@ -728,6 +729,11 @@ export function createDesigner(el, cb) {
   let solo = new Set();                              // parts (by index) heard alone; not saved, mute is
   const editingNow = (n) => tbEditing === n && P && P.name === n;
   const groupOf = (pt) => pt.group || '';
+  const glueOf = (g) => {                            // a group's glue: its preset with its own send, or null
+    const e = (tb.groups || {})[g], lib = (tbSchema && tbSchema.glue) || {};
+    if (!e || !e.glue || !lib[e.glue]) return null;
+    return { ...lib[e.glue], ...(e.send != null ? { send: +e.send } : {}) };
+  };
   const audible = () => (tb.parts || []).filter((pt, i) => (solo.size ? solo.has(i) : !pt.mute));
   // a setup with several instruments (testbed/1, pasted in the JSON box or written by the co-pilot): one bar on top of the
   // designer. Its instruments open here one at a time (the normal view, layers or voices), the arrangement plays and exports.
@@ -756,7 +762,7 @@ export function createDesigner(el, cb) {
         h('button', { title: 'Save this setup in the project as presets/testbeds/<name>.json (it needs a name)', onclick: async () => {
           try { const r = await api.design.testbed.save(cb.pid(), tbJson()); cb.toast(`Setup saved: ${r.path}`); tbList(); } catch (e) { cb.toast(e.message, true); } } }, 'Save setup'),
         h('button', { title: 'Close the setup: back to one instrument (the one open stays open)', onclick: () => {
-          tb = { bpm: 96, parts: [], instruments: {} }; tbEditing = null; solo = new Set(); rack.setJson({}, {}); drawInsts(); } }, '✕')),
+          tb = { bpm: 96, parts: [], instruments: {}, room: null, groups: {} }; tbEditing = null; solo = new Set(); rack.setJson({}, {}); drawInsts(); } }, '✕')),
       h('div', { class: 'ds-row' }, ...names.map((n) => h('button', { class: editingNow(n) ? 'primary' : '', title: `Open ${n} here: its ${instKind(tb.instruments[n]) === 'model' ? 'voices' : 'layers'}, Hear and Save work on it, and edits go back into the setup`,
         onclick: () => openInst(n) }, `${n} · ${instKind(tb.instruments[n])}${uses(n) ? ` · ${uses(n)} part${uses(n) > 1 ? 's' : ''}` : ''}`)),
       others.length ? h('span', { class: 'sub' }, `also: ${others.map((pt) => `${pt.name || 'part'} (${pt.instrument})`).join(', ')}`) : null),
@@ -808,6 +814,16 @@ export function createDesigner(el, cb) {
     const ruler = h('div', { class: 'ar ruler' }, h('div', { class: 'al' }, `${tb.bpm || 96} bpm · 4/4`),
       h('div', { class: 'an' }, ...Array.from({ length: arrBeats / 4 }, (_, b) => h('span', { style: `left:${100 * b * 4 / arrBeats}%` }, String(b + 1)))));
     const rows = [ruler];
+    const gnames = [...new Set(parts.map(groupOf).filter(Boolean))], lib = (tbSchema && tbSchema.glue) || {};
+    if (gnames.length && Object.keys(lib).length) {
+      const setGlue = (g, v) => { const gs = { ...(tb.groups || {}) }; if (v && v !== 'none') gs[g] = { ...(gs[g] || {}), glue: v }; else delete gs[g]; tb.groups = gs; drawArr(); };
+      const roomSel = h('select', { title: 'The one room every group sends to (each group\'s send sets how much)', onchange: (e) => { tb.room = e.target.value; } },
+        ...((tbSchema && tbSchema.rooms) || ['hall']).map((r) => h('option', { value: r, selected: (tb.room || 'hall') === r }, r.replace('_', ' '))));
+      rows.push(h('div', { class: 'ar glue' }, h('div', { class: 'al' }, 'Group glue', h('small', {}, ' bus comp + room send')),
+        h('div', { class: 'ag' }, ...gnames.map((g) => h('label', { title: `The bus the ${g} group plays through: ${Object.entries(lib).map(([k, v]) => `${k}: ${v.about}`).join('; ')}` }, `${g} `,
+          h('select', { onchange: (e) => setGlue(g, e.target.value) }, ...Object.keys(lib).map((k) => h('option', { value: k, selected: (((tb.groups || {})[g] || {}).glue || 'none') === k }, k.replace('_', ' ')))))),
+        h('label', {}, 'shared room ', roomSel))));
+    }
     for (const [n, idx] of groups) {
       const p = n ? insts[n] : null, mk = p ? instKind(p) : '', list = p ? ((mk === 'model' ? p.voices : p.layers) || []) : [];
       const word = mk === 'model' ? 'voice' : 'layer', open = n && !arrFold.has(n);
@@ -866,7 +882,7 @@ export function createDesigner(el, cb) {
     const r = await api.design.testbed.check(cb.pid(), d);
     if (r.problems.length) throw new Error(`The setup check found ${r.problems.length} problem${r.problems.length > 1 ? 's' : ''}: ${r.problems.join(' · ')}`);
     rack.setJson(d.rack || {}, d.place || {});
-    tb = { name: d.name, about: d.about, bpm: d.bpm || 96, parts: d.parts || [], instruments: d.instruments || {} };
+    tb = { name: d.name, about: d.about, bpm: d.bpm || 96, parts: d.parts || [], instruments: d.instruments || {}, room: d.room || null, groups: d.groups || {} };
     solo = new Set(); if (tbEditing && !tb.instruments[tbEditing]) tbEditing = null;
     drawInsts();
     return tbJson();
@@ -892,15 +908,32 @@ export function createDesigner(el, cb) {
   }
   // wet: every part through its own rack and placement (and, with master, then the setup's test rack); dry: gains only
   async function mixParts(parts, bufs, wet, master) {
-    const sr = 48000, tail = wet ? (parts.some((x) => x.rack && x.rack.room) || master ? 5 * sr : sr / 2) : sr / 4;
+    const sr = 48000, tail = wet ? (parts.some((x) => (x.rack && x.rack.room) || (groupOf(x) && (glueOf(groupOf(x)) || {}).send)) || master ? 5 * sr : sr / 2) : sr / 4;
     const oc = new OfflineAudioContext(2, Math.max(1, ...bufs.map((b) => Math.ceil(b.duration * sr))) + tail, sr);
     const stops = [], bus = oc.createGain();
     if (master) { const m = rack.json(); stops.push(...buildChain(oc, bus, oc.destination, stateOf(m.rack || {}, m.place || {}), rack.lib()).stops); } else bus.connect(oc.destination);
+    const glued = new Map();                         // group -> its bus: a light compressor and a send to the one shared room
+    let shared = null;
+    const busOf = (pt) => {
+      const gname = groupOf(pt), gl = wet && gname ? glueOf(gname) : null;
+      if (!gl || (gl.ratio <= 1 && !gl.send)) return bus;
+      if (glued.has(gname)) return glued.get(gname);
+      const inp = oc.createGain(), comp = oc.createDynamicsCompressor(), mk = oc.createGain();
+      comp.threshold.value = gl.threshold; comp.ratio.value = Math.max(1, gl.ratio); comp.knee.value = 6;
+      comp.attack.value = gl.attack / 1000; comp.release.value = gl.release / 1000; mk.gain.value = Math.pow(10, (gl.makeup || 0) / 20);
+      inp.connect(comp); comp.connect(mk); mk.connect(bus);
+      if (gl.send > 0) {
+        if (!shared) { shared = roomConvolver(oc, tb.room || 'hall'); if (shared) shared.connect(bus); }
+        if (shared) { const sg = oc.createGain(); sg.gain.value = gl.send; mk.connect(sg); sg.connect(shared); }
+      }
+      glued.set(gname, inp);
+      return inp;
+    };
     parts.forEach((pt, i) => {
       const src = oc.createBufferSource(); src.buffer = bufs[i];
       const g = oc.createGain(); g.gain.value = Math.pow(10, (+pt.gain_db || 0) / 20);
       src.connect(g);
-      if (wet) stops.push(...buildChain(oc, g, bus, stateOf(pt.rack || {}, pt.place || {}), rack.lib()).stops); else g.connect(bus);
+      if (wet) stops.push(...buildChain(oc, g, busOf(pt), stateOf(pt.rack || {}, pt.place || {}), rack.lib()).stops); else g.connect(bus);
       src.start(0);
     });
     const buf = await oc.startRendering();
@@ -1298,6 +1331,20 @@ export function createDesigner(el, cb) {
         const i = partIdx(part), g = String(group || '').toLowerCase();
         if (g && !/^[a-z0-9_]{1,48}$/.test(g)) throw new Error('a group is a name: lowercase letters, digits and _');
         if (g) tb.parts[i].group = g; else delete tb.parts[i].group; drawInsts(); return tbList_();
+      },
+      glue: ({ group, glue = 'light', send = null }) => {
+        const g = String(group || ''), lib = (tbSchema && tbSchema.glue) || {};
+        if (!(tb.parts || []).some((pt) => groupOf(pt) === g)) throw new Error(`no part in group "${g}"`);
+        if (!lib[glue]) throw new Error(`glue is one of ${Object.keys(lib).join(', ')}`);
+        if (send != null && !(+send >= 0 && +send <= 1)) throw new Error('send is 0..1');
+        const gs = { ...(tb.groups || {}) };
+        if (glue === 'none') delete gs[g]; else gs[g] = { glue, ...(send != null ? { send: +send } : {}) };
+        tb.groups = gs; drawInsts(); return { groups: tb.groups, room: tb.room || 'hall' };
+      },
+      room: ({ room }) => {
+        const rooms = (tbSchema && tbSchema.rooms) || [];
+        if (!rooms.includes(room)) throw new Error(`room is one of ${rooms.join(', ')}`);
+        tb.room = room; drawInsts(); return { groups: tb.groups || {}, room };
       },
       setInstrument: async ({ name, preset }) => {
         const r = await tbSet({ ...tbJson(), instruments: { ...(tb.instruments || {}), [name]: preset } });

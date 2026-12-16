@@ -25,7 +25,18 @@ ROOMS = ('small_room', 'studio', 'chamber', 'plate', 'hall', 'cathedral')      #
 EQ = {'low_db': (-12.0, 12.0, 0.0), 'mid_db': (-12.0, 12.0, 0.0), 'mid_hz': (200.0, 6000.0, 1000.0), 'high_db': (-12.0, 12.0, 0.0)}
 PLACE = {'azimuth': (-180.0, 180.0, 0.0), 'elevation': (-90.0, 90.0, 0.0), 'distance': (0.3, 50.0, 1.0), 'width': (0.0, 1.0, 1.0)}
 MAX_FX, MAX_PARTS, MAX_NOTES, MAX_SECONDS, MAX_INSTRUMENTS = 3, 8, 256, 32.0, 6
-TOP_KEYS = {'format', 'name', 'about', 'bpm', 'instruments', 'rack', 'place', 'parts', 'for_an_ai'}
+TOP_KEYS = {'format', 'name', 'about', 'bpm', 'instruments', 'rack', 'place', 'parts', 'room', 'groups', 'for_an_ai'}
+# glue per part group: a light bus compressor and a send to the setup's one shared room, so the parts sound like one
+# arrangement. Starting values (not measured). threshold dBFS, ratio, attack/release ms, makeup dB, send 0..1
+GLUE = {
+    'none':         dict(threshold=0, ratio=1, attack=10, release=100, makeup=0, send=0, about='no glue'),
+    'light':        dict(threshold=-18, ratio=2, attack=30, release=250, makeup=1, send=0.15, about='gentle bus compression, a little room'),
+    'strings_pad':  dict(threshold=-20, ratio=1.8, attack=40, release=400, makeup=1, send=0.3, about='slow glue and more room for sustained parts'),
+    'percussion':   dict(threshold=-16, ratio=3, attack=8, release=120, makeup=1.5, send=0.08, about='tighter, faster glue and little room for hits'),
+    'lead':         dict(threshold=-16, ratio=2.5, attack=15, release=180, makeup=1, send=0.12, about='holds a melody steady in front'),
+    'ambient_wash': dict(threshold=-24, ratio=1.5, attack=60, release=600, makeup=1, send=0.45, about='soft glue, deep in the room'),
+}
+GROUP_KEYS = {'glue', 'send'}
 AI_KEY = 'for_an_ai'     # the guide carried inside an example, so one copy of the JSON is a whole prompt; ignored on Apply, dropped on save
 PART_KEYS = {'name', 'group', 'instrument', 'sfz', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute'}
 # the effects the browser test rack plays live (fx.js SUPPORT live/approx, reverb aside: the rack's room is the reverb);
@@ -253,6 +264,24 @@ def problems(tb, pid=None):
         _rack_problems('rack', tb['rack'], out, fx_types)
     if 'place' in tb:
         _bounded('place', tb['place'], PLACE, out)
+    if tb.get('room') is not None and tb.get('room') not in ROOMS:
+        out.append(f'room is the shared room the groups send to: one of {", ".join(ROOMS)}, or null')
+    if 'groups' in tb:
+        g = tb['groups']
+        if not isinstance(g, dict):
+            out.append('groups must be an object {"<group>": {"glue": "<preset>", "send": 0..1}}')
+        else:
+            for k, v in g.items():
+                if not (isinstance(k, str) and NAME.fullmatch(k)):
+                    out.append(f'groups: "{k}" is not a group name (lowercase a-z 0-9 _)')
+                if not isinstance(v, dict):
+                    out.append(f'groups.{k} must be an object {{"glue", "send"}}')
+                    continue
+                out += [f'groups.{k}: unknown key "{x}" (known: glue, send)' for x in v if x not in GROUP_KEYS]
+                if v.get('glue') is not None and v.get('glue') not in GLUE:
+                    out.append(f'groups.{k}.glue must be one of {", ".join(GLUE)}')
+                if 'send' in v and not (_num(v['send']) and 0 <= v['send'] <= 1):
+                    out.append(f'groups.{k}.send needs a number from 0 to 1')
     parts = tb.get('parts')
     if parts is not None:
         if not isinstance(parts, list) or len(parts) > MAX_PARTS:
@@ -317,6 +346,7 @@ def _fmt(x):
 
 WORKED = {
     'format': FORMAT, 'name': 'flute_over_pad', 'about': 'A flute line over an invented two-layer pad', 'bpm': 90,
+    'room': 'hall', 'groups': {'strings': {'glue': 'strings_pad'}, 'winds': {'glue': 'lead', 'send': 0.2}},
     'instruments': {'soft_pad': {
         'invention': True, 'character': 'An invented pad: a GM string bed with a bowed cello model that comes in on swells.',
         'sources': ['Layer balance and zones: starting values, not measured.'], 'sustain': True, 'range': [36, 84],
@@ -364,6 +394,8 @@ def guide():
         '- rack: RACK for the whole mix (optional)',
         '- place: PLACE (optional)',
         f'- parts: array of PART, 1..{MAX_PARTS} (required)',
+        '- room: the shared room every group sends to: ' + ' | '.join(ROOMS) + ' (default hall when a group sends)',
+        '- groups: object {"<group>": {"glue": GLUE, "send": 0..1}}: the bus each part group plays through',
         f'- {AI_KEY}: these lines; ignored when applied, dropped on save',
         '',
         'PART',
@@ -387,6 +419,9 @@ def guide():
         f'- FX: at most {MAX_FX}, in order: {{"type": <one of the rack types below>, "mix": 0..1, <that effect\'s parameters>}}',
         '- ROOM: {"preset": ' + ' | '.join(ROOMS) + ', "amount": 0..1}. There is no "reverb" FX: the room is the reverb.',
         f'PLACE = {{{place}}} (degrees; azimuth -90 = left, 90 = right; distance in metres; width 0 = mono)',
+        'GLUE (a light bus compressor plus a send to the shared room; starting values, not measured): '
+        + '; '.join(f'{k} = {v["about"]} (send {_fmt(v["send"])})' for k, v in GLUE.items())
+        + '. "send" overrides the preset\'s send. Parts with no group, or a group not listed, play with no glue.',
         '',
         'INSTRUMENT: HYBRID (one part played through 2..%d layers, summed)' % max_layers,
         '- top: name, character (one sentence, required), invention true|false, sustain true|false, range [low, high] MIDI,'
@@ -421,7 +456,8 @@ def guide():
         ' its layers or voices under its parts. Play arrangement hears every part through its rack; Export gives a WAV,'
         ' stems, MIDI or the JSON; Save setup stores it in presets/testbeds.',
         'CO-PILOT: studio.testbed.guide, .get, .set {testbed}, .list, .edit {name}, .play {part | group | instrument},'
-        ' .solo {part | group, on, clear}, .mute {part | group, on}, .group {part, group}, .instrument.set {name, preset},'
+        ' .solo {part | group, on, clear}, .mute {part | group, on}, .group {part, group}, .glue {group, glue, send}, .room {room},'
+        ' .instrument.set {name, preset},'
         ' .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}. A part is named by its name or its index from 0.',
         '',
         'RACK FX TYPES: ' + ', '.join(sorted(rack)) + '.',
@@ -498,11 +534,12 @@ def multi_example(pid, with_libs=True):
     return {'format': FORMAT, 'name': 'glass_and_ember', 'bpm': 84,
             'about': 'Two invented instruments (a glass bell model and a string hybrid) with a GM cello, each placed and racked',
             'instruments': {'glass_bell': model, 'ember_strings': hybrid},
-            'rack': {'on': True, 'room': {'preset': 'hall', 'amount': 0.2}}, 'parts': parts}
+            'rack': {'on': True, 'room': {'preset': 'hall', 'amount': 0.2}}, 'room': 'hall',
+            'groups': {'keys': {'glue': 'light'}, 'strings': {'glue': 'strings_pad'}, 'samples': {'glue': 'light'}}, 'parts': parts}
 
 
 def schema_info():
-    return dict(format=FORMAT, rooms=list(ROOMS), eq={k: list(v) for k, v in EQ.items()}, place={k: list(v) for k, v in PLACE.items()},
+    return dict(format=FORMAT, rooms=list(ROOMS), glue=GLUE, eq={k: list(v) for k, v in EQ.items()}, place={k: list(v) for k, v in PLACE.items()},
                 limits=dict(fx=MAX_FX, parts=MAX_PARTS, notes=MAX_NOTES, seconds=MAX_SECONDS, instruments=MAX_INSTRUMENTS),
                 help=HELP, fx=sorted(_fx_types()), guide=guide(), gm=_gm())
 
