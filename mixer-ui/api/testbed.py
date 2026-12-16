@@ -507,10 +507,20 @@ def _dir(pid):
     return os.path.join(project_dir(pid), FOLDER)
 
 
+# templates shipped with the repo (references/data/presets/testbeds): starting points, never written; a project's own
+# setup of the same name comes first
+SHIPPED = os.path.join(ROOT, 'references', 'data', 'presets', 'testbeds')
+TEMPLATES = {'multi_instrument_template': 'Multi-instrument arrangement'}
+
+
+def _names(d):
+    return sorted(f[:-5] for f in os.listdir(d) if f.endswith('.json')) if os.path.isdir(d) else []
+
+
 def list_(pid):
-    d = _dir(pid)
-    names = sorted(f[:-5] for f in os.listdir(d) if f.endswith('.json')) if os.path.isdir(d) else []
-    return dict(testbeds=names, schema=schema_info())
+    names = _names(_dir(pid))
+    templates = [dict(name=n, label=TEMPLATES.get(n, n.replace('_', ' '))) for n in _names(SHIPPED) if n not in names]
+    return dict(testbeds=names, templates=templates, schema=schema_info())
 
 
 def load(pid, body):
@@ -518,10 +528,15 @@ def load(pid, body):
     if not re.fullmatch(r'[a-z0-9_]{1,48}', name):
         raise ValueError('name must be lowercase letters, digits and _')
     path = os.path.join(_dir(pid), name + '.json')
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as fh:
+            return dict(testbed=json.load(fh))
+    path = os.path.join(SHIPPED, name + '.json')
     if not os.path.exists(path):
         raise KeyError(f'no test setup "{name}" in this project')
     with open(path, encoding='utf-8') as fh:
-        return dict(testbed=json.load(fh))
+        tb = {k: v for k, v in json.load(fh).items() if k != AI_KEY}
+    return dict(testbed={AI_KEY: guide().splitlines(), **tb}, template=True)   # the current instructions ride in a template
 
 
 def save(pid, body):
