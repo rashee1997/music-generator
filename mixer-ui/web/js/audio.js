@@ -185,11 +185,11 @@ export function printedUrl(t) {
   return p && p.printed && p.current && !p.off ? p.url : null;
 }
 
-const PRINT_BROWSER_JOBS = 3;          // offline renders of a part's chain in flight at once (the engine's prints share 3 server workers)
+const PRINT_BROWSER_JOBS = 1;          // offline renders of a part's chain in flight at once: measured, more than one gained nothing (the engine's prints share 3 server workers)
 export class AudioEngine {
   constructor() {
     this.ctx = null; this.session = null; this.library = null;
-    this.chains = new Map(); this.buffers = new Map(); this.stemDb = new Map(); this.sources = [];
+    this.chains = new Map(); this._stemGen = new Map(); this.buffers = new Map(); this.stemDb = new Map(); this.sources = [];
     this.playing = false; this.pos0 = 0; this.t0 = 0; this.mode = 'stems'; this.route = 'speakers';
     // the WASM headphone monitor: {key, ok} once the piece's decoder is loaded; the listener's turn in degrees
     this.wasmBinaural = null; this.rotation = { yaw: 0, pitch: 0, roll: 0 };
@@ -523,7 +523,9 @@ export class AudioEngine {
     const wasm = this.wasm;
     // the peak scan and the 16-bit packing run in a worker (a long stem used to hold the main thread for 100 ms or
     // more); replies come back in order, so a print that replaces a stem still lands after it
+    const gen = this._stemGen.get(t.name) || 0;
     this._pack(buf, channels).then(({ data, scale, adb }) => {
+      if ((this._stemGen.get(t.name) || 0) !== gen) return;      // the part was cleared or reloaded while this one was being packed
       if (this.buffers.get(t.name) === buf) { if (adb == null) this.stemDb.delete(t.name); else this.stemDb.set(t.name, adb); }   // measured off the page's thread
       if (this.wasm !== wasm) return;
       wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, start, channels, scale, data }, [data.buffer]);
@@ -679,7 +681,7 @@ export class AudioEngine {
     return new Promise((res) => L.wait.push(res)).then(run);
   }
 
-  // the browser's offline render of a part (the fallback) runs on the render thread, not this one: a few at once
+  // the browser's offline render of a part (the fallback): PRINT_BROWSER_JOBS at once
   _serially(fn) { return this._withSlot(fn, PRINT_BROWSER_JOBS, 'browser'); }
 
   async _print(name) {
@@ -692,7 +694,8 @@ export class AudioEngine {
     const chainKey = `${name}|${JSON.stringify(this._inserts(t))}`;
     if (this.enginePrint && t.stem && !this._enginePrintBad.has(chainKey)) {
       try {
-        await this._withSlot(() => this.enginePrint(t, true));
+        const sess = this.session;
+        await this._withSlot(() => (this.session === sess ? this.enginePrint(t, true) : null));      // not into another project
         if (!printedUrl(t)) this._enginePrintBad.add(chainKey);   // printed but not current: never loop on it
         return;
       } catch (e) {
@@ -1219,8 +1222,12 @@ export class AudioEngine {
     try {
       await prev;
       const sfz = this._sfzParts();
-      if (sfz.length) { this.mode = 'stems'; await this.loadSfzStems(sfz, onProgress); }   // what fails loads as before
-      if (this.mode === 'stems' && this.session) await this.loadStems(onProgress);
+      if (sfz.length) this.mode = 'stems';
+      // the SFZ parts render in the browser while every other stem is fetched, instead of after them
+      this._sfzPending = new Set(sfz.map((t) => t.name));
+      const sfzDone = sfz.length ? this.loadSfzStems(sfz, onProgress).finally(() => this._sfzPending.clear()) : Promise.resolve();
+      if (this.mode === 'stems' && this.session) await Promise.all([sfzDone, this.loadStems(onProgress)]); else await sfzDone;
+      if (sfz.length && this.mode === 'stems' && this.session) await this.loadStems(onProgress);   // what failed in the browser loads as before
       if (this.session) await this.loadAudioClips();
     } finally {
       this.loading = false; done();
@@ -1230,7 +1237,7 @@ export class AudioEngine {
   // Every stem at once over a pool of fetches (a slow one never holds the others back), in the score's order so the
   // first parts arrive first. onProgress(done, total, name) after each, so the page can draw a part as it lands.
   async loadStems(onProgress) {
-    const withStem = this.session.tracks.filter((t) => t.stem && !t.audio && !this.buffers.has(t.name));
+    const withStem = this.session.tracks.filter((t) => t.stem && !t.audio && !this.buffers.has(t.name) && !(this._sfzPending && this._sfzPending.has(t.name)));
     let done = 0, next = 0;
     const POOL = 6;
     const one = async (t) => {
@@ -1257,6 +1264,7 @@ export class AudioEngine {
     const set = new Set(names || []);
     for (const name of set) {
       this.buffers.delete(name);
+      this._stemGen.set(name, (this._stemGen.get(name) || 0) + 1);
       this.wasmStems.delete(name);
       const idx = this.wasm && this.wasm.idxByName.get(name);
       if (idx != null) this.wasm.node.port.postMessage({ type: 'clear', stemIdx: idx });   // never keep the old render
@@ -1290,7 +1298,7 @@ export class AudioEngine {
         const buf = await this.renderSfz(t);
         if (this._stemTok.get(t.name) !== tok) return;
         this.buffers.set(t.name, buf);
-        this.stemDb.set(t.name, activeDb(buf));
+        if (!(this.wasm && this.wasm.idxByName.has(t.name))) this.stemDb.set(t.name, activeDb(buf));   // an engine part is measured in the packing worker
         this.sfzLocal.add(t.name);
         this._pushWasmStem(t, buf);
       } catch (e) {
@@ -1326,6 +1334,7 @@ export class AudioEngine {
     w.onerror = (e) => {
       for (const [id, job] of this._sfzJobs) if (job.w === w) { job.reject(new Error(e.message || 'sfz worker failed')); this._sfzJobs.delete(id); }
       this._sfzWorkers = this._sfzWorkers.filter((x) => x !== w);
+      try { w.terminate(); } catch { /* already gone */ }
     };
     this._sfzWorkers.push(w);
     return w;

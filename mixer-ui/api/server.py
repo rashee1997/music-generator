@@ -1011,6 +1011,8 @@ def main(argv=None):
                     pass
     import threading
     threading.Thread(target=_prewarm, daemon=True).start()
+    import livefx
+    threading.Thread(target=livefx.warm, daemon=True).start()          # the print workers start now, not at the first print
     print(f'[mixer-api] http://{a.host}:{a.port}/api/projects'
           + ('' if not WEB['dir'] else f'   page: http://{a.host}:{a.port}/'))
     print(f'[mixer-api] scanning: {", ".join(projects.SCAN_ROOTS)}; recent/opened kept in {projects.STATE_PATH}')

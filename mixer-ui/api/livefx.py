@@ -38,6 +38,14 @@ def _track_chain(body):
 
 _POOL = None
 _POOL_LOCK = threading.Lock()
+_PART_LOCKS = {}
+
+
+def _workers():
+    try:
+        return max(0, int(os.environ.get('MIXER_PRINT_WORKERS', 3)))
+    except ValueError:
+        return 3
 
 
 def _init_worker(scripts):
@@ -47,34 +55,61 @@ def _init_worker(scripts):
 
 
 def _pool():
-    """A few worker processes that print parts side by side (a print is one stem through fx_engine: nothing shared)."""
+    """A few worker processes that print parts side by side (a print is one stem through fx_engine: nothing shared).
+    A worker is replaced after a few prints, so a plugin that changed on disk is never served from its old load."""
     global _POOL
     with _POOL_LOCK:
         if _POOL is None:
-            n = max(1, min(int(os.environ.get('MIXER_PRINT_WORKERS', 3)), (os.cpu_count() or 2)))
+            n = max(1, min(_workers(), (os.cpu_count() or 2)))
             _POOL = cf.ProcessPoolExecutor(max_workers=n, mp_context=multiprocessing.get_context('spawn'),
-                                           initializer=_init_worker, initargs=(os.path.dirname(live_fx.__file__),))
+                                           initializer=_init_worker, initargs=(os.path.dirname(live_fx.__file__),),
+                                           max_tasks_per_child=12)
         return _POOL
 
 
-def _print_isolated(pdir, track, chain):
+def warm():
+    """Start the workers now (a spawned worker imports the engine: seconds), so the first print is not the one that pays."""
+    if _workers() == 0:
+        return
     try:
-        return _pool().submit(live_fx.print_part_isolated, pdir, track, chain).result()
-    except cf.process.BrokenProcessPool:
-        global _POOL
-        with _POOL_LOCK:
+        pool = _pool()
+        for f in [pool.submit(int, 0) for _ in range(max(1, min(_workers(), os.cpu_count() or 2)))]:
+            f.result(timeout=120)
+    except Exception:
+        pass
+
+
+def _drop(pool):
+    global _POOL
+    with _POOL_LOCK:
+        if _POOL is pool:
             _POOL = None
+    pool.shutdown(wait=False, cancel_futures=True)
+
+
+def _part_lock(pdir, track):
+    with _POOL_LOCK:
+        return _PART_LOCKS.setdefault((pdir, track), threading.Lock())
+
+
+def _print_isolated(pdir, track, chain):
+    pool = _pool()
+    try:
+        return pool.submit(live_fx.print_part_isolated, pdir, track, chain).result(timeout=900)
+    except cf.BrokenExecutor:
+        _drop(pool)
         raise
 
 
 def print_part(pid, body):
     track, chain = _track_chain(body)
     pdir = project_dir(pid)
-    if os.environ.get('MIXER_PRINT_WORKERS') == '0':          # the old path: in this process, one project at a time
-        with ENGINE_LOCK:
-            res = live_fx.print_part(pdir, track, chain)
-    else:
-        res = _print_isolated(pdir, track, chain)
+    with _part_lock(pdir, track):                      # one print of a part at a time; different parts run side by side
+        if _workers() == 0:                            # the old path: in this process, one project at a time
+            with ENGINE_LOCK:
+                res = live_fx.print_part(pdir, track, chain)
+        else:
+            res = _print_isolated(pdir, track, chain)
     res['file'] = os.path.relpath(res['file'], pdir)
     return dict(res, state=state(pid, pdir, track, chain))
 

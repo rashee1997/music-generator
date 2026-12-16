@@ -470,7 +470,7 @@ class AudioBufferStub {
   }
   getChannelData(c) { return this._ch[c]; }
   copyToChannel(src, c) { this._ch[c].set(src.subarray(0, this.length)); }
-  copyFromChannel(dst, c) { dst.set(this._ch[c].subarray(0, dst.length)); }
+  copyFromChannel(dst, c, off = 0) { dst.set(this._ch[c].subarray(off, off + dst.length)); }
 }
 class AudioContextStub extends Target {
   constructor(o = {}) {

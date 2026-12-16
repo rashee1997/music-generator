@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 
 # effects fx.js marks 'offline' (passed dry in the page); test_live_fx.py keeps this list equal to fx.js
 OFFLINE = frozenset({'upward_comp', 'shimmer', 'freeze', 'grain_cloud', 'tape_stop', 'pitch_glide', 'pitch_correct',
@@ -145,11 +146,13 @@ def print_part(project_dir, track, chain, seed=0, apply=None):
     y = apply(x, sr, clean, seed=seed) if clean else x
     wav, meta = paths(project_dir, track)
     os.makedirs(os.path.dirname(wav), exist_ok=True)
-    sf.write(wav + '.tmp.wav', np.asarray(y, dtype=np.float32), sr, subtype='FLOAT')
-    os.replace(wav + '.tmp.wav', wav)
+    tmp = f'{wav}.{os.getpid()}.{threading.get_ident()}.tmp.wav'      # two prints of one part never share a temp file
+    sf.write(tmp, np.asarray(y, dtype=np.float32), sr, subtype='FLOAT')
+    os.replace(tmp, wav)
     k = key(stem, chain, seed)
-    with open(meta, 'w') as f:
+    with open(meta + f'.{os.getpid()}.{threading.get_ident()}.tmp', 'w') as f:
         json.dump(dict(key=k, track=track, effects=len(clean), offline=page_cannot_play(chain)), f, indent=1)
+    os.replace(meta + f'.{os.getpid()}.{threading.get_ident()}.tmp', meta)
     return dict(file=wav, key=k, seconds=round(time.time() - t, 3), effects=len(clean))
 
 
@@ -159,6 +162,11 @@ def print_part_isolated(project_dir, track, chain, seed=0):
     import presets
     presets.reset_projects()
     presets.add_project(project_dir)
+    try:                                       # a long-lived worker must see a plugin that changed on disk
+        import plugin_host
+        plugin_host.rescan()
+    except Exception:
+        pass
     return print_part(project_dir, track, chain, seed=seed)
 
 
