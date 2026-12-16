@@ -14,7 +14,7 @@ import { api } from './api.js';
 import { h } from './strip.js';
 import { jsonBox } from './jsonbox.js';
 import { fixRow } from './fixkit.js';
-import { choose, toast } from './ui.js';
+import { choose, startPreview, toast } from './ui.js';
 import { downloadWav } from './wavfile.js';
 import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
@@ -137,8 +137,9 @@ export function createSfxDesigner(cb) {
     if (!buf) { hear(); return; }
     stop(); cb.stopMain();
     const ctx = cb.ctx(), s = ctx.createBufferSource();
-    s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start();
+    s.buffer = buf; s.connect(ctx.monitor || ctx.destination);
     s.onended = () => { if (playing === s) { playing = null; drawPlay(); } };
+    startPreview(s);
     playing = s; drawPlay();
   }
   function stop() { if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } drawPlay(); }

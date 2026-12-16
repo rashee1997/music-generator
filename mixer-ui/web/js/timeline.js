@@ -48,13 +48,13 @@ const KIND = [['clash', 'Fighting', '#ff6b6b'], ['crowd', 'Crowded', '#ffb84d'],
 // meter/tempo 32-41, markers/hits 44-53, structure 58-88 and the room strip when the space has scenes. Below the lanes
 // the optional foot: loudness, then one thin row per mess kind - both off until the user adds them.
 const RULER_H = 30, STRUCT_Y = 58, STRUCT_H = 30, ROOM_Y = 94, ROOM_H = 18, SFX_H = 22, FX_ROW = 13, FX_MAX_ROWS = 5;
-const LOUD_H = 44, MESS_H = 11, MESS_GAP = 13, GROUP_H = 24, INDENT = 10;
+const LOUD_H = 44, MESS_H = 11, MESS_GAP = 13, GROUP_H = 24, INDENT = 10, ZONE_H = 20;
 const PREFS_KEY = 'mixer.timeline';
 const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function createTimeline(wrap, cb) {
   let S = null, F = null, M = null, valuesOf = null, colorOf = null, now = 0, selected = null, rowH = 34, follow = true, followMode = 'page', followPauseUntil = 0, TOP_H = 90;
-  const prefs = Object.assign({ loud: false, mess: false, sfx: true, fx: true, view: 'auto', heights: {}, autoLanes: {}, folded: {} }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+  const prefs = Object.assign({ loud: false, mess: false, sfx: true, fx: true, view: 'auto', heights: {}, autoLanes: {}, folded: {}, zonesOpen: {} }, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
   const savePrefs = () => localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   // Each part's row: its clip lane (its own height, dragged at the header's bottom edge) and, when opened from the
   // header's ∿, an automation lane of one parameter under it. R is worked out before every draw and hit test.
@@ -80,10 +80,12 @@ export function createTimeline(wrap, cb) {
       }
       const t = byName.get(it.name); if (!t) continue;
       const hh = Math.max(18, Math.min(240, prefs.heights[t.name] || rowH)), param = prefs.autoLanes[t.name] || null, ah = param ? AUTO_H : 0;
-      R.push({ t, i: i++, y, h: hh, ah, param, H: hh + ah, depth: it.depth, group: it.group }); y += hh + ah;
+      // a hybrid's layers or a model's voices, opened from the header: one thin lane each, under the part (and its automation)
+      const zs = (t.preset && t.preset.zones) || null, zh = zs && prefs.zonesOpen[t.name] ? zs.length * ZONE_H : 0;
+      R.push({ t, i: i++, y, h: hh, ah, param, zs, zh, H: hh + ah + zh, depth: it.depth, group: it.group }); y += hh + ah + zh;
     }
     lanesH = Math.max(1, y);
-    rowSig = JSON.stringify([GR.map((g) => [g.group, g.depth, g.folded, g.parts.length]), R.map((r) => [r.t.name, r.depth])]);
+    rowSig = JSON.stringify([GR.map((g) => [g.group, g.depth, g.folded, g.parts.length]), R.map((r) => [r.t.name, r.depth, r.zh])]);
   }
   function setFold(name, folded) {
     const k = foldKey(), set = foldedSet(), on = folded ?? !set.has(name);
@@ -315,6 +317,8 @@ export function createTimeline(wrap, cb) {
           h('button', { class: 'tl-ms', title: 'Quick-edit spatial placement (azimuth, elevation, distance, gain)', onclick: (e) => { e.stopPropagation(); cb.onQuickSpatial && cb.onQuickSpatial(t, now); } }, azTxt),
           h('button', { class: `tl-ms ${t._mute ? 'on' : ''}`, title: 'Mute (preview)', 'aria-pressed': String(!!t._mute), onclick: (e) => { e.stopPropagation(); cb.onMute && cb.onMute(t); } }, 'M'),
           h('button', { class: `tl-ms ${t._solo ? 'on solo' : ''}`, title: 'Solo (preview)', 'aria-pressed': String(!!t._solo), onclick: (e) => { e.stopPropagation(); cb.onSolo && cb.onSolo(t); } }, 'S'),
+          r.zs ? h('button', { class: `tl-ms ${r.zh ? 'on' : ''}`, title: `${r.zh ? 'Fold' : 'Show'} its ${r.t.preset.zones[0].source === 'voice' ? 'voices' : 'layers'} (${r.zs.map((z) => z.name).join(', ')})`,
+            'aria-expanded': String(!!r.zh), onclick: (e) => { e.stopPropagation(); if (prefs.zonesOpen[t.name]) delete prefs.zonesOpen[t.name]; else prefs.zonesOpen[t.name] = true; savePrefs(); layout(); } }, `${r.zh ? '▾' : '▸'}${r.zs.length}`) : '',
           h('button', { class: `tl-ms tl-autob ${r.param ? 'on auto' : ''}`, title: r.param ? 'Hide this part\'s automation lane' : 'Show an automation lane under this part', 'aria-pressed': String(!!r.param), onclick: (e) => { e.stopPropagation(); toggleAutoLane(t.name); } }, '∿')),
         cv);
       const kids = [head];
@@ -325,6 +329,10 @@ export function createTimeline(wrap, cb) {
           ...AUTO_PARAMS.map(([k, l]) => h('option', { value: k, selected: r.param === k || undefined }, l))),
           h('button', { class: 'pclose', title: 'Hide this automation lane', 'aria-label': 'Hide this automation lane', onclick: () => toggleAutoLane(t.name) }, '×')));
       }
+      if (r.zh) r.zs.forEach((z, zi) => kids.push(h('div', { class: `tl-zone ${z.mute ? 'muted' : ''}`, style: `height:${ZONE_H}px`,
+        onclick: (e) => { e.stopPropagation(); cb.onZoneEdit && cb.onZoneEdit(t, zi); },
+        title: `${z.name}${z.what ? ` · ${z.what}` : ''}${z.keys ? `\nkeys ${z.keys[0]}–${z.keys[1]}` : ''}${z.vels ? `\nvelocity ${z.vels[0]}–${z.vels[1]}` : ''}${z.exprs ? `\nexpression ${z.exprs[0]}–${z.exprs[1]}` : ''}${z.mute ? '\nmuted in the preset' : ''}\nClick to edit it (level, pan, zones)` },
+        h('span', { class: 'tl-zn' }, z.name), z.what ? h('span', { class: 'tl-zw' }, z.what) : '')));
       kids.push(h('div', { class: 'tl-resize', title: 'Drag to change this lane\'s height (double-click: the default height)',
         onpointerdown: (e) => startResize(e, t.name), onclick: (e) => e.stopPropagation(),
         ondblclick: (e) => { e.stopPropagation(); delete prefs.heights[t.name]; savePrefs(); layout(); } }));
@@ -623,6 +631,7 @@ export function createTimeline(wrap, cb) {
     for (const r of R) {
       g.fillStyle = r.t.name === selected ? 'rgba(79,140,255,0.10)' : (r.i % 2 ? P.alt : P.well); g.fillRect(0, r.y, w, r.h);
       if (r.ah) { g.fillStyle = P.panel; g.fillRect(0, r.y + r.h, w, r.ah); g.fillStyle = P.line; g.fillRect(0, r.y + r.h, w, 1); }
+      if (r.zh) { g.fillStyle = P.panel; g.fillRect(0, r.y + r.h + r.ah, w, r.zh); }
       g.fillStyle = P.line; g.fillRect(0, r.y + r.H - 1, w, 1);
     }
     gridLines(g, H, true);
@@ -729,6 +738,22 @@ export function createTimeline(wrap, cb) {
     }
     if (autoOn && cb.automationOf) drawAuto(g, t, autoParam, y0, hh, w, P);         // the overlay on every lane
     if (r.ah && cb.automationOf) drawAuto(g, t, r.param, y0 + r.h + 2, r.ah - 4, w, P, true);
+    if (r.zh) drawZones(g, r, w, P, ns, col);
+  }
+  // each layer or voice: the part's notes that it plays (inside its key and velocity zones), on its own thin lane
+  function drawZones(g, r, w, P, ns, col) {
+    r.zs.forEach((z, k) => {
+      const y = r.y + r.h + r.ah + k * ZONE_H;
+      g.fillStyle = P.line; g.fillRect(0, y + ZONE_H - 1, w, 1);
+      g.fillStyle = col; g.globalAlpha = z.mute || r.t._mute ? 0.2 : 0.7;
+      for (const [st, d, p, v] of ns || []) {
+        if (st + d < view.t0 || st > view.t1) continue;
+        if (z.keys && (p < z.keys[0] || p > z.keys[1])) continue;
+        if (z.vels && v != null && (v < z.vels[0] || v > z.vels[1])) continue;
+        g.fillRect(X(st), y + 5, Math.max(1.5, X(st + d) - X(st) - 0.5), ZONE_H - 10);
+      }
+      g.globalAlpha = 1;
+    });
   }
   // one automation curve of `param` drawn in the band y0..y0+hh (an overlay on the clip lane, or its own lane)
   function drawAuto(g, t, param, y0, hh, w, P, own) {
@@ -837,6 +862,7 @@ export function createTimeline(wrap, cb) {
     const r = lanes.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, rr = rowAtY(y), t = rr && rr.t;
     if (!t) return false;
     cb.onSelect && cb.onSelect(t);
+    if (rr.zh && y >= rr.y + rr.h + rr.ah) return false;                      // its layer / voice lanes only show
     if (rr.ah && y >= rr.y + rr.h) return autoDown(ev, t, rr.param, rr.y + rr.h + 2, rr.ah - 4, x, y);   // its own automation lane
     if (autoOn && cb.automationOf) return autoDown(ev, t, autoParam, rr.y, rr.h - 2, x, y);
     const hit = laneHit(t, x);

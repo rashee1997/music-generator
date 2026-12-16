@@ -1661,20 +1661,12 @@ dialog.rd:not([open]) { display: none; }
 .ds-exmap polygon.full { fill: currentColor; fill-opacity: .08; }
 .ds-exmap text { font-size: 9px; fill: currentColor; }
 .ds-exmap text.ax { opacity: .6; }
-.ds-guide { max-height: 360px; overflow: auto; white-space: pre-wrap; font-size: 11.5px; line-height: 1.45; padding: 8px; border: 1px solid var(--line, #333); border-radius: 6px; }
-.ds-tb-insts .ds-row { flex-wrap: wrap; gap: 6px; align-items: center; }
-.ds-tb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 6px 0; }
-.ds-tb-card { border: 1px solid var(--line, #333); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ds-tb-card.on { border-color: var(--accent, #4a9eff); }
-.ds-tb-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.ds-tb-badge { font-size: 11px; padding: 0 6px; border-radius: 8px; background: var(--accent, #4a9eff); color: #fff; }
-.ds-tb-part { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.ds-tb-part.muted { opacity: .5; }
-.ds-tb-part .ds-tb-name { flex: 1 1 80px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ds-tb-group { width: 90px; }
-.ds-tl { position: relative; margin: 6px 0; border: 1px solid var(--line, #333); border-radius: 8px; overflow: hidden; }
-.ds-tl-cv { display: block; width: 100%; }
-.ds-tl-head { position: absolute; width: 2px; margin-left: -1px; background: var(--accent, #4a9eff); pointer-events: none; }
+.ds-setup { border: 1px solid var(--accent, #4a9eff); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+.ds-setup .ds-row { flex-wrap: wrap; gap: 6px; align-items: center; }
+.ds-setup[hidden] { display: none; }
 .ds-tog { min-width: 26px; padding: 2px 6px; }
 .ds-tog.on { background: var(--accent, #4a9eff); color: #fff; }
 button.link { background: none; border: none; padding: 0; text-decoration: underline; cursor: pointer; font-family: monospace; }
+.tl-zone { display: flex; gap: 6px; align-items: center; padding-left: calc(var(--d, 0px) + 18px); font-size: 11px; border-top: 1px solid var(--line, #333); overflow: hidden; white-space: nowrap; }
+.tl-zone.muted { opacity: .45; }
+.tl-zone .tl-zw { opacity: .6; overflow: hidden; text-overflow: ellipsis; }

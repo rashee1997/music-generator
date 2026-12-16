@@ -23,7 +23,7 @@ import { check, sel, text } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView } from './expressive.js';
-import { choose } from './ui.js';
+import { choose, startPreview } from './ui.js';
 import { downloadWav } from './wavfile.js';
 import { knob, seg, sv, keymap, macroBar, learn, setLearn } from './synthkit.js';
 import { specOf, paramKnob, blockRack, tabbed, rackModule, toggle, labelOf, describePath, getPath, setPath } from './rackkit.js';
@@ -535,8 +535,9 @@ export function createVocalDesigner(cb) {
       if (!buf) { const ctx = await cb.ctx(), wav = await api.design.audition(cb.pid(), { kind: 'vocal', preset: P, notes: ns, bpm, role: P.role || 'melody' }), meta = wav.expressive; buf = await ctx.decodeAudioData(wav); buf.expressive = meta; cache.set(key, buf); }
       if (my !== hearSeq) return;
       busy = false;
-      const ctx = await cb.ctx(), s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start(); playing = s;
+      const ctx = await cb.ctx(), s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); playing = s;
       s.onended = () => { if (playing === s) { playing = null; syncBtn(); } };
+      startPreview(s);
       lastBuf = buf; if (aud.parentNode) aud.parentNode.hidden = false; drawAudition(aud, buf, '#ff6fa8');
       const a = audStats(buf), f = (v, d = 1) => (v == null ? '—' : v.toFixed(d));
       readout.replaceChildren(...[['peak', `${f(a.peakDb)} dB`], ['rms', `${f(a.rmsDb)} dB`], ['attack', `${f(a.attackMs, 0)} ms`], ['brightness', `${f(a.centroidHz, 0)} Hz`], ['decay', a.decayS == null ? 'past the end' : `${f(a.decayS, 2)} s`]].map(([k, v]) => h('span', {}, `${k} `, h('b', {}, v))), expressiveView(buf.expressive));

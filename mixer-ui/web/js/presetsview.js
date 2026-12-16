@@ -14,7 +14,7 @@ const EXK = { instruments: 'model', hybrids: 'hybrid', vocals: 'vocal', sfx: 'sf
 import { h } from './strip.js';
 import { jsonBox } from './jsonbox.js';
 import { fixRow } from './fixkit.js';
-import { choose, toast } from './ui.js';
+import { choose, startPreview, toast } from './ui.js';
 import { treeForm } from './treeform.js';
 import { expressiveView } from './expressive.js';
 import { seg } from './synthkit.js';
@@ -140,8 +140,9 @@ export function createPresetsView(cb) {
     const ctx = cb.ctx();
     if (ctx.state === 'suspended') await ctx.resume();
     const s = ctx.createBufferSource();
-    s.buffer = lastBuf; s.connect(ctx.monitor || ctx.destination); s.start();
+    s.buffer = lastBuf; s.connect(ctx.monitor || ctx.destination);
     s.onended = () => { if (playing === s) { playing = null; drawPlay(); } };
+    startPreview(s);
     playing = s; drawPlay();
   }
   function stop() { if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } drawPlay(); }
