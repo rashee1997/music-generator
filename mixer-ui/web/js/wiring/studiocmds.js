@@ -92,6 +92,15 @@ export function installStudioCommands(studio) {
       return Object.assign(s.describe(), { note: 'the engine checks the change in the background: studio.get shows its problems in a moment' });
     } });
 
+  const tbView = () => { const { v } = shown('instrument'); if (!v.testbed) throw new Error('the instrument designer has no test setup'); return v.testbed; };
+  command('studio.testbed.get', { title: 'The instrument designer\'s test setup as JSON (testbed/1): its rack (EQ, effects, room), placement (azimuth, elevation, distance, width) and arrangement parts', group: 'studio',
+    run: () => clone(tbView().get()) });
+  command('studio.testbed.set', { title: 'Replace the instrument designer\'s test setup (testbed/1). Checked first: a refused setup changes nothing and its problems are the error. Not saved in the instrument', group: 'studio',
+    args: { testbed: { type: 'object', desc: '{format: "testbed/1", name, bpm, rack: {on, eq: {low_db, mid_db, mid_hz, high_db}, fx: [{type, mix}], room: {preset, amount}}, place: {azimuth, elevation, distance, width}, parts: [{name, instrument ("@design" = the open design), notes: [[beat, beats, midi, vel 0..1]], dynamics: [[beat, 0..1]], gain_db, rack, place}]}' } },
+    run: async ({ testbed }) => clone(await tbView().set(clone(testbed))) });
+  command('studio.testbed.play', { title: 'Render and play the test setup\'s arrangement (each part through its own rack and placement, then the test rack)', group: 'studio',
+    run: async () => { await tbView().play(); return { playing: true }; } });
+
   command('studio.save', { title: 'Save the design open in the designer into the project (its Save button)', group: 'studio', danger: true, args: VIEW,
     run: async ({ view }) => {
       const { s } = shown(view);

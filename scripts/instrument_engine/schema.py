@@ -50,7 +50,7 @@ TOP_V2 = {'kind', 'name', 'engine', 'summary', 'range', 'sustain', 'voices', 're
 VOICE_V2 = {'name', 'gain_db', 'excite', 'resonator', 'resonators', 'events', 'control', 'vibrato',
             'velocity', 'ring_s', 'note',
             # the playable layer (shaping.py): zones, tuning, pan, amp envelope, filter, LFOs and the mod matrix
-            'keys', 'key_fade', 'vels', 'vel_fade', 'pan', 'tune_cents', 'amp', 'filter', 'lfos', 'mods'}
+            'keys', 'key_fade', 'vels', 'vel_fade', 'exprs', 'expr_fade', 'pan', 'tune_cents', 'amp', 'filter', 'lfos', 'mods'}
 EXCITE_PARAMS = {
     'impact': {'tau', 'tau_at_hz'},
     'friction': {'beta', 'speed', 'speed_curve', 'amp_exp', 'slip_hz', 'slip_depth'},

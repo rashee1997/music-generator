@@ -290,7 +290,20 @@ export const api = {
     check: (id, body) => call('POST', `/api/project/${id}/design/check`, body),
     example: (id, kind) => call('POST', `/api/project/${id}/design/example`, { kind }),   // a preset its designer's check accepts
     save: (id, body) => call('POST', `/api/project/${id}/design/save`, body),
-    addSfzLibrary: (id, body) => call('POST', `/api/project/${id}/design/add-sfz-library`, body),   // copy, scan and register a library folder
+    addSfzLibrary: (id, body) => call('POST', `/api/project/${id}/design/add-sfz-library`, body),
+    // the test setup (testbed.py, "testbed/1"): the rack, the placement and an arrangement of parts, as JSON
+    testbed: {
+      check: (id, testbed) => call('POST', `/api/project/${id}/design/testbed/check`, { testbed }),
+      example: (id) => call('POST', `/api/project/${id}/design/testbed/example`, {}),
+      list: (id) => call('POST', `/api/project/${id}/design/testbed/list`, {}),
+      load: (id, name) => call('POST', `/api/project/${id}/design/testbed/load`, { name }),
+      save: (id, testbed) => call('POST', `/api/project/${id}/design/testbed/save`, { testbed }),
+      async part(id, part, bpm) {                  // one part rendered dry by the engine, as a score track
+        const res = await fetch(base + `/api/project/${id}/design/testbed/part`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ part, bpm }) });
+        if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }
+        return res.arrayBuffer();
+      },
+    },   // copy, scan and register a library folder
     async audition(id, body) {                     // a WAV of the engine's render
       const res = await fetch(base + `/api/project/${id}/design/audition`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (!res.ok) { let e = res.statusText; try { e = (await res.json()).error || e; } catch { /* */ } throw new Error(e); }

@@ -1655,3 +1655,9 @@ dialog.rd:not([open]) { display: none; }
 .ds-rk-row input[type=range] { flex: 1; min-width: 0; }
 .ds-rk-slot { display: flex; flex-direction: column; gap: 2px; }
 .ds-rk-card select { max-width: 100%; }
+/* the designer's expression map: one bar per voice or layer over expression 0..127 */
+.ds-exmap { width: 100%; max-width: 520px; height: auto; display: block; }
+.ds-exmap polygon.on { fill: var(--accent, #4f8cff); fill-opacity: .35; stroke: var(--accent, #4f8cff); }
+.ds-exmap polygon.full { fill: currentColor; fill-opacity: .08; }
+.ds-exmap text { font-size: 9px; fill: currentColor; }
+.ds-exmap text.ax { opacity: .6; }
