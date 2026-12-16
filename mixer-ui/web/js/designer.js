@@ -14,6 +14,7 @@
 // as a piano (A W S E D F T G Y H U J K, Z/X octave).
 import { api } from './api.js';
 import { h } from './strip.js';
+import { jsonBox } from './jsonbox.js';
 import { pitchName } from './beats.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView, expressiveShort } from './expressive.js';
@@ -544,11 +545,10 @@ export function createDesigner(el, cb) {
   }
 
   function rawJson() {
-    const ta = h('textarea', { rows: 14, class: 'mono' }, JSON.stringify(P, null, 2));
-    ta.addEventListener('keydown', (e) => e.stopPropagation());
-    return h('details', { class: 'ds-card' }, h('summary', {}, 'The preset as JSON (every key the engine reads)'), ta,
-      h('button', { onclick: () => { try { adopt(JSON.parse(ta.value)); drawMid(); changed(); } catch (e) { cb.toast(`Not JSON: ${e.message}`, true); } } }, 'Apply the JSON'));
+    return h('details', { class: 'ds-card' }, h('summary', {}, 'The preset as JSON (whole, or one layer, voice, resonator or effect)'),
+      jsonBox({ get: () => P, set: (d) => { adopt(d); drawMid(); changed(); }, toast: cb.toast }));
   }
+
 
   // a pasted or co-pilot design: switch Hybrid/Model to the schema it is written in, so it is checked and edited as what it is
   function adopt(d) {

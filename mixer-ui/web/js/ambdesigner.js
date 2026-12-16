@@ -16,6 +16,7 @@
 // The engine checks every change (environment.preset_problems); a save writes presets/environments/<name>.json.
 import { api } from './api.js';
 import { h } from './strip.js';
+import { jsonBox } from './jsonbox.js';
 import { card, check, db, num, sel, text, undb } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
@@ -662,11 +663,9 @@ export function createAmbienceDesigner(cb) {
   }
 
   function rawJson() {
-    const ta = h('textarea', { class: 'mono rd-raw', rows: 18, spellcheck: 'false' }, JSON.stringify(P, null, 2));
-    ta.addEventListener('keydown', (e) => e.stopPropagation());
-    return h('div', {}, ta, h('div', { class: 'row' }, h('button', { onclick: () => { try { P = JSON.parse(ta.value); sel_ = 0; chR(); } catch (e) { ta.classList.add('bad'); cb.toast(`Not JSON: ${e.message}`, true); } } }, 'Apply'),
-      h('button', { onclick: () => { ta.value = JSON.stringify(P, null, 2); ta.classList.remove('bad'); } }, 'Refresh')));
+    return jsonBox({ get: () => P, set: (d) => { P = d; sel_ = 0; chR(); }, toast: cb.toast });
   }
+
 
   // ------------------------------------------------------------------ save
   async function save(overwrite, to) {

@@ -15,6 +15,7 @@
 // Every number is the engine's; the page only draws them. A save writes presets/spaces/<name>.json in the project.
 import { api } from './api.js';
 import { h } from './strip.js';
+import { jsonBox } from './jsonbox.js';
 import { card, check, num, sel, text } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { choose } from './ui.js';
@@ -690,11 +691,9 @@ export function createRoomDesigner(cb) {
     return c;
   }
   function rawJson() {
-    const ta = h('textarea', { class: 'mono rd-raw', rows: 16, spellcheck: 'false' }, JSON.stringify(P, null, 2));
-    ta.addEventListener('keydown', (e) => e.stopPropagation());
-    return h('div', {}, ta, h('div', { class: 'row' }, h('button', { onclick: () => { try { P = JSON.parse(ta.value); changed(true); } catch (e) { ta.classList.add('bad'); cb.toast(`Not JSON: ${e.message}`, true); } } }, 'Apply'),
-      h('button', { onclick: () => { ta.value = JSON.stringify(P, null, 2); ta.classList.remove('bad'); } }, 'Refresh')));
+    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast: cb.toast });
   }
+
 
   // ------------------------------------------------------------------ hear
   let hearSeq = 0;

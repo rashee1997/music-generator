@@ -10,6 +10,7 @@
 // full designer (a room, an ambience, a hybrid, a voice) offers it as well.
 import { api } from './api.js';
 import { h } from './strip.js';
+import { jsonBox } from './jsonbox.js';
 import { choose, toast } from './ui.js';
 import { treeForm } from './treeform.js';
 import { expressiveView } from './expressive.js';
@@ -228,15 +229,9 @@ export function createPresetsView(cb) {
   }
 
   function rawEditor() {
-    const ta = h('textarea', { class: 'pv-raw', spellcheck: 'false' }, JSON.stringify(P, null, 2));
-    const msg = h('span', { class: 'sub' });
-    ta.addEventListener('keydown', (e) => e.stopPropagation());
-    ta.addEventListener('input', () => {
-      try { const v = JSON.parse(ta.value); if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('a preset is a JSON object'); P = v; msg.textContent = ''; ta.classList.remove('bad'); changed(false); }
-      catch (e) { msg.textContent = e.message; ta.classList.add('bad'); }
-    });
-    return h('div', { class: 'pv-rawbox' }, ta, msg);
+    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast });
   }
+
 
   const playBtn = h('button', { class: 'primary', onclick: () => (playing ? stop() : play()) }, '▶ Play');
   function drawPlay() { playBtn.textContent = playing ? '■ Stop' : busy ? '… rendering' : '▶ Play'; }
