@@ -1670,3 +1670,27 @@ button.link { background: none; border: none; padding: 0; text-decoration: under
 .tl-zone { display: flex; gap: 6px; align-items: center; padding-left: calc(var(--d, 0px) + 18px); font-size: 11px; border-top: 1px solid var(--line, #333); overflow: hidden; white-space: nowrap; }
 .tl-zone.muted { opacity: .45; }
 .tl-zone .tl-zw { opacity: .6; overflow: hidden; text-overflow: ellipsis; }
+/* the designer's arrangement view (a setup): parts grouped by instrument, each instrument's layers / voices under its parts */
+.ds-arr { --al: 170px; position: relative; font-size: 11px; border: 1px solid var(--line, #333); border-radius: 6px; overflow: hidden; }
+.ds-arr:empty { display: none; }
+.ds-arr .ar { display: flex; min-height: 18px; border-top: 1px solid var(--line, #333); }
+.ds-arr .ar:first-child { border-top: none; }
+.ds-arr .al { width: var(--al); flex: none; box-sizing: border-box; padding: 2px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ds-arr .al small { opacity: .6; }
+.ds-arr .an { position: relative; flex: 1; background-image: linear-gradient(to right, rgba(128,128,128,.18) 1px, transparent 1px); }
+.ds-arr .ar.ruler .an span { position: absolute; top: 2px; padding-left: 3px; opacity: .6; }
+.ds-arr .ar.head { background: rgba(74,158,255,.12); font-weight: 600; cursor: pointer; }
+.ds-arr .ar.part { min-height: 28px; cursor: pointer; }
+.ds-arr .ar.zone { min-height: 20px; cursor: pointer; }
+.ds-arr .ar.zone .al { padding-left: 20px; }
+.ds-arr .ar.off { opacity: .4; }
+.ds-arr .ar.part:hover, .ds-arr .ar.zone:hover { background: rgba(128,128,128,.12); }
+.ds-arr .nt { position: absolute; height: 4px; border-radius: 2px; }
+.ds-arr .nt.p { background: var(--accent, #4a9eff); }
+.ds-arr .nt.z { background: #3cb89b; }
+.ds-arr .ph { position: absolute; top: 0; bottom: 0; width: 2px; background: #f55; pointer-events: none; }
+.ds-tbstat { font-size: 12px; }
+.ds-tbstat.busy { opacity: .85; }
+.ds-tbstat.done { color: #3cb89b; }
+.ds-tbstat.err { color: #e55; }
+.ds-setup progress { width: 140px; }
