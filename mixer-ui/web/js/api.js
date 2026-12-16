@@ -118,6 +118,9 @@ export const api = {
   dawExport: (id, opts) => call('POST', `/api/project/${id}/dawproject`, opts || {}),
   livePrint: (id, track, chain) => call('POST', `/api/project/${id}/live/print`, { track, chain }),
   liveClear: (id, track) => call('POST', `/api/project/${id}/live/clear`, { track }),
+  // an SFZ part rendered in the browser (sfzpreview.py): the page posts {track, score, sr}, sfz-worker.js fetches the samples
+  sfzPreviewUrl: (id) => base + `/api/project/${id}/sfz/preview`,
+  sfzSampleUrl: (id) => base + `/api/project/${id}/sfz/sample`,
   newProject: (body) => call('POST', '/api/projects/new', body),
   newFilm: (body) => call('POST', '/api/films/new', body),
   exportFiles: (id) => call('GET', `/api/project/${id}/export/files`),

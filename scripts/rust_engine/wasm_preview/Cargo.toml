@@ -10,6 +10,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 # The spatial DSP the native engine uses too (SH encode and rotation, the partitioned decoder convolution).
 spatial_core = { path = "../spatial_core" }
+# The SFZ sampler the native engine uses too (ABI 11: an SFZ part rendered in the browser, sfz_preview.rs).
+sfz_core = { path = "../sfz_core" }
 
 [profile.release]
 lto = true

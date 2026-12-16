@@ -1,0 +1,172 @@
+# Copyright (C) 2026 rasheedh <rasheedhmech03@gmail.com>
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published
+# by the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""The Rust SFZ engine (sfz_rs.py, crate sfz_core) against sfz_py: the same track rendered by both must null.
+
+Each case is a generated patch exercising one part of the sampler (velocity layers with crossfades and phase-aligned
+blending, random and sequence round robin, keyswitches, release samples, loops and auto-loop, filters, sustain pedal,
+slurred legato, choke groups, voice stealing, CC1/CC11 crossfade curves, a FLAC sample). Skipped when musicgen_dsp_rs
+is not built.
+
+Run: python -m unittest tests.test_sfz_rs
+"""
+import os
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+
+import sfz_libs  # noqa: E402
+import sfz_py  # noqa: E402
+import sfz_rs  # noqa: E402
+
+SR = 22050
+
+
+def _tone(path, freq, dur=0.4, sr=SR, square=False, smpl=None):
+    import soundfile as sf
+    t = np.arange(int(sr * dur)) / sr
+    env = np.clip(np.minimum(t / 0.005, (dur - t) / 0.01), 0, 1)
+    x = np.sin(2 * np.pi * freq * t)
+    if square:
+        x = np.sign(x) * 0.6
+    y = (0.5 * x * env).astype(np.float32)
+    sf.write(str(path), np.stack([y, 0.8 * y], 1) if str(path).endswith('flac') else y, sr)
+    if smpl:                                   # append a RIFF smpl chunk with one loop
+        import struct
+        data = bytearray(Path(path).read_bytes())
+        body = struct.pack('<9I', 0, 0, 0, 60, 0, 0, 0, 1, 0) + struct.pack('<6I', 0, 0, smpl[0], smpl[1], 0, 0)
+        data += b'smpl' + struct.pack('<I', len(body)) + body
+        struct.pack_into('<I', data, 4, len(data) - 8)
+        Path(path).write_bytes(bytes(data))
+    return str(path)
+
+
+@unittest.skipIf(not sfz_rs.available(), 'musicgen_dsp_rs is not built with sfz_render_track')
+class SfzRustMatchesPython(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls._td = tempfile.TemporaryDirectory()
+        cls.root = Path(cls._td.name)
+        _tone(cls.root / 'a220.wav', 220.0)
+        _tone(cls.root / 'a220sq.wav', 220.0, square=True)
+        _tone(cls.root / 'b660.wav', 660.0)
+        _tone(cls.root / 'c880.flac', 880.0, 0.3)
+        _tone(cls.root / 'loop.wav', 330.0, 0.5, smpl=(2000, 8000))
+        _tone(cls.root / 'rel.wav', 440.0, 0.15)
+        _tone(cls.root / 'long.wav', 220.0, 1.3)
+        _tone(cls.root / 'longsq.wav', 220.0, 1.3, square=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._td.cleanup()
+
+    def _both(self, text, notes, blk=None, dyn=lambda t: np.full(np.shape(t), 0.7) if np.ndim(t) else 0.7):
+        sfz = self.root / f'p{abs(hash(text)) % 10**8}.sfz'
+        sfz.write_text(text)
+        ev = [dict(t=float(n[0]), p=int(n[1]), v=float(n[2]), **(n[4] if len(n) > 4 else {})) for n in notes]
+        offs = [float(n[0]) + float(n[3]) for n in notes]
+        b = dict({'library': 'fixture', 'patch': 'patch', 'tail_s': 0.6}, **(blk or {}))
+        old = sfz_libs.find_patch
+        sfz_libs.find_patch = lambda *a, **k: sfz
+        try:
+            y_py = sfz_py.render_track(ev, offs, b, dyn, SR)
+            y_rs = sfz_rs.render_track(ev, offs, b, dyn, SR)
+        finally:
+            sfz_libs.find_patch = old
+        self.assertEqual(y_py.shape, y_rs.shape)
+        peak = float(np.abs(y_py).max())
+        self.assertGreater(peak, 1e-3)
+        err = float(np.abs(y_py - y_rs).max())
+        self.assertLess(err, 2e-4 * max(peak, 1.0), f'max diff {err} over peak {peak}')
+        return y_rs
+
+    def test_layers_crossfade_and_phase_align(self):
+        self._both('<group> lokey=40 hikey=80 pitch_keycenter=57\n'
+                   '<region> sample=a220.wav xfin_lovel=0 xfin_hivel=1 xfout_lovel=40 xfout_hivel=110\n'
+                   '<region> sample=a220sq.wav xfin_lovel=40 xfin_hivel=110\n',
+                   [(0.0, 57, 30, 0.3), (0.3, 60, 80, 0.3), (0.6, 64, 120, 0.25)])
+
+    def test_round_robin_keyswitch_release(self):
+        self._both('<global> sw_lokey=24 sw_hikey=25 sw_default=24\n'
+                   '<group> sw_last=24 lokey=40 hikey=80 pitch_keycenter=57 lorand=0 hirand=0.5\n<region> sample=a220.wav\n'
+                   '<group> sw_last=24 lokey=40 hikey=80 pitch_keycenter=57 lorand=0.5 hirand=1\n<region> sample=b660.wav pitch_keycenter=69\n'
+                   '<group> sw_last=25 lokey=40 hikey=80 pitch_keycenter=81 seq_length=2\n'
+                   '<region> seq_position=1 sample=c880.flac\n<region> seq_position=2 sample=a220.wav pitch_keycenter=57\n'
+                   '<region> trigger=release sample=rel.wav lokey=40 hikey=80 pitch_keycenter=69 rt_decay=6\n',
+                   [(0.0, 57, 90, 0.2), (0.25, 59, 90, 0.2), (0.5, 61, 90, 0.2), (0.75, 25, 90, 0.05),
+                    (0.8, 62, 90, 0.2), (1.05, 64, 90, 0.2), (1.3, 57, 90, 0.2, {'art': 'pizz'})],
+                   blk={'keyswitches': {'pizz': 24}})
+
+    def test_loops_filter_pedal_bend_choke_steal(self):
+        # pedal and polyphony together, with a dynamics curve that moves
+        self._both('<region> sample=loop.wav lokey=40 hikey=70 pitch_keycenter=60 cutoff=1500 fil_type=lpf_2p '
+                   'resonance=3 ampeg_release=0.2 group=1 off_group=1\n'
+                   '<region> sample=a220.wav lokey=71 hikey=90 pitch_keycenter=57 ampeg_attack=0.02 ampeg_release=0.3 pan=40\n',
+                   [(0.0, 60, 100, 1.2, {'c': 30}), (0.5, 62, 100, 0.4), (0.6, 75, 70, 0.9), (0.65, 77, 70, 0.9),
+                    (0.7, 79, 70, 0.9), (0.75, 81, 70, 0.9), (1.4, 84, 110, 0.5)],
+                   blk={'play': {'pedal': True, 'auto_loop': True, 'vel_curve': {'gamma': 0.8}}},
+                   dyn=lambda t: 0.4 + 0.3 * np.asarray(t, dtype=np.float64) if np.ndim(t) else 0.4 + 0.3 * float(t))
+
+    def test_slurred_legato(self):
+        self._both('<region> sample=loop.wav lokey=40 hikey=90 pitch_keycenter=60\n',
+                   [(0.0, 60, 90, 0.3, {'art': 'legato'}), (0.3, 62, 90, 0.3, {'art': 'legato'}),
+                    (0.6, 64, 90, 0.3, {'art': 'legato'})])
+
+    def test_cc1_curve_crossfades_layers(self):
+        text = ('<region> sample=long.wav lokey=40 hikey=80 pitch_keycenter=57 xfin_locc1=0 xfin_hicc1=0 '
+                'xfout_locc1=20 xfout_hicc1=110\n'
+                '<region> sample=longsq.wav lokey=40 hikey=80 pitch_keycenter=57 xfin_locc1=20 xfin_hicc1=110\n')
+        y = self._both(text, [(0.0, 57, 100, 1.0), (1.2, 57, 100, 0.5, {'cc': {'1': [[0, 127]]}})],
+                       blk={'cc_curves': {'1': [[0.0, 0.0], [1.0, 127.0]]}})
+        # the square layer (odd harmonics) grows as CC1 rises
+        def odd(a, b):
+            seg = y[int(a * SR):int(b * SR), 0].astype(np.float64)
+            sp = np.abs(np.fft.rfft(seg * np.hanning(len(seg))))
+            k = int(round(660.0 * len(seg) / SR))
+            return float(sp[k - 2:k + 3].max())
+        self.assertGreater(odd(0.7, 0.95), 4 * odd(0.02, 0.2))
+
+    def test_speed(self):
+        text = ('<group> lokey=30 hikey=100 pitch_keycenter=57\n'
+                '<region> sample=a220.wav xfin_lovel=0 xfin_hivel=1 xfout_lovel=40 xfout_hivel=110 ampeg_release=0.3\n'
+                '<region> sample=a220sq.wav xfin_lovel=40 xfin_hivel=110 cutoff=3000 ampeg_release=0.3\n')
+        rng = np.random.default_rng(1)
+        notes = [(i * 0.05, int(rng.integers(40, 90)), int(rng.integers(20, 127)), 0.3) for i in range(600)]
+        sfz = self.root / 'speed.sfz'
+        sfz.write_text(text)
+        ev = [dict(t=n[0], p=n[1], v=n[2]) for n in notes]
+        offs = [n[0] + n[3] for n in notes]
+        b = {'library': 'fixture', 'patch': 'patch'}
+        old = sfz_libs.find_patch
+        sfz_libs.find_patch = lambda *a, **k: sfz
+        try:
+            t0 = time.perf_counter()
+            sfz_py.render_track(ev, offs, b, lambda t: 0.7, SR)
+            t1 = time.perf_counter()
+            sfz_rs.render_track(ev, offs, b, lambda t: 0.7, SR)
+            t2 = time.perf_counter()
+        finally:
+            sfz_libs.find_patch = old
+        print(f'\n  600 notes, 2 layers: sfz_py {t1 - t0:.2f}s, sfz_rs {t2 - t1:.2f}s ({(t1 - t0) / max(t2 - t1, 1e-6):.1f}x)')
+
+
+if __name__ == '__main__':
+    unittest.main()

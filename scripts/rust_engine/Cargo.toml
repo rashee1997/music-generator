@@ -19,6 +19,8 @@ num-complex = "0.4"
 realfft = "3"
 # Spatial DSP shared with the browser preview (wasm_preview); no dependencies of its own.
 spatial_core = { path = "spatial_core" }
+# The SFZ sampler, shared with the browser preview the same way.
+sfz_core = { path = "sfz_core" }
 
 [profile.release]
 lto = true

@@ -33,7 +33,10 @@ What it implements (the SFZ v1/v2 opcodes a multisampled library uses):
   * controllers - `loccN`/`hiccN` region ranges and the crossfade set `xfin_loccN`, `xfin_hiccN`, `xfout_loccN`,
     `xfout_hiccN`, `xfin/xfout_lovel/hivel`, `xf_cccurve`, `xf_velcurve`. The track's dynamics curve is the value of its
     `cc` controller; when the patch reads that controller the crossfade carries the dynamics (a modwheel patch changes
-    timbre with the arc, as in sfizz) and the relative level ride is not applied on top;
+    timbre with the arc, as in sfizz) and the relative level ride is not applied on top. Any controller can also be
+    drawn directly: the block's `cc_curves` ({"1": [[seconds, 0-127], ...], "11": ...}) and a note's own `cc` (same
+    shape, seconds from its onset) win over the dynamics curve and `controls`, so CC1/CC11 rides crossfade the
+    recorded dynamic layers (the Rust engine, sfz_rs, reads them the same way);
   * loops from the WAV `smpl` chunk when the .sfz gives none (an absent `loop_mode` follows the file, as SFZ v1 says),
     an opt-in crossfaded `auto_loop` for libraries recorded without loops, and a fade where a sample runs out under a
     held note instead of a held last value (a DC step and a sudden silence);
@@ -953,6 +956,27 @@ def _sw_range(patch):
 CC_INITIAL = {7: 100.0, 10: 64.0, 11: 127.0}      # MIDI's power-on controller values; every other controller starts at 0
 
 
+def _has_xf(r):
+    """The region crossfades on velocity or on a controller (xfin/xfout_lovel/hivel, xfin/xfout_locc/hiccN)."""
+    return (r['xfin_hivel'] > 0 or r['xfout_lovel'] < 127
+            or bool(r['xfin_locc'] or r['xfin_hicc'] or r['xfout_locc'] or r['xfout_hicc']))
+
+
+def _cc_points(obj):
+    """{controller: (xs, ys)} from {"1": [[seconds, value 0-127], ...]} (a track's `cc_curves`, a note's `cc`),
+    sorted by time; np.interp holds the first and last value past both ends. Bad entries are skipped."""
+    out = {}
+    for k, pts in (obj or {}).items() if isinstance(obj, dict) else ():
+        try:
+            pp = sorted((float(a), float(b)) for a, b in pts)
+            num = int(k)
+        except (TypeError, ValueError):
+            continue
+        if pp:
+            out[num] = (np.array([a for a, _ in pp]), np.array([b for _, b in pp]))
+    return out
+
+
 def _cc_ok(r, cc_now):
     """locc/hicc: the region plays only while each named controller is inside its range."""
     for n, lo in r['locc'].items():
@@ -1045,8 +1069,18 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
     # locc/hicc range): then the patch, not a level ride, carries the dynamics, exactly as sfizz plays it
     cc_driven = ccn is not None and ccn in getattr(patch, 'cc_used', set())
 
-    def cc_value(num, t):
-        """Controller `num` at time(s) t: the track's dynamics curve on its own controller, else a constant."""
+    track_cc = _cc_points(blk.get('cc_curves'))
+
+    def cc_value(num, t, e=None):
+        """Controller `num` at time(s) t during note `e`: the note's own curve for it (`cc`, seconds from its onset),
+        else the track's (`cc_curves`), else the track's dynamics curve on its own controller, else a constant."""
+        note_cc = _cc_points(e.get('cc')) if isinstance(e, dict) else {}
+        if num in note_cc:
+            xs, ys = note_cc[num]
+            return np.clip(np.interp(np.asarray(t, dtype=np.float64) - float(e['t']), xs, ys), 0.0, 127.0)
+        if num in track_cc:
+            xs, ys = track_cc[num]
+            return np.clip(np.interp(np.asarray(t, dtype=np.float64), xs, ys), 0.0, 127.0)
         if cc_driven and num == ccn:
             try:
                 v = np.asarray(dyn_level(t), dtype=np.float64) * 127.0
@@ -1145,7 +1179,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         if art is not None and str(art) in ks:
             last_sw = ks[str(art)]
         rand = float(rng.random()) if uses_rand else None
-        cands = _candidates(patch, p, vel, last_sw, rand=rand, cc_now=lambda num: float(cc_value(num, on)))
+        cands = _candidates(patch, p, vel, last_sw, rand=rand, cc_now=lambda num: float(cc_value(num, on, e)))
         if uses_rand and cands:
             _count('rand_selected')
         by_seq = {}
@@ -1168,7 +1202,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         phase_align_on = (
             bool(blk.get('phase_align', True))
             and len(chosen) > 1
-            and (cc_driven or any(r['xfin_hivel'] > 0 or r['xfout_lovel'] < 127 for r in chosen))
+            and (cc_driven or any(_has_xf(r) for r in chosen))
             and _RS is not None and hasattr(_RS, 'phase_align_blend_f32')
         )
         if phase_align_on:
@@ -1178,7 +1212,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                                       glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0,
                                       bend_cents=bend_c)
                 t_axis = on + np.arange(len(y), dtype=np.float64) / sr
-                g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis))
+                g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis, e))
                 g_arr = np.asarray(g, dtype=np.float64) if np.ndim(g) else np.full(len(y), float(g), dtype=np.float64)
                 if np.any(g_arr > 0):
                     rendered.append((r, y, g_arr, at))
@@ -1221,9 +1255,9 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         for r in chosen:
             y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven,
                                   glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0, bend_cents=bend_c)
-            if cc_driven or r['xfin_hivel'] > 0 or r['xfout_lovel'] < 127:
+            if cc_driven or _has_xf(r):
                 t_axis = on + np.arange(len(y), dtype=np.float64) / sr
-                g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis))
+                g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis, e))
                 if np.ndim(g):
                     y *= np.asarray(g, dtype=np.float32)[:, None]
                 elif g != 1.0:

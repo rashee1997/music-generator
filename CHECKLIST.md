@@ -336,16 +336,18 @@ levers. Using GM habits on an SFZ track is what leaves it sounding like a sample
 9. **Report what ran.** Library, patch, the articulations used, whether `fallback: "gm"` fired, and that nothing was
    auditioned unless `listen.py` ran.
 
-**Which backend plays, on what host.** `sfizz_render` is the backend when the binary is installed. When it is not (the
-shipped engine is pinned to 1.2.3 and prebuilt for Windows), `scripts/sfz_render.py` falls through to
-`scripts/sfz_py.py`, a renderer written in this skill: it parses the `.sfz` itself and renders its regions in numpy -
-key and velocity layers, round robin, keyswitches, choke groups, release samples, loops, filters and `ampeg_*`
-envelopes - summing one stereo stem with each voice at its onset. It needs no binary and no optional package
-(`pysfizz` is tried only if this engine refuses a patch). What this path cannot send, say rather than imply: **no
-CC1/CC11 crossfade** (the dynamics arc is a relative level curve over the rendered note, so a modwheel patch keeps its
-base timbre), **no pitch bend** (the slurred legato glide is not heard), **no sustain pedal** (write the length the
-player would hold), and **no loop points from the audio file's metadata** (a looping region needs `loop_start` and
-`loop_end` in the `.sfz`). Nothing is auditioned unless `listen.py` ran.
+**Which backend plays, on what host.** The default is the Rust engine `scripts/sfz_rs.py` (crate
+`scripts/rust_engine/sfz_core`, built into `musicgen_dsp_rs` by `setup_skill.py`): the port of `scripts/sfz_py.py`
+that parses the `.sfz` itself (headers, inheritance, `#include`/`#define`, `default_path`) and plays key and velocity
+layers, round robin, keyswitches, choke groups, release samples, loops, filters, `ampeg_*` envelopes, the sustain pedal
+(`play.pedal`), per-note bend (`c` cents) and `play.vel_curve`, voices on every core, one stereo stem with each voice at
+its onset. WAV is decoded natively, other formats through soundfile. `sfz.engine` picks another: `sfizz`
+(`sfizz_render`, when installed), `sfz_py` (numpy) or `sfz_cpu`; when the Rust module is not built the old order holds.
+**CC1/CC11 crossfades:** a region's `xfin/xfout_locc/hicc` follows the block's `cc_curves`
+(`{"1": [[0, 40], [6, 110]], "11": [[0, 127]]}`, seconds and 0-127) or a note's own `cc` (seconds from its onset),
+which win over the dynamics curve (`cc`) and `controls`, so a modwheel ride moves through the recorded layers. The
+mixer's browser preview plays SFZ parts with the same engine in WASM, loading only the samples the part hits. Say which
+engine played each part. Nothing is auditioned unless `listen.py` ran.
 
 **A library whose samples already carry the room.** `scripts/part_profile.py` classifies every track before the mix and
 the render logs it once: `[mix] project mode sf2|vsco|hybrid: n/m recorded_wet (source x k)`. The rules, first match
@@ -460,7 +462,7 @@ Default is the GM SoundFont. Use SFZ only when the user says "real samples", "fu
 8. **Report fully** - Library name + license, parts installed, "not auditioned" unless listened.
 9. **No library is required** - A preset's `sfz` block may list `alternatives` (`[{"library", "patch"}]`); the first one installed plays, and the render says which. `python scripts/sfz_catalog.py recommend <score> --project <dir>` shows what a score is missing and which of the 14 catalogued libraries could fill it; `list`, `info`, `search` and `install` are there too. An entry with `verified: false` has an unread licence: open its page first.
 
-10. **Say the profile and the backend** - Report each part's resolved profile (`sf2_dry` / `recorded_wet`) and which engine played it, `sfizz_render` or the CPU path; the render prints `[mix] project mode ...` once. A library recorded in a hall is not made closer by shortening the project room and not made real by adding a third one (Section 3b).
+10. **Say the profile and the backend** - Report each part's resolved profile (`sf2_dry` / `recorded_wet`) and which engine played it (`sfz_rs`, `sfizz_render`, `sfz_py` or `sfz_cpu`); the render prints `[mix] project mode ...` once. A library recorded in a hall is not made closer by shortening the project room and not made real by adding a third one (Section 3b).
 11. **Hollywood-level stage & hybrids (`references/instruments-and-vocals/hollywood-scoring.md`)** - For chamber SFZ libraries (`vsco2_ce`), enable `sfz.divisi` (`{players, spread_cents, spread_ms, vel_spread}`) or pair with a physical model via `hybrid:hollywood_strings` / `hollywood_brass` (`vel_xfade`, `env_mode`). Use `mix_preset: "hollywood_stage"` (`stereo_stage` via `spatial_hrtf`/`spaudiopy` + `hollywood_seating`), scaffolded with `python scripts/helpers/setup_hollywood.py --project <dir> --apply-seating`.
 12. **Microphones chosen (`references/spatial/mic-rigs.md`)** - The score has `mics: {rig, why}` (a `mic_rigs` preset on `space: scoring_stage`; `setup_hollywood.py --stage decca_tree_scoring`) or `mics: false` with `mics_reason`. The plan's `mics` line says it in plain words. `preflight.mics` passes; seat any part it names with `spatial.stage_xy`.
 13. **Whole orchestra or a stated reason (`references/workflow/film-orchestra.md`)** - An orchestral film cue has strings, woodwinds, brass and percussion, or names the missing family in `sections_omitted` with a reason. `preflight.film_sections` is a warning only.
@@ -787,7 +789,7 @@ Rules:
 | What | Rule | Tool |
 |---|---|---|
 | Any CC0/permissive library (SSO, VSCO 2 CE, VCSL, Iowa, Freepats) | enters via `scripts/library_ingest.py --licence "<licence>" --licence-read --project <dir>`; a source with no read licence is refused; samples stay in the project, never committed | `library_ingest.py`, `sfz_libs.py registry`, `soundbank_audit.py` |
-| SFZ libraries | play via `sfz_render.py` (`sfz_py.py` / `sfizz_render`), never through the GM sampler; chamber/hall sets are `recorded_wet` | `sfz_catalog.py recommend`, `part_profile.py` |
+| SFZ libraries | play via `sfz_render.py` (`sfz_rs.py` by default; `sfizz_render` / `sfz_py.py` / `sfz_cpu` on request), never through the GM sampler; chamber/hall sets are `recorded_wet` | `sfz_catalog.py recommend`, `part_profile.py` |
 | WAV libraries | `soundbank_build.py` from the generated spec draft → `<bank>.features.json` → audit before default | `soundbank_build.py`, `soundbank_audit.py` |
 | One-layer SF2 | velocity timbre is synthesised: family `velocity_brightness` (h(v)-th harmonic cutoff, velocity saturator, brightness envelope `envelope_decay_s`/`sustain_frac`, transient lift) + `velocity_attack` + family `air` for the missing 8-16 kHz band; a real multi-layer bank replaces this via audit | `scripts/family_dsp.py`, `references/data/presets/families/families.json` |
 | Arrangement | a recipe (`references/data/presets/orchestration/<recipe>.json`: chase/trailer_build/emotional_lift/dread) compiles via `scripts/orchestrate.py` to an arrangement JSON → `scripts/arrange.py`; idioms are data (`references/data/presets/idioms/`); hybrids are model+SF2 layers (`references/data/presets/hybrids/`, INVENTED declared) | `orchestrate.py`, `references/workflow/orchestration.md` |

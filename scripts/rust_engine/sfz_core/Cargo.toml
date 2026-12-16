@@ -1,0 +1,14 @@
+[package]
+name = "sfz_core"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free SFZ sampler (parser, sample decoding, voice and track scheduling) shared by the native engine (musicgen_dsp_rs) and the browser preview (wasm_preview)."
+license = "AGPL-3.0-or-later"
+
+[lib]
+name = "sfz_core"
+crate-type = ["rlib"]
+
+# No dependencies on purpose: the same code compiles to the pyo3 extension and to wasm32-unknown-unknown,
+# so a render and its browser preview play the same notes the same way.
+[dependencies]

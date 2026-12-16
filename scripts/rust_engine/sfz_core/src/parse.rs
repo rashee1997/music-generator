@@ -1,0 +1,727 @@
+//! The `.sfz` parser: `scripts/sfz_py.py::parse_patch` in Rust, rule for rule.
+//!
+//! Headers and inheritance (`<control>` with `default_path`, `<global>`, `<master>`, `<group>`, `<region>`),
+//! `#include` and `#define $name value` with `$name` substitution, `//` comments (not the `//` of a URL), values
+//! that run to the next `name=` token (a sample path may hold spaces), note names for keys (c4 = 60), envelope times
+//! in seconds or `%` of the sample, and the per-controller opcodes (`loccN`, `hiccN`, `xfin_loccN`, `xfin_hiccN`,
+//! `xfout_loccN`, `xfout_hiccN`).
+//!
+//! File access goes through [`TextSource`], so the native engine reads the disk and the browser preview hands in the
+//! text the page fetched (the mixer server resolves `#include` before it sends a patch).
+
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+/// Where `#include`d text comes from.
+pub trait TextSource {
+    /// The file's text, or None when it cannot be read.
+    fn read_text(&mut self, path: &str) -> Option<String>;
+    /// A key that is the same for two spellings of one file (for include cycles); the path itself by default.
+    fn canonical(&mut self, path: &str) -> String {
+        path.to_string()
+    }
+}
+
+/// The disk, through `std::fs` (not used in the browser, where there is no file system).
+pub struct DiskText;
+
+impl TextSource for DiskText {
+    fn read_text(&mut self, path: &str) -> Option<String> {
+        let bytes = std::fs::read(path).ok()?;
+        Some(String::from_utf8_lossy(&bytes).into_owned())
+    }
+    fn canonical(&mut self, path: &str) -> String {
+        std::fs::canonicalize(path).map(|p| p.to_string_lossy().into_owned()).unwrap_or_else(|_| path.to_string())
+    }
+}
+
+/// An envelope time: seconds, or a fraction of the sample's length (`40%` in the file).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Time {
+    Sec(f64),
+    Pct(f64),
+}
+
+impl Time {
+    pub fn seconds(self, sample_s: f64) -> f64 {
+        match self {
+            Time::Sec(v) => v.max(0.0),
+            Time::Pct(f) => (f * sample_s).max(0.0),
+        }
+    }
+}
+
+/// One region with every inherited opcode resolved and typed (the dict `sfz_py._region` builds).
+#[derive(Clone, Debug)]
+pub struct Region {
+    pub lorand: f64,
+    pub hirand: f64,
+    pub locc: BTreeMap<u32, f64>,
+    pub hicc: BTreeMap<u32, f64>,
+    pub xfin_locc: BTreeMap<u32, f64>,
+    pub xfin_hicc: BTreeMap<u32, f64>,
+    pub xfout_locc: BTreeMap<u32, f64>,
+    pub xfout_hicc: BTreeMap<u32, f64>,
+    pub xfin_lovel: f64,
+    pub xfin_hivel: f64,
+    pub xfout_lovel: f64,
+    pub xfout_hivel: f64,
+    pub xf_velcurve_power: bool,
+    pub xf_cccurve_power: bool,
+    pub sw_default: Option<i32>,
+    pub sample: Option<String>,
+    pub lokey: i32,
+    pub hikey: i32,
+    pub lovel: i32,
+    pub hivel: i32,
+    pub pitch_keycenter: i32,
+    pub pitch_keytrack: f64,
+    pub tune: f64,
+    pub transpose: f64,
+    pub offset: i64,
+    pub end: Option<i64>,
+    /// None: the sample's own `smpl` loop decides (SFZ v1)
+    pub loop_mode: Option<String>,
+    pub loop_start: i64,
+    pub loop_end: i64,
+    pub volume: f64,
+    pub amplitude: f64,
+    pub amp_veltrack: f64,
+    pub pan: f64,
+    pub delay: Time,
+    pub hold: Time,
+    pub attack: Time,
+    pub decay: Time,
+    pub sustain: f64,
+    pub release: Time,
+    pub vel2attack: f64,
+    pub vel2release: f64,
+    pub fil_type: String,
+    pub cutoff: f64,
+    pub resonance: f64,
+    pub fil_keytrack: f64,
+    pub group: Option<i64>,
+    pub off_group: Option<i64>,
+    pub off_time: f64,
+    pub seq_length: Option<i64>,
+    pub seq_position: Option<i64>,
+    pub sw_last: Option<i32>,
+    pub sw_lokey: Option<i32>,
+    pub sw_hikey: Option<i32>,
+    pub trigger: String,
+    pub rt_decay: f64,
+    pub reverse: bool,
+}
+
+impl Region {
+    /// The region crossfades on velocity.
+    pub fn vel_xf(&self) -> bool {
+        self.xfin_hivel > 0.0 || self.xfout_lovel < 127.0
+    }
+    /// The region crossfades on a controller.
+    pub fn cc_xf(&self) -> bool {
+        !(self.xfin_locc.is_empty() && self.xfin_hicc.is_empty() && self.xfout_locc.is_empty() && self.xfout_hicc.is_empty())
+    }
+}
+
+/// One parsed `.sfz`.
+#[derive(Clone, Debug, Default)]
+pub struct Patch {
+    pub path: String,
+    pub regions: Vec<Region>,
+    pub control: Vec<(String, String)>,
+    pub sw_default: Option<i32>,
+    /// every controller number a region reads (locc/hicc and the crossfade set)
+    pub cc_used: HashSet<u32>,
+}
+
+impl Patch {
+    pub fn playable(&self) -> usize {
+        self.regions.iter().filter(|r| r.sample.is_some()).count()
+    }
+    /// The file name, for the slur rule (a staccato or pizzicato patch never slurs).
+    pub fn name(&self) -> String {
+        basename(&self.path).to_string()
+    }
+}
+
+// ------------------------------------------------------------------ text helpers
+
+fn is_ident_start(c: u8) -> bool {
+    c.is_ascii_alphabetic() || c == b'_' || c == b'$'
+}
+fn is_ident(c: u8) -> bool {
+    c.is_ascii_alphanumeric() || c == b'_' || c == b'$'
+}
+fn is_name(c: u8) -> bool {
+    c.is_ascii_alphanumeric() || c == b'_'
+}
+
+/// `//` comments removed, but not the `//` of a URL (`(?<!:)//[^\n]*`).
+pub fn strip_comments(text: &str) -> String {
+    let b = text.as_bytes();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0usize;
+    let mut last = 0usize;
+    while i + 1 < b.len() {
+        if b[i] == b'/' && b[i + 1] == b'/' && (i == 0 || b[i - 1] != b':') {
+            out.push_str(&text[last..i]);
+            let mut j = i;
+            while j < b.len() && b[j] != b'\n' {
+                j += 1;
+            }
+            i = j;
+            last = j;
+            continue;
+        }
+        i += 1;
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
+/// `$name` replaced by its `#define`, left as written when undefined.
+pub fn subst(text: &str, macros: &HashMap<String, String>) -> String {
+    if macros.is_empty() || !text.contains('$') {
+        return text.to_string();
+    }
+    let b = text.as_bytes();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0usize;
+    let mut last = 0usize;
+    while i < b.len() {
+        if b[i] == b'$' && i + 1 < b.len() && is_name(b[i + 1]) {
+            let mut j = i + 1;
+            while j < b.len() && is_name(b[j]) {
+                j += 1;
+            }
+            let name = &text[i + 1..j];
+            if let Some(v) = macros.get(name) {
+                out.push_str(&text[last..i]);
+                out.push_str(v);
+                last = j;
+            }
+            i = j;
+            continue;
+        }
+        i += 1;
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
+fn split_lines(text: &str) -> Vec<&str> {
+    // str::lines splits on \n and \r\n; Python's splitlines also splits on a lone \r
+    let mut out = Vec::new();
+    for l in text.split('\n') {
+        let l = l.strip_suffix('\r').unwrap_or(l);
+        for part in l.split('\r') {
+            out.push(part);
+        }
+    }
+    if text.ends_with('\n') {
+        out.pop();
+    }
+    out
+}
+
+/// `#include "file"`: the quoted path.
+fn match_include(line: &str) -> Option<&str> {
+    let t = line.trim_start();
+    let rest = t.strip_prefix("#include")?;
+    if !rest.starts_with(|c: char| c.is_whitespace()) {
+        return None;
+    }
+    let rest = rest.trim();
+    let inner = rest.strip_prefix('"')?.strip_suffix('"')?;
+    if inner.is_empty() || inner.contains('"') {
+        return None;
+    }
+    Some(inner)
+}
+
+/// `#define $name value`: (name, value).
+fn match_define(line: &str) -> Option<(&str, &str)> {
+    let t = line.trim_start();
+    let rest = t.strip_prefix("#define")?;
+    if !rest.starts_with(|c: char| c.is_whitespace()) {
+        return None;
+    }
+    let rest = rest.trim_start().strip_prefix('$')?;
+    let b = rest.as_bytes();
+    let mut j = 0;
+    while j < b.len() && is_name(b[j]) {
+        j += 1;
+    }
+    if j == 0 || j >= b.len() || !(b[j] as char).is_whitespace() {
+        return None;
+    }
+    let value = rest[j..].trim();
+    if value.is_empty() {
+        return None;
+    }
+    Some((&rest[..j], value))
+}
+
+pub fn dirname(path: &str) -> &str {
+    match path.rfind(['/', '\\']) {
+        Some(0) => "/",
+        Some(i) => &path[..i],
+        None => "",
+    }
+}
+
+pub fn basename(path: &str) -> &str {
+    match path.rfind(['/', '\\']) {
+        Some(i) => &path[i + 1..],
+        None => path,
+    }
+}
+
+fn is_absolute(p: &str) -> bool {
+    p.starts_with('/') || p.starts_with('\\') || (p.len() > 2 && p.as_bytes()[1] == b':' && p.as_bytes()[0].is_ascii_alphabetic())
+}
+
+/// `base / rel`, or `rel` when it is absolute.
+pub fn join(base: &str, rel: &str) -> String {
+    if is_absolute(rel) || base.is_empty() {
+        return rel.to_string();
+    }
+    if base.ends_with('/') {
+        format!("{base}{rel}")
+    } else {
+        format!("{base}/{rel}")
+    }
+}
+
+/// Every line of the patch with `#include` and `#define` resolved, in file order.
+pub fn read_lines(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Vec<String> {
+    let mut macros = HashMap::new();
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    read_lines_into(src, path, text, &mut macros, &mut seen, 0, &mut out);
+    out
+}
+
+fn read_lines_into(
+    src: &mut dyn TextSource,
+    path: &str,
+    text: Option<String>,
+    macros: &mut HashMap<String, String>,
+    seen: &mut HashSet<String>,
+    depth: usize,
+    out: &mut Vec<String>,
+) {
+    if depth > 8 {
+        return;
+    }
+    let text = match text.or_else(|| src.read_text(path)) {
+        Some(t) => t,
+        None => return,
+    };
+    let key = src.canonical(path);
+    if !seen.insert(key) {
+        return;
+    }
+    let stripped = strip_comments(&text);
+    for line in split_lines(&stripped) {
+        if let Some(inc) = match_include(line) {
+            let inc_path = join(dirname(path), &subst(inc, macros).replace('\\', "/"));
+            read_lines_into(src, &inc_path, None, macros, seen, depth + 1, out);
+            continue;
+        }
+        if let Some((name, value)) = match_define(line) {
+            let v = subst(value, macros);
+            macros.insert(name.to_string(), v);
+            continue;
+        }
+        out.push(subst(line, macros));
+    }
+}
+
+/// [(header, opcode text)] in file order.
+pub fn segments(lines: &[String]) -> Vec<(String, String)> {
+    let mut segs = Vec::new();
+    let mut header: Option<String> = None;
+    let mut buf: Vec<String> = Vec::new();
+    for line in lines {
+        let b = line.as_bytes();
+        let mut pos = 0usize;
+        let mut i = 0usize;
+        while i < b.len() {
+            if b[i] == b'<' {
+                // <\s*([A-Za-z0-9_]+)\s*>
+                let mut j = i + 1;
+                while j < b.len() && (b[j] as char).is_whitespace() {
+                    j += 1;
+                }
+                let ns = j;
+                while j < b.len() && is_name(b[j]) {
+                    j += 1;
+                }
+                let ne = j;
+                while j < b.len() && (b[j] as char).is_whitespace() {
+                    j += 1;
+                }
+                if ne > ns && j < b.len() && b[j] == b'>' {
+                    buf.push(line[pos..i].to_string());
+                    if let Some(h) = header.take() {
+                        segs.push((h, buf.join(" ")));
+                    }
+                    header = Some(line[ns..ne].to_ascii_lowercase());
+                    buf.clear();
+                    pos = j + 1;
+                    i = j + 1;
+                    continue;
+                }
+            }
+            i += 1;
+        }
+        buf.push(line[pos..].to_string());
+    }
+    if let Some(h) = header {
+        segs.push((h, buf.join(" ")));
+    }
+    segs
+}
+
+/// [(opcode, value)] from one section's text. A value runs to the next `name=` token; surrounding quotes removed.
+pub fn ops(text: &str) -> Vec<(String, String)> {
+    let b = text.as_bytes();
+    // (start of the name, end of the name, end of the `=`)
+    let mut ms: Vec<(usize, usize, usize)> = Vec::new();
+    let mut i = 0usize;
+    while i < b.len() {
+        if is_ident_start(b[i]) {
+            let mut j = i + 1;
+            while j < b.len() && is_ident(b[j]) {
+                j += 1;
+            }
+            let ne = j;
+            while j < b.len() && (b[j] as char).is_whitespace() {
+                j += 1;
+            }
+            if j < b.len() && b[j] == b'=' {
+                ms.push((i, ne, j + 1));
+                i = j + 1;
+                continue;
+            }
+        }
+        i += 1;
+    }
+    let mut out = Vec::with_capacity(ms.len());
+    for (k, &(s, ne, e)) in ms.iter().enumerate() {
+        let end = if k + 1 < ms.len() { ms[k + 1].0 } else { text.len() };
+        let mut raw = text[e..end].trim();
+        if raw.len() >= 2 && raw.starts_with('"') && raw.ends_with('"') {
+            raw = &raw[1..raw.len() - 1];
+        }
+        out.push((text[s..ne].to_ascii_lowercase(), raw.to_string()));
+    }
+    out
+}
+
+/// Python's `float(str)`: surrounding whitespace allowed, `inf` / `nan` accepted.
+pub fn py_float(s: &str) -> Option<f64> {
+    let t = s.trim();
+    if t.is_empty() {
+        return None;
+    }
+    let t2 = t.replace('_', "");
+    t2.parse::<f64>().ok()
+}
+
+/// Python's `round` (half to even).
+pub fn py_round(x: f64) -> f64 {
+    x.round_ties_even()
+}
+
+/// A MIDI key from a number or a note name (c4 = 60, c#4 = 61, bb3 = 58); `default` when absent or unreadable.
+pub fn pitch(value: Option<&str>, default: Option<i32>) -> Option<i32> {
+    let v = match value {
+        Some(v) => v.trim(),
+        None => return default,
+    };
+    let b = v.as_bytes();
+    if !b.is_empty() && matches!(b[0].to_ascii_lowercase(), b'a'..=b'g') {
+        let base = match b[0].to_ascii_lowercase() {
+            b'c' => 0,
+            b'd' => 2,
+            b'e' => 4,
+            b'f' => 5,
+            b'g' => 7,
+            b'a' => 9,
+            _ => 11,
+        };
+        let mut k = 1;
+        let mut acc = 0;
+        if k < b.len() && (b[k] == b'#' || b[k] == b'b') {
+            acc = if b[k] == b'#' { 1 } else { -1 };
+            k += 1;
+        }
+        let oct = &v[k..];
+        let ob = oct.as_bytes();
+        let digits_ok = !ob.is_empty()
+            && (ob[0] == b'-' && ob.len() > 1 && ob[1..].iter().all(|c| c.is_ascii_digit())
+                || ob.iter().all(|c| c.is_ascii_digit()));
+        if digits_ok {
+            if let Ok(o) = oct.parse::<i32>() {
+                return Some(base + acc + (o + 1) * 12);
+            }
+        }
+    }
+    match py_float(v) {
+        Some(f) if f.is_finite() => Some(py_round(f) as i32),
+        _ => default,
+    }
+}
+
+fn num(raw: &HashMap<String, String>, key: &str, default: f64) -> f64 {
+    raw.get(key).and_then(|v| py_float(v)).unwrap_or(default)
+}
+
+fn int_num(raw: &HashMap<String, String>, key: &str, default: f64) -> i64 {
+    let v = num(raw, key, default);
+    if v.is_finite() {
+        v.trunc() as i64
+    } else {
+        default as i64
+    }
+}
+
+fn nonzero(v: i64) -> Option<i64> {
+    if v == 0 {
+        None
+    } else {
+        Some(v)
+    }
+}
+
+fn time(raw: &HashMap<String, String>, key: &str, default: f64) -> Time {
+    let v = raw.get(key).map(|s| s.trim()).unwrap_or("");
+    if v.is_empty() {
+        return Time::Sec(default);
+    }
+    if let Some(p) = v.strip_suffix('%') {
+        return match py_float(p) {
+            Some(f) => Time::Pct(f / 100.0),
+            None => Time::Sec(default),
+        };
+    }
+    match py_float(v) {
+        Some(f) => Time::Sec(f),
+        None => Time::Sec(default),
+    }
+}
+
+fn sample_path(value: Option<&String>, base: &str) -> Option<String> {
+    let v = value?;
+    let p = v.trim().replace('\\', "/");
+    if p.is_empty() || p.contains('$') {
+        return None; // an unexpanded macro: the region cannot be played
+    }
+    Some(join(base, &p))
+}
+
+fn cc_ops(raw: &HashMap<String, String>) -> HashMap<&'static str, BTreeMap<u32, f64>> {
+    const KINDS: [&str; 6] = ["xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc"];
+    let mut out: HashMap<&'static str, BTreeMap<u32, f64>> = HashMap::new();
+    for (k, v) in raw {
+        for kind in KINDS {
+            if let Some(n) = k.strip_prefix(kind) {
+                if !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit()) {
+                    if let (Ok(num), Some(val)) = (n.parse::<u32>(), py_float(v)) {
+                        out.entry(kind).or_default().insert(num, val);
+                    }
+                }
+                break;
+            }
+        }
+    }
+    out
+}
+
+/// One region's opcodes as typed values, with the format defaults applied.
+pub fn region(raw: &HashMap<String, String>, base: &str) -> Region {
+    let g = |k: &str| raw.get(k).map(|s| s.as_str());
+    let key = pitch(g("key"), None);
+    let lokey = pitch(g("lokey"), Some(key.unwrap_or(0))).unwrap_or(0);
+    let hikey = pitch(g("hikey"), Some(key.unwrap_or(127))).unwrap_or(127);
+    let center = pitch(g("pitch_keycenter"), Some(key.unwrap_or(60))).unwrap_or(60);
+    let loop_mode = g("loop_mode").map(|s| s.trim().to_ascii_lowercase());
+    let mut cc = cc_ops(raw);
+    let mut take = |k: &str| cc.remove(k).unwrap_or_default();
+    let lower = |k: &str, d: &str| g(k).unwrap_or(d).trim().to_ascii_lowercase();
+    Region {
+        lorand: num(raw, "lorand", 0.0),
+        hirand: num(raw, "hirand", 1.0),
+        locc: take("locc"),
+        hicc: take("hicc"),
+        xfin_locc: take("xfin_locc"),
+        xfin_hicc: take("xfin_hicc"),
+        xfout_locc: take("xfout_locc"),
+        xfout_hicc: take("xfout_hicc"),
+        xfin_lovel: num(raw, "xfin_lovel", 0.0),
+        xfin_hivel: num(raw, "xfin_hivel", 0.0),
+        xfout_lovel: num(raw, "xfout_lovel", 127.0),
+        xfout_hivel: num(raw, "xfout_hivel", 127.0),
+        xf_velcurve_power: lower("xf_velcurve", "power") == "power",
+        xf_cccurve_power: lower("xf_cccurve", "power") == "power",
+        sw_default: pitch(g("sw_default"), None),
+        sample: sample_path(raw.get("sample"), base),
+        lokey: lokey.min(hikey),
+        hikey: lokey.max(hikey),
+        lovel: int_num(raw, "lovel", 0.0) as i32,
+        hivel: int_num(raw, "hivel", 127.0) as i32,
+        pitch_keycenter: center,
+        pitch_keytrack: num(raw, "pitch_keytrack", 100.0),
+        tune: num(raw, "tune", 0.0),
+        transpose: num(raw, "transpose", 0.0),
+        offset: int_num(raw, "offset", 0.0),
+        end: nonzero(int_num(raw, "end", 0.0)),
+        loop_mode,
+        loop_start: int_num(raw, "loop_start", 0.0),
+        loop_end: int_num(raw, "loop_end", 0.0),
+        volume: num(raw, "volume", 0.0),
+        amplitude: num(raw, "amplitude", 100.0),
+        amp_veltrack: num(raw, "amp_veltrack", 100.0),
+        pan: num(raw, "pan", 0.0),
+        delay: time(raw, "ampeg_delay", 0.0),
+        hold: time(raw, "ampeg_hold", 0.0),
+        attack: time(raw, "ampeg_attack", 0.0),
+        decay: time(raw, "ampeg_decay", 0.0),
+        sustain: num(raw, "ampeg_sustain", 100.0),
+        release: time(raw, "ampeg_release", 0.0),
+        vel2attack: num(raw, "ampeg_vel2attack", 0.0),
+        vel2release: num(raw, "ampeg_vel2release", 0.0),
+        fil_type: lower("fil_type", "lpf_2p"),
+        cutoff: num(raw, "cutoff", 0.0),
+        resonance: num(raw, "resonance", 0.0),
+        fil_keytrack: num(raw, "fil_keytrack", 0.0),
+        group: nonzero(int_num(raw, "group", 0.0)),
+        off_group: nonzero(int_num(raw, "off_group", 0.0)),
+        off_time: num(raw, "off_time", 0.006),
+        seq_length: nonzero(int_num(raw, "seq_length", 0.0)),
+        seq_position: nonzero(int_num(raw, "seq_position", 0.0)),
+        sw_last: pitch(g("sw_last"), None),
+        sw_lokey: pitch(g("sw_lokey"), None),
+        sw_hikey: pitch(g("sw_hikey"), None),
+        trigger: lower("trigger", "attack"),
+        rt_decay: num(raw, "rt_decay", 0.0),
+        reverse: lower("direction", "") == "reverse",
+    }
+}
+
+/// Parse a patch. `text` is the file's text when the caller already has it (the browser); otherwise it is read
+/// through `src`. Errors say what to fix.
+pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Result<Patch, String> {
+    let lines = read_lines(src, path, text);
+    if lines.is_empty() {
+        return Err(format!("{} is empty or unreadable", basename(path)));
+    }
+    let dir = dirname(path).to_string();
+    let mut base = dir.clone();
+    let mut control: Vec<(String, String)> = Vec::new();
+    let (mut glob, mut master, mut group): (HashMap<String, String>, HashMap<String, String>, HashMap<String, String>) =
+        (HashMap::new(), HashMap::new(), HashMap::new());
+    let mut regions = Vec::new();
+    for (header, text) in segments(&lines) {
+        let o = ops(&text);
+        if o.is_empty() {
+            continue;
+        }
+        match header.as_str() {
+            "control" => {
+                for (k, v) in o {
+                    if let Some(slot) = control.iter_mut().find(|(ck, _)| *ck == k) {
+                        slot.1 = v;
+                    } else {
+                        control.push((k, v));
+                    }
+                }
+                if let Some((_, dp)) = control.iter().find(|(k, _)| k == "default_path") {
+                    if !dp.is_empty() {
+                        base = join(&dir, &dp.trim().replace('\\', "/"));
+                    }
+                }
+            }
+            "global" => {
+                glob.extend(o);
+                master.clear();
+                group.clear();
+            }
+            "master" => {
+                master.extend(o);
+                group.clear();
+            }
+            "group" => {
+                group.clear();
+                group.extend(o);
+            }
+            "region" => {
+                let mut raw = glob.clone();
+                raw.extend(master.iter().map(|(k, v)| (k.clone(), v.clone())));
+                raw.extend(group.iter().map(|(k, v)| (k.clone(), v.clone())));
+                raw.extend(o);
+                regions.push(region(&raw, &base));
+            }
+            _ => {} // <curve>, <effect>, <midi> and ARIA headers carry no playable region
+        }
+    }
+    let sw_default = regions.iter().find_map(|r| r.sw_default);
+    let mut cc_used = HashSet::new();
+    for r in &regions {
+        for m in [&r.locc, &r.hicc, &r.xfin_locc, &r.xfin_hicc, &r.xfout_locc, &r.xfout_hicc] {
+            cc_used.extend(m.keys().copied());
+        }
+    }
+    Ok(Patch { path: path.to_string(), regions, control, sw_default, cc_used })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Mem(HashMap<String, String>);
+    impl TextSource for Mem {
+        fn read_text(&mut self, path: &str) -> Option<String> {
+            self.0.get(path).cloned()
+        }
+    }
+
+    #[test]
+    fn notes_and_numbers() {
+        assert_eq!(pitch(Some("c4"), None), Some(60));
+        assert_eq!(pitch(Some("C#4"), None), Some(61));
+        assert_eq!(pitch(Some("bb3"), None), Some(58));
+        assert_eq!(pitch(Some("c-1"), None), Some(0));
+        assert_eq!(pitch(Some("64.5"), None), Some(64));
+        assert_eq!(pitch(Some("65.5"), None), Some(66));
+        assert_eq!(pitch(Some("x"), Some(3)), Some(3));
+    }
+
+    #[test]
+    fn comments_keep_urls() {
+        assert_eq!(strip_comments("a=1 // c\nb=http://x"), "a=1 \nb=http://x");
+    }
+
+    #[test]
+    fn inheritance_include_define() {
+        let mut m = HashMap::new();
+        m.insert(
+            "/lib/p.sfz".to_string(),
+            "#define $V 3\n<control> default_path=s/\n<global> volume=$V <group> lokey=c4 hikey=72\n\
+             <region> sample=a b.wav pitch_keycenter=60 // x\n#include \"inc.sfz\"\n"
+                .to_string(),
+        );
+        m.insert("/lib/inc.sfz".to_string(), "<region> sample=\"c.wav\" key=40 xfin_locc1=0 xfin_hicc1=64".to_string());
+        let p = parse(&mut Mem(m), "/lib/p.sfz", None).unwrap();
+        assert_eq!(p.regions.len(), 2);
+        assert_eq!(p.regions[0].sample.as_deref(), Some("/lib/s/a b.wav"));
+        assert_eq!(p.regions[0].volume, 3.0);
+        assert_eq!((p.regions[0].lokey, p.regions[0].hikey), (60, 72));
+        assert_eq!(p.regions[1].sample.as_deref(), Some("/lib/s/c.wav"));
+        assert_eq!((p.regions[1].lokey, p.regions[1].hikey, p.regions[1].pitch_keycenter), (60, 72, 40));
+        assert_eq!(p.regions[1].xfin_hicc.get(&1), Some(&64.0));
+        assert!(p.cc_used.contains(&1));
+    }
+}

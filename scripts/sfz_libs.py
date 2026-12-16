@@ -791,7 +791,7 @@ def sfz_problems(score, project):
             find_patch(lib, ref, project)
         except (LookupError, SystemExit) as ex:
             out.append(f'track "{track}": {ex}')
-    if score_refs(score) and not find_engine(project):
+    if score_refs(score) and not find_engine(project) and not _rust_sfz_built():
         try:
             import sfz_py
             cpu = sfz_py.available()
@@ -809,6 +809,15 @@ def sfz_problems(score, project):
     return out
 
 
+def _rust_sfz_built():
+    """The Rust SFZ engine (sfz_rs.py) is built: it plays every SFZ track without sfizz_render."""
+    try:
+        import sfz_rs
+        return sfz_rs.available()
+    except Exception:
+        return False
+
+
 def sfz_warnings(score, project):
     out, seen = [], set()
     reg = registry()
@@ -818,7 +827,7 @@ def sfz_warnings(score, project):
             seen.add(lib)
             msg = f'SFZ library "{lib}" ({e["licence"]}): put "{e["attribution"]}" in the project credits'
             out.append(msg + ('; it has share-alike parts, so do not redistribute the sample files' if e.get('share_alike') else ''))
-    if score_refs(score) and not find_engine(project):
+    if score_refs(score) and not find_engine(project) and not _rust_sfz_built():
         try:
             import sfz_py
             got = sfz_py.info()

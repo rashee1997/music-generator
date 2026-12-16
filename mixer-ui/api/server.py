@@ -165,6 +165,10 @@ Routes
   POST /api/project/<p>/picture/fit        {t, bar?, anchor_bar?, tempo_points?, keep?}: tempo points that put a bar line
                                            on the timeline time t (barfit.py); nothing is written, the page saves them
   POST /api/project/<p>/spotting/reel      {reel}: deliver/reel.py as a job, the certified masters placed on the reel
+  POST /api/project/<p>/sfz/preview       {track, score?, sr?}: what the page's own sampler (preview_dsp.wasm ABI 11,
+                                           sfz-worker.js) needs to play an SFZ part: its patches' text, the notes as the
+                                           render prepares them, the dynamics curve and the round-robin draws (sfzpreview.py)
+  GET  /api/project/<p>/sfz/sample?lib=&path=   one sample of an installed SFZ library (only from inside its folder)
   GET  /api/project/<p>/program?sr=        the dialogue program's gain curves for live listening (program.py): duck,
                                            band split, swell, bed and guide gains at control rate, the loudness target
   GET  /api/layouts[?project=<p>]           loudspeaker layouts (shipped + the project's), with their target's LFE roles
@@ -222,6 +226,7 @@ import projects  # noqa: E402
 import renderq  # noqa: E402
 import rooms  # noqa: E402
 import session  # noqa: E402
+import sfzpreview  # noqa: E402
 
 LOOPBACK = re.compile(r'^https?://(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$')
 WEB = {'dir': common.WEB_DIR}
@@ -598,6 +603,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, layouts.list_layouts((q.get('project') or [None])[0]))
             if len(parts) == 3 and parts[1] == 'project':
                 return self._send(200, session.session(parts[2], (q.get('score') or [None])[0]))
+            if parts[3:] == ['sfz', 'sample'] and parts[1] == 'project':
+                return self._file(sfzpreview.sample_file(parts[2], (q.get('lib') or [''])[0], (q.get('path') or [''])[0]))
             if parts[3:] == ['fx', 'chains'] and parts[1] == 'project':
                 return self._send(200, fxpanel.chains(parts[2]))
             if parts[3:] == ['fx', 'mics'] and parts[1] == 'project':
@@ -722,6 +729,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._file(target)
 
     def _post(self, parts, body):
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['sfz', 'preview']:
+            return self._send(200, sfzpreview.spec(parts[2], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'design':
             pid, act = parts[2], parts[4]
             if act == 'start':

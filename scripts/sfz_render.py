@@ -478,26 +478,50 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
 def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
     """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing.
 
-    The engine is `sfizz_render` when the binary is installed (unchanged), and the built-in Python renderer in
-    `sfz_py.py` when it is not (then pysfizz, if installed, as a second try): the library is offline and
-    CPU-bound either way, and a Linux or macOS host no longer has to convert a VSCO `.sfz` library to a
-    SoundFont to hear it.
+    The engine is the Rust sampler (`sfz_rs.py`) when musicgen_dsp_rs is built; otherwise `sfizz_render` when the
+    binary is installed, and the built-in Python renderer in `sfz_py.py` when it is not (then pysfizz, if installed,
+    as a second try). The block's `engine` ("sfz_rs", "sfizz", "sfz_py", "sfz_cpu") picks one by name.
     """
     import soundfile as sf
     try:
         blk = sfz_libs.effective_block(blk, project)          # the library it asks for, or the first of its `alternatives` that is installed
     except LookupError as ex:
         raise SfzUnavailable(str(ex))
-    use_py = (str(blk.get('engine') or '').lower() == 'sfz_py'
-              or bool(blk.get('phase_align'))
-              or bool(blk.get('swell_blend')))
+    engine = str(blk.get('engine') or '').lower()
+    if engine in ('sfz_cpu', 'libsfizz'):
+        import sfz_cpu
+        try:
+            return sfz_cpu.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality,
+                                        polyphony=polyphony)
+        except Exception as ex:
+            raise SfzUnavailable(f'libsfizz (sfz_cpu) could not play it: {ex}')
+    # The Rust sampler (sfz_rs.py, crate sfz_core) is the default whenever it is built: the same notes as sfz_py, on
+    # every core, and the engine the browser preview runs. "engine" picks another: "sfizz" (sfizz_render), "sfz_py",
+    # "sfz_cpu". MUSICGEN_SFZ_ENGINE sets the default for every track.
+    if not engine:
+        engine = os.environ.get('MUSICGEN_SFZ_ENGINE', '').lower()
+    if engine in ('', 'sfz_rs', 'rust'):
+        import sfz_rs
+        if sfz_rs.available_for(blk):
+            try:
+                return sfz_rs.render_track(ev, offs, blk, dyn_level, sr, project=project, quality=quality,
+                                           polyphony=polyphony)
+            except sfz_rs.SfzRsUnavailable as ex:
+                raise SfzUnavailable(str(ex))
+        if engine:                                      # asked for by name: say why it cannot play
+            raise SfzUnavailable('the Rust SFZ engine is not built (run python scripts/setup_skill.py) or this block '
+                                 'asks for an sfz_py-only option (play.interp "linear" / play.python_voice)')
+    use_py = (engine == 'sfz_py'
+              or (engine not in ('sfizz', 'sfizz_render')
+                  and (bool(blk.get('phase_align')) or bool(blk.get('swell_blend')))))
     if use_py or not sfz_libs.find_engine(project):
         allow_py = (use_py or os.environ.get('SFZ_ALLOW_PYTHON_FALLBACK') == '1')
         if not allow_py:
             raise SfzUnavailable(
-                'sfizz_render is the default SFZ engine and is not installed. '
-                'Download/install it with: python scripts/sfz_libs.py engine --project <project> '
-                '(or set "engine": "sfz_py" in the sfz block / SFZ_ALLOW_PYTHON_FALLBACK=1 to use the custom Python renderer).'
+                'No SFZ engine is available: the Rust engine is not built and sfizz_render is not installed. '
+                'Build it with: python scripts/setup_skill.py, or install sfizz_render with: '
+                'python scripts/sfz_libs.py engine --project <project> '
+                '(or set "engine": "sfz_py" in the sfz block / SFZ_ALLOW_PYTHON_FALLBACK=1 to use the Python renderer).'
             )
         import sfz_py
         try:

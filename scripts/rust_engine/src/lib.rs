@@ -23,6 +23,7 @@ pub mod waveguide;
 pub mod voice;
 pub mod vocal;
 pub mod sfz;
+pub mod sfz_track;
 pub mod spatial;
 pub mod modal;
 pub mod room;
@@ -89,6 +90,8 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(loudness::loudness_blocks, m)?)?;
     m.add_function(wrap_pyfunction!(fast::sh_real_n3d, m)?)?;
     m.add_function(wrap_pyfunction!(sfz::sfz_voice_f32, m)?)?;
+    m.add_function(wrap_pyfunction!(sfz_track::sfz_render_track, m)?)?;
+    m.add_function(wrap_pyfunction!(sfz_track::sfz_clear_cache, m)?)?;
     m.add_function(wrap_pyfunction!(modal::resonator_sum_f64, m)?)?;
     m.add_function(wrap_pyfunction!(modal::boxcar_same_f64, m)?)?;
     m.add_function(wrap_pyfunction!(room::room_raytrace_f64, m)?)?;
