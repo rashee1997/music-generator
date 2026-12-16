@@ -36,7 +36,7 @@ KIND = 'hybrids'
 PREFIX = 'hybrid:'
 SOURCES = ('model', 'sf2', 'sfz')
 LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'vel_range', 'vel_xfade', 'expr_range', 'expr_fade', 'env_mode', 'attack_ms', 'sustain_delay_ms', 'polarity_align', 'why', 'pan', 'mute'}
-TOP_KEYS = {'name', 'character', 'invention', 'sustain', 'range', 'layers', 'sources', 'notes', 'spatial', 'role', 'family', 'humanize',
+TOP_KEYS = {'name', 'type', 'character', 'invention', 'sustain', 'range', 'layers', 'sources', 'notes', 'spatial', 'role', 'family', 'humanize',
             'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', 'polarity_align', 'phase_align', 'macros', '_source'}
 RANGES = {'gain_db': (-40.0, 12.0), 'transpose': (-36, 36), 'delay_ms': (0.0, 250.0), 'hpf_hz': (20.0, 8000.0), 'lpf_hz': (200.0, 20000.0),
           'velocity_scale': (0.1, 2.0), 'attack_ms': (1.0, 2000.0), 'sustain_delay_ms': (0.0, 1000.0), 'pan': (-1.0, 1.0),
@@ -96,6 +96,9 @@ def problems(p):
             return out
         p = shaping.resolve_macros(p)
     out += [f'unknown key "{k}" (known: {", ".join(sorted(TOP_KEYS))})' for k in p if k not in TOP_KEYS]
+    # "type" is the label a setup's inline instrument carries ("hybrid" here)
+    if 'type' in p and p['type'] != 'hybrid':
+        out.append(f'type says {p["type"]!r} but this is a hybrid preset (it has layers): set "type": "hybrid" or leave it out')
     if p.get('fx'):
         import fx_engine
         out += [f'fx: {w}' for w in fx_engine.problems(p['fx'])]

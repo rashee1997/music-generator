@@ -35,7 +35,7 @@ REQUIRED_LEGACY = ('name', 'engine', 'range', 'modes', 'sources')
 REQUIRED_V2 = ('name', 'engine', 'range', 'voices', 'sources')
 
 # every key a preset or a voice may carry; anything else is an error
-TOP_V2 = {'kind', 'name', 'engine', 'summary', 'range', 'sustain', 'voices', 'registers', 'velocity',
+TOP_V2 = {'kind', 'type', 'name', 'engine', 'summary', 'range', 'sustain', 'voices', 'registers', 'velocity',
           'notes', 'sources', 'articulation', 'family', 'spatial', 'expression', 'gm',
           'expression_bloom', 'expression_bloom_db',
           # a project's own preset says what it is (`character`, which the project gate requires), how it is played (`humanize`) and what it
@@ -191,6 +191,9 @@ def validate_v2(p):
     if p.get('engine') != ENGINE:
         bad.append(f'engine must be "{ENGINE}" (got {p.get("engine")!r})')
     _unknown('preset', p, TOP_V2, bad)
+    # "type" is the label a setup's inline instrument carries ("model" here); anything else means it was filed under the wrong kind
+    if 'type' in p and p['type'] != 'model':
+        bad.append(f'type says {p["type"]!r} but this is a modelled (instrument/2) preset: set "type": "model" or leave it out')
     if p.get('fx'):
         import fx_engine
         bad += [f'fx: {w}' for w in fx_engine.problems(p['fx'])]
