@@ -51,6 +51,7 @@ import { buildRig, lr4 } from './rig.js';
 import { panGains, sampled as laneSampled, shape as laneShape, valueAt as laneAt } from './automation.js';
 import { gainAt as clipGainAt } from './cliplayers.js';
 import { previewGraph } from './routing.js';
+import * as rendercache from './rendercache.js';
 import { BLOCK, carryPeaks, hasPeaks, peakBlocks, peaksOf, setPeaks } from './peaks.js';
 
 const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
@@ -776,7 +777,7 @@ export class AudioEngine {
   // one part's stem on its Web Audio chain from the song position at `at` (context time), faded in
   _stemSource(t, pos, at) {
     const ctx = this.ctx, buf = this.buffers.get(t.name), c = this.chains.get(t.name);
-    if (!buf || !c || t.audio || this.noteOverride.has(t.name)) return;
+    if (!buf || !c || t.audio || this._sketch(t.name)) return;
     if (buf.released) {                    // the engine played it; a live copy needs samples: decode, then start it where the transport is
       this.hydrate(t.name).then((b) => { if (b && this.playing && !this._wasmOwns(t)) this._startLive(t); }).catch(() => {});
       return;
@@ -816,7 +817,7 @@ export class AudioEngine {
   // processing half from its level stage while the engine owns the part, so twenty idle chains cost nothing.
   _wasmOwns(t) {
     return !!(this.wasm && this.mode === 'stems' && this.wasmStems.has(t.name) && !this._wasmCopying.has(t.name) && !t.audio
-      && !this.noteOverride.has(t.name) && this._wasmCan(t));
+      && !this._sketch(t.name) && this._wasmCan(t));
   }
 
   // What the engine can play as the final mix would: a stereo placement, or on headphones the piece's own binaural
@@ -1118,14 +1119,73 @@ export class AudioEngine {
   notesOf(t) { return this.noteOverride.get(t.name) || t.notes; }
 
   // the parts played from their notes: every part with no stem to play, and every part whose notes were edited
-  sketched(t) { return !t.audio && (this.mode !== 'stems' || this.noteOverride.has(t.name) || !this.buffers.has(t.name)); }
+  sketched(t) { return !t.audio && (this.mode !== 'stems' || this._sketch(t.name) || !this.buffers.has(t.name)); }
 
   setOverrides(notes, clips) {
     const was = this.playing, pos = this.position();
     if (was) this.pause();
     this.noteOverride = notes; this.clipOverride = clips;
+    this._wantEdits();
     this._refreshOwners();
     if (was) this.play(pos);
+  }
+
+  // ---------------------------------------------------------------- an edited SFZ part heard as its samples
+  // A part the page rendered itself (sfzLocal) is rendered again from its edited notes, alone, on the browser sampler
+  // (the same path as the first render; its samples are already loaded), and swapped in when it is ready. Until then
+  // the sketch (oscillators) plays, as it does for any edited part. Taking the edit back swaps the first render back.
+  // audio.editNotesOf(name) -> the part's edited notes in the save payload's encoding, or null.
+  _sketch(name) {
+    if (!this.noteOverride.has(name)) return false;
+    const e = this._edit && this._edit.get(name);
+    return !(e && e.done && e.done === e.want);
+  }
+
+  _wantEdits() {
+    if (!this.session || !this.editNotesOf || !this._sfzBrowser()) return;
+    const map = this._edit || (this._edit = new Map());
+    for (const t of this.session.tracks) {
+      if (!t.sfz || t.audio) continue;
+      let e = map.get(t.name);
+      const spec = this.noteOverride.has(t.name) ? this.editNotesOf(t.name) : null;
+      const want = spec ? JSON.stringify(spec) : '';
+      if (!e) { if (!want) continue; e = { want: '', done: '', orig: null, timer: 0, seq: 0 }; map.set(t.name, e); }
+      e.want = want;
+      if (e.timer) { clearTimeout(e.timer); e.timer = 0; }
+      if (want === e.done) continue;
+      if (!want) { this._editBack(t, e); continue; }
+      if (!this.sfzLocal.has(t.name)) continue;                  // not rendered by the page: stays a sketch
+      e.timer = setTimeout(() => { e.timer = 0; this._editRender(t, e, spec, want); }, 350);
+    }
+  }
+
+  async _editRender(t, e, spec, want) {
+    const seq = ++e.seq;
+    try {
+      const buf = await this.renderSfz(t, null, spec);
+      if (seq !== e.seq || e.want !== want || !this.session) return;            // edited again meanwhile: that edit renders
+      if (!e.orig) e.orig = this.buffers.get(t.name) || null;
+      this._swapStem(t, buf);
+      e.done = want;
+      this._refreshOwners();
+      this.onEditRendered && this.onEditRendered(t.name);
+    } catch (err) {
+      console.warn('sfz edit render', t.name, err);
+    }
+  }
+
+  _editBack(t, e) {
+    e.seq++;
+    if (e.orig) { this._swapStem(t, e.orig); e.orig = null; }
+    e.done = '';
+    this._refreshOwners();
+  }
+
+  _swapStem(t, buf) {
+    this.buffers.set(t.name, buf);
+    if (!(this.wasm && this.wasm.idxByName.has(t.name))) this.stemDb.set(t.name, activeDb(buf));
+    this._pushWasmStem(t, buf);
+    if (this.playing && !this._wasmOwns(t)) { this._fadeLive(t.name); this._startLive(t); }
   }
 
   async loadAudioClips() {                     // the recorded parts' files, whatever the mode
@@ -1217,7 +1277,7 @@ export class AudioEngine {
   async _load(session, library, valuesOf) {
     this.stop();
     this.session = session; this.library = library; this.valuesOf = valuesOf;
-    this.buffers.clear(); this.stemDb.clear(); this._stemTok.clear(); this.sfzLocal.clear(); this.pos0 = 0;
+    this.buffers.clear(); this.stemDb.clear(); this._stemTok.clear(); this.sfzLocal.clear(); this._edit = new Map(); this.pos0 = 0;
     const ctx = this.ensure();
     if (this.worklet == null) {
       try {
@@ -1377,16 +1437,28 @@ export class AudioEngine {
     }
   }
 
-  async renderSfz(t, onProgress) {
+  async renderSfz(t, onProgress, notes) {
     const src = this.sfzSourceOf && this.sfzSourceOf();
     if (!src) throw new Error('no project');
     const ctx = this.ensure(), sr = ctx.sampleRate;
     const abs = (u) => new URL(u, window.location.href).href;     // the worker resolves against its own URL
     const res = await fetch(src.preview, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ track: t.name, score: src.score || undefined, sr }) });
+      body: JSON.stringify({ track: t.name, score: src.score || undefined, sr, notes: notes || undefined }) });
     const answerText = await res.text();      // parsed once, in the worker (a large answer was parsed here and cloned again)
     if (!res.ok) { let e = null; try { e = JSON.parse(answerText); } catch { /* */ } throw new Error((e && e.error) || `HTTP ${res.status}`); }
     const base = (typeof window !== 'undefined' && window.__apiBase) || '';
+    // a render kept on disk (OPFS) under everything it depends on: the same notes, patches and engine give the same samples
+    const pid = src.pid; let ck = null;
+    if (pid && rendercache.enabled()) {
+      rendercache.sweepOnce(pid);              // other projects' entries go, the folder is capped
+      ck = await rendercache.keyOf(pid, sr, await this._renderEngineTag(abs(base + '/wasm/preview_dsp.wasm')), answerText);
+      const hit = await rendercache.get(pid, ck);
+      if (hit && hit.l.length) {
+        const cached = ctx.createBuffer(2, hit.l.length, sr);
+        cached.copyToChannel(hit.l, 0); cached.copyToChannel(hit.r, 1);
+        return cached;
+      }
+    }
     const id = ++this._sfzSeq, w = this._sfzWorkerGet();
     const d = await new Promise((resolve, reject) => {
       this._sfzJobs.set(id, { resolve, reject, onProgress, w });
@@ -1395,7 +1467,16 @@ export class AudioEngine {
     const n = Math.max(1, d.frames);
     const buf = ctx.createBuffer(2, n, sr);
     if (d.frames) { buf.copyToChannel(d.l, 0); buf.copyToChannel(d.r, 1); }
+    if (ck && d.frames) rendercache.put(pid, ck, d.l, d.r);      // written in the background (the arrays are handed over)
     return buf;
+  }
+
+  // which build of the renderer made a cached render: the wasm file's own headers
+  _renderEngineTag(url) {
+    if (!this._engineTag) {
+      this._engineTag = fetch(url, { method: 'HEAD' }).then((r) => [r.headers.get('etag'), r.headers.get('last-modified'), r.headers.get('content-length')].join('|')).catch(() => 'unknown');
+    }
+    return this._engineTag;
   }
 
   // ---------------------------------------------------------------- releasing and decoding stems again
@@ -1404,7 +1485,7 @@ export class AudioEngine {
   // the stem again for whatever needs samples (the editor's waveform, a follower, the fx panel, an audition, a layout).
   // The selected part, a follower's source and anything pinned (app.js) stay decoded.
   _releasable(t, buf) {
-    return !KEEP_BUFFERS && buf && !buf.released && this.wasm && !this.rigSpec && !this.rig && this.mode === 'stems'
+    return !KEEP_BUFFERS && buf && !buf.released && !(this._edit && this._edit.get(t.name) && this._edit.get(t.name).done) && this.wasm && !this.rigSpec && !this.rig && this.mode === 'stems'
       && (t.stem || this.sfzLocal.has(t.name)) && !t.audio && this._wasmOwns(t) && this.wasmStems.has(t.name) && !this._wasmCopying.has(t.name) && hasPeaks(buf);
   }
 
@@ -2318,7 +2399,7 @@ export class AudioEngine {
     this._gateChain(t, true);                    // the note plays through the part's own chain
     // Real sound first: a rendered stem sliced at this note's onset (the engine's instrument,
     // not the sketch oscillator). Fall back to the sketch only before any render.
-    const buf = !this.noteOverride.has(t.name) && this.stemData(t.name);
+    const buf = !this._sketch(t.name) && this.stemData(t.name);
     const tr = this.session && this.session.tracks.find((x) => x.name === t.name);
     let sec = null, dur = 0.35;
     if (buf && tr && tr.notes) {
