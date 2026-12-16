@@ -144,6 +144,7 @@ class Text extends Node {
   get textContent() { return this.data; }
   set textContent(v) { this.data = String(v); }
   get nodeValue() { return this.data; }
+  set nodeValue(v) { this.data = String(v); }
   cloneNode() { return new Text(this.data); }
 }
 class Comment extends Node { constructor(t) { super(); this.nodeType = 8; this.data = t; } get textContent() { return ''; } cloneNode() { return new Comment(this.data); } }

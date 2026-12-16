@@ -51,6 +51,7 @@ import { buildRig, lr4 } from './rig.js';
 import { panGains, sampled as laneSampled, shape as laneShape, valueAt as laneAt } from './automation.js';
 import { gainAt as clipGainAt } from './cliplayers.js';
 import { previewGraph } from './routing.js';
+import { BLOCK, peakBlocks, setPeaks } from './peaks.js';
 
 const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
   static get parameterDescriptors() { return [{ name: 'cutoff', defaultValue: 22050, minValue: 10, maxValue: 96000, automationRate: 'k-rate' }]; }
@@ -524,7 +525,8 @@ export class AudioEngine {
     // the peak scan and the 16-bit packing run in a worker (a long stem used to hold the main thread for 100 ms or
     // more); replies come back in order, so a print that replaces a stem still lands after it
     const gen = this._stemGen.get(t.name) || 0;
-    this._pack(buf, channels).then(({ data, scale, adb }) => {
+    this._pack(buf, channels).then(({ data, scale, adb, blocks }) => {
+      if (blocks && this.buffers.get(t.name) === buf) setPeaks(buf, blocks);      // the outline came with the pack, off this thread
       if ((this._stemGen.get(t.name) || 0) !== gen) return;      // the part was cleared or reloaded while this one was being packed
       if (this.buffers.get(t.name) === buf) { if (adb == null) this.stemDb.delete(t.name); else this.stemDb.set(t.name, adb); }   // measured off the page's thread
       if (this.wasm !== wasm) return;
@@ -566,14 +568,16 @@ export class AudioEngine {
     if (!this._packer && typeof Worker !== 'undefined' && typeof Blob !== 'undefined') {
       try {
         const src = `${activeDbOf.toString()}
+          ${peakBlocks.toString()}
           onmessage = (ev) => { const { id, c0, c1, sr } = ev.data, len = c0.length; let peak = 0; const adb = activeDbOf(c0, c1, sr);
+          const blocks = peakBlocks(c1 ? [c0, c1] : [c0], ${BLOCK});
           for (let i = 0; i < len; i++) { const a = Math.abs(c0[i]); if (a > peak) peak = a; }
           if (c1) for (let i = 0; i < len; i++) { const a = Math.abs(c1[i]); if (a > peak) peak = a; }
           const scale = peak > 0 && Number.isFinite(peak) ? peak / 32767 : 0, inv = scale > 0 ? 1 / scale : 0;
           const data = new Int16Array(len * (c1 ? 2 : 1));
           if (c1) for (let i = 0, k = 0; i < len; i++, k += 2) { data[k] = Math.round(c0[i] * inv); data[k + 1] = Math.round(c1[i] * inv); }
           else for (let i = 0; i < len; i++) data[i] = Math.round(c0[i] * inv);
-          postMessage({ id, data, scale, adb }, [data.buffer]); };`;
+          postMessage({ id, data, scale, adb, blocks }, [data.buffer, blocks.buffer]); };`;
         this._packer = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
         this._packer.onmessage = (ev) => {
           const j = this._packQ.findIndex((q) => q.id === ev.data.id);
@@ -1363,19 +1367,17 @@ export class AudioEngine {
     const abs = (u) => new URL(u, window.location.href).href;     // the worker resolves against its own URL
     const res = await fetch(src.preview, { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ track: t.name, score: src.score || undefined, sr }) });
-    let answer = null;
-    try { answer = await res.json(); } catch { /* */ }
-    if (!res.ok) throw new Error((answer && answer.error) || `HTTP ${res.status}`);
+    const answerText = await res.text();      // parsed once, in the worker (a large answer was parsed here and cloned again)
+    if (!res.ok) { let e = null; try { e = JSON.parse(answerText); } catch { /* */ } throw new Error((e && e.error) || `HTTP ${res.status}`); }
     const base = (typeof window !== 'undefined' && window.__apiBase) || '';
     const id = ++this._sfzSeq, w = this._sfzWorkerGet();
     const d = await new Promise((resolve, reject) => {
       this._sfzJobs.set(id, { resolve, reject, onProgress, w });
-      w.postMessage({ type: 'render', id, wasmUrl: abs(base + '/wasm/preview_dsp.wasm'), sampleUrl: abs(src.sample), answer, budgetMb: Math.max(96, Math.floor(384 / this._sfzPoolSize())) });
+      w.postMessage({ type: 'render', id, wasmUrl: abs(base + '/wasm/preview_dsp.wasm'), sampleUrl: abs(src.sample), answerText, budgetMb: Math.max(96, Math.floor(384 / this._sfzPoolSize())) });
     });
-    const n = Math.max(1, d.frames), x = d.data;
+    const n = Math.max(1, d.frames);
     const buf = ctx.createBuffer(2, n, sr);
-    const l = buf.getChannelData(0), r = buf.getChannelData(1);
-    for (let i = 0; i < d.frames; i++) { l[i] = x[2 * i]; r[i] = x[2 * i + 1]; }
+    if (d.frames) { buf.copyToChannel(d.l, 0); buf.copyToChannel(d.r, 1); }
     return buf;
   }
 

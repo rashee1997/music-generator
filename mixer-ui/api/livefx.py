@@ -48,22 +48,23 @@ def _workers():
         return 3
 
 
-def _init_worker(scripts):
+def _init_worker(scripts, api):
     import sys
-    if scripts not in sys.path:
-        sys.path.insert(0, scripts)
+    for d in (api, scripts):
+        if d not in sys.path:
+            sys.path.insert(0, d)
 
 
 def _pool():
     """A few worker processes that print parts side by side (a print is one stem through fx_engine: nothing shared).
-    A worker is replaced after a few prints, so a plugin that changed on disk is never served from its old load."""
+    A worker is replaced after many tasks, so a plugin that changed on disk is never served from its old load."""
     global _POOL
     with _POOL_LOCK:
         if _POOL is None:
             n = max(1, min(_workers(), (os.cpu_count() or 2)))
             _POOL = cf.ProcessPoolExecutor(max_workers=n, mp_context=multiprocessing.get_context('spawn'),
-                                           initializer=_init_worker, initargs=(os.path.dirname(live_fx.__file__),),
-                                           max_tasks_per_child=12)
+                                           initializer=_init_worker, initargs=(os.path.dirname(live_fx.__file__), os.path.dirname(os.path.abspath(__file__))),
+                                           max_tasks_per_child=60)
         return _POOL
 
 

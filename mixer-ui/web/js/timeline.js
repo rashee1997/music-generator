@@ -258,7 +258,8 @@ export function createTimeline(wrap, cb) {
   // Both are read several times a frame by the playhead and the canvases, and each read of a width forces a layout: they
   // are measured once and again only when what they measure is resized (the observer below), or on a full draw().
   let gutC = -1, widC = -1, gutEl = null;
-  const dropSizes = () => { gutC = -1; widC = -1; };
+  let miniC = -1;
+  const dropSizes = () => { gutC = -1; widC = -1; miniC = -1; };
   const sizeRO = new ResizeObserver(dropSizes);
   const gutW = () => {
     if (gutC >= 0) return gutC;
@@ -271,6 +272,7 @@ export function createTimeline(wrap, cb) {
     if (top.parentElement && !W.obs) { W.obs = true; sizeRO.observe(top.parentElement); }
     return (widC = Math.max(50, (top.parentElement.clientWidth || 600) - gutW()));
   };
+  const miniWidth = () => { if (miniC < 0) { if (!miniWidth.obs) { miniWidth.obs = true; sizeRO.observe(mini); } miniC = mini.clientWidth || 1; } return miniC; };
   const X = (t) => (t - view.t0) / (view.t1 - view.t0) * W();
   const T = (x) => view.t0 + x / W() * (view.t1 - view.t0);
   const size = (c, w, hgt) => {
@@ -1074,7 +1076,7 @@ export function createTimeline(wrap, cb) {
     // reads first, writes after: a width read after a style write forces a layout, once a frame while playing. The
     // playheads move by transform (the compositor), not by `left`, so a frame costs no layout at all.
     const x = X(now), gut = gutW(), on = x >= 0 && x <= W(), px = Math.round((gut + x) * 2) / 2;
-    const miniW = mini.clientWidth || 1, L = loop();
+    const miniW = miniWidth(), L = loop();
     for (const ph of [phRuler, phAll]) { ph.style.display = on ? 'block' : 'none'; ph.style.transform = `translateX(${px}px)`; }
     phMini.style.transform = `translateX(${now / span0() * miniW}px)`;
     if (L) { loopDiv.style.display = 'block'; loopDiv.style.transform = `translateX(${gut + X(L.a)}px)`; loopDiv.style.width = `${Math.max(1, X(L.b) - X(L.a))}px`; }

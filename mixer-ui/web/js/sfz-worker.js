@@ -125,7 +125,8 @@ async function renderPart(part, sampleUrl, id, progress) {
 }
 
 async function render(msg) {
-  const { id, answer } = msg;
+  const { id } = msg;
+  const answer = msg.answer !== undefined ? msg.answer : JSON.parse(msg.answerText);      // the page hands the response text over unparsed
   try {
     await instance(msg.wasmUrl);
     if (msg.budgetMb) wasm.sfz_set_budget_mb(msg.budgetMb | 0);
@@ -139,7 +140,9 @@ async function render(msg) {
       if (!mix || y.length > mix.length) { const m = new Float32Array(y.length); if (mix) m.set(mix); mix = m; }
       for (let i = 0; i < y.length; i++) mix[i] += y[i] * gain;
     }
-    self.postMessage({ type: 'done', id, frames: mix.length >> 1, data: mix }, [mix.buffer]);
+    const frames = mix.length >> 1, l = new Float32Array(frames), r = new Float32Array(frames);
+    for (let i = 0; i < frames; i++) { l[i] = mix[2 * i]; r[i] = mix[2 * i + 1]; }      // planar here, so the page only copies into the buffer
+    self.postMessage({ type: 'done', id, frames, l, r }, [l.buffer, r.buffer]);
   } catch (e) {
     try { wasm && wasm.sfz_release(); } catch { /* */ }
     self.postMessage({ type: 'error', id, error: String((e && e.message) || e) });

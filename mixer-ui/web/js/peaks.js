@@ -10,6 +10,30 @@ const cache = new WeakMap();
 // thread for the whole stem: peaksOf() answers null until the outline is ready, then calls every onPeaks listener
 // (the timeline redraws). A short buffer is still answered at once.
 const SYNC_MAX = 1 << 19, SLICE_MS = 6, pending = new WeakSet(), listeners = new Set();
+// The same outline from planar channel data, written so it can run in a worker (the packing worker already reads every
+// sample): peakBlocks(channels) -> Float32Array, equal to what peaksOf computes.
+export function peakBlocks(chans, BLOCK) {
+  let len = 0; for (const d of chans) if (d && d.length > len) len = d.length;
+  const n = Math.ceil(len / BLOCK), out = new Float32Array(n);
+  for (const d of chans) {
+    if (!d || !d.length) continue;
+    for (let b = 0; b < n; b++) {
+      let m = out[b];
+      const e = Math.min(d.length, (b + 1) * BLOCK);
+      for (let i = b * BLOCK; i < e; i += 2) { const v = d[i] < 0 ? -d[i] : d[i]; if (v > m) m = v; }
+      out[b] = m;
+    }
+  }
+  return out;
+}
+
+// An outline computed elsewhere (the packing worker) for this buffer: used unless one is already there.
+export function setPeaks(buf, blocks) {
+  if (!buf || cache.has(buf) || !blocks || blocks.length !== Math.ceil(buf.length / BLOCK)) return;
+  finish(buf, blocks);
+  for (const fn of listeners) { try { fn(); } catch { /* */ } }
+}
+
 export function onPeaks(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
 function scan(buf, out, c, b0, n, until) {
@@ -46,6 +70,7 @@ export function peaksOf(buf) {
   let c = 0, b = 0;
   const step = () => {
     const until = performance.now() + SLICE_MS;
+    if (cache.has(buf)) { pending.delete(buf); return; }      // the packing worker got there first
     while (c < chans && performance.now() < until) {
       b = scan(buf, out, c, b, n, until);
       if (b >= n) { c++; b = 0; }

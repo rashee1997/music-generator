@@ -965,8 +965,11 @@ function focusSet() {
   const solo = st.S.tracks.filter((t) => t._solo).map((t) => t.name);
   return solo.length ? new Set(solo) : null;
 }
-function updateFocus() {
-  const f = focusSet(), chip = $('isofocus');
+let focusKey = null, issuesTimer = 0;
+function updateFocus(hover) {
+  const f = focusSet(), chip = $('isofocus'), key = f ? [...f].join('\u0001') : '';
+  if (hover && key === focusKey) return;          // the pointer moved inside the same part: nothing to redraw
+  focusKey = key;
   stage && stage.setFocus(f);
   chip.hidden = !f;
   if (f) {
@@ -974,7 +977,10 @@ function updateFocus() {
     chip.replaceChildren(h('span', {}, `${solo ? 'Soloed' : 'Showing'}: problems with ${[...f].join(', ')}`),
       solo ? h('button', { title: 'Clear the solos', onclick: () => { st.S.tracks.forEach((t) => { t._solo = false; }); audio.refreshMutes(); timeline.refreshRows(); renderPanel(); updateFocus(); } }, '×') : '');
   }
-  if (st.M) renderIssues();
+  if (st.M) {
+    if (hover) { clearTimeout(issuesTimer); issuesTimer = setTimeout(renderIssues, 120); }   // a pointer sweeping across lanes rebuilds the list once, not per lane
+    else renderIssues();
+  }
 }
 
 function goIssue(i) {
@@ -1788,7 +1794,12 @@ function updateBar() {
 
 function tick() {
   const t = viewPos(), nowMs = performance.now();
-  $('time').textContent = fmt(t);
+  // one persistent text node, written only when the text changes: replacing the element's children every frame made the
+  // scroll-hint observer (and a style recalculation) run once a frame
+  const timeEl = $('time');
+  if (!tick.tn || tick.tn.parentNode !== timeEl) { timeEl.textContent = ''; tick.tn = timeEl.appendChild(document.createTextNode('')); }
+  const ts = fmt(t);
+  if (tick.tn.nodeValue !== ts) tick.tn.nodeValue = ts;
   if (st.S && (audio.playing || t !== tick.last)) {
     tick.last = t;
     // the stage moves every frame while playing (positions are read at the heard time, so motion is smooth and
@@ -2016,7 +2027,7 @@ async function main() {
     onDropSound: (snd, at) => browser && browser.drop(snd, at),
     onDropInstrument: (t, inst) => assignInstrument(t, inst.value, inst.sfz),
     onDropVoice: (t, name) => applyVoice(t, name),
-    onHover: (t) => { st.hover = t ? t.name : null; updateFocus(); },
+    onHover: (t) => { st.hover = t ? t.name : null; updateFocus(true); },
     onSelect: (t) => t && select(t),
     onMute: toggleMute,
     onSolo: toggleSolo,
