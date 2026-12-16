@@ -71,8 +71,6 @@ def spec(pid, body):
     tr = next((t for t in tracks if t.get('name') == name), None)
     if tr is None:
         raise KeyError(f'no track {name!r} in the score')
-    if not rn._is_sfz_track(tr):
-        raise ValueError(f'track {name!r} is not played by an SFZ library')
     sr = int(body.get('sr') or 48000)
     if not 8000 <= sr <= 192000:
         raise ValueError(f'sr {sr} is out of range')
@@ -88,6 +86,9 @@ def spec(pid, body):
     with ENGINE_LOCK:
         presets.reset_projects()
         presets.add_project(pdir)
+        if not rn._is_sfz_track(tr):          # after add_project: the project's own instrument presets must be visible
+            presets.reset_projects()
+            raise ValueError(f'track {name!r} is not played by an SFZ library')
         real = sfz_render._render_one
         sfz_render._render_one = capture
         try:
