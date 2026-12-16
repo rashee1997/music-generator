@@ -2,9 +2,12 @@
 // No fetch(), TextDecoder, or URL inside the worklet; no allocations in process() beyond the telemetry message.
 //
 // Stems arrive whole (one transferred Int16Array each, interleaved, scaled by the stem's peak) and are copied into
-// the engine a few chunks per render quantum, so loading 20 long stems never stalls the audio thread. While any stem
-// is still being copied the transport holds (silence, playhead still), so pressing Play during a load never skips a
-// stem's opening; a stem loaded mid-play (a re-render) fades in.
+// the engine a few chunks per render quantum, so loading 20 long stems never stalls the audio thread. The transport
+// never holds for a copy: it used to stop (silence, playhead still) while any stem was being copied, so a stem that
+// came in mid-play (a re-render, an effects print) froze every engine part while the Web Audio parts and the room
+// ran on, and they came back out of step. The page plays a part live until its stem is complete ('stem-ready'), and
+// the stem then fades in. The first block after Play skips to the exact song position of its start time, so the
+// engine is sample-aligned with the Web Audio parts started at the same context time.
 //
 // Motion is driven here, by the engine's own playhead: a moving part's whole path arrives once as a pose track
 // (azimuth / elevation / distance / send, and the score's gain lane as `gain`, sampled at `hz`), and every render quantum sets that part's pose for the
@@ -39,6 +42,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     this.disposed = false;
     this.telemTick = 0;
     this.startAt = 0;             // context time the transport starts at (so it lines up with Web Audio parts)
+    this.align = false;           // the first running block lands on the song position of its own start time
     this.motion = [];             // stemIdx -> {hz, az, el, dist, send, n} or undefined
     this.base = [];               // stemIdx -> [gain, muted] from the last 'poses'
     this.motionCount = 0;
@@ -269,6 +273,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         if (msg.samplePos != null) this.wasm.seek(msg.samplePos >>> 0);
         this.playing = !!msg.playing;
         this.startAt = msg.at || 0;
+        this.align = this.playing;
         this.telemTick = 0;
         if (this.motionCount) this._applyMotion();
         break;
@@ -331,9 +336,14 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       if (R) R.fill(0);
       return true;
     }
-    const loading = this.pending.length > 0;
-    if (loading) this._pump();
-    const run = this.playing && !loading && currentTime >= this.startAt;
+    if (this.pending.length) this._pump();
+    const run = this.playing && currentTime >= this.startAt;
+    if (run && this.align) {
+      // this block starts up to a block after startAt: begin it where the song is at its own start time
+      this.align = false;
+      const late = Math.round((currentTime - this.startAt) * sampleRate);
+      if (late > 0 && late < sampleRate) this.wasm.seek(this.wasm.playhead_samples() + late);
+    }
     if (run && this.motionCount) this._applyMotion();
     const blockPos = this.wasm.playhead_samples(), blockAt = currentTime;
     this.wasm.render_128(run ? 1 : 0);

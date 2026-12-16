@@ -162,6 +162,9 @@ table.changes th, table.changes td { text-align: left; padding: 4px 6px; border-
 .tl-c { display: block; width: 100%; }
 .tl-gut { background: var(--panel); border-right: 1px solid var(--line); padding: 3px 8px; overflow: hidden; position: relative; min-width: 0; z-index: 7; }
 .tl-gut.abs { padding: 0; }
+/* the track headers' width: a grip on the gutter's right edge (timeline.js) */
+.tl-gutgrip { position: absolute; top: 0; bottom: 0; left: calc(var(--gut) - 3px); width: 7px; cursor: col-resize; z-index: 12; touch-action: none; }
+.tl-gutgrip:hover, .tl-gutgrip.on { background: linear-gradient(90deg, transparent 2px, var(--accent, #6aa0ff) 2px, var(--accent, #6aa0ff) 4px, transparent 4px); }
 .tl-gut.abs > * { position: absolute; left: 8px; right: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tl-gut.abs > .tl-gutsep { left: 0; right: 0; height: 1px; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
 .tl-gutlabel { color: var(--sub); font-size: 10px; line-height: 12px; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
