@@ -44,6 +44,7 @@
 // fold only their VCAs into their level (graphOwns); a part on its Web Audio chain keeps its groups folded in.
 
 import { SUPPORT, buildEffect, dbToGain, makeIR } from './fx.js';
+import { modelNoteNamed } from './modelvoice.js';
 import { loadPlugins, pluginContext } from './plugins.js';
 import { sceneWeights } from './motion.js';
 import { installed, mains, vbap } from './layouts.js';
@@ -2563,6 +2564,20 @@ export class AudioEngine {
     if (!c || t.audio) return;
     if (ctx.state === 'suspended') ctx.resume();
     this._gateChain(t, true);                    // the note plays through the part's own chain
+    // a modelled part (synth:): the engine's note rendered in the browser (modelvoice.js), so the key answers at once;
+    // a preset the browser port lacks falls back to the stem slice below, for the rest of the session
+    const mtr = this.session && this.session.tracks.find((x) => x.name === t.name);
+    const msrc = this.sfzSourceOf && this.sfzSourceOf();
+    const minst = mtr && String(mtr.instrument || '');
+    if (minst && minst.startsWith('synth:') && msrc && msrc.pid && !(this._modelOff && this._modelOff.has(minst))) {
+      modelNoteNamed(ctx, msrc.pid, minst.slice(6), pitch, 0.5, vel || 100).then((mb) => {
+        if (!mb) { (this._modelOff = this._modelOff || new Set()).add(minst); this.audition(t, pitch, vel); return; }
+        const src = ctx.createBufferSource(); src.buffer = mb; src.connect(c.input);
+        src.onended = () => this._gateChain(t);
+        src.start(); this.sources.push(src);
+      });
+      return;
+    }
     // An SFZ part: this one note rendered by the engine's own sampler in the browser (sfz-worker.js, the WASM build
     // of the render's SFZ code), kept per pitch and loudness, so a key sounds at once after its first press.
     if (t.sfz && this._sfzBrowser()) { this._auditionSfz(t, c, pitch, vel); return; }
