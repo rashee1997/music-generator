@@ -1698,3 +1698,22 @@ button.link { background: none; border: none; padding: 0; text-decoration: under
 .ds-arr .ag { flex: 1; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 2px 6px; }
 .ds-arr .ag select { font-size: 11px; }
 .ds-arr .al input.adb { width: 3.6em; margin-left: 4px; padding: 0 2px; font-size: 11px; }
+/* the arrangement: one sticky transport line, the timeline, then the editor of what was clicked */
+.ds-tport { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 8px; margin-bottom: 6px;
+  background: var(--bg, #15171b); border: 1px solid var(--accent, #4a9eff); border-radius: 8px; }
+.ds-tport[hidden] { display: none; }
+.ds-tport .grow { flex: 1; }
+.ds-tport progress { width: 120px; }
+.ds-tport progress[hidden] { display: none; }
+.ds-ttime, .ds-tloud { font-variant-numeric: tabular-nums; font-size: 12px; opacity: .85; }
+.ds-tmenu { width: 3em; }
+.ds-arr { --al: 230px; }
+.ds-arr .al { display: flex; align-items: center; gap: 3px; }
+.ds-arr .al small { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.ds-arr .al .fold { cursor: pointer; opacity: .8; }
+.ds-arr button.am { font-size: 10px; line-height: 1; padding: 1px 4px; min-width: 0; border-radius: 3px; opacity: .65; }
+.ds-arr button.am.on { opacity: 1; background: var(--accent, #4a9eff); color: #fff; border-color: transparent; }
+.ds-arr .ar.sel { outline: 1px solid var(--accent, #4a9eff); outline-offset: -1px; background: rgba(74,158,255,.18); }
+.ds-edhead { padding: 4px 2px; }
+.ds-part textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 11px; }
+.ds-part .ds-row { flex-wrap: wrap; gap: 8px; align-items: center; }

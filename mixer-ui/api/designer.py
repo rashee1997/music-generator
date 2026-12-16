@@ -266,7 +266,7 @@ def _inline_root(tmp, instruments, skip=None):
         d = os.path.join(tmp, 'presets', KINDS[k])
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, n + '.json'), 'w', encoding='utf-8') as fh:
-            json.dump(dict(_clean(k, q), name=n), fh)
+            json.dump(dict(_clean(k, {kk: v for kk, v in q.items() if kk != 'type'}), name=n), fh)   # "type" is the arrangement's key
 
 
 def _clean(kind, p):
@@ -670,6 +670,15 @@ def example(pid, body):
     if kind in _EXAMPLES:
         return _EXAMPLES[kind]
     pdir = project_dir(pid)
+    if kind in ('hybrid', 'model'):                  # the shipped single-instrument template: fx and the AI's instructions inside
+        try:
+            import testbed
+            t = testbed.single(kind)
+            if t and not _example_problems(pid, kind, t['name'], {k: v for k, v in t['instrument'].items() if k not in ('for_an_ai', 'type')}):
+                _EXAMPLES[kind] = dict(preset=t['instrument'], name=t['name'])
+                return _EXAMPLES[kind]
+        except Exception:
+            pass                                     # fall back to the smallest shipped preset
 
     def shipped():
         import presets

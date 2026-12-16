@@ -1,0 +1,52 @@
+{
+  "type": "hybrid",
+  "name": "glass_string_pad",
+  "character": "A soft string pad with a bowed cello grain that comes in when the part swells, and a little glassy shine on top.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    36,
+    84
+  ],
+  "family": "strings",
+  "sources": [
+    "GOAL: a warm pad that grows a bowed edge on swells.",
+    "Bowed strings brighten as bow force rises (more high harmonics at forte): the reason the bowed layer only enters at high expression.",
+    "Layer balance, zones and effect amounts: starting values, not measured."
+  ],
+  "layers": [
+    {
+      "name": "bed",
+      "source": "sf2",
+      "instrument": "strings",
+      "gain_db": -3,
+      "why": "a General MIDI string section as the warm bed"
+    },
+    {
+      "name": "bow",
+      "source": "model",
+      "instrument": "cello_family",
+      "gain_db": -6,
+      "expr_range": [
+        70,
+        127
+      ],
+      "expr_fade": 24,
+      "why": "the bowed model adds grain only when the part swells"
+    }
+  ],
+  "fx": [
+    {
+      "type": "tilt_eq",
+      "tilt_db": 2,
+      "pivot_hz": 1500
+    },
+    {
+      "type": "chorus",
+      "mix": 0.2,
+      "rate_hz": 0.4,
+      "depth_ms": 3
+    }
+  ],
+  "notes": "An example to copy: change the goal, research the real sound, then the layers, zones and fx."
+}

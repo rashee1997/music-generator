@@ -352,11 +352,11 @@ export function createDesigner(el, cb) {
 
   function drawMid() {
     if (!P) {
-      mid.replaceChildren(h('div', { class: 'ds-empty' }, h('b', {}, 'Design an instrument'),
+      mid.replaceChildren(rawJson(true), h('div', { class: 'ds-empty' }, h('b', {}, 'Design an instrument'),
         h('p', {}, 'Choose a starting point on the left. Shape its layers or its physics with the rack (envelopes, filter, LFOs, a mod matrix, macros, key and velocity zones), hear it through the engine, then save it to this project and play a part on it.'),
         h('p', { class: 'sub' }, 'A design is a preset: hybrids go to presets/hybrids/, models to presets/instruments/. Nothing is written until you save.'),
-        h('p', { class: 'sub' }, 'Or paste JSON below: one instrument opens here; a setup with several instruments and parts opens its first instrument, with the arrangement in a bar on top.')),
-        tbBar, rawJson(true));
+        h('p', { class: 'sub' }, 'Or paste JSON above: one instrument opens here; an arrangement (several instruments and parts) opens with its timeline on top and its first instrument below.')),
+        tbBar);
       return;
     }
     mapMacros();
@@ -374,10 +374,10 @@ export function createDesigner(el, cb) {
     jump.clear();
     const parts = kind === 'hybrid' ? hybridForm() : modelForm();
     drawMap(); drawTools();
-    mid.replaceChildren(tbBar, tools, h('div', { class: 'ds-note' }, note), top, macrosCard(), mappingCard(), exprMapCard(), map, ...parts, fxCard(),
+    mid.replaceChildren(rawJson(), tbTop, tbBar, tools, h('div', { class: 'ds-note' }, note), top, macrosCard(), mappingCard(), exprMapCard(), map, ...parts, fxCard(),
       card('Sources', field('', P, 'sources', { type: 'area', lines: true, wide: true, rows: 3, ph: 'One per line: the paper, book, knowledge-base id or measurement each layer’s physics rests on' })),
       card('Notes', field('', P, 'notes', { type: 'area', wide: true, rows: 3, ph: 'Why these choices; for an invented instrument, that its numbers are starting values' })),
-      rawJson());
+      );
   }
 
   function inventedBox() {
@@ -597,8 +597,10 @@ export function createDesigner(el, cb) {
     return card([h('b', {}, 'Insert effects'), h('span', { class: 'sub' }, ' run on the instrument\'s stem by the mixer, in this order, and heard in the audition')], ...rows, pick);
   }
 
+  let jsonOpen = true;                               // the paste box sits first; it stays as open or folded as you left it
   function rawJson(open = false) {
-    return h('details', { class: 'ds-card', open: open || undefined }, h('summary', {}, 'JSON: one instrument (whole, or one layer, voice, resonator or effect), or a setup with several instruments and parts'),
+    return h('details', { class: 'ds-card ds-jsonbox', open: open || jsonOpen || undefined, ontoggle: (e) => { if (!open) jsonOpen = e.target.open; } },
+      h('summary', {}, 'Paste JSON and Apply: one instrument, or an arrangement with several instruments and parts'),
       jsonBox({ get: () => P || {}, set: (d) => { if (isTestbed(d)) return toSetup(d); adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind),
         setupExample: async () => { const r = await api.design.testbed.example(cb.pid()); tbSchema = r.schema; return r.testbed; }, extra: tbLoad }));
   }
@@ -616,6 +618,10 @@ export function createDesigner(el, cb) {
   }
 
   function adopt(d) {
+    if (d && (d.for_an_ai != null || d.type != null)) {   // the instructions ride with a template; "type" says hybrid or model
+      const { for_an_ai: _ai, type: t, ...rest } = d; d = rest;
+      if ((t === 'hybrid' || t === 'model') && t !== kind) { kind = t; drawLeft(); }
+    }
     if (!String(d.name || '').trim()) {              // JSON with no name (an AI often leaves it out): keep the open one's, or take its title
       const nm = String(d.title || d.id || d.label || (P && P.name) || `my_${kind === 'model' ? 'model' : 'hybrid'}`);
       d = { name: nm.toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 36) || 'my_instrument', ...d };
@@ -713,7 +719,7 @@ export function createDesigner(el, cb) {
   // an arrangement of parts as JSON, so the co-pilot or any AI can write it. Never part of the instrument.
   let tb = { bpm: 96, parts: [], instruments: {} }, tbSchema = null;
   const tbJson = () => ({ format: 'testbed/1', ...(tb.name ? { name: tb.name } : {}), ...(tb.about ? { about: tb.about } : {}), bpm: tb.bpm || 96,
-    ...(tb.instruments && Object.keys(tb.instruments).length ? { instruments: tb.instruments } : {}), ...rack.json(),
+    ...(tb.instruments && Object.keys(tb.instruments).length ? { instruments: Object.fromEntries(Object.entries(tb.instruments).map(([n, p]) => [n, { type: instKind(p), ...p }])) } : {}), ...rack.json(),
     ...(tb.research ? { research: tb.research } : {}), ...(tb.room ? { room: tb.room } : {}), ...(tb.groups && Object.keys(tb.groups).length ? { groups: tb.groups } : {}),
     ...(tb.loudness_lufs != null ? { loudness_lufs: tb.loudness_lufs } : {}),
     ...(tb.parts && tb.parts.length ? { parts: tb.parts } : {}) });
@@ -724,18 +730,19 @@ export function createDesigner(el, cb) {
         ...(tpl.length ? [h('optgroup', { label: 'Templates' }, ...tpl)] : []),
         ...(r.testbeds.length ? [h('optgroup', { label: 'Saved in this project' }, ...r.testbeds.map((n) => h('option', { value: n }, n)))] : [])); } catch { /* the list is optional */ }
   }
-  const instKind = (p) => (p && (String(p.engine || '').startsWith('instrument/') || p.voices) ? 'model' : 'hybrid');
+  const instKind = (p) => (p && (p.type === 'model' || p.type === 'hybrid') ? p.type : p && (String(p.engine || '').startsWith('instrument/') || p.voices) ? 'model' : 'hybrid');
   function openInst(n) {                             // the inline instrument becomes the design: Save / Save to my library / Export samples then work on it
-    const p = { ...tb.instruments[n], name: n }, k = instKind(p);
+    const k = instKind(tb.instruments[n]), p = { ...tb.instruments[n], name: n };
+    delete p.type;                                   // "type" is the arrangement's word for it, not a preset key
     if (k !== kind) { kind = k; drawLeft(); }
-    tbEditing = n;
+    tbEditing = n; tbSel = null;
     adopt(p); cache.clear(); drawMid(); drawRight(); changed();
     drawInsts();
     return p;
   }
   function syncInline() {                           // the edited design written back into the setup's instruments
     const { name: _n, ...rest } = JSON.parse(JSON.stringify(P));
-    tb.instruments = { ...tb.instruments, [tbEditing]: rest };
+    tb.instruments = { ...tb.instruments, [tbEditing]: { type: kind === 'model' ? 'model' : 'hybrid', ...rest } };
     drawArr();
   }
   let solo = new Set();                              // parts (by index) heard alone; not saved, mute is
@@ -758,28 +765,61 @@ export function createDesigner(el, cb) {
     else if (v === 'json') download(JSON.stringify(tbJson(), null, 2), `${tbName()}.json`, 'application/json');
   } }, h('option', { value: '' }, '⇩ Export…'), h('option', { value: 'wet' }, 'Mix with racks (WAV)'), h('option', { value: 'dry' }, 'Mix dry (WAV)'),
   h('option', { value: 'stems' }, 'Stems (zip)'), h('option', { value: 'midi' }, 'MIDI'), h('option', { value: 'json' }, 'Setup JSON'));
+  let tbSel = null;                                  // the part (index) open in the part editor under the timeline
+  const tbTop = h('div', { class: 'ds-tport', hidden: true });
+  const tbTime = h('span', { class: 'ds-ttime' }), tbLoud = h('span', { class: 'ds-tloud', title: 'Integrated loudness of the last mix (BS.1770)' });
+  let arrDur = 0;
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const tbMenu = h('select', { class: 'ds-tmenu', title: 'More', onchange: async (e) => {
+    const v = e.target.value; e.target.value = '';
+    if (v === 'copy') { try { await navigator.clipboard.writeText(JSON.stringify(tbJson(), null, 2)); cb.toast('Arrangement JSON copied'); } catch { cb.toast('The browser blocked copying: use Export, Setup JSON', true); } }
+    else if (v === 'save') { try { const r = await api.design.testbed.save(cb.pid(), tbJson()); cb.toast(`Arrangement saved: ${r.path}`); tbList(); } catch (e2) { cb.toast(e2.message, true); } }
+    else if (v === 'close') { stopAll(); tb = { bpm: 96, parts: [], instruments: {}, room: null, groups: {} }; tbEditing = null; tbSel = null; solo = new Set(); rack.setJson({}, {}); drawInsts(); }
+  } }, h('option', { value: '' }, '⋯'), h('option', { value: 'copy' }, 'Copy JSON'), h('option', { value: 'save' }, 'Save setup (needs a name)'), h('option', { value: 'close' }, 'Close the arrangement'));
   function drawInsts() {
-    tbBar.hidden = !tbActive();
+    tbBar.hidden = tbTop.hidden = !tbActive();
     if (tbBar.hidden) return;
-    if (!tbBar.isConnected) drawMid();                // the bar sits on top of the designer's middle
+    if (!tbBar.isConnected) drawMid();                // the arrangement sits on top of the designer's middle
     const names = Object.keys(tb.instruments || {}), parts = tb.parts || [];
-    const uses = (n) => parts.filter((pt) => pt.instrument === `inst:${n}`).length;
-    const others = parts.filter((pt) => !String(pt.instrument).startsWith('inst:'));
-    tbBar.replaceChildren(
-      h('div', { class: 'ds-row' }, h('b', {}, tb.name ? `Setup ${tb.name}` : 'Setup'),
-        h('span', { class: 'sub' }, `${names.length} instrument${names.length === 1 ? '' : 's'} · ${parts.length} part${parts.length === 1 ? '' : 's'} · ${tb.bpm || 96} bpm`),
-        pvBtn('arr', 'Every part, each through its own rack and placement, mixed and heard through the test rack', () => (pendingKey === 'arr' || playingKey === 'arr' ? stopAll() : playArrangement()), 'primary'),
-        tbExport,
-        h('button', { title: 'Copy the whole setup as JSON (with your edits)', onclick: async () => { try { await navigator.clipboard.writeText(JSON.stringify(tbJson(), null, 2)); cb.toast('Setup JSON copied'); } catch { cb.toast('The browser blocked copying: use Export, Setup JSON', true); } } }, '⧉ Copy JSON'),
-        h('button', { title: 'Save this setup in the project as presets/testbeds/<name>.json (it needs a name)', onclick: async () => {
-          try { const r = await api.design.testbed.save(cb.pid(), tbJson()); cb.toast(`Setup saved: ${r.path}`); tbList(); } catch (e) { cb.toast(e.message, true); } } }, 'Save setup'),
-        h('button', { title: 'Close the setup: back to one instrument (the one open stays open)', onclick: () => {
-          tb = { bpm: 96, parts: [], instruments: {}, room: null, groups: {} }; tbEditing = null; solo = new Set(); rack.setJson({}, {}); drawInsts(); } }, '✕')),
-      h('div', { class: 'ds-row' }, ...names.map((n) => h('button', { class: editingNow(n) ? 'primary' : '', title: `Open ${n} here: its ${instKind(tb.instruments[n]) === 'model' ? 'voices' : 'layers'}, Hear and Save work on it, and edits go back into the setup`,
-        onclick: () => openInst(n) }, `${n} · ${instKind(tb.instruments[n])}${uses(n) ? ` · ${uses(n)} part${uses(n) > 1 ? 's' : ''}` : ''}`)),
-      others.length ? h('span', { class: 'sub' }, `also: ${others.map((pt) => `${pt.name || 'part'} (${pt.instrument})`).join(', ')}`) : null),
-      h('div', { class: 'ds-row' }, tbProg, tbStat), tbArr);
+    tbTime.textContent = arrDur ? `0:00 / ${mmss(arrDur)}` : '';
+    tbTop.replaceChildren(pvBtn('arr', 'Every part, each through its own rack and placement, mixed and heard through the test rack', () => (pendingKey === 'arr' || playingKey === 'arr' ? stopAll() : playArrangement()), 'primary'),
+      tbProg, tbTime, tbLoud,
+      h('span', { class: 'grow' }),
+      h('b', { class: 'ds-tname', title: tb.about || '' }, tb.name || 'Arrangement'),
+      h('span', { class: 'sub' }, `${names.length} instrument${names.length === 1 ? '' : 's'} · ${parts.length} part${parts.length === 1 ? '' : 's'} · ${tb.bpm || 96} bpm`),
+      tbExport, tbMenu);
+    tbBar.replaceChildren(tbStat, tbArr, partEditor(), edHead());
     drawArr();
+  }
+  function edHead() {                                // what the cards below are editing
+    if (tbSel != null || !tbEditing || !P || P.name !== tbEditing) return h('div', { class: 'ds-edhead sub' }, tbSel != null ? '' : 'Click an instrument name in the timeline to edit it here, or a part to change its instrument, group, volume, rack and placement.');
+    return h('div', { class: 'ds-edhead' }, h('b', {}, `Editing ${tbEditing}`), h('span', { class: 'sub' }, ` · ${kind === 'model' ? 'modelled' : 'hybrid'} · its ${kind === 'model' ? 'voices' : 'layers'} are below; changes go back into the arrangement`));
+  }
+  function partEditor() {                            // the part picked in the timeline: its own small form
+    const pt = tbSel != null ? (tb.parts || [])[tbSel] : null;
+    if (!pt) { tbSel = null; return h('div', { hidden: true }); }
+    const insts = Object.keys(tb.instruments || {}), cur = String(pt.instrument || '');
+    const opts = [...insts.map((n) => `inst:${n}`), ...(cur && !insts.map((n) => `inst:${n}`).includes(cur) ? [cur] : [])];
+    const set = (k, v) => { if (v === '' || v == null) delete pt[k]; else pt[k] = v; drawArr(); };
+    const inst = h('select', { onchange: (e) => { set('instrument', e.target.value); drawInsts(); } }, ...opts.map((o) => h('option', { value: o, selected: o === cur }, o.startsWith('inst:') ? `${o.slice(5)} (${instKind(tb.instruments[o.slice(5)])})` : o)));
+    const rp = h('textarea', { rows: 4, spellcheck: false, placeholder: '{"rack": {...}, "place": {...}}' }, JSON.stringify({ ...(pt.rack ? { rack: pt.rack } : {}), ...(pt.place ? { place: pt.place } : {}) }, null, 1));
+    const msg = h('span', { class: 'sub' });
+    return h('div', { class: 'ds-card ds-part' },
+      h('div', { class: 'ds-row' }, h('b', {}, `Part ${pt.name || tbSel + 1}`), h('span', { class: 'grow' }),
+        h('button', { title: 'Hear this part alone, through its rack (the Play button on top shows the progress and stops it)', onclick: () => playSet([tbSel], pt.name || 'part') }, '▶ Hear alone'),
+        h('button', { class: 'ds-x', title: 'Close the part editor', onclick: () => { tbSel = null; drawInsts(); } }, '✕')),
+      h('div', { class: 'ds-row' },
+        h('label', {}, 'name ', h('input', { value: pt.name || '', size: 12, onchange: (e) => set('name', e.target.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_')) })),
+        h('label', {}, 'instrument ', inst),
+        insts.includes(cur.slice(5)) && cur.startsWith('inst:') ? h('button', { onclick: () => openInst(cur.slice(5)) }, 'Edit this instrument') : null,
+        h('label', {}, 'group ', h('input', { value: pt.group || '', size: 10, placeholder: 'none', onchange: (e) => set('group', e.target.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_')) })),
+        h('label', {}, 'volume ', h('input', { type: 'number', step: 0.5, min: -40, max: 12, value: +pt.gain_db || 0, style: 'width:4.5em', onchange: (e) => set('gain_db', Math.max(-40, Math.min(12, +e.target.value || 0)) || null) }), ' dB'),
+        h('label', {}, h('input', { type: 'checkbox', checked: !!pt.mute, onchange: (e) => set('mute', e.target.checked || null) }), ' mute')),
+      h('div', { class: 'sub' }, 'Rack (EQ, effects, room) and placement of this part, as JSON:'), rp,
+      h('div', { class: 'ds-row' }, h('button', { onclick: () => {
+        try { const d = JSON.parse(rp.value || '{}'); if (typeof d !== 'object' || Array.isArray(d)) throw new Error('one object {"rack": ..., "place": ...}');
+          const bad = Object.keys(d).filter((k) => k !== 'rack' && k !== 'place'); if (bad.length) throw new Error(`only "rack" and "place" here (not ${bad.join(', ')})`);
+          set('rack', d.rack || null); set('place', d.place || null); msg.textContent = 'Applied. Play to hear it.'; } catch (e) { msg.textContent = `Not applied: ${e.message}`; } } }, 'Apply'), msg));
   }
   // ---------------------------------------------------------------- the arrangement: every part on a timeline, grouped by
   // instrument; under each part the instrument's layers (hybrid) or voices (model) with the notes each one plays
@@ -827,6 +867,8 @@ export function createDesigner(el, cb) {
     const ruler = h('div', { class: 'ar ruler' }, h('div', { class: 'al' }, `${tb.bpm || 96} bpm · 4/4`),
       h('div', { class: 'an' }, ...Array.from({ length: arrBeats / 4 }, (_, b) => h('span', { style: `left:${100 * b * 4 / arrBeats}%` }, String(b + 1)))));
     const rows = [ruler];
+    let mixRow = null;
+    const mini = (txt, on, title, fn) => h('button', { class: `am${on ? ' on' : ''}`, title, onclick: (e) => { e.stopPropagation(); fn(); } }, txt);
     const gnames = [...new Set(parts.map(groupOf).filter(Boolean))], lib = (tbSchema && tbSchema.glue) || {};
     if (Object.keys(lib).length) {                    // the mix row: group volume + glue, shared room, loudness target
       const tidy = (gs, g) => { const e = gs[g] || {}; if ((!e.glue || e.glue === 'none') && !+e.gain_db && !+e.send) delete gs[g]; };
@@ -837,7 +879,7 @@ export function createDesigner(el, cb) {
         onchange: (e) => { const v = e.target.value.trim(); tb.loudness_lufs = v === '' ? null : Math.max(-36, Math.min(-6, +v)); e.target.value = tb.loudness_lufs ?? ''; } });
       const roomSel = h('select', { title: 'The one room every group sends to (each group\'s send sets how much)', onchange: (e) => { tb.room = e.target.value; } },
         ...((tbSchema && tbSchema.rooms) || ['hall']).map((r) => h('option', { value: r, selected: (tb.room || 'hall') === r }, r.replace('_', ' '))));
-      rows.push(h('div', { class: 'ar glue' }, h('div', { class: 'al' }, 'Mix', h('small', {}, gnames.length ? ' groups, room, loudness' : ' loudness')),
+      mixRow = (h('div', { class: 'ar glue' }, h('div', { class: 'al' }, 'Mix', h('small', {}, gnames.length ? ' groups, room, loudness' : ' loudness')),
         h('div', { class: 'ag' }, ...gnames.map((g) => h('label', { title: `The bus the ${g} group plays through: ${Object.entries(lib).map(([k, v]) => `${k}: ${v.about}`).join('; ')}` }, `${g} `,
           h('select', { onchange: (e) => setGlue(g, e.target.value) }, ...Object.keys(lib).map((k) => h('option', { value: k, selected: (((tb.groups || {})[g] || {}).glue || 'none') === k }, k.replace('_', ' ')))),
           h('input', { type: 'number', step: 0.5, min: -40, max: 12, value: +(((tb.groups || {})[g] || {}).gain_db || 0), style: 'width:4em', title: `Volume of the ${g} group in dB (before its glue)`, onchange: (e) => setGdb(g, e.target.value) }), ' dB')),
@@ -846,14 +888,24 @@ export function createDesigner(el, cb) {
     for (const [n, idx] of groups) {
       const p = n ? insts[n] : null, mk = p ? instKind(p) : '', list = p ? ((mk === 'model' ? p.voices : p.layers) || []) : [];
       const word = mk === 'model' ? 'voice' : 'layer', open = n && !arrFold.has(n);
-      rows.push(h('div', { class: 'ar head', title: n ? `${n}: click to ${open ? 'fold' : 'show'} its ${word}s` : '', onclick: () => { if (!n) return; if (arrFold.has(n)) arrFold.delete(n); else arrFold.add(n); drawArr(); } },
-        h('div', { class: 'al' }, n ? `${open ? '▾' : '▸'} ${n}` : 'Other parts', h('small', {}, n ? ` ${mk} · ${list.length} ${word}s` : ' GM, SFZ or saved presets')),
+      const mutedAll = idx.every((k) => parts[k].mute), soloAll = idx.every((k) => solo.has(k));
+      rows.push(h('div', { class: `ar head${n && editingNow(n) && tbSel == null ? ' sel' : ''}`, title: n ? `${n}: click to edit it below (every option of the designer)` : '',
+        onclick: () => { if (n) openInst(n); } },
+        h('div', { class: 'al' }, n ? h('span', { class: 'fold', title: open ? 'Fold its rows' : 'Show its rows', onclick: (e) => { e.stopPropagation(); if (arrFold.has(n)) arrFold.delete(n); else arrFold.add(n); drawArr(); } }, open ? '▾ ' : '▸ ') : null,
+          n || 'Other parts', h('small', {}, n ? ` ${mk === 'model' ? 'modelled' : 'hybrid'} · ${list.length} ${word}s` : ' GM, SFZ or saved presets'),
+          mini('M', mutedAll, 'Mute all its parts', () => { idx.forEach((k) => { if (mutedAll) delete parts[k].mute; else parts[k].mute = true; }); drawArr(); }),
+          mini('S', soloAll, 'Solo all its parts', () => { idx.forEach((k) => (soloAll ? solo.delete(k) : solo.add(k))); drawArr(); }),
+          mini('▶', false, 'Hear all its parts', () => playSet(idx, n || 'other parts'))),
         h('div', { class: 'an' })));
       for (const i of idx) {
         const pt = parts[i], ns = notesOf[i], ps = ns.map((x) => x[2]), lo = Math.min(...ps, 127), hi = Math.max(...ps, 0);
         const off = pt.mute || (solo.size && !solo.has(i));
-        rows.push(h('div', { class: `ar part${off ? ' off' : ''}`, title: `${pt.name || `part ${i + 1}`}: ${pt.instrument}${pt.group ? `, group ${pt.group}` : ''}. Click to hear this part alone (with its rack)`, onclick: () => playSet([i], pt.name || `part ${i + 1}`) },
-          h('div', { class: 'al' }, `♪ ${pt.name || `part ${i + 1}`}`, h('small', {}, `${pt.group ? ` · ${pt.group}` : ''}${n ? '' : ` · ${pt.instrument}`}${pt.rack && pt.rack.on !== false && ((pt.rack.fx || []).length || pt.rack.room || pt.rack.eq) ? ' · fx' : ''}`),
+        rows.push(h('div', { class: `ar part${off ? ' off' : ''}${tbSel === i ? ' sel' : ''}`, title: `${pt.name || `part ${i + 1}`}: ${pt.instrument}${pt.group ? `, group ${pt.group}` : ''}. Click to edit the part (instrument, group, volume, rack, placement)`,
+          onclick: () => { tbSel = i; drawInsts(); } },
+          h('div', { class: 'al' }, `♪ ${pt.name || `part ${i + 1}`}`,
+            mini('M', !!pt.mute, 'Mute this part', () => { if (pt.mute) delete pt.mute; else pt.mute = true; drawArr(); }),
+            mini('S', solo.has(i), 'Solo this part', () => { if (solo.has(i)) solo.delete(i); else solo.add(i); drawArr(); }),
+            mini('▶', false, 'Hear this part alone (with its rack)', () => playSet([i], pt.name || `part ${i + 1}`)), h('small', {}, `${pt.group ? ` · ${pt.group}` : ''}${n ? '' : ` · ${pt.instrument}`}${pt.rack && pt.rack.on !== false && ((pt.rack.fx || []).length || pt.rack.room || pt.rack.eq) ? ' · fx' : ''}`),
             h('input', { class: 'adb', type: 'number', step: 0.5, min: -40, max: 12, value: +pt.gain_db || 0, title: 'Volume of this part in dB',
               onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation(),
               onchange: (e) => { const x = Math.max(-40, Math.min(12, +e.target.value || 0)); e.target.value = x; if (x) pt.gain_db = x; else delete pt.gain_db; } }), h('small', {}, 'dB')),
@@ -862,18 +914,22 @@ export function createDesigner(el, cb) {
           const zn = ns.map(([t, d, pp, v]) => [t, d, pp, zoneWeight(o, pp, v, Math.min(1, Math.max(0, dynAt(pt.dynamics, t))) * 127)]).filter((x) => x[3] > 0);
           rows.push(h('div', { class: `ar zone${o.mute ? ' off' : ''}`, title: `${o.name || `${word} ${zi + 1}`}: the notes of ${pt.name || 'this part'} it plays (its key, velocity and expression zones; fainter = fading out). Click to edit it`,
             onclick: () => { openInst(n); setTimeout(() => goTo(`${word}${zi}`), 0); } },
-          h('div', { class: 'al' }, `↳ ${o.name || `${word} ${zi + 1}`}`, h('small', {}, ` ${mk === 'model' ? 'voice' : o.source || ''}${o.mute ? ' · muted' : ''}${zn.length ? '' : ' · plays none'}`)),
+          h('div', { class: 'al' }, `↳ ${o.name || `${word} ${zi + 1}`}`,
+            mini('M', !!o.mute, `Mute this ${word} in the instrument`, () => { if (o.mute) delete o.mute; else o.mute = true; if (editingNow(n)) openInst(n); else drawArr(); }),
+            mini('▶', false, `Hear this ${word} alone`, () => { if (!editingNow(n)) openInst(n); (mk === 'model' ? soloVoice : soloLayer)(zi); }),
+            h('small', {}, ` ${mk === 'model' ? 'voice' : o.source || ''}${zn.length ? '' : ' · plays none'}`)),
           lane(zn, lo, hi, 'z')));
         });
       }
     }
-    tbArr.replaceChildren(...rows, arrPh);
+    tbArr.replaceChildren(...rows, ...(mixRow ? [mixRow] : []), arrPh);
   }
   function arrTick() {                              // the playhead while the arrangement plays
     cancelAnimationFrame(arrRaf);
     if (playingKey !== 'arr' || arrT0 == null || !tbArr.isConnected) { arrPh.hidden = true; return; }
     const b = (cb.ctx().currentTime - arrT0) * (tb.bpm || 96) / 60;
     if (b > arrBeats) { arrPh.hidden = true; return; }
+    tbTime.textContent = `${mmss(cb.ctx().currentTime - arrT0)} / ${mmss(arrDur)}`;
     arrPh.hidden = false; arrPh.style.left = `calc(var(--al) + (100% - var(--al)) * ${(b / arrBeats).toFixed(4)})`;
     arrRaf = requestAnimationFrame(arrTick);
   }
@@ -989,15 +1045,16 @@ export function createDesigner(el, cb) {
     g = g.filter((p) => L(p) > rel);
     return g.length ? L(g.reduce((a, b) => a + b, 0) / g.length) : -Infinity;
   }
-  let lastLoud = '';
+  let lastLoud = '', lastLoudShort = '';
   function toLoudness(buf) {                         // the mix to the setup's loudness target (peaks under -1 dBFS); says what it measured
     const m = lufsOf(buf);
     let peak = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > peak) peak = a; } }
     const t = tb.loudness_lufs;
+    lastLoudShort = isFinite(m) ? `${m.toFixed(1)} LUFS` : '';
     if (t == null || !isFinite(m)) { lastLoud = isFinite(m) ? `${m.toFixed(1)} LUFS, peak ${(20 * Math.log10(peak || 1e-9)).toFixed(1)} dBFS` : 'silent'; return buf; }
     const want = Math.pow(10, (t - m) / 20), ceil = 0.891 / (peak || 1), gain = Math.min(want, ceil);
     for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] *= gain; }
-    const got = m + 20 * Math.log10(gain);
+    const got = m + 20 * Math.log10(gain); lastLoudShort = `${got.toFixed(1)} LUFS`;
     lastLoud = `${got.toFixed(1)} LUFS (target ${t}${gain < want ? ', held by the -1 dBFS peak ceiling' : ''}), was ${m.toFixed(1)}`;
     return buf;
   }
@@ -1020,7 +1077,7 @@ export function createDesigner(el, cb) {
       say('mixing: each part through its rack (EQ, effects, room) and placement…', 'busy', 1);
       const buf = await mixParts(a.parts, a.bufs, true, false);
       if (a.my !== audSeq) return;
-      pendingKey = null;
+      pendingKey = null; arrDur = buf.duration; tbLoud.textContent = lastLoudShort;
       await play(buf, 'arr'); showAudition(buf);
       const label = what ? `${what} (${a.parts.length} part${a.parts.length > 1 ? 's' : ''})` : `arrangement${tb.name ? ` ${tb.name}` : ''} (${a.parts.length} parts)`;
       addTake(buf, label);
@@ -1077,7 +1134,14 @@ export function createDesigner(el, cb) {
   }
   tbLoad.addEventListener('change', async () => {
     if (!tbLoad.value) return;
-    try { cb.toast(await toSetup((await api.design.testbed.load(cb.pid(), tbLoad.value)).testbed)); } catch (e) { cb.toast(e.message, true); }
+    try {
+      const r = await api.design.testbed.load(cb.pid(), tbLoad.value);
+      if (r.instrument) {                            // a single-instrument template: opens as one instrument, the old view
+        tb = { bpm: 96, parts: [], instruments: {}, room: null, groups: {} }; tbEditing = null; tbSel = null;
+        adopt(r.instrument); cache.clear(); drawMid(); drawRight(); changed();
+        cb.toast(`Opened the ${r.label || 'instrument template'}. Its instructions for an AI are in "Show an example".`);
+      } else cb.toast(await toSetup(r.testbed));
+    } catch (e) { cb.toast(e.message, true); }
     tbLoad.value = '';
   });
   tbList();
@@ -1440,7 +1504,11 @@ export function createDesigner(el, cb) {
         if (arg && arg.from) {
           const isHy = cat.hybrids.some((x) => x.name === arg.from);
           const isMo = cat.models.some((x) => x.name === arg.from);
-          if (isHy || isMo) { kind = isHy ? 'hybrid' : 'model'; drawLeft(); await begin(`from:${arg.from}`); }
+          if (isHy || isMo) {
+            kind = isHy ? 'hybrid' : 'model'; drawLeft(); await begin(`from:${arg.from}`);
+            if (arg.keep && P) { P.name = arg.from; fresh = false; drawMid(); clean = JSON.stringify(P); resetHistory(); }   // edit that preset itself: Save writes it back
+            if (arg.goto) setTimeout(() => goTo(arg.goto), 0);
+          }
         }
       } catch (e) { cb.toast(e.message, true); }
     },
