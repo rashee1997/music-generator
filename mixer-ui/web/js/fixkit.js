@@ -74,6 +74,7 @@ export function fixesFor(problem, P, extra = {}) {
     const src = String(P.summary || P.description || P.notes || '').split(':').pop().trim().split('. ')[0];
     if (src.length >= 20) out.push({ label: 'Use the summary as the character sentence', apply: (c) => { c.character = src.endsWith('.') ? src : `${src}.`; } });
   }
+  if (/^sources:/i.test(t) && extra.from) out.push({ label: `Cite the shipped preset it started from (${extra.from})`, apply: (c) => { c.sources = [`Started from the shipped music-generator preset ${extra.from}; changed by ear in the designer`]; } });
   if (/^sources:/i.test(t)) out.push({ label: 'Mark it as an original design (sources: your own design)', apply: (c) => { c.sources = ['Original design made in the designer; values are starting values, not measurements']; } });
   return out;
 }

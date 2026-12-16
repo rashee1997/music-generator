@@ -180,7 +180,7 @@ export function createVocalDesigner(cb) {
   function drawStatus() {
     if (!chk) { statusBox.replaceChildren(h('span', { class: 'sub' }, 'checking…')); return; }
     const bad = [...chk.problems, ...chk.rules];
-    statusBox.replaceChildren(bad.length ? h('details', { class: 'vd-bad' }, h('summary', { class: 'ds-p' }, `✗ ${bad.length} problem${bad.length > 1 ? 's' : ''}`), ...bad.map((p) => h('div', { class: 'ds-p' }, p, fixRow(p, () => P, (c) => { P = c; changed(true); }))))
+    statusBox.replaceChildren(bad.length ? h('details', { class: 'vd-bad' }, h('summary', { class: 'ds-p' }, `✗ ${bad.length} problem${bad.length > 1 ? 's' : ''}`), ...bad.map((p) => h('div', { class: 'ds-p' }, p, fixRow(p, () => P, (c) => { P = c; changed(true); }, { from: isNew && openedAs ? openedAs : null }))))
       : h('span', { class: 'ds-ok' }, '✓ The vocal engine accepts this voice'));
   }
 
