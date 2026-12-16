@@ -153,6 +153,15 @@ def print_part(project_dir, track, chain, seed=0, apply=None):
     return dict(file=wav, key=k, seconds=round(time.time() - t, 3), effects=len(clean))
 
 
+def print_part_isolated(project_dir, track, chain, seed=0):
+    """print_part in a worker process of its own: it registers this project's presets there, so several parts print at
+    once without touching the server's process-global preset roots (mixer-ui/api/livefx.py)."""
+    import presets
+    presets.reset_projects()
+    presets.add_project(project_dir)
+    return print_part(project_dir, track, chain, seed=seed)
+
+
 def clear(project_dir, track):
     for p in paths(project_dir, track):
         if os.path.isfile(p):

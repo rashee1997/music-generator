@@ -37,7 +37,7 @@ import { editedKeys } from './motion.js';
 import { createMarkerStore } from './markers.js';
 import { createLoopRegion } from './loop_region.js';
 import { drawMinimap as drawMinimapMod } from './minimap.js';
-import { peaksOf, drawWave } from './peaks.js';
+import { peaksOf, drawWave, onPeaks } from './peaks.js';
 import { palette } from './theme.js';
 import { RANGES as AUTO_RANGES, SHAPES, SHAPE_LABEL, label as autoLabel, nextShape, valueAt as autoValueAt } from './automation.js';
 import { badge as layerBadge, gainAt } from './cliplayers.js';
@@ -1099,6 +1099,8 @@ export function createTimeline(wrap, cb) {
     else { markStore.clear(); for (const m of list) markStore.add(m.t, m.name); draw(); }
     return true;
   }
+  let peaksRaf = 0;
+  onPeaks(() => { if (!peaksRaf) peaksRaf = requestAnimationFrame(() => { peaksRaf = 0; drawLanes(); }); });   // a long stem's outline arrives in slices
   function draw(fromScroll) { if (!fromScroll) dropSizes(); drawTop(); drawLanes(); drawBot(); drawMini(); if (!fromScroll) syncH(); updatePlayhead(); cb.onView && cb.onView(view, gutW()); }
   function layout() { headLayout(); refreshRows(); draw(); }
 

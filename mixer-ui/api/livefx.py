@@ -5,7 +5,10 @@ offline effect or a Python-only plugin live (scripts/live_fx.py, docs/LIVE-PLUGI
   POST /api/project/<p>/live/clear  {track}         -> {cleared, state}
   GET  /api/project/<p>/live/<track>.wav            the print the page plays in place of the stem
 """
+import concurrent.futures as cf
+import multiprocessing
 import os
+import threading
 
 import live_fx
 from common import ENGINE_LOCK
@@ -33,11 +36,45 @@ def _track_chain(body):
     return track, chain
 
 
+_POOL = None
+_POOL_LOCK = threading.Lock()
+
+
+def _init_worker(scripts):
+    import sys
+    if scripts not in sys.path:
+        sys.path.insert(0, scripts)
+
+
+def _pool():
+    """A few worker processes that print parts side by side (a print is one stem through fx_engine: nothing shared)."""
+    global _POOL
+    with _POOL_LOCK:
+        if _POOL is None:
+            n = max(1, min(int(os.environ.get('MIXER_PRINT_WORKERS', 3)), (os.cpu_count() or 2)))
+            _POOL = cf.ProcessPoolExecutor(max_workers=n, mp_context=multiprocessing.get_context('spawn'),
+                                           initializer=_init_worker, initargs=(os.path.dirname(live_fx.__file__),))
+        return _POOL
+
+
+def _print_isolated(pdir, track, chain):
+    try:
+        return _pool().submit(live_fx.print_part_isolated, pdir, track, chain).result()
+    except cf.process.BrokenProcessPool:
+        global _POOL
+        with _POOL_LOCK:
+            _POOL = None
+        raise
+
+
 def print_part(pid, body):
     track, chain = _track_chain(body)
     pdir = project_dir(pid)
-    with ENGINE_LOCK:
-        res = live_fx.print_part(pdir, track, chain)
+    if os.environ.get('MIXER_PRINT_WORKERS') == '0':          # the old path: in this process, one project at a time
+        with ENGINE_LOCK:
+            res = live_fx.print_part(pdir, track, chain)
+    else:
+        res = _print_isolated(pdir, track, chain)
     res['file'] = os.path.relpath(res['file'], pdir)
     return dict(res, state=state(pid, pdir, track, chain))
 

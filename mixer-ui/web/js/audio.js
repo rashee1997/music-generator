@@ -185,6 +185,7 @@ export function printedUrl(t) {
   return p && p.printed && p.current && !p.off ? p.url : null;
 }
 
+const PRINT_BROWSER_JOBS = 3;          // offline renders of a part's chain in flight at once (the engine's prints share 3 server workers)
 export class AudioEngine {
   constructor() {
     this.ctx = null; this.session = null; this.library = null;
@@ -212,9 +213,9 @@ export class AudioEngine {
     this._stemTok = new Map();
     this.sfzLocal = new Set();     // parts whose stem the page rendered itself (sfz-worker.js): it starts at 0 s
     this.sfzSourceOf = null;       // () => {preview, sample, score}: the URLs of mixer-ui/api/sfzpreview.py for the project
-    this._sfzWorker = null; this._sfzJobs = new Map(); this._sfzSeq = 0;
+    this._sfzWorkers = []; this._sfzJobs = new Map(); this._sfzSeq = 0;
     // parts with insert effects play a print of their pre-fader chain in the engine: name -> {key, failed}
-    this.prints = new Map(); this._printTimers = new Map(); this._printQ = Promise.resolve();
+    this.prints = new Map(); this._printTimers = new Map(); this._printQ = Promise.resolve(); 
     this._bufIds = new WeakMap(); this._bufSeq = 0;
     this._wasmCopying = new Set();   // parts whose stem the worklet is still copying in (they play live meanwhile)
     // what the listener hears lags what is rendered by the output latency (device buffer, Bluetooth, OS mixer):
@@ -536,9 +537,30 @@ export class AudioEngine {
     this._pushWasmRoom(this.playing ? this.position() : this.pos0);
   }
 
+  // The channels are copied out of the AudioBuffer in slices of a few ms with a yield between (one .slice() of a long
+  // stem held the thread for tens of ms, 24 stems in a row); copies run one after the other, so replies stay in order.
+  async _copyChannels(buf, channels) {
+    const len = buf.length, out = [];
+    for (let c = 0; c < channels; c++) {
+      const a = new Float32Array(len);
+      for (let i = 0; i < len;) {
+        const t0 = performance.now();
+        while (i < len && performance.now() - t0 < 4) { const e = Math.min(len, i + (1 << 18)); buf.copyFromChannel(a.subarray(i, e), c, i); i = e; }
+        if (i < len) await new Promise((r) => setTimeout(r, 0));
+      }
+      out.push(a);
+    }
+    return out;
+  }
+
   _pack(buf, channels) {
+    const cp = (this._packGate || Promise.resolve()).then(() => this._copyChannels(buf, channels));
+    this._packGate = cp.catch(() => {});
+    return cp.then(([c0, c1]) => this._packNow(buf, channels, c0, c1 || null));
+  }
+
+  _packNow(buf, channels, c0, c1) {
     const sr = buf.sampleRate;
-    const c0 = buf.getChannelData(0).slice(), c1 = channels === 2 ? buf.getChannelData(1).slice() : null;
     if (!this._packer && typeof Worker !== 'undefined' && typeof Blob !== 'undefined') {
       try {
         const src = `${activeDbOf.toString()}
@@ -643,9 +665,22 @@ export class AudioEngine {
     clearTimeout(this._printTimers.get(name));
     this._printTimers.set(name, setTimeout(() => {
       this._printTimers.delete(name);
-      this._printQ = this._printQ.then(() => this._print(name)).catch((e) => console.warn('print', name, e));
+      this._print(name).catch((e) => console.warn('print', name, e));
     }, delay));
   }
+
+  // The server prints several parts at once (a small worker pool), so the page keeps a few requests in flight; the
+  // browser's own offline render (the fallback) stays one at a time because it runs on this page's CPU.
+  _withSlot(fn, max = 3, pool = '_slots') {
+    const q = this._limits || (this._limits = {}), L = q[pool] || (q[pool] = { n: 0, wait: [] });
+    const done = () => { const w = L.wait.shift(); if (w) w(); else L.n--; };   // a waiter inherits the slot
+    const run = () => Promise.resolve().then(fn).finally(done);
+    if (L.n < max) { L.n++; return run(); }
+    return new Promise((res) => L.wait.push(res)).then(run);
+  }
+
+  // the browser's offline render of a part (the fallback) runs on the render thread, not this one: a few at once
+  _serially(fn) { return this._withSlot(fn, PRINT_BROWSER_JOBS, 'browser'); }
 
   async _print(name) {
     const t = this.session && this.session.tracks.find((x) => x.name === name), buf = t && this.buffers.get(name);
@@ -657,7 +692,7 @@ export class AudioEngine {
     const chainKey = `${name}|${JSON.stringify(this._inserts(t))}`;
     if (this.enginePrint && t.stem && !this._enginePrintBad.has(chainKey)) {
       try {
-        await this.enginePrint(t, true);
+        await this._withSlot(() => this.enginePrint(t, true));
         if (!printedUrl(t)) this._enginePrintBad.add(chainKey);   // printed but not current: never loop on it
         return;
       } catch (e) {
@@ -669,7 +704,7 @@ export class AudioEngine {
     const dry = [...new Set(this._inserts(t).filter((fx) => (SUPPORT[fx.type] || 'offline') === 'offline').map((fx) => fx.type))];
     if (dry.length) this._notice(`${name}: ${dry.join(', ')} can only run in a render; the preview passes ${dry.length > 1 ? 'them' : 'it'} dry`);
     try {
-      const out = await this._renderPre(t, buf);
+      const out = await this._serially(() => this._renderPre(t, buf));
       if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;   // superseded
       this.prints.set(name, { key });
       this._sendStem(t, out);
@@ -1247,13 +1282,13 @@ export class AudioEngine {
   }
 
   async loadSfzStems(tracks, onProgress) {
-    let done = 0;
-    for (const t of tracks) {                    // one at a time: the worker renders in order anyway
+    let done = 0, next = 0;
+    const one = async (t) => {
       const tok = {};
       this._stemTok.set(t.name, tok);
       try {
         const buf = await this.renderSfz(t);
-        if (this._stemTok.get(t.name) !== tok) continue;
+        if (this._stemTok.get(t.name) !== tok) return;
         this.buffers.set(t.name, buf);
         this.stemDb.set(t.name, activeDb(buf));
         this.sfzLocal.add(t.name);
@@ -1264,11 +1299,20 @@ export class AudioEngine {
         this._notice && this._notice(`${t.name}: the browser render failed (${e.message || e}); the part plays as before`);
       }
       onProgress && onProgress(++done, tracks.length, t.name);
-    }
+    };
+    const lane = async () => { while (next < tracks.length) await one(tracks[next++]); };      // the parts, in the score's order, over the pool
+    await Promise.all(Array.from({ length: Math.min(this._sfzPoolSize(), tracks.length) }, lane));
   }
 
+  // A small pool: every worker is one wasm instance with one set of input slots, so a part renders on one worker and
+  // several parts render side by side. The sample budget is split between them so memory stays what it was.
+  _sfzPoolSize() { return Math.max(1, Math.min(3, Math.floor(((typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 2) / 2))); }
+
   _sfzWorkerGet() {
-    if (this._sfzWorker) return this._sfzWorker;
+    const busy = (w) => { let n = 0; for (const j of this._sfzJobs.values()) if (j.w === w) n++; return n; };
+    const idle = this._sfzWorkers.find((w) => busy(w) === 0);
+    if (idle) return idle;
+    if (this._sfzWorkers.length >= this._sfzPoolSize()) return this._sfzWorkers.reduce((a, w) => (busy(w) < busy(a) ? w : a));
     const w = new Worker(new URL('./sfz-worker.js', import.meta.url));
     w.onmessage = (ev) => {
       const d = ev.data || {};
@@ -1280,11 +1324,10 @@ export class AudioEngine {
       if (d.type === 'done') job.resolve(d); else job.reject(new Error(d.error || 'sfz worker'));
     };
     w.onerror = (e) => {
-      for (const job of this._sfzJobs.values()) job.reject(new Error(e.message || 'sfz worker failed'));
-      this._sfzJobs.clear();
-      this._sfzWorker = null;
+      for (const [id, job] of this._sfzJobs) if (job.w === w) { job.reject(new Error(e.message || 'sfz worker failed')); this._sfzJobs.delete(id); }
+      this._sfzWorkers = this._sfzWorkers.filter((x) => x !== w);
     };
-    this._sfzWorker = w;
+    this._sfzWorkers.push(w);
     return w;
   }
 
@@ -1317,8 +1360,8 @@ export class AudioEngine {
     const base = (typeof window !== 'undefined' && window.__apiBase) || '';
     const id = ++this._sfzSeq, w = this._sfzWorkerGet();
     const d = await new Promise((resolve, reject) => {
-      this._sfzJobs.set(id, { resolve, reject, onProgress });
-      w.postMessage({ type: 'render', id, wasmUrl: abs(base + '/wasm/preview_dsp.wasm'), sampleUrl: abs(src.sample), answer, budgetMb: 384 });
+      this._sfzJobs.set(id, { resolve, reject, onProgress, w });
+      w.postMessage({ type: 'render', id, wasmUrl: abs(base + '/wasm/preview_dsp.wasm'), sampleUrl: abs(src.sample), answer, budgetMb: Math.max(96, Math.floor(384 / this._sfzPoolSize())) });
     });
     const n = Math.max(1, d.frames), x = d.data;
     const buf = ctx.createBuffer(2, n, sr);
