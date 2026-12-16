@@ -22,16 +22,17 @@
         {
           "kind": "modal",
           "f1": "note",
-          "t60": 0.224,
+          "t60": 0.3,
           "damp_exp": 0.8,
           "gain_exp": 1.0,
           "strike_spread": 0.2,
           "ratios": [
             1.0,
-            1.5,
-            1.98,
-            2.44,
-            2.9
+            1.594,
+            2.136,
+            2.296,
+            2.653,
+            2.918
           ]
         }
       ],
@@ -45,7 +46,7 @@
     },
     {
       "name": "kettle",
-      "gain_db": -4.0,
+      "gain_db": 0.0,
       "excite": {
         "kind": "impact",
         "tau": 0.002
@@ -53,13 +54,13 @@
       "resonators": [
         {
           "kind": "modal",
-          "f1": 90.0,
+          "f1": 72.0,
           "n": 2,
           "ratios": [
             1.0,
             1.7
           ],
-          "t60": 0.051,
+          "t60": 0.1,
           "damp_exp": 0.7,
           "gain_exp": 0.0
         }
@@ -70,7 +71,7 @@
     },
     {
       "name": "mallet",
-      "gain_db": -30.0,
+      "gain_db": -20,
       "excite": {
         "kind": "burst",
         "tau": 0.004,
@@ -80,8 +81,8 @@
         {
           "kind": "bandpass",
           "band": [
-            300,
-            4000
+            1000,
+            6000
           ],
           "order": 2
         }
@@ -92,7 +93,7 @@
     }
   ],
   "family": "struck_membrane",
-  "notes": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap). A goatskin membrane over a goblet cavity whose bass resonance is measured near 65-80 Hz. Its membrane modes (about 1 : 1.5 : 1.98 : 2.44 : 2.9 in one measurement) are not the ideal membrane ratios. The recipe covers MIDI 40-62 of the instrument's 40-67. Values are starting values, not measurements of one instrument.",
+  "notes": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap). A goatskin membrane over a goblet cavity whose bass resonance is measured near 65-80 Hz. Its membrane modes (about 1 : 1.5 : 1.98 : 2.44 : 2.9 in one measurement) are not the ideal membrane ratios. The recipe covers MIDI 40-62 of the instrument's 40-67. Values are starting values, not measurements of one instrument. Voiced for this instrument: membrane mode ratios, its 72 Hz bass and a slap. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",

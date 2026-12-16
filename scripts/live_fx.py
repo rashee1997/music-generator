@@ -30,7 +30,7 @@ import re
 import threading
 
 # effects fx.js marks 'offline' (passed dry in the page); test_live_fx.py keeps this list equal to fx.js
-OFFLINE = frozenset({'upward_comp', 'shimmer', 'freeze', 'grain_cloud', 'tape_stop', 'pitch_glide', 'pitch_correct',
+OFFLINE = frozenset({'gate', 'upward_comp', 'shimmer', 'freeze', 'grain_cloud', 'tape_stop', 'pitch_glide', 'pitch_correct',
                      'doppler', 'stutter', 'reverse_swell', 'freq_shift', 'pedalboard', 'external', 'custom'})
 SAFE = re.compile(r'[^A-Za-z0-9_.-]+')
 

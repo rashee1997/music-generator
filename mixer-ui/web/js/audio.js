@@ -661,8 +661,8 @@ export class AudioEngine {
       clearTimeout(this._printTimers.get(t.name));
       this._printTimers.set(t.name, setTimeout(() => {
         this._printTimers.delete(t.name);
-        this._printQ = this._printQ.then(() => this.enginePrint(t)).catch((e) => {
-          this._notice(`${t.name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
+        this._printQ = this._printQ.then(() => this._retryIfGone(() => this.enginePrint(t))).catch((e) => {
+          this._printFellBack(t.name, e);
           fp.off = true; this._enginePrintBad.add(`${t.name}|${JSON.stringify(this._chainOf(t))}`);
           this.buffers.delete(t.name); return this.reloadStems([t.name]);
         });
@@ -713,26 +713,28 @@ export class AudioEngine {
     const chainKey = `${name}|${JSON.stringify(this._inserts(t))}`;
     if (this.sfzLocal.has(name) && this.pagePrintUrl && !this._enginePrintBad.has(chainKey)) {
       try {
-        const out = await this._withSlot(() => this._enginePrintPage(t, buf));
+        const out = await this._withSlot(() => this._retryIfGone(() => this._enginePrintPage(t, buf)));
         if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;   // superseded
         this.prints.set(name, { key, engine: true });
         this._sendStem(t, out);
         return;
       } catch (e) {
         this._enginePrintBad.add(chainKey);
-        this._notice(`${name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
+        this._printFellBack(name, e);
       }
       if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;
     }
     if (this.enginePrint && t.stem && !this._enginePrintBad.has(chainKey)) {
       try {
         const sess = this.session;
-        await this._withSlot(() => (this.session === sess ? this.enginePrint(t, true) : null));      // not into another project
-        if (!printedUrl(t)) this._enginePrintBad.add(chainKey);   // printed but not current: never loop on it
-        return;
+        await this._withSlot(() => this._retryIfGone(() => (this.session === sess ? this.enginePrint(t, true) : null)));   // not into another project
+        if (printedUrl(t)) return;
+        // printed but not current: never loop on it, and do not leave the part dry - the browser prints it below
+        this._enginePrintBad.add(chainKey);
+        this._notice(`${name}: the engine's print of its effects is out of date; the browser prints them for now`);
       } catch (e) {
         this._enginePrintBad.add(chainKey);
-        this._notice(`${name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
+        this._printFellBack(name, e);
       }
       if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;
     }
@@ -749,6 +751,48 @@ export class AudioEngine {
       this._notice(`${name}: its effects could not be pre-rendered (${(e && e.message) || e}); it plays on the browser mixer`);
       this._refreshOwners();
     }
+  }
+
+  // A print request that never got an answer ("Failed to fetch": the server stopped, restarted or was swamped) waits
+  // for the server to answer again (one shared wait for every part) and is tried once more.
+  async _retryIfGone(fn) {
+    try { return await fn(); } catch (e) {
+      if (!(e instanceof TypeError) || !(await this._serverBack())) throw e;
+      return fn();
+    }
+  }
+
+  _serverBack() {
+    if (this._backP) return this._backP;
+    let url;
+    try { url = new URL(this.pagePrintUrl ? this.pagePrintUrl('_') : '/api/projects', window.location.href); url.pathname = '/api/projects'; } catch { return Promise.resolve(false); }
+    const t0 = Date.now();
+    this._backP = (async () => {
+      while (Date.now() - t0 < 20000) {
+        try { if ((await fetch(url, { cache: 'no-store' })).ok) return true; } catch { /* still not answering */ }
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      return false;
+    })().finally(() => setTimeout(() => { this._backP = null; }, 2000));
+    return this._backP;
+  }
+
+  // Parts whose effects the engine could not print, said once for all of them (not a red line per part): the browser
+  // prints those effects instead, so the parts still play with them.
+  _printFellBack(name, e) {
+    const b = this._fellBack || (this._fellBack = { names: [], gone: 0, said: [] });
+    b.names.push(name);
+    if (e instanceof TypeError) b.gone++; else b.said.push((e && e.message) || String(e));
+    console.warn('engine print', name, e);
+    clearTimeout(b.timer);
+    b.timer = setTimeout(() => {
+      this._fellBack = null;
+      const n = b.names.length, list = b.names.slice(0, 3).join(', ') + (n > 3 ? ` and ${n - 3} more` : '');
+      const why = b.gone ? 'the server did not answer (check the server window for an error)' : `the server said: ${b.said[0]}`;
+      const msg = `${n === 1 ? list : `${n} parts (${list})`}: the engine could not print the effects, because ${why}. `
+        + 'The browser is printing them instead, so they still play with their effects.';
+      if (this.onNotice) try { this.onNotice(msg, true); } catch { /* */ }
+    }, 1500);
   }
 
   // A part the page rendered (no stem on the server) printed by the engine: its audio goes up as a float WAV with the chain,
@@ -1344,7 +1388,7 @@ export class AudioEngine {
   async _load(session, library, valuesOf) {
     this.stop();
     this.session = session; this.library = library; this.valuesOf = valuesOf;
-    this.buffers.clear(); this.stemDb.clear(); this._stemTok.clear(); this.sfzLocal.clear(); this._edit = new Map(); this.pos0 = 0;
+    this.buffers.clear(); this.stemDb.clear(); this._stemTok.clear(); this.sfzLocal.clear(); this._noteBufs = null; this._warm = null; this._edit = new Map(); this.pos0 = 0;
     const ctx = this.ensure();
     if (this.worklet == null) {
       try {
@@ -1352,6 +1396,11 @@ export class AudioEngine {
         this.worklet = true;
       } catch (e) { console.warn('one-pole worklet unavailable: a moving part uses a biquad low-pass', e); this.worklet = false; }
     }
+    if (this.masterWorklet == null || this.masterWorklet.ctx !== ctx) {
+      try { await ctx.audioWorklet.addModule('./js/master-worklet.js'); this.masterWorklet = { ctx }; }
+      catch (e) { console.warn('master worklet unavailable: the preview limits with a compressor and does not match loudness', e); this.masterWorklet = false; }
+    }
+    this.loudness = null;
     await loadPlugins(ctx);                     // installed plugins' effects (live when they have a WebAssembly build)
     this.buildMaster();
     for (const t of session.tracks) this.buildTrack(t);
@@ -1696,9 +1745,34 @@ export class AudioEngine {
   }
 
   // ---------------------------------------------------------------- master and room
+  // The master's loudness (master-worklet.js): what is heard (momentary, short-term, integrated) against the target, and
+  // the gain that brings the mix there, kept per project so the next play starts at it instead of learning it again.
+  _onLoudness(d) {
+    this.loudness = d;
+    const id = this.session && this.session.id;
+    if (id && d.gain_db != null && typeof localStorage !== 'undefined') {
+      try { localStorage.setItem(`musicgen.loudgain.${id}`, String(Math.round(d.gain_db * 10) / 10)); } catch { /* private mode */ }
+    }
+  }
+  _savedLoudGain() {
+    const id = this.session && this.session.id;
+    try { const v = id && typeof localStorage !== 'undefined' ? localStorage.getItem(`musicgen.loudgain.${id}`) : null; return v == null ? null : +v; }
+    catch { return null; }
+  }
+  setMatchLoudness(on) {
+    this.matchLoudness = !!on;
+    if (this.masterNode) this.masterNode.port.postMessage({ type: 'config', match: !!on,
+      target: ((this.session || {}).master || {}).lufs ?? ((this.session || {}).preview_master || {}).lufs ?? -16,
+      width: ((this.session || {}).preview_master || {}).width, mono_below: ((this.session || {}).preview_master || {}).mono_below });
+  }
+
   buildMaster() {
     const ctx = this.ctx, s = this.session, mix = s.mix || {};
     if (this.master) { try { this.master.input.disconnect(); this.master.out.disconnect(); } catch { /* fresh */ } }
+    if (this.masterNode) {                       // the old master's worklet stops (it would meter silence and spend CPU)
+      try { this.masterNode.port.onmessage = null; this.masterNode.port.postMessage({ type: 'dispose' }); this.masterNode.disconnect(); } catch { /* gone */ }
+      this.masterNode = null;
+    }
     const input = ctx.createGain();
     const ms = mix.mastering || {};
     let node = input;
@@ -1719,9 +1793,24 @@ export class AudioEngine {
       if (fx._bypass) continue;
       const e = buildEffect(ctx, fx, this.library); node.connect(e.input); node = e.output; this.masterFx.push(e);
     }
-    const lim = ctx.createDynamicsCompressor();          // a stand-in for the brickwall limiter at the true-peak target
-    lim.threshold.value = (s.master || {}).true_peak ?? -1.0; lim.ratio.value = 20; lim.knee.value = 0;
-    lim.attack.value = 0.001; lim.release.value = 0.12; chainTo(lim);
+    // the render's end of the master (mastering.master_chain): width, mono_below, the gain to the LUFS target and the
+    // brickwall limiter at the ceiling, in master-worklet.js; a compressor stand-in only where the worklet cannot load
+    const pm = s.preview_master || {};
+    const ceiling = (s.master || {}).true_peak ?? pm.true_peak ?? -1.5;
+    if (this.masterWorklet && this.masterWorklet.ctx === ctx) {
+      const lim = new AudioWorkletNode(ctx, 'musicgen-master', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+      lim.port.onmessage = (e) => { if (e.data && e.data.type === 'meters') this._onLoudness(e.data); };
+      lim.port.postMessage({ type: 'config', target: (s.master || {}).lufs ?? pm.lufs ?? -16, ceiling_db: ceiling,
+        match: this.matchLoudness !== false, width: pm.width, mono_below: pm.mono_below, gain_db: this._savedLoudGain() });
+      this.masterNode = lim;
+      chainTo(lim);
+    } else {
+      const lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = ceiling; lim.ratio.value = 20; lim.knee.value = 0;
+      lim.attack.value = 0.001; lim.release.value = 0.12; chainTo(lim);
+      const mk = ctx.createGain(); mk.gain.value = compMakeupUndo(lim.threshold.value, lim.ratio.value); chainTo(mk);
+      this.masterNode = null;
+    }
     const preVol = node;                                 // the film program bus goes here, after the limiter
     const vol = ctx.createGain(); vol.gain.value = this.volume; chainTo(vol);
     const an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.7; chainTo(an);
@@ -1756,14 +1845,24 @@ export class AudioEngine {
       lvl: (sc.level_db != null && scenes[0] && scenes[0].level_db != null) ? dbToGain(sc.level_db - scenes[0].level_db) : 1 }));
     // one room with the engine's own IR (when it has arrived), else the synthetic stand-in shaped from rt60
     const eng = specs.length === 1 && this.engineIR && this.engineIR.ctx === ctx && this.engineIR.name === sp.name ? this.engineIR : null;
-    const key = JSON.stringify([specs, ret.highpass_hz, ret.lowpass_hz, ret.low_gain_db, eng ? eng.id : null]);
+    // the render's return (dsp_utils.reverb_bus x mix.reverb_return): first-order high- and low-pass at the band
+    // spatial_hrtf.room.return_band gives this space, its low band added back at low_db, then the return level
+    const pm = s.preview_master || {}, band = pm.return_band || {};
+    const hpHz = band.highpass_hz ?? ret.highpass_hz ?? 150, lpHz = band.lowpass_hz ?? ret.lowpass_hz ?? 7500;
+    const lowDb = band.low_db ?? ret.low_gain_db ?? 0, retGain = pm.reverb_return ?? 1;
+    const key = JSON.stringify([specs, hpHz, lpHz, lowDb, retGain, eng ? eng.id : null]);
     if (this._room && this._room.key === key && this._room.ctx === ctx) return this._room;
     if (this._room) { try { this._room.roomIn.disconnect(); this._room.out.disconnect(); } catch { /* */ } }
-    const rhp = ctx.createBiquadFilter(); rhp.type = 'highpass'; rhp.frequency.value = ret.highpass_hz || 150;
-    const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = ret.lowpass_hz || 7500;
-    const rls = ctx.createBiquadFilter(); rls.type = 'lowshelf'; rls.frequency.value = 250; rls.gain.value = ret.low_gain_db ?? -3;
+    const first = (hz, high) => {                 // pedalboard's High/LowpassFilter: first order, bilinear
+      const K = Math.tan(Math.PI * Math.min(hz, ctx.sampleRate * 0.45) / ctx.sampleRate), a1 = (K - 1) / (K + 1);
+      return high ? ctx.createIIRFilter([1 / (1 + K), -1 / (1 + K)], [1, a1]) : ctx.createIIRFilter([K / (1 + K), K / (1 + K)], [1, a1]);
+    };
+    const rhp = first(hpHz, true), rlp = first(lpHz, false);
+    const rls = ctx.createGain(); rls.gain.value = retGain;
+    const lowBand = ctx.createBiquadFilter(); lowBand.type = 'lowpass'; lowBand.frequency.value = Math.min(ctx.sampleRate * 0.45, 2 * hpHz);
+    const lowAmt = ctx.createGain(); lowAmt.gain.value = Math.pow(10, lowDb / 20) - 1;
     const roomIn = ctx.createGain();
-    rhp.connect(rlp); rlp.connect(rls);
+    rhp.connect(rlp); rlp.connect(rls); rlp.connect(lowBand); lowBand.connect(lowAmt); lowAmt.connect(rls);
     const rooms = specs.map(({ lvl, ...ir }) => {
       const conv = ctx.createConvolver();
       if (eng) conv.normalize = false;             // the engine's IR carries its own level, as the render convolves it
@@ -2464,29 +2563,70 @@ export class AudioEngine {
     if (!c || t.audio) return;
     if (ctx.state === 'suspended') ctx.resume();
     this._gateChain(t, true);                    // the note plays through the part's own chain
-    // Real sound first: a rendered stem sliced at this note's onset (the engine's instrument,
-    // not the sketch oscillator). Fall back to the sketch only before any render.
+    // An SFZ part: this one note rendered by the engine's own sampler in the browser (sfz-worker.js, the WASM build
+    // of the render's SFZ code), kept per pitch and loudness, so a key sounds at once after its first press.
+    if (t.sfz && this._sfzBrowser()) { this._auditionSfz(t, c, pitch, vel); return; }
+    // Otherwise real sound first: a rendered stem sliced at a note of this pitch, or at the nearest pitch within an
+    // octave played back faster or slower (the engine's instrument, not the sketch oscillator). The sketch plays only
+    // before any render.
     const buf = !this._sketch(t.name) && this.stemData(t.name);
     const tr = this.session && this.session.tracks.find((x) => x.name === t.name);
-    let sec = null, dur = 0.35;
+    let sec = null, dur = 0.35, rate = 1;
     if (buf && tr && tr.notes) {
       let best = null;
       for (const n of tr.notes) {
-        if (n.p === pitch && (best == null || n.t < best.t)) best = n;
+        if (!(n.p > 0) || Math.abs(n.p - pitch) > 12) continue;
+        const d = Math.abs(n.p - pitch), bd = best && Math.abs(best.p - pitch);
+        if (best == null || d < bd || (d === bd && n.t < best.t)) best = n;
       }
-      if (best != null) { sec = this.clock ? this.clock.sec(best.t) : 0; dur = Math.max(0.2, (best.d || 1) * (this.clock && this.clock.sec ? (this.clock.sec(best.t + best.d) - this.clock.sec(best.t)) / (best.d || 1) : 0.5)); }
+      if (best != null) {
+        rate = Math.pow(2, (pitch - best.p) / 12);
+        sec = this.clock ? this.clock.sec(best.t) : 0; dur = Math.max(0.2, (best.d || 1) * (this.clock && this.clock.sec ? (this.clock.sec(best.t + best.d) - this.clock.sec(best.t)) / (best.d || 1) : 0.5));
+      }
     }
     if (buf && sec != null && sec < buf.duration) {
-      const src = ctx.createBufferSource(); src.buffer = buf;
+      const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate;
       const g = ctx.createGain(); g.gain.value = Math.max(0.05, (vel || 100) / 127);
       src.connect(g); g.connect(c.input);
-      src.start(ctx.currentTime + 0.01, sec, Math.min(buf.duration - sec, Math.max(dur, 0.35)));
+      src.start(ctx.currentTime + 0.01, sec, Math.min(buf.duration - sec, Math.max(dur, 0.35) * rate));
       src.onended = () => this._gateChain(t);       // back to the engine once the note has played
       this.sources.push(src);
       return;
     }
     this.voice(t, c.input, ctx.currentTime + 0.01, 0.35, pitch, vel);
     setTimeout(() => this._gateChain(t), 1200);     // the sketch voice rings out in under a second
+  }
+
+  // One note of an SFZ part, rendered in the browser on the engine's sampler and kept (per part, pitch and a loudness
+  // step); the part's other pitches render in the background after its first key, so the rest answer at once too.
+  async _auditionSfz(t, c, pitch, vel) {
+    const ctx = this.ctx, v = Math.max(8, Math.min(127, Math.round((vel || 100) / 16) * 16 - 1));
+    const at = ctx.currentTime, t0 = performance.now();
+    let buf = null;
+    try { buf = await this._sfzNote(t, pitch, v); } catch (e) { console.warn('sfz note', t.name, e); }
+    if (!buf || performance.now() - t0 > 2000 || this.playing) { this._gateChain(t); return; }   // too late to be the key that was pressed
+    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(c.input);
+    src.start(Math.max(at, ctx.currentTime) + 0.005);
+    src.onended = () => this._gateChain(t);
+    this.sources.push(src);
+    this._sfzWarm(t, v);
+  }
+
+  _sfzNote(t, pitch, v) {
+    const m = this._noteBufs || (this._noteBufs = new Map()), key = `${t.name}|${pitch}|${v}`;
+    if (m.has(key)) return m.get(key);
+    const job = this.renderSfz(t, null, [[0, 1, pitch, v, null, null, null, null]]).catch((e) => { m.delete(key); throw e; });
+    m.set(key, job);
+    if (m.size > 400) m.delete(m.keys().next().value);
+    return job;
+  }
+
+  _sfzWarm(t, v) {
+    const w = this._warm || (this._warm = new Set()), key = `${t.name}|${v}`;
+    if (w.has(key)) return; w.add(key);
+    const tr = this.session && this.session.tracks.find((x) => x.name === t.name);
+    const ps = [...new Set(((tr && tr.notes) || []).map((n) => n.p).filter((p) => p > 0))].slice(0, 48);
+    (async () => { for (const p of ps) { try { await this._sfzNote(t, p, v); } catch { return; } } })();
   }
 
   stopSources() {

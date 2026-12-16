@@ -22,7 +22,7 @@
         {
           "kind": "modal",
           "f1": "note",
-          "t60": 0.2,
+          "t60": 0.15,
           "damp_exp": 0.8,
           "gain_exp": 1.0,
           "strike_spread": 0.2,
@@ -41,31 +41,6 @@
       "velocity": {
         "brightness": 0.3,
         "tau_shorten": 0.4
-      }
-    },
-    {
-      "name": "kettle",
-      "gain_db": -4.0,
-      "excite": {
-        "kind": "impact",
-        "tau": 0.002
-      },
-      "resonators": [
-        {
-          "kind": "modal",
-          "f1": 90.0,
-          "n": 2,
-          "ratios": [
-            1.0,
-            1.7
-          ],
-          "t60": 0.045,
-          "damp_exp": 0.7,
-          "gain_exp": 0.0
-        }
-      ],
-      "events": {
-        "kind": "single"
       }
     },
     {
@@ -89,10 +64,32 @@
       "events": {
         "kind": "single"
       }
+    },
+    {
+      "name": "jingle",
+      "gain_db": -30.0,
+      "excite": {
+        "kind": "burst",
+        "tau": 0.08,
+        "color": "white"
+      },
+      "resonators": [
+        {
+          "kind": "bandpass",
+          "band": [
+            5000,
+            12000
+          ],
+          "order": 2
+        }
+      ],
+      "events": {
+        "kind": "single"
+      }
     }
   ],
   "family": "struck_membrane",
-  "notes": "A hand or beater strikes a frame drum head; some carry jingles. A circular membrane without a closed cavity: short, dry decay (starting value). The recipe covers MIDI 55-62 of the instrument's 55-79. Values are starting values, not measurements of one instrument.",
+  "notes": "A hand or beater strikes a frame drum head; some carry jingles. A circular membrane without a closed cavity: short, dry decay (starting value). The recipe covers MIDI 55-62 of the instrument's 55-79. Values are starting values, not measurements of one instrument. Voiced for this instrument: a frame drum with no cavity and a jingle splash. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "knowledgebase/cultures/pan-indian.md (repository note, status unverified)"

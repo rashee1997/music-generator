@@ -17,10 +17,10 @@
       "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 26,
-        "noise_mix": 0.02,
+        "harmonics": 18,
+        "noise_mix": 0.07,
         "attack": 0.02,
-        "jitter": 0.004
+        "jitter": 0.015
       },
       "resonators": [
         {
@@ -37,19 +37,19 @@
           "kind": "formant",
           "formants": [
             [
-              290,
-              300,
+              500,
+              250,
               1.0
             ],
             [
-              900,
-              2500,
-              0.55
+              1300,
+              500,
+              0.8
             ],
             [
-              3000,
-              2200,
-              0.95
+              2800,
+              1200,
+              0.4
             ]
           ]
         }
@@ -69,13 +69,13 @@
     },
     {
       "name": "bow",
-      "gain_db": -30.0,
+      "gain_db": -24,
       "excite": {
         "kind": "noise",
         "color": "pink",
         "band": [
-          1800,
-          9000
+          800,
+          6000
         ],
         "attack": 0.02
       },
@@ -83,8 +83,8 @@
         {
           "kind": "bandpass",
           "band": [
-            1500,
-            9000
+            800,
+            6000
           ],
           "order": 2
         }
@@ -98,7 +98,7 @@
     }
   ],
   "family": "bowed",
-  "notes": "A bow (or a rosined wheel) drives the string by stick-slip friction, a Helmholtz motion at the note frequency; modelled as a periodic exciter with bow noise. String modes feed a wooden or skin-covered body whose formant-like resonances colour them. Uses the shipped violin model as an approximation: this instrument's own body, bore or ornaments are not modelled. Values are starting values, not measurements of one instrument.",
+  "notes": "A bow (or a rosined wheel) drives the string by stick-slip friction, a Helmholtz motion at the note frequency; modelled as a periodic exciter with bow noise. String modes feed a wooden or skin-covered body whose formant-like resonances colour them. Values are starting values, not measurements of one instrument. Voiced for this instrument: one rough horsehair string and a skin body. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Wolfe, J., UNSW Music Acoustics, the bowed string pages",

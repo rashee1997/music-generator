@@ -235,6 +235,33 @@ def families_for_sfzlib(families):
     return out or ['synth']
 
 
+def instruments_index(patches, entry='.'):
+    """{instrument: {family, range, default, articulations: {art: patch}}}: one instrument per playable patch, named
+    after its file, so the instrument designer's SFZ layer can list and play it (hybrid.py reads `instruments`).
+    The articulation is read from the patch name (sustain when it names none); a starting value, like the family."""
+    out = {}
+    pref = '' if entry in ('', '.') else str(entry).strip('/') + '/'
+    for p in patches:
+        if p.get('error') or not p.get('regions'):
+            continue
+        rel = str(p['sfz']).replace(os.sep, '/')
+        if pref and rel.startswith(pref):
+            rel = rel[len(pref):]
+        stem = re.sub(r'[^a-z0-9]+', '_', os.path.splitext(os.path.basename(rel))[0].lower()).strip('_') or 'patch'
+        key, n = stem, 2
+        while key in out:
+            key, n = f'{stem}_{n}', n + 1
+        words = [w for w in ART_WORDS if re.search(r'(^|[^a-z])' + w + r'([^a-z]|$)', rel.lower())]
+        art = ART_WORDS[words[0]] if words and ART_WORDS[words[0]] not in ('round_robin', 'release') else 'sustain'
+        inst = {'family': _FAM_MAP.get(p.get('family') or 'synth', 'synth'), 'default': art,
+                'articulations': {art: rel[:-4] if rel.lower().endswith('.sfz') else rel}}
+        rg = p.get('range')
+        if isinstance(rg, list) and len(rg) == 2 and 0 <= rg[0] <= rg[1] <= 127:
+            inst['range'] = rg
+        out[key] = inst
+    return out
+
+
 def build_report(root, name, licence, licence_read, homepage=None, licence_url=None, share_alike=False, attribution=None):
     report = dict(name=name, licence=licence, licence_read=bool(licence_read), homepage=homepage, root=str(root),
                   licence_url=licence_url, share_alike=bool(share_alike), attribution=attribution,
@@ -299,6 +326,7 @@ def write_outputs(report, project, src_root):
                                      'manual': report.get('homepage') or 'https://example.invalid/ingested-locally'}},
                   'families': [f for f in families_for_sfzlib(report.get('families') or {})],
                   'patches': patches_index(patches, entry),
+                  'instruments': instruments_index(patches, entry),
                   'verified': bool(report['licence_read'])}
         d = os.path.join(project, 'presets', 'sfzlib')
         os.makedirs(d, exist_ok=True)

@@ -63,7 +63,7 @@ def installed(name, project):
         return False
     try:
         e = sfz_libs.get_entry(name, 'library')
-        return sfz_libs.entry_dir(sfz_libs.libs_root(project), name, e).exists()
+        return any(sfz_libs.entry_dir(sfz_libs.libs_root(r), name, e).exists() for r in (project, sfz_libs.user_root()))   # this project's libs/, or the user's own library
     except (SystemExit, LookupError, OSError):
         return False
 

@@ -64,6 +64,8 @@ Routes
   GET  /api/project/<p>/design/rooms       the spaces an audition can be heard in
   POST /api/project/<p>/design/audition    {kind, preset, notes?, room?, send?, solo?}: a WAV of the engine's render of a short phrase
                                               (header X-Expressive: GigaMIDI's NOMML/DNVR/DNODR of the take, scripts/expressive_metrics.py)
+  POST /api/project/<p>/design/add-sfz-library {folder, name, licence, licence_read, where: project|library}: copy, scan and
+                                           register an SFZ library for the designer's SFZ layers (designer.add_sfz_library)
   POST /api/project/<p>/design/save        {kind, preset, overwrite?, assign? | add_track?}: presets/(hybrids|instruments)/<name>.json
   GET  /api/project/<p>/fx/chains          chain presets: shipped (copy only) and the project's own (fxpanel.py)
   POST /api/project/<p>/fx/check           {chain}: the engine's problems
@@ -794,6 +796,9 @@ class Handler(BaseHTTPRequestHandler):
             if act == 'audition':
                 wav, meta = designer.audition(pid, body, want_meta=True)
                 return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})
+            if act == 'add-sfz-library':
+                res = designer.add_sfz_library(pid, body)
+                return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
             if act == 'save':
                 res = designer.save(pid, body)
                 return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))

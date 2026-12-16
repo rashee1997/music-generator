@@ -277,9 +277,11 @@ export function renderMaster(el, o) {
     h('div', { class: 'head' }, h('div', { class: 'swatch', style: 'background:#fff' }), h('div', {}, h('b', {}, 'Master'),
       h('div', { class: 'sub' }, `target ${(s.master || {}).lufs ?? '?'} LUFS, peak ${(s.master || {}).true_peak ?? '?'} dBTP, tone ${(s.master || {}).tone || 'neutral'}`))),
     h('div', { class: 'note' }, (s.mix || {}).character || '', h('br'),
-      h('i', {}, `Room: ${(s.space || {}).name || '—'} (${(s.space || {}).rt60 ?? '?'} s on the stereo route${((s.space || {}).scenes || []).length > 1 ? '; it changes over time, below' : ''}). The preview limits at the peak target; it does not normalise to the LUFS target as the render does.`)),
+      h('i', {}, `Room: ${(s.space || {}).name || '—'} (${(s.space || {}).rt60 ?? '?'} s on the stereo route${((s.space || {}).scenes || []).length > 1 ? '; it changes over time, below' : ''}). Like the render, the preview raises the mix to the LUFS target and limits at the peak ceiling; it learns the mix's loudness over the first seconds of play.`)),
     h('details', { open: true }, h('summary', {}, 'Listening'),
       slider('Preview volume', o.volume, 0, 1.5, 0.01, '', o.onVolume, null, 'preview only; never saved'),
+      o.onMatchLoudness ? h('label', { class: 'chk', title: 'On: the preview plays at the loudness the render delivers (the gain to the LUFS target, then the limiter). Off: the raw mix, limited only. Preview only; never saved.' },
+        h('input', { type: 'checkbox', checked: o.matchLoudness, onchange: (e) => o.onMatchLoudness(e.target.checked) }), 'Match the render\'s loudness') : '',
       o.onStagePreview ? h('div', { class: 'row' },
         h('button', { title: 'Audition 4 s of stems through spaudiopy StereoStageBus virtual mics + shared room', onclick: o.onStagePreview }, '▶ Stage Preview (spaudiopy)')) : ''));
   if ((o.scenes || []).length > 1) el.append(roomSection(o));

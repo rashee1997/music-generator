@@ -15,7 +15,8 @@ const BADGE = {
 };
 const START = 'mixer.browse';
 
-export function browseFolders(startPath) {
+// opts.pick: pick any folder (a sample library…): a Use this folder button, no project buttons; opts.title, opts.note
+export function browseFolders(startPath, opts = {}) {
   return new Promise((resolve) => {
     const d = $('modal');
     let hidden = false, path = startPath || localStorage.getItem(START) || '';
@@ -41,8 +42,9 @@ export function browseFolders(startPath) {
           h('b', {}, ` ${r.path} `),
           hereBadge ? h('span', { class: `fb-badge ${hereBadge[0]}` }, hereBadge[1]) : '',
           here.type === 'film' ? h('span', { class: 'fb-badge ok' }, 'film') : '',
+          opts.pick ? h('button', { class: 'primary', onclick: () => done(r.path) }, 'Use this folder') :
           (here.status || here.type === 'film') ? h('button', { class: 'primary', onclick: () => done(r.path) }, here.status === 'not_adopted' ? 'Adopt…' : 'Open') : '',
-          !here.status && here.type !== 'film' && r.entries.some((e) => e.status === 'valid' || e.type === 'film')
+          !opts.pick && !here.status && here.type !== 'film' && r.entries.some((e) => e.status === 'valid' || e.type === 'film')
             ? h('button', { title: 'List every project in this folder (it becomes a project folder)', onclick: () => done(r.path) }, 'Add all projects here') : '');
         list.replaceChildren(...(r.entries.length ? r.entries.map(row) : [h('div', { class: 'note' }, 'No folders here.')]));
       } catch (e) {
@@ -52,7 +54,7 @@ export function browseFolders(startPath) {
 
     function row(e) {
       const b = BADGE[e.status];
-      const can = e.status || e.type === 'film';
+      const can = !opts.pick && (e.status || e.type === 'film');
       return h('div', { class: `fb-row${e.status === 'broken' ? ' fb-broken' : ''}` },
         h('button', { class: 'fb-name', title: `Look inside ${e.path}`, onclick: () => go(e.path) },
           h('span', { class: 'fb-ico' }, e.type === 'film' ? '🎬' : e.status ? '♪' : '📁'), ` ${e.name}`),
@@ -62,8 +64,8 @@ export function browseFolders(startPath) {
         e.problems && e.problems.length ? h('ul', { class: 'fb-problems' }, ...e.problems.map((t) => h('li', {}, t))) : '');
     }
 
-    d.replaceChildren(h('h3', {}, 'Open a project'),
-      h('p', { class: 'sub' }, 'Any folder on this computer. A project has a project.mgproj.json; an older project (scores but no manifest) can be adopted.'),
+    d.replaceChildren(h('h3', {}, opts.title || 'Open a project'),
+      h('p', { class: 'sub' }, opts.note || 'Any folder on this computer. A project has a project.mgproj.json; an older project (scores but no manifest) can be adopted.'),
       rootsBox, h('div', { class: 'row' }, where, h('button', { onclick: () => go(where.value.trim()) }, 'Go')),
       crumbs, list,
       h('div', { class: 'row end' }, h('label', { class: 'sub' }, hid, ' show hidden folders'), h('span', { class: 'grow' }),
