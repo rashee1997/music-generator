@@ -585,11 +585,20 @@ export function createDesigner(el, cb) {
 
   function rawJson() {
     return h('details', { class: 'ds-card' }, h('summary', {}, 'The preset as JSON (whole, or one layer, voice, resonator or effect)'),
-      jsonBox({ get: () => P, set: (d) => { adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind) }));
+      jsonBox({ get: () => P, set: (d) => { if (isTestbed(d)) return toSetup(d); adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind) }));
   }
 
 
   // a pasted or co-pilot design: switch Hybrid/Model to the schema it is written in, so it is checked and edited as what it is
+  // a test setup (testbed/1) pasted where an instrument goes: it belongs to the Test setup card, checked by its own schema
+  const isTestbed = (d) => !!d && typeof d === 'object' && !Array.isArray(d)
+    && (d.format === 'testbed/1' || ((d.parts || d.for_an_ai) && !d.layers && !d.voices && !d.engine));
+  function toSetup(d) {
+    tbText.value = JSON.stringify(d, null, 2);
+    tbSet(d).then(() => cb.toast('This JSON is a test setup: it is applied in the Test setup card'), (e) => cb.toast(`Test setup: ${e.message}`, true));
+    tbCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return 'This JSON is a test setup (testbed/1), not an instrument: it went to the Test setup card, where its own check runs.';
+  }
   function adopt(d) {
     P = d;
     const k = guessKind(P, kind);
@@ -1220,7 +1229,7 @@ export function createDesigner(el, cb) {
     isNew: () => !!P && fresh,
     status: () => ({ problems: P ? status.problems.length + status.rules.length : 0 }),
     // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
-    design: { get: () => P, set(d) { adopt(d); cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
+    design: { get: () => P, set(d) { if (isTestbed(d)) { toSetup(d); return; } adopt(d); cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
     // the test setup (testbed/1): the rack, placement and arrangement, for the co-pilot (studio.testbed.*)
     testbed: {
       get: () => tbJson(), set: (d) => tbSet(d), guide: async () => (await api.design.testbed.guide(cb.pid())).guide,

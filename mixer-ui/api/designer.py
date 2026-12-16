@@ -303,8 +303,12 @@ def check(pid, body):
     kind = body.get('kind')
     if kind not in KINDS:
         raise ValueError(f'kind must be one of {", ".join(KINDS)}')
-    kind = detect_kind(body.get('preset'), kind)
-    p = _clean(kind, body.get('preset'))
+    pre = body.get('preset')
+    if isinstance(pre, dict) and (pre.get('format') == 'testbed/1' or ('parts' in pre and not {'layers', 'voices', 'engine'} & set(pre))):
+        return dict(kind=kind, rules=[], fill={}, problems=[
+            'This JSON is a test setup (testbed/1), not an instrument preset: paste it into the Test setup box, where its own check runs.'])
+    kind = detect_kind(pre, kind)
+    p = _clean(kind, pre)
     tmp = tempfile.mkdtemp(prefix='mixer_check_') if body.get('instruments') else None
     try:
         if tmp:
