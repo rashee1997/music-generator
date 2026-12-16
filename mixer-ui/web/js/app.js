@@ -89,7 +89,7 @@ const st = {
 };
 let clock = createClock(null), editor = null, mixerView = null, spectrum = null, designer = null, fxPanel = null, studio = null;
 const audio = new AudioEngine();
-audio.onNotice = (m) => toast(m, true);
+audio.onNotice = (m, calm) => (calm ? toast(m, false, 12000) : toast(m, true));   // calm: a fallback that still works
 audio.lanesOf = (t) => lanesSec(t);                 // the score's automation, so the preview plays it
 audio.routingOf = () => ({ buses: busesNow(), routing: routingNow() });   // the routing graph the preview runs
 audio.clipFadeOf = (t, i) => clipFadeSec(t, i);

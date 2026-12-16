@@ -5,9 +5,9 @@ export const $ = (id) => document.getElementById(id);
 export const fmt = (s) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 export const short = (v) => { const s = v == null ? '—' : JSON.stringify(v); return s.length > 80 ? s.slice(0, 77) + '…' : s; };
 
-export function toast(msg, bad) {
+export function toast(msg, bad, ms) {
   const t = h('div', { class: `toast ${bad ? 'bad' : ''}` }, msg);
-  $('toasts').append(t); setTimeout(() => t.remove(), bad ? 7000 : 3000);
+  $('toasts').append(t); setTimeout(() => t.remove(), ms || (bad ? 7000 : 3000));
 }
 export function setBusy(msg) { $('busy').hidden = !msg; $('busy').textContent = msg || ''; }
 

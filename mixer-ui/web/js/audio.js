@@ -661,8 +661,8 @@ export class AudioEngine {
       clearTimeout(this._printTimers.get(t.name));
       this._printTimers.set(t.name, setTimeout(() => {
         this._printTimers.delete(t.name);
-        this._printQ = this._printQ.then(() => this.enginePrint(t)).catch((e) => {
-          this._notice(`${t.name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
+        this._printQ = this._printQ.then(() => this._retryIfGone(() => this.enginePrint(t))).catch((e) => {
+          this._printFellBack(t.name, e);
           fp.off = true; this._enginePrintBad.add(`${t.name}|${JSON.stringify(this._chainOf(t))}`);
           this.buffers.delete(t.name); return this.reloadStems([t.name]);
         });
@@ -713,28 +713,28 @@ export class AudioEngine {
     const chainKey = `${name}|${JSON.stringify(this._inserts(t))}`;
     if (this.sfzLocal.has(name) && this.pagePrintUrl && !this._enginePrintBad.has(chainKey)) {
       try {
-        const out = await this._withSlot(() => this._enginePrintPage(t, buf));
+        const out = await this._withSlot(() => this._retryIfGone(() => this._enginePrintPage(t, buf)));
         if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;   // superseded
         this.prints.set(name, { key, engine: true });
         this._sendStem(t, out);
         return;
       } catch (e) {
         this._enginePrintBad.add(chainKey);
-        this._notice(`${name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
+        this._printFellBack(name, e);
       }
       if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;
     }
     if (this.enginePrint && t.stem && !this._enginePrintBad.has(chainKey)) {
       try {
         const sess = this.session;
-        await this._withSlot(() => (this.session === sess ? this.enginePrint(t, true) : null));      // not into another project
+        await this._withSlot(() => this._retryIfGone(() => (this.session === sess ? this.enginePrint(t, true) : null)));   // not into another project
         if (printedUrl(t)) return;
         // printed but not current: never loop on it, and do not leave the part dry - the browser prints it below
         this._enginePrintBad.add(chainKey);
         this._notice(`${name}: the engine's print of its effects is out of date; the browser prints them for now`);
       } catch (e) {
         this._enginePrintBad.add(chainKey);
-        this._notice(`${name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
+        this._printFellBack(name, e);
       }
       if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;
     }
@@ -751,6 +751,48 @@ export class AudioEngine {
       this._notice(`${name}: its effects could not be pre-rendered (${(e && e.message) || e}); it plays on the browser mixer`);
       this._refreshOwners();
     }
+  }
+
+  // A print request that never got an answer ("Failed to fetch": the server stopped, restarted or was swamped) waits
+  // for the server to answer again (one shared wait for every part) and is tried once more.
+  async _retryIfGone(fn) {
+    try { return await fn(); } catch (e) {
+      if (!(e instanceof TypeError) || !(await this._serverBack())) throw e;
+      return fn();
+    }
+  }
+
+  _serverBack() {
+    if (this._backP) return this._backP;
+    let url;
+    try { url = new URL(this.pagePrintUrl ? this.pagePrintUrl('_') : '/api/projects', window.location.href); url.pathname = '/api/projects'; } catch { return Promise.resolve(false); }
+    const t0 = Date.now();
+    this._backP = (async () => {
+      while (Date.now() - t0 < 20000) {
+        try { if ((await fetch(url, { cache: 'no-store' })).ok) return true; } catch { /* still not answering */ }
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      return false;
+    })().finally(() => setTimeout(() => { this._backP = null; }, 2000));
+    return this._backP;
+  }
+
+  // Parts whose effects the engine could not print, said once for all of them (not a red line per part): the browser
+  // prints those effects instead, so the parts still play with them.
+  _printFellBack(name, e) {
+    const b = this._fellBack || (this._fellBack = { names: [], gone: 0, said: [] });
+    b.names.push(name);
+    if (e instanceof TypeError) b.gone++; else b.said.push((e && e.message) || String(e));
+    console.warn('engine print', name, e);
+    clearTimeout(b.timer);
+    b.timer = setTimeout(() => {
+      this._fellBack = null;
+      const n = b.names.length, list = b.names.slice(0, 3).join(', ') + (n > 3 ? ` and ${n - 3} more` : '');
+      const why = b.gone ? 'the server did not answer (check the server window for an error)' : `the server said: ${b.said[0]}`;
+      const msg = `${n === 1 ? list : `${n} parts (${list})`}: the engine could not print the effects, because ${why}. `
+        + 'The browser is printing them instead, so they still play with their effects.';
+      if (this.onNotice) try { this.onNotice(msg, true); } catch { /* */ }
+    }, 1500);
   }
 
   // A part the page rendered (no stem on the server) printed by the engine: its audio goes up as a float WAV with the chain,
