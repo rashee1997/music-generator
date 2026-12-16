@@ -33,6 +33,9 @@
 //!   or by another bus, then go to the master or into other buses, with sends before or after their level
 //!   (`graph_*` calls). A part with an out goes to its bus instead of the master; under the headphone monitor such a
 //!   part reaches its bus as the speaker pan, while parts that go straight to the master stay in the field.
+//! - ABI 11 adds an SFZ part rendered in the browser (`sfz_preview.rs`, its own `sfz_*` calls, run in a Web Worker's
+//!   instance of this module, never the worklet's): the native engine's sampler (`sfz_core`) plays the part's notes
+//!   from the library's samples, and the stem it makes is loaded like any other.
 //!
 //! Loading never blocks the audio thread for long: the worklet copies a stem in chunks through a fixed staging buffer
 //! (`stem_begin` / `stem_chunk_ptr` / `stem_append` / `stem_end`), a few chunks per render quantum. A stem plays only
@@ -44,6 +47,7 @@ pub mod binaural;
 use spatial_core::graph::{Graph, BLOCK as GRAPH_BLOCK};
 const _: () = assert!(BLOCK == GRAPH_BLOCK);
 pub mod program;
+pub mod sfz_preview;
 pub mod synth_live;
 
 pub(crate) const BLOCK: usize = 128;
@@ -1130,7 +1134,7 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    10
+    11
 }
 
 #[no_mangle]

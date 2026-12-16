@@ -17,7 +17,7 @@ the same choir in every cue is a failure of direction, not a safe choice.
 Record the choice and one rejected alternative in the sheet's `vocal_casting`
 field; the preset's own `character` says who sings, how, and why.
 
-> **Environment setup & verification:** Run `python scripts/setup_skill.py` to create `.venv/`, install Python dependencies, auto-install Rust/`wasm32-unknown-unknown` if missing, build both Rust engines (`musicgen_dsp_rs` into `.venv/` and `preview_dsp.wasm` into `mixer-ui/web/wasm/`), and download `sfizz_render` + SFZ libraries into `<skill>/libs/` (gitignored, no symlinks). Run `python scripts/setup_skill.py --check` to verify the environment. See `docs/installation.md`.
+> **Environment setup & verification:** Run `python scripts/setup_skill.py` to create `.venv/`, install Python dependencies, auto-install Rust/`wasm32-unknown-unknown` if missing, build both Rust engines (`musicgen_dsp_rs` into `.venv/` and `preview_dsp.wasm` into `mixer-ui/web/wasm/`; both carry the SFZ sampler `sfz_core`, the default SFZ engine and the browser preview's SFZ player), and download `sfizz_render` + SFZ libraries into `<skill>/libs/` (gitignored, no symlinks). Run `python scripts/setup_skill.py --check` to verify the environment. See `docs/installation.md`.
 
 ---
 

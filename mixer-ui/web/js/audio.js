@@ -69,6 +69,18 @@ const SKETCH_DB = -12;
 // EQ band type -> the WASM engine's RBJ kind (0 peak, 1 high-pass, 2 low-pass, 3 low shelf, 4 high shelf)
 const WASM_EQ_KIND = { peak: 0, bell: 0, notch: 0, hp: 1, highpass: 1, lp: 2, lowpass: 2, lowshelf: 3, highshelf: 4 };         // the RMS of one sketch voice at velocity 100, dBFS
 // a stem's loudness where it plays: the 90th percentile of its 50 ms RMS frames (silence and fades do not pull it down)
+// The sample rate written in a FLAC (STREAMINFO) or Ogg Vorbis (identification header) file, or 0 when unknown.
+function nativeRate(b) {
+  const tag = (i, s) => [...s].every((c, k) => b[i + k] === c.charCodeAt(0));
+  if (b.length > 21 && tag(0, 'fLaC')) return (b[18] << 12) | (b[19] << 4) | (b[20] >> 4);
+  if (b.length > 64 && tag(0, 'OggS')) {
+    for (let i = 27; i < Math.min(b.length - 16, 512); i++) {
+      if (b[i] === 1 && tag(i + 1, 'vorbis')) return (b[i + 12] | (b[i + 13] << 8) | (b[i + 14] << 16) | (b[i + 15] << 24)) >>> 0;
+    }
+  }
+  return 0;
+}
+
 function activeDb(buf) {
   const x = buf.getChannelData(0), y = buf.numberOfChannels > 1 ? buf.getChannelData(1) : x, n = Math.round(buf.sampleRate * 0.05), fr = [];
   for (let i = 0; i + n <= x.length; i += n) {
@@ -179,6 +191,9 @@ export class AudioEngine {
     this.wasm = null; this.wasmTimer = null; this.wasmStems = new Set(); this._wasmWorkletAdded = false;
     this.wasmMotion = new Map();   // stemIdx -> the chain motion whose pose track the worklet holds
     this._stemTok = new Map();
+    this.sfzLocal = new Set();     // parts whose stem the page rendered itself (sfz-worker.js): it starts at 0 s
+    this.sfzSourceOf = null;       // () => {preview, sample, score}: the URLs of mixer-ui/api/sfzpreview.py for the project
+    this._sfzWorker = null; this._sfzJobs = new Map(); this._sfzSeq = 0;
     // what the listener hears lags what is rendered by the output latency (device buffer, Bluetooth, OS mixer):
     // heardPosition() maps the moment the speakers play to a song position; avOffsetMs is a hand trim on top of it
     this.avOffsetMs = 0; this._clk = null; this._lastHeard = 0;
@@ -196,6 +211,16 @@ export class AudioEngine {
     this._noticed.add(msg);
     console.warn(msg);
     if (this.onNotice) try { this.onNotice(msg); } catch { /* */ }
+  }
+
+  // SFZ parts rendered in the browser in place of the engine's stems: ?sfz=browser, or localStorage SFZ_PREVIEW=browser
+  _sfzBrowser() {
+    try {
+      if (typeof window === 'undefined' || typeof Worker === 'undefined' || !this.sfzSourceOf) return false;
+      const q = new URLSearchParams(window.location.search).get('sfz');
+      if (q) return q === 'browser';
+      return !!(window.localStorage && window.localStorage.getItem('SFZ_PREVIEW') === 'browser');
+    } catch { return false; }
   }
 
   _useWasmPreview() {
@@ -329,7 +354,7 @@ export class AudioEngine {
     } else {
       for (let i = 0; i < len; i++) data[i] = Math.round(c0[i] * inv);
     }
-    const start = Math.max(0, Math.round(((t.stem && t.stem.start_s) || 0) * this.ctx.sampleRate));
+    const start = Math.max(0, Math.round(this._stemStart(t) * this.ctx.sampleRate));
     this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, start, channels, scale, data }, [data.buffer]);
     this.wasmStems.add(t.name);
     this._pushWasmChain(t);
@@ -693,7 +718,7 @@ export class AudioEngine {
   async _load(session, library, valuesOf) {
     this.stop();
     this.session = session; this.library = library; this.valuesOf = valuesOf;
-    this.buffers.clear(); this.stemDb.clear(); this._stemTok.clear(); this.pos0 = 0;
+    this.buffers.clear(); this.stemDb.clear(); this._stemTok.clear(); this.sfzLocal.clear(); this.pos0 = 0;
     const ctx = this.ensure();
     if (this.worklet == null) {
       try {
@@ -718,6 +743,8 @@ export class AudioEngine {
     this.loading = true;
     try {
       await prev;
+      const sfz = this._sfzParts();
+      if (sfz.length) { this.mode = 'stems'; await this.loadSfzStems(sfz, onProgress); }   // what fails loads as before
       if (this.mode === 'stems' && this.session) await this.loadStems(onProgress);
       if (this.session) await this.loadAudioClips();
     } finally {
@@ -761,7 +788,103 @@ export class AudioEngine {
       const t = this.session.tracks.find((x) => x.name === name);
       if (t) this._gateChain(t);
     }
+    const sfz = this._sfzParts(set);
+    if (sfz.length) await this.loadSfzStems(sfz, onProgress);
     await this.loadStems(onProgress);
+  }
+
+  // where a part's stem starts on the timeline: the engine's stem says so; a part the page rendered starts at 0 s
+  _stemStart(t) { return this.sfzLocal.has(t.name) ? 0 : (t.stem && t.stem.start_s) || 0; }
+
+  // ---------------------------------------------------------------- SFZ parts rendered in the browser
+  // POST /sfz/preview gives what the engine's SFZ renderer would take for the part (the flattened .sfz, the event
+  // spec, the dynamics curve, the random stream); sfz-worker.js fetches only the samples it plays, renders the stem
+  // with its own preview_dsp.wasm and hands it back, and the stem plays like the engine's (worklet or Web Audio).
+  // The page renders from the saved score: post-sampler stages of the engine's render are not applied.
+  _sfzParts(names) {
+    if (!this.session || !this._sfzBrowser()) return [];
+    return this.session.tracks.filter((t) => t.sfz && !t.audio && (!names || names.has(t.name)));
+  }
+
+  async loadSfzStems(tracks, onProgress) {
+    let done = 0;
+    for (const t of tracks) {                    // one at a time: the worker renders in order anyway
+      const tok = {};
+      this._stemTok.set(t.name, tok);
+      try {
+        const buf = await this.renderSfz(t);
+        if (this._stemTok.get(t.name) !== tok) continue;
+        this.buffers.set(t.name, buf);
+        this.stemDb.set(t.name, activeDb(buf));
+        this.sfzLocal.add(t.name);
+        this._pushWasmStem(t, buf);
+      } catch (e) {
+        this.sfzLocal.delete(t.name);
+        console.warn('sfz browser render', t.name, e);
+        this._notice && this._notice(`${t.name}: the browser render failed (${e.message || e}); the part plays as before`);
+      }
+      onProgress && onProgress(++done, tracks.length, t.name);
+    }
+  }
+
+  _sfzWorkerGet() {
+    if (this._sfzWorker) return this._sfzWorker;
+    const w = new Worker(new URL('./sfz-worker.js', import.meta.url));
+    w.onmessage = (ev) => {
+      const d = ev.data || {};
+      if (d.type === 'decode') { this._sfzDecode(w, d); return; }
+      const job = this._sfzJobs.get(d.id);
+      if (!job) return;
+      if (d.type === 'progress') { job.onProgress && job.onProgress(d.done, d.total); return; }
+      this._sfzJobs.delete(d.id);
+      if (d.type === 'done') job.resolve(d); else job.reject(new Error(d.error || 'sfz worker'));
+    };
+    w.onerror = (e) => {
+      for (const job of this._sfzJobs.values()) job.reject(new Error(e.message || 'sfz worker failed'));
+      this._sfzJobs.clear();
+      this._sfzWorker = null;
+    };
+    this._sfzWorker = w;
+    return w;
+  }
+
+  // A FLAC/OGG/AIFF sample the worker cannot decode: decoded here at its own rate (an OfflineAudioContext at the
+  // file's rate, so offsets and loop points in the .sfz stay in the file's frames), interleaved for wasm.
+  async _sfzDecode(w, d) {
+    try {
+      const fs = nativeRate(new Uint8Array(d.bytes)) || this.ctx.sampleRate;
+      const oc = new OfflineAudioContext(1, 1, fs);
+      const buf = await oc.decodeAudioData(d.bytes);
+      const ch = Math.min(2, buf.numberOfChannels), n = buf.length;
+      const pcm = new Float32Array(n * ch);
+      for (let c = 0; c < ch; c++) { const x = buf.getChannelData(c); for (let i = 0; i < n; i++) pcm[i * ch + c] = x[i]; }
+      w.postMessage({ type: 'decoded', reqId: d.reqId, pcm, channels: ch, fs: buf.sampleRate }, [pcm.buffer]);
+    } catch (e) {
+      w.postMessage({ type: 'decoded', reqId: d.reqId, error: String((e && e.message) || e) });
+    }
+  }
+
+  async renderSfz(t, onProgress) {
+    const src = this.sfzSourceOf && this.sfzSourceOf();
+    if (!src) throw new Error('no project');
+    const ctx = this.ensure(), sr = ctx.sampleRate;
+    const abs = (u) => new URL(u, window.location.href).href;     // the worker resolves against its own URL
+    const res = await fetch(src.preview, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ track: t.name, score: src.score || undefined, sr }) });
+    let answer = null;
+    try { answer = await res.json(); } catch { /* */ }
+    if (!res.ok) throw new Error((answer && answer.error) || `HTTP ${res.status}`);
+    const base = (typeof window !== 'undefined' && window.__apiBase) || '';
+    const id = ++this._sfzSeq, w = this._sfzWorkerGet();
+    const d = await new Promise((resolve, reject) => {
+      this._sfzJobs.set(id, { resolve, reject, onProgress });
+      w.postMessage({ type: 'render', id, wasmUrl: abs(base + '/wasm/preview_dsp.wasm'), sampleUrl: abs(src.sample), answer, budgetMb: 384 });
+    });
+    const n = Math.max(1, d.frames), x = d.data;
+    const buf = ctx.createBuffer(2, n, sr);
+    const l = buf.getChannelData(0), r = buf.getChannelData(1);
+    for (let i = 0; i < d.frames; i++) { l[i] = x[2 * i]; r[i] = x[2 * i + 1]; }
+    return buf;
   }
 
   syncWasmStems() {
@@ -1457,7 +1580,7 @@ export class AudioEngine {
         if (this._wasmOwns(t)) continue;
         const buf = this.buffers.get(t.name), c = this.chains.get(t.name);
         if (!buf || !c || t.audio || this.noteOverride.has(t.name)) continue;
-        const start = (t.stem && t.stem.start_s) || 0;
+        const start = this._stemStart(t);
         const src = ctx.createBufferSource(); src.buffer = buf;
         const gn = ctx.createGain();
         const startAt = this.pos0 < start ? this.t0 + (start - this.pos0) : this.t0;

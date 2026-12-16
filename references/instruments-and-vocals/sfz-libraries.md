@@ -230,10 +230,13 @@ render does not finish. Never call the binary by hand without both.
 
 ## The CPU path: a renderer of our own
 
-`sfizz_render` is pinned to 1.2.3 and prebuilt for Windows. On a host without it, `sfz_render.py` plays the patch
-through `scripts/sfz_py.py`, a renderer written here: it parses the `.sfz` and renders its regions in numpy, with no
-binary and no libsfizz. `pysfizz` is only a second try when this engine refuses a patch; the binary stays preferred
-when the host can run it (`sfz_libs.py engine --project <dir>`).
+`sfz_render.py` plays a patch through `scripts/sfz_rs.py` by default: the Rust port (crate
+`scripts/rust_engine/sfz_core`, built into `musicgen_dsp_rs` by `setup_skill.py`) of `scripts/sfz_py.py`, a renderer
+written here. It parses the `.sfz` itself, decodes WAV natively (other formats through soundfile) and renders the
+voices on every core, with no binary and no libsfizz. `sfz.engine` selects a fallback: `"sfizz"` (`sfizz_render`,
+pinned to 1.2.3), `"sfz_py"` (the numpy engine below, same rules) or `"sfz_cpu"`. Without the Rust module the old order
+holds (`sfizz_render` when installed, else `sfz_py.py`). The mixer's browser preview runs the same `sfz_core` in WASM
+and fetches only the samples a part's notes hit.
 
 The opcode semantics are sfzformat.com's (its opcode reference, and the `loop_mode`, `ampeg` and `amp_veltrack`
 pages). What it reads:
@@ -247,7 +250,8 @@ pages). What it reads:
 | sample | `loop_mode` (`no_loop`, `one_shot`, `loop_continuous`, `loop_sustain`), `loop_start`, `loop_end`, `offset`, `end`, `direction=reverse` | linear interpolation at the playback ratio; loop end inclusive; `one_shot` ignores note-off |
 | amp | `volume`, `amplitude`, `pan`, `amp_veltrack`, `ampeg_delay/hold/attack/decay/sustain/release`, `ampeg_vel2attack/release` | velocity gain is the documented `(v/127)^2` at `amp_veltrack=100`; envelope times take seconds or `%` of the sample |
 | expression | `play.pedal`, `play.vel_curve`, `play.bend_range_cents` | sustain pedal, velocity remap into layers, and per-note bend range. Set a `vel_curve` when a written velocity must reach the patch's loud layer |
-| filter | `fil_type` (`lpf_1p/2p`, `hpf_1p/2p`, `bpf_2p`, `brf_2p`), `cutoff`, `resonance`, `fil_keytrack` | an RBJ biquad per voice, in the frequency domain; resonance in dB, `0` is Butterworth |
+| filter | `fil_type` (`lpf_1p/2p`, `hpf_1p/2p`, `bpf_2p`, `brf_2p`), `cutoff`, `resonance`, `fil_keytrack` | an RBJ biquad per voice; resonance in dB, `0` is Butterworth |
+| controllers | `loccN`/`hiccN`, `xfin_loccN`/`xfin_hiccN`/`xfout_loccN`/`xfout_hiccN`, `xfin/xfout_lovel/hivel`, `xf_cccurve`, `xf_velcurve` | controller N is the note's own `cc` curve, else the block's `cc_curves`, else the dynamics curve on its `cc` controller, else `controls`, else MIDI's power-on value |
 
 Output is one stereo float32 stem with every voice at its onset, deterministic for the same events and library.
 Nothing is written to disk and no audio device opens.
@@ -256,15 +260,22 @@ What this path cannot send, and what must therefore not be claimed:
 
 | Missing | What happens instead | What to do |
 |---|---|---|
-| CC1/CC11 crossfade | the written arc and the per-note arch are applied as a relative level curve over the rendered note | write the arc in the score, and expect the library's base timbre at a soft note rather than its soft dynamic layer |
 | pitch bend, glide | each note's `c` cents offset bends that voice within `play.bend_range_cents` (plus/minus 200 cents by default); the engine writes a per-note bend marshal so a `legato` run still glides | mark the phrasing `legato` as usual; do not describe a multi-note scoop or a recorded portamento |
 | sustain pedal | `play.pedal: true` holds releases until the phrase gap; without it, a release follows the note-off | set `play.pedal` on a legato piano or harp line; write the length the player would hold otherwise |
-| loop points stored in the audio file | a region without `loop_start`/`loop_end` plays whole | set the loop in the `.sfz`, or accept the decay |
-| `xfade_*`, `lorand`/`hirand`, ARIA-only modulations | not applied; the region plays without them | if a patch depends on one, install `sfizz_render` |
+| ARIA-only modulations | not applied; the region plays without them | if a patch depends on one, set `sfz.engine: "sfizz"` with `sfizz_render` installed |
 | a progress line | stdout is quiet until the stem returns | do not kill it: parsing and loading the samples take the first seconds |
 
-Cost is per note in numpy (one interpolated voice plus its envelope and filter), so a dense part is slower than one
-binary pass but needs no install step and no external process.
+**CC1/CC11 crossfades.** A patch with `xfin_locc1`/`xfout_locc1` layers (or CC11) moves through its recorded dynamics
+when the controller moves. Draw the ride on the track, or on one note:
+```json
+"sfz": {"library": "vsco2_ce", "patch": "...", "cc_curves": {"1": [[0, 30], [4, 115], [7, 60]]}}
+{"t": 2.0, "d": 3.0, "p": 64, "v": 0.7, "cc": {"1": [[0, 40], [2.5, 120]]}}
+```
+
+Times are seconds (from the track start, or from the note's onset for `cc`), values 0-127, held flat past both ends.
+
+The Rust engine renders the voices on every core; the numpy engine (`sfz_py`) costs one interpolated voice per note,
+so a dense part is slower there. Neither needs an install step or an external process.
 
 ## Slurred legato (the user's rule)
 

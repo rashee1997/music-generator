@@ -92,6 +92,8 @@ audio.lanesOf = (t) => lanesSec(t);                 // the score's automation, s
 audio.routingOf = () => ({ buses: busesNow(), routing: routingNow() });   // the routing graph the preview runs
 audio.clipFadeOf = (t, i) => clipFadeSec(t, i);
 audio.clipLayersOf = (t, i) => clipLayersOf(t, i);
+audio.sfzSourceOf = () => (st.pid ? { preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
+  score: (st.S && st.S.score_file) || null } : null);
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null;
 let film = null, lanes = null, spotting = null, program = null;               // the Film workspace: the picture viewer and the Picture tab's lanes

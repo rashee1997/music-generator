@@ -552,7 +552,10 @@ def _session(pid, pdir, score):
                 fx_mix=_resolved_chain(named_fx, warnings, f'mix.fx.{inst_key}'),
                 fx_mix_raw=named_fx,
                 duck_by=pre.get('duck_by'), duck_db=pre.get('duck_db'),
-                notes=notes, stem=stem, audio=audio, components=track_comps, component=comp_id))
+                notes=notes, stem=stem, audio=audio, components=track_comps, component=comp_id,
+                # played by an SFZ library (render_natural._is_sfz_track): the page can render it itself (sfz-worker.js)
+                sfz=not inst.startswith(('clone:', 'audio:', 'voice:', 'sfx:', 'env:', 'synth:', 'hybrid:')) and bool(
+                    inst.startswith('sfz:') or pre.get('sfz') or raw_tr.get('sfz'))))
             if stem:                                   # can the page play this chain, or is a print needed/current
                 t_ = tracks[-1]
                 import livefx

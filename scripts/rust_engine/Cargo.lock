@@ -200,6 +200,7 @@ dependencies = [
  "rayon",
  "realfft",
  "serde_json",
+ "sfz_core",
  "spatial_core",
 ]
 
@@ -522,6 +523,10 @@ dependencies = [
  "serde_core",
  "zmij",
 ]
+
+[[package]]
+name = "sfz_core"
+version = "0.1.0"
 
 [[package]]
 name = "shlex"

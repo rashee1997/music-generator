@@ -1,0 +1,984 @@
+//! A whole SFZ track: `scripts/sfz_py.py::render_track` in Rust.
+//!
+//! Two passes, so the costly part runs in parallel and the result does not depend on the thread count:
+//!
+//! 1. [`plan_track`] walks the notes in time order, exactly as `sfz_py` does: sustain pedal, slurred legato,
+//!    keyswitches, velocity remap, region selection (key, velocity, keyswitch, random round robin from the caller's
+//!    stream of draws, locc/hicc), sequence round robin, same-key release, choke groups, voice stealing and release
+//!    samples. It decides every voice and every cut made to it (a cut needs only a voice's length, which the plan
+//!    knows before any audio exists), and loads the samples it needs.
+//! 2. [`render_job`] turns one planned voice into audio (read, envelope, filters, dynamics ride, crossfade gain,
+//!    phase-aligned layer blend, phrase-end taper, cuts). Jobs are independent; the native engine runs them on all
+//!    cores, the browser one after another. [`TrackPlan::place`] adds a voice into the stem, in plan order.
+//!
+//! Controllers: a crossfade (`xfin_*` / `xfout_*`) or a `locc`/`hicc` range reads controller N from, in order, the
+//! note's own curve for N, the track's curve for N (`cc_curves`), the track's dynamics curve when N is the track's
+//! `cc` controller and the patch reads it, the track's constant `controls`, and MIDI's power-on value.
+
+use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
+
+use crate::blend::phase_align_blend;
+use crate::dsp::{biquad, biquads_stereo, butter8_lowpass, interp_points, pan_gains, sosfilt_stereo, xf_gain, xfade_loop, BUTTER4_Q};
+use crate::parse::{py_round, Patch, Region};
+use crate::voice::{linspace_at, render_voice, VoicePlan};
+use crate::wav::Sample;
+
+/// Where sample frames come from (the disk natively, memory the page filled in the browser).
+pub trait SampleSource {
+    fn load(&mut self, path: &str) -> Result<Arc<Sample>, String>;
+}
+
+/// One note of the track, after humanisation.
+#[derive(Clone, Debug, Default)]
+pub struct Event {
+    pub t: f64,
+    pub p: i32,
+    pub v: f64,
+    pub off: f64,
+    /// per-note pitch bend, cents
+    pub c: f64,
+    /// the keyswitch this note's articulation selects (the track's `keyswitches` map), if any
+    pub art_ks: Option<i32>,
+    /// articulation "legato" (for the slur join)
+    pub legato: bool,
+    /// the dynamics curve's value at the note-on, NaN when the caller has none
+    pub dyn_on: f64,
+    /// this note's own controller curves: (controller, [(seconds from the note-on, value 0-127)])
+    pub cc: Vec<(u32, Vec<(f64, f64)>)>,
+}
+
+#[derive(Clone, Debug)]
+pub enum VelCurve {
+    Off,
+    Gamma(f64),
+    Points(Vec<(f64, f64)>),
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct AutoLoop {
+    pub start_frac: f64,
+    pub end_frac: f64,
+    pub xfade_s: f64,
+    pub min_loop_s: f64,
+}
+
+/// The track's `sfz` block and play options, resolved by the caller (`sfz_rs.py` / the mixer page).
+#[derive(Clone, Debug)]
+pub struct Params {
+    pub sr: f64,
+    pub tail_s: f64,
+    /// phrase-end taper (release_db, release_s), None when disabled
+    pub arch: Option<(f64, f64)>,
+    pub min_release_s: f64,
+    pub sample_end_fade_s: f64,
+    pub same_key_release: bool,
+    pub same_key_release_s: f64,
+    pub auto_loop: Option<AutoLoop>,
+    pub sub_hp: Option<f64>,
+    pub pedal: bool,
+    pub pedal_gap_s: f64,
+    pub vel_curve: VelCurve,
+    pub bend_range_cents: f64,
+    pub polyphony: usize,
+    /// the controller the track's dynamics curve drives (expression 11, volume 7, modwheel 1)
+    pub ccn: Option<u32>,
+    pub controls: BTreeMap<u32, f64>,
+    /// the track's own controller curves: controller -> [(seconds, value 0-127)]
+    pub cc_curves: BTreeMap<u32, Vec<(f64, f64)>>,
+    /// the block's `patch` name, lower case (a staccato or pizzicato patch never slurs)
+    pub patch_name: String,
+    pub slur_overlap_s: f64,
+    pub slur_glide_cents: f64,
+    pub slur_glide_s: f64,
+    pub slur_vel_scale: f64,
+    pub phase_align: bool,
+    pub dc_hp_hz: f64,
+    pub trim_gain: f32,
+    /// the round-robin random stream: one draw per sounding note-on, used in order (numpy's default_rng, from the caller)
+    pub rand_stream: Vec<f64>,
+}
+
+impl Default for Params {
+    fn default() -> Self {
+        Params {
+            sr: 44100.0,
+            tail_s: 3.0,
+            arch: Some((2.5, 0.12)),
+            min_release_s: 0.03,
+            sample_end_fade_s: 0.04,
+            same_key_release: true,
+            same_key_release_s: 0.12,
+            auto_loop: None,
+            sub_hp: None,
+            pedal: false,
+            pedal_gap_s: 0.25,
+            vel_curve: VelCurve::Off,
+            bend_range_cents: 200.0,
+            polyphony: 256,
+            ccn: Some(11),
+            controls: BTreeMap::new(),
+            cc_curves: BTreeMap::new(),
+            patch_name: String::new(),
+            slur_overlap_s: 0.025,
+            slur_glide_cents: -20.0,
+            slur_glide_s: 0.04,
+            slur_vel_scale: 0.88,
+            phase_align: true,
+            dc_hp_hz: 0.0,
+            trim_gain: 1.0,
+            rand_stream: Vec::new(),
+        }
+    }
+}
+
+/// The track's dynamics curve (`dyn_level`), sampled every `hop` frames from frame 0; empty when it is unknown.
+#[derive(Clone, Debug, Default)]
+pub struct DynCurve {
+    pub hop: usize,
+    pub vals: Vec<f64>,
+}
+
+impl DynCurve {
+    pub fn known(&self) -> bool {
+        !self.vals.is_empty() && self.hop > 0
+    }
+    pub fn at(&self, t: f64, sr: f64) -> f64 {
+        if !self.known() {
+            return 1.0;
+        }
+        let x = (t * sr / self.hop as f64).max(0.0);
+        let i = x.floor() as usize;
+        if i + 1 >= self.vals.len() {
+            return *self.vals.last().unwrap();
+        }
+        let f = x - i as f64;
+        self.vals[i] + (self.vals[i + 1] - self.vals[i]) * f
+    }
+}
+
+pub const CC_INITIAL: [(u32, f64); 3] = [(7, 100.0), (10, 64.0), (11, 127.0)];
+
+/// The crossfade set of one region, resolved for one note.
+#[derive(Clone, Debug)]
+struct Xf {
+    vel_gain: f64,
+    /// (controller, lo_in, hi_in, lo_out, hi_out)
+    ccs: Vec<(u32, f64, f64, f64, f64)>,
+    cc_power: bool,
+}
+
+/// One region playing one note, ready to render.
+#[derive(Clone)]
+pub struct Layer {
+    src: Arc<Vec<f32>>,
+    plan: VoicePlan,
+    on: f64,
+    /// the dynamics ride: the curve's level at the note-on (None: no ride)
+    lv0: Option<f64>,
+    xf: Option<Xf>,
+    post_gain: f32,
+}
+
+impl Layer {
+    fn len(&self) -> usize {
+        self.plan.n_hold + self.plan.n_rel
+    }
+}
+
+#[derive(Clone)]
+pub enum JobKind {
+    Single(Layer),
+    /// several layers phase-aligned and blended at this fundamental
+    Blend(Vec<Layer>, f64),
+}
+
+/// One voice of the stem and every cut made to it.
+#[derive(Clone)]
+pub struct Job {
+    pub kind: JobKind,
+    pub at: f64,
+    pub note: usize,
+    pub arch: bool,
+    /// (cut frame, fade frames), applied in order after rendering
+    pub edits: Vec<(usize, usize)>,
+}
+
+/// Everything the second pass needs.
+pub struct TrackPlan {
+    pub jobs: Vec<Job>,
+    pub n: usize,
+    pub stats: BTreeMap<String, u64>,
+}
+
+/// Decoded samples and their filtered copies, kept between tracks.
+#[derive(Default)]
+pub struct Cache {
+    samples: HashMap<String, Arc<Sample>>,
+    prepared: HashMap<(String, Option<(usize, usize, usize)>, i64), Arc<Vec<f32>>>,
+    raw: HashMap<(String, Option<(usize, usize, usize)>), Arc<Vec<f32>>>,
+    pub max_bytes: usize,
+}
+
+impl Cache {
+    pub fn new(max_bytes: usize) -> Cache {
+        Cache { max_bytes, ..Default::default() }
+    }
+    fn bytes(&self) -> usize {
+        self.samples.values().map(|s| s.data.len() * 4).sum::<usize>()
+            + self.prepared.values().map(|v| v.len() * 4).sum::<usize>()
+            + self.raw.values().map(|v| v.len() * 4).sum::<usize>()
+    }
+    /// Drop everything when the cache is over its budget (it refills with what the next track needs).
+    pub fn trim(&mut self) {
+        if self.max_bytes > 0 && self.bytes() > self.max_bytes {
+            self.clear();
+        }
+    }
+    pub fn clear(&mut self) {
+        self.samples.clear();
+        self.prepared.clear();
+        self.raw.clear();
+    }
+    fn sample(&mut self, path: &str, src: &mut dyn SampleSource) -> Result<Arc<Sample>, String> {
+        if let Some(s) = self.samples.get(path) {
+            return Ok(s.clone());
+        }
+        let s = src.load(path)?;
+        if s.frames == 0 {
+            return Err(format!("sample {} is empty", crate::parse::basename(path)));
+        }
+        self.samples.insert(path.to_string(), s.clone());
+        Ok(s)
+    }
+}
+
+/// Seconds a release region rings for, from its own envelope (`sfz_py._release_ring`).
+fn release_ring(r: &Region) -> f64 {
+    (match r.release {
+        crate::parse::Time::Pct(f) => f * 0.5,
+        crate::parse::Time::Sec(s) => s.max(0.25),
+    }) + 0.05
+}
+
+/// Written velocity -> layer velocity (`sfz_py.remap_velocity`).
+pub fn remap_velocity(v: i32, curve: &VelCurve) -> i32 {
+    let vf = (v as f64).clamp(0.0, 127.0);
+    match curve {
+        VelCurve::Off => v,
+        VelCurve::Gamma(g) => {
+            let g = if *g == 0.0 { 1.0 } else { *g };
+            (py_round(127.0 * (vf / 127.0).powf(g)) as i64).clamp(1, 127) as i32
+        }
+        VelCurve::Points(pts) => (py_round(interp_points(vf, pts)) as i64).clamp(1, 127) as i32,
+    }
+}
+
+struct Ctx<'a> {
+    events: &'a [Event],
+    p: &'a Params,
+    dynv: &'a DynCurve,
+    cc_driven: bool,
+}
+
+impl Ctx<'_> {
+    /// Controller `num` at time `t` during note `note`.
+    fn cc_at(&self, num: u32, t: f64, note: usize) -> f64 {
+        let e = &self.events[note];
+        if let Some((_, pts)) = e.cc.iter().find(|(n, _)| *n == num) {
+            return interp_points(t - e.t, pts).clamp(0.0, 127.0);
+        }
+        if let Some(pts) = self.p.cc_curves.get(&num) {
+            return interp_points(t, pts).clamp(0.0, 127.0);
+        }
+        if self.cc_driven && Some(num) == self.p.ccn {
+            if !self.dynv.known() {
+                return 127.0;
+            }
+            return (self.dynv.at(t, self.p.sr) * 127.0).clamp(0.0, 127.0);
+        }
+        self.constant(num)
+    }
+    fn cc_on(&self, num: u32, note: usize) -> f64 {
+        let e = &self.events[note];
+        if self.cc_driven && Some(num) == self.p.ccn && e.cc.iter().all(|(n, _)| *n != num) && !self.p.cc_curves.contains_key(&num) {
+            if e.dyn_on.is_finite() {
+                return (e.dyn_on * 127.0).clamp(0.0, 127.0);
+            }
+            if !self.dynv.known() {
+                return 127.0;
+            }
+        }
+        self.cc_at(num, e.t, note)
+    }
+    fn constant(&self, num: u32) -> f64 {
+        if let Some(v) = self.p.controls.get(&num) {
+            return *v;
+        }
+        CC_INITIAL.iter().find(|(n, _)| *n == num).map(|x| x.1).unwrap_or(0.0)
+    }
+}
+
+fn xf_of(r: &Region, vel: i32) -> Option<Xf> {
+    if !r.vel_xf() && !r.cc_xf() {
+        return None;
+    }
+    let vel_gain = if r.vel_xf() {
+        xf_gain(vel as f64, r.xfin_lovel, r.xfin_hivel, r.xfout_lovel, r.xfout_hivel, r.xf_velcurve_power)
+    } else {
+        1.0
+    };
+    let mut nums: Vec<u32> = r
+        .xfin_locc
+        .keys()
+        .chain(r.xfout_locc.keys())
+        .chain(r.xfin_hicc.keys())
+        .chain(r.xfout_hicc.keys())
+        .copied()
+        .collect();
+    nums.sort_unstable();
+    nums.dedup();
+    let ccs = nums
+        .into_iter()
+        .map(|n| {
+            (
+                n,
+                *r.xfin_locc.get(&n).unwrap_or(&0.0),
+                *r.xfin_hicc.get(&n).unwrap_or(&0.0),
+                *r.xfout_locc.get(&n).unwrap_or(&127.0),
+                *r.xfout_hicc.get(&n).unwrap_or(&127.0),
+            )
+        })
+        .collect();
+    Some(Xf { vel_gain, ccs, cc_power: r.xf_cccurve_power })
+}
+
+/// The crossfade gain of a layer at each frame (None: unity).
+fn xf_curve(ctx: &Ctx, layer: &Layer, note: usize, len: usize) -> Option<Vec<f64>> {
+    let xf = layer.xf.as_ref()?;
+    if xf.ccs.is_empty() {
+        return Some(vec![xf.vel_gain; len]);
+    }
+    let sr = ctx.p.sr;
+    Some(
+        (0..len)
+            .map(|i| {
+                let t = layer.on + i as f64 / sr;
+                let mut g = xf.vel_gain;
+                for &(n, li, hi, lo, ho) in &xf.ccs {
+                    g *= xf_gain(ctx.cc_at(n, t, note), li, hi, lo, ho, xf.cc_power);
+                }
+                g
+            })
+            .collect(),
+    )
+}
+
+/// Any frame of the layer's crossfade gain above zero (a layer faded out for the whole note is not played).
+fn xf_audible(ctx: &Ctx, layer: &Layer, note: usize) -> bool {
+    match &layer.xf {
+        None => true,
+        Some(xf) if xf.ccs.is_empty() => xf.vel_gain > 0.0,
+        Some(xf) => {
+            if xf.vel_gain <= 0.0 {
+                return false;
+            }
+            let sr = ctx.p.sr;
+            (0..layer.len()).any(|i| {
+                let t = layer.on + i as f64 / sr;
+                xf.ccs.iter().all(|&(n, li, hi, lo, ho)| xf_gain(ctx.cc_at(n, t, note), li, hi, lo, ho, xf.cc_power) > 0.0)
+            })
+        }
+    }
+}
+
+struct VoiceArgs {
+    pitch: i32,
+    vel: i32,
+    on: f64,
+    off: f64,
+    level: bool,
+    glide_cents: f64,
+    glide_s: f64,
+    bend: f64,
+}
+
+/// `sfz_py._render_voice` up to the audio: the read plan, the source (anti-aliased, auto-looped) and the gains.
+fn make_layer(
+    r: &Region,
+    a: &VoiceArgs,
+    note_lv0: f64,
+    p: &Params,
+    cache: &mut Cache,
+    src: &mut dyn SampleSource,
+    stats: &mut BTreeMap<String, u64>,
+) -> Result<Layer, String> {
+    let path = r.sample.as_ref().ok_or("region without a sample")?;
+    let smp = cache.sample(path, src)?;
+    let sr = p.sr;
+    let fs = smp.fs;
+    let n_src = smp.frames as i64;
+    let start = r.offset.clamp(0, n_src - 1);
+    let stop = r.end.unwrap_or(n_src).clamp(start + 1, n_src);
+    let (start, stop) = (start as usize, stop as usize);
+    let sample_s = (stop - start) as f64 / fs;
+    let cents = (a.pitch - r.pitch_keycenter) as f64 * r.pitch_keytrack + r.tune + 100.0 * r.transpose + a.bend;
+    let step = (fs / sr) * 2f64.powf(cents / 1200.0);
+    let file_loop = smp.smpl_loop;
+    let mode = r.loop_mode.clone().unwrap_or_else(|| if file_loop.is_some() { "loop_continuous".into() } else { "no_loop".into() });
+    let one_shot = mode == "one_shot" || r.trigger.starts_with("release");
+    let vel = a.vel as f64;
+    let (n_hold, n_rel) = if one_shot {
+        ((py_round((stop - start) as f64 / step) as i64).max(1) as usize, 0usize)
+    } else {
+        let dur = (a.off - a.on).max(0.02);
+        let n_hold = (py_round(dur * sr) as i64).max(1) as usize;
+        let mut rel_s = r.release.seconds(sample_s) + r.vel2release.max(0.0) * ((127.0 - vel) / 127.0).max(0.0);
+        rel_s = rel_s.max(p.min_release_s);
+        let n_rel = if rel_s * sr > 8.0 { py_round(rel_s * sr) as usize } else { 0 };
+        (n_hold, n_rel)
+    };
+    let mut looping = mode == "loop_continuous" || mode == "loop_sustain";
+    let (mut ls, mut le): (i64, i64) = if r.loop_end > 0 {
+        (r.loop_start.max(0), r.loop_end)
+    } else if let Some((s, e)) = file_loop {
+        (s as i64, e as i64)
+    } else {
+        (r.loop_start.max(0), stop as i64 - 1)
+    };
+    le = le.max(ls).min(n_src - 1);
+    looping = looping && le > ls;
+    let needed = (start as f64 + step * n_hold as f64) > (stop as f64 - 1.0);
+    let mut auto: Option<(usize, usize, usize)> = None;
+    if let (false, false, false, Some(al), true) = (looping, one_shot, r.reverse, p.auto_loop, needed) {
+        let a0 = start as i64 + (al.start_frac * (stop - start) as f64) as i64;
+        let a1 = start as i64 + (al.end_frac * (stop - start) as f64) as i64;
+        if (a1 - a0) as f64 / fs >= al.min_loop_s {
+            ls = a0;
+            le = a1;
+            looping = true;
+            auto = Some((a0 as usize, a1 as usize, (al.xfade_s * fs) as usize));
+            *stats.entry("auto_looped".into()).or_default() += 1;
+        }
+    } else if needed && !looping && !one_shot {
+        *stats.entry("sample_ran_out".into()).or_default() += 1;
+    }
+    let mut n_glide = if a.glide_cents != 0.0 && a.glide_s > 0.0 && !r.reverse && !one_shot {
+        py_round(a.glide_s * sr) as usize
+    } else {
+        0
+    };
+    n_glide = n_glide.min(n_hold.saturating_sub(1));
+
+    // the source: the raw frames, crossfade-looped when auto-looped, low-passed when pitched up
+    let raw_key = (path.clone(), auto);
+    let data = match cache.raw.get(&raw_key) {
+        Some(d) => d.clone(),
+        None => {
+            let d = match auto {
+                Some((l0, l1, xf)) => Arc::new(xfade_loop(&smp.data, l0, l1, xf)),
+                None => Arc::new(smp.data.clone()),
+            };
+            cache.raw.insert(raw_key, d.clone());
+            d
+        }
+    };
+    let src_buf = if step <= 1.02 {
+        data
+    } else {
+        let bucket = py_round(step * 4.0) / 4.0;
+        let key = (path.clone(), auto, (bucket * 4.0) as i64);
+        match cache.prepared.get(&key) {
+            Some(d) => d.clone(),
+            None => {
+                let fc = 0.45 * fs / bucket.max(1.0);
+                let d = Arc::new(sosfilt_stereo(&data, &butter8_lowpass(fc, fs)));
+                cache.prepared.insert(key, d.clone());
+                d
+            }
+        }
+    };
+
+    let attack = r.attack.seconds(sample_s) + r.vel2attack.max(0.0) * ((127.0 - vel) / 127.0).max(0.0);
+    let env = [r.delay.seconds(sample_s), r.hold.seconds(sample_s), attack, r.decay.seconds(sample_s), r.sustain];
+    let vg = (vel.max(0.0) / 127.0).powf(2.0 * r.amp_veltrack.max(0.0) / 100.0);
+    let gain = (vg * (r.amplitude / 100.0) * 10f64.powf(r.volume / 20.0)) as f32;
+    let mut bqs = Vec::new();
+    if r.cutoff > 0.0 {
+        let fc = r.cutoff * 2f64.powf((a.pitch as f64 - 60.0) * r.fil_keytrack / 1200.0);
+        let q = 0.7071 * 10f64.powf(r.resonance / 20.0);
+        for _ in 0..(if r.fil_type.ends_with("_1p") { 1 } else { 2 }) {
+            match biquad(&r.fil_type, fc, q, sr) {
+                Some(b) => bqs.push(b),
+                None => break,
+            }
+        }
+    }
+    if let Some(ratio) = p.sub_hp {
+        let fc = ratio * 440.0 * 2f64.powf((a.pitch as f64 - 69.0) / 12.0);
+        if ratio > 0.0 && fc >= 20.0 {
+            for q in BUTTER4_Q {
+                if let Some(b) = biquad("hpf_2p", fc, q, sr) {
+                    bqs.push(b);
+                }
+            }
+            *stats.entry("sub_hp".into()).or_default() += 1;
+        }
+    }
+    let plan = VoicePlan {
+        start,
+        stop,
+        step,
+        n_hold,
+        n_rel,
+        looping,
+        ls: ls as usize,
+        le: le as usize,
+        reverse: r.reverse,
+        n_glide,
+        glide_cents: a.glide_cents,
+        env,
+        sr,
+        end_fade: (p.sample_end_fade_s * sr) as usize,
+        gain,
+        biquads: bqs,
+        pan: pan_gains(r.pan),
+    };
+    let lv0 = if a.level { Some(if note_lv0.is_finite() { note_lv0.clamp(1e-3, 8.0) } else { 1.0 }) } else { None };
+    Ok(Layer { src: src_buf, plan, on: a.on, lv0, xf: xf_of(r, a.vel), post_gain: 1.0 })
+}
+
+/// The voices `plan_track` keeps sounding.
+struct Active {
+    job: usize,
+    at: f64,
+    len: usize,
+    end: f64,
+    p: Option<i32>,
+    attack: bool,
+    off_group: Option<i64>,
+}
+
+fn choke(jobs: &mut [Job], v: &mut Active, at: f64, fade_s: f64, sr: f64) -> bool {
+    let cut = ((at - v.at) * sr).max(0.0) as usize;
+    if cut >= v.len {
+        return false;
+    }
+    let k = (v.len - cut).min(((fade_s * sr) as usize).max(2));
+    jobs[v.job].edits.push((cut, k));
+    v.len = cut + k;
+    v.end = v.end.min(at + fade_s);
+    true
+}
+
+/// Every sounding voice of the off_group `group` ends at `on` with a 6 ms fade.
+fn choke_group(jobs: &mut [Job], active: &mut Vec<Active>, group: i64, on: f64, sr: f64) {
+    active.retain_mut(|v| {
+        if v.off_group == Some(group) && v.end > on {
+            let cut = ((on - v.at) * sr).max(0.0) as usize;
+            if cut < v.len {
+                let k = (v.len - cut).min(((0.006 * sr) as usize).max(2));
+                jobs[v.job].edits.push((cut, k));
+                v.len = cut + k;
+            }
+            false
+        } else {
+            true
+        }
+    });
+}
+
+const NO_SLUR: [&str; 8] = ["staccato", "marcato", "pizz", "tremolo", "spiccato", "col_legno", "col legno", "harmonics"];
+
+/// Pass 1: every voice of the track and every cut to it. See the module text.
+pub fn plan_track(
+    patch: &Patch,
+    events: &[Event],
+    p: &Params,
+    dynv: &DynCurve,
+    src: &mut dyn SampleSource,
+    cache: &mut Cache,
+) -> Result<TrackPlan, String> {
+    if patch.playable() == 0 {
+        return Err(format!(
+            "{} has no playable region: every region lacks a sample=, or names a file this engine could not resolve",
+            patch.name()
+        ));
+    }
+    let sr = p.sr;
+    let mut stats: BTreeMap<String, u64> = BTreeMap::new();
+    if events.is_empty() {
+        return Ok(TrackPlan { jobs: vec![], n: 0, stats });
+    }
+    let t_end = events.iter().map(|e| e.off).fold(f64::NEG_INFINITY, f64::max) + p.tail_s;
+    let n = ((t_end.max(0.0) * sr).ceil() as usize + 1).max(1);
+    let cc_driven = p.ccn.map(|c| patch.cc_used.contains(&c)).unwrap_or(false);
+    let ctx = Ctx { events, p, dynv, cc_driven };
+    let uses_rand = patch.regions.iter().any(|r| r.lorand > 0.0 || r.hirand < 1.0);
+
+    let mut order: Vec<usize> = (0..events.len()).collect();
+    order.sort_by(|&a, &b| events[a].t.partial_cmp(&events[b].t).unwrap_or(std::cmp::Ordering::Equal));
+    let mut offs: Vec<f64> = events.iter().map(|e| e.off).collect();
+    let mut last_sw = patch.sw_default;
+    let mut counters: HashMap<i64, i64> = HashMap::new();
+    let sw = {
+        let los: Vec<i32> = patch.regions.iter().filter(|r| r.sw_last.is_some()).filter_map(|r| r.sw_lokey).collect();
+        let his: Vec<i32> = patch.regions.iter().filter(|r| r.sw_last.is_some()).filter_map(|r| r.sw_hikey).collect();
+        if his.is_empty() {
+            None
+        } else {
+            Some((los.iter().copied().min().unwrap_or(0), *his.iter().max().unwrap()))
+        }
+    };
+    let slur_ok = !NO_SLUR.iter().any(|w| p.patch_name.contains(w));
+
+    if p.pedal {
+        let starts: Vec<f64> = order.iter().map(|&k| events[k].t).collect();
+        for (idx, &k) in order.iter().enumerate() {
+            let lim = events[k].t + p.pedal_gap_s;
+            let j = starts.partition_point(|&m| m <= lim).max(idx + 1);
+            if j < starts.len() {
+                offs[k] = offs[k].max(starts[j] - 0.02);
+            }
+        }
+    }
+    let mut slurred_in = vec![false; events.len()];
+    if slur_ok {
+        for w in order.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            if events[a].legato && events[b].legato && events[b].t > events[a].t + 0.01 && events[b].t - offs[a] < 0.15 {
+                slurred_in[b] = true;
+                offs[a] = events[b].t + p.slur_overlap_s;
+            }
+        }
+    }
+
+    let mut jobs: Vec<Job> = Vec::new();
+    let mut active: Vec<Active> = Vec::new();
+    let mut rand_i = 0usize;
+    let arch = p.arch.is_some();
+    for &i in &order {
+        let e = &events[i];
+        let (pi, on) = (e.p, e.t);
+        let slurred = slurred_in[i];
+        let raw_v = e.v * if slurred { p.slur_vel_scale } else { 1.0 };
+        let mut vel = (py_round(raw_v) as i64).clamp(1, 127) as i32;
+        vel = remap_velocity(vel, &p.vel_curve);
+        let bend = e.c.clamp(-p.bend_range_cents, p.bend_range_cents);
+        let off = offs[i].max(on + 0.02);
+        active.retain(|v| v.end > on); // flush: a voice that ended is final
+        if let Some((lo, hi)) = sw {
+            if lo <= pi && pi <= hi {
+                last_sw = Some(pi);
+                continue; // a keyswitch note selects; it does not sound
+            }
+        }
+        if let Some(k) = e.art_ks {
+            last_sw = Some(k);
+        }
+        let rand = if uses_rand {
+            let r = *p.rand_stream.get(rand_i).ok_or("the round-robin random stream is shorter than the notes")?;
+            rand_i += 1;
+            Some(r)
+        } else {
+            None
+        };
+        let mut cands: Vec<usize> = Vec::new();
+        for (ri, r) in patch.regions.iter().enumerate() {
+            if r.trigger != "attack" || r.sample.is_none() {
+                continue;
+            }
+            if !(r.lokey <= pi && pi <= r.hikey && r.lovel <= vel && vel <= r.hivel) {
+                continue;
+            }
+            if r.sw_last.is_some() && last_sw != r.sw_last {
+                continue;
+            }
+            if let Some(x) = rand {
+                if !((r.lorand <= x && x < r.hirand) || (x >= 1.0 && r.hirand >= 1.0)) {
+                    continue;
+                }
+            }
+            if r.locc.iter().any(|(&n, &lo)| ctx.cc_on(n, i) < lo) || r.hicc.iter().any(|(&n, &hi)| ctx.cc_on(n, i) > hi) {
+                continue;
+            }
+            cands.push(ri);
+        }
+        if uses_rand && !cands.is_empty() {
+            *stats.entry("rand_selected".into()).or_default() += 1;
+        }
+        let mut groups: Vec<(Option<i64>, Vec<usize>)> = Vec::new();
+        for &ri in &cands {
+            let sl = patch.regions[ri].seq_length;
+            match groups.iter_mut().find(|g| g.0 == sl) {
+                Some(g) => g.1.push(ri),
+                None => groups.push((sl, vec![ri])),
+            }
+        }
+        let mut chosen: Vec<usize> = Vec::new();
+        for (sl, rs) in groups {
+            match sl {
+                Some(len) => {
+                    let c = *counters.get(&len).unwrap_or(&0);
+                    let want = c.rem_euclid(len) + 1;
+                    let hit: Vec<usize> = rs.iter().copied().filter(|&ri| patch.regions[ri].seq_position == Some(want)).collect();
+                    counters.insert(len, c + 1);
+                    if hit.is_empty() {
+                        chosen.push(rs[0]);
+                    } else {
+                        chosen.extend(hit);
+                    }
+                }
+                None => chosen.extend(rs),
+            }
+        }
+        if !chosen.is_empty() && p.same_key_release {
+            for v in active.iter_mut() {
+                if v.p == Some(pi) && v.attack && v.at < on && choke(&mut jobs, v, on, p.same_key_release_s, sr) {
+                    *stats.entry("same_key_released".into()).or_default() += 1;
+                }
+            }
+        }
+        let args = VoiceArgs {
+            pitch: pi,
+            vel,
+            on,
+            off,
+            level: !cc_driven,
+            glide_cents: if slurred { p.slur_glide_cents } else { 0.0 },
+            glide_s: if slurred { p.slur_glide_s } else { 0.0 },
+            bend,
+        };
+        let any_xf = |rs: &[usize]| rs.iter().any(|&ri| patch.regions[ri].vel_xf() || patch.regions[ri].cc_xf());
+        let phase_align_on = p.phase_align && chosen.len() > 1 && (cc_driven || any_xf(&chosen));
+        let lv0 = e.dyn_on;
+        if phase_align_on {
+            let mut rendered: Vec<(usize, Layer)> = Vec::new();
+            for &ri in &chosen {
+                let l = make_layer(&patch.regions[ri], &args, lv0, p, cache, src, &mut stats)?;
+                if xf_audible(&ctx, &l, i) {
+                    rendered.push((ri, l));
+                }
+            }
+            if rendered.len() > 1 {
+                let len = rendered.iter().map(|(_, l)| l.len()).max().unwrap();
+                let r0 = &patch.regions[rendered[0].0];
+                let f0 = 440.0 * 2f64.powf((pi as f64 + bend / 100.0 - 69.0) / 12.0);
+                if let Some(g) = r0.group {
+                    choke_group(&mut jobs, &mut active, g, on, sr);
+                }
+                let (attack, off_group) = (r0.trigger == "attack", r0.off_group);
+                jobs.push(Job { kind: JobKind::Blend(rendered.into_iter().map(|x| x.1).collect(), f0), at: on, note: i, arch, edits: vec![] });
+                active.push(Active { job: jobs.len() - 1, at: on, len, end: off + p.tail_s, p: Some(pi), attack, off_group });
+            } else if let Some((ri, l)) = rendered.pop() {
+                let r = &patch.regions[ri];
+                let len = l.len();
+                jobs.push(Job { kind: JobKind::Single(l), at: on, note: i, arch, edits: vec![] });
+                active.push(Active { job: jobs.len() - 1, at: on, len, end: off + p.tail_s, p: Some(pi), attack: r.trigger == "attack", off_group: r.off_group });
+            }
+            chosen.clear();
+        }
+        for &ri in &chosen {
+            let r = &patch.regions[ri];
+            let mut l = make_layer(r, &args, lv0, p, cache, src, &mut stats)?;
+            if !(cc_driven || r.vel_xf() || r.cc_xf()) {
+                l.xf = None;
+            }
+            if !xf_audible(&ctx, &l, i) {
+                continue;
+            }
+            if let Some(g) = r.group {
+                choke_group(&mut jobs, &mut active, g, on, sr);
+            }
+            let len = l.len();
+            jobs.push(Job { kind: JobKind::Single(l), at: on, note: i, arch, edits: vec![] });
+            active.push(Active { job: jobs.len() - 1, at: on, len, end: off + p.tail_s, p: Some(pi), attack: r.trigger == "attack", off_group: r.off_group });
+        }
+        // polyphony: past the limit the oldest sounding voice is stolen with a short fade
+        let mut sounding: Vec<usize> = (0..active.len())
+            .filter(|&k| active[k].at + active[k].len as f64 / sr > on && active[k].at <= on + 1e-9)
+            .collect();
+        if sounding.len() > p.polyphony.max(1) {
+            sounding.sort_by(|&a, &b| active[a].at.partial_cmp(&active[b].at).unwrap_or(std::cmp::Ordering::Equal));
+            let extra = sounding.len() - p.polyphony.max(1);
+            for &k in &sounding[..extra] {
+                if choke(&mut jobs, &mut active[k], on, 0.01, sr) {
+                    *stats.entry("voices_stolen".into()).or_default() += 1;
+                }
+            }
+        }
+        // release-trigger regions play from the note-off, with the note-on's velocity
+        for r in patch.regions.iter() {
+            if !((r.trigger == "release" || r.trigger == "release_key") && r.sample.is_some()) {
+                continue;
+            }
+            if !(r.lokey <= pi && pi <= r.hikey && r.lovel <= vel && vel <= r.hivel) {
+                continue;
+            }
+            if let Some(x) = rand {
+                if !(r.lorand <= x && x < r.hirand) {
+                    continue;
+                }
+            }
+            let ring = release_ring(r);
+            let ra = VoiceArgs { pitch: pi, vel, on: off, off: off + ring, level: false, glide_cents: 0.0, glide_s: 0.0, bend: 0.0 };
+            let mut l = make_layer(r, &ra, f64::NAN, p, cache, src, &mut stats)?;
+            l.xf = None;
+            if r.rt_decay != 0.0 {
+                l.post_gain = 10f64.powf(-r.rt_decay * (off - on) / 20.0) as f32;
+            }
+            let len = l.len();
+            jobs.push(Job { kind: JobKind::Single(l), at: off, note: i, arch: false, edits: vec![] });
+            active.push(Active { job: jobs.len() - 1, at: off, len, end: off + ring + 1.0, p: None, attack: false, off_group: r.off_group });
+        }
+    }
+    Ok(TrackPlan { jobs, n, stats })
+}
+
+fn render_layer(ctx: &Ctx, l: &Layer) -> Vec<f32> {
+    let mut y = render_voice(&l.src, &l.plan);
+    if let Some(lv0) = l.lv0 {
+        if ctx.dynv.known() {
+            let m = y.len() / 2;
+            let sr = ctx.p.sr;
+            let rel: Vec<f64> = (0..m).map(|i| (ctx.dynv.at(l.on + i as f64 / sr, sr) / lv0).clamp(0.05, 4.0)).collect();
+            let (mn, mx) = rel.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &x| (a.min(x), b.max(x)));
+            if m > 0 && (mx - mn > 1e-6 || (rel[0] - 1.0).abs() > 1e-6) {
+                for i in 0..m {
+                    let g = rel[i] as f32;
+                    y[i * 2] *= g;
+                    y[i * 2 + 1] *= g;
+                }
+            }
+        }
+    }
+    if l.post_gain != 1.0 {
+        for s in y.iter_mut() {
+            *s *= l.post_gain;
+        }
+    }
+    y
+}
+
+/// Pass 2: one planned voice as interleaved stereo f32, with its crossfade, taper and cuts.
+pub fn render_job(plan_ctx: (&[Event], &Params, &DynCurve, &Patch), job: &Job) -> Vec<f32> {
+    let (events, p, dynv, patch) = plan_ctx;
+    let cc_driven = p.ccn.map(|c| patch.cc_used.contains(&c)).unwrap_or(false);
+    let ctx = Ctx { events, p, dynv, cc_driven };
+    let mut y = match &job.kind {
+        JobKind::Single(l) => {
+            let mut y = render_layer(&ctx, l);
+            let m = y.len() / 2;
+            if let Some(g) = xf_curve(&ctx, l, job.note, m) {
+                let xf = l.xf.as_ref().unwrap();
+                if xf.ccs.is_empty() {
+                    if xf.vel_gain != 1.0 {
+                        let g = xf.vel_gain as f32;
+                        y.iter_mut().for_each(|s| *s *= g);
+                    }
+                } else {
+                    for i in 0..m {
+                        let gi = g[i] as f32;
+                        y[i * 2] *= gi;
+                        y[i * 2 + 1] *= gi;
+                    }
+                }
+            }
+            y
+        }
+        JobKind::Blend(layers, f0) => {
+            let n = layers.iter().map(|l| l.len()).max().unwrap_or(0);
+            let mut bufs: Vec<Vec<f32>> = Vec::with_capacity(layers.len());
+            let mut w: Vec<f64> = Vec::with_capacity(layers.len() * n);
+            for l in layers {
+                let mut y = render_layer(&ctx, l);
+                let m = y.len() / 2;
+                let g = xf_curve(&ctx, l, job.note, m).unwrap_or_else(|| vec![1.0; m]);
+                y.resize(n * 2, 0.0);
+                w.extend_from_slice(&g);
+                w.extend(std::iter::repeat(0.0).take(n - m));
+                bufs.push(y);
+            }
+            let refs: Vec<&[f32]> = bufs.iter().map(|b| b.as_slice()).collect();
+            phase_align_blend(&refs, n, &w, *f0, p.sr, true, true)
+        }
+    };
+    if job.arch {
+        if let Some((db, s)) = p.arch {
+            let m = y.len() / 2;
+            let k = m.min((s * p.sr) as usize);
+            if db > 0.0 && k > 1 {
+                let dbf = db as f32;
+                for i in 0..k {
+                    let ramp = linspace_at(0.0, 1.0, k, i) as f32;
+                    let g = 10f32.powf(-dbf * ramp / 20.0);
+                    let f = m - k + i;
+                    y[f * 2] *= g;
+                    y[f * 2 + 1] *= g;
+                }
+            }
+        }
+    }
+    for &(cut, k) in &job.edits {
+        let m = y.len() / 2;
+        let end = (cut + k).min(m);
+        y.truncate(end * 2);
+        let kk = end.saturating_sub(cut);
+        for i in 0..kk {
+            let g = linspace_at(1.0, 0.0, kk, i) as f32;
+            y[(cut + i) * 2] *= g;
+            y[(cut + i) * 2 + 1] *= g;
+        }
+    }
+    y
+}
+
+/// Add a rendered voice (interleaved) into the stem (`out`, interleaved, `n` frames) at `at` seconds.
+pub fn place_at(out: &mut [f32], n: usize, at: f64, sr: f64, y: &[f32]) {
+    let mut i0 = py_round(at * sr) as i64;
+    let mut y = y;
+    if i0 < 0 {
+        let skip = ((-i0) as usize * 2).min(y.len());
+        y = &y[skip..];
+        i0 = 0;
+    }
+    let i0 = i0 as usize;
+    if i0 >= n {
+        return;
+    }
+    let frames = (y.len() / 2).min(n - i0);
+    for f in 0..frames {
+        out[(i0 + f) * 2] += y[f * 2];
+        out[(i0 + f) * 2 + 1] += y[f * 2 + 1];
+    }
+}
+
+/// The stem's whole-track steps after every voice is in: the optional DC high-pass and the library trim.
+pub fn finish(out: &mut [f32], p: &Params) {
+    if p.dc_hp_hz > 0.0 {
+        let bqs: Vec<[f64; 5]> = (0..2).filter_map(|_| biquad("hpf_2p", p.dc_hp_hz, 0.7071, p.sr)).collect();
+        biquads_stereo(out, &bqs);
+    }
+    if p.trim_gain != 1.0 {
+        out.iter_mut().for_each(|s| *s *= p.trim_gain);
+    }
+}
+
+/// Both passes, one voice after another (the browser; the native engine renders the jobs on all cores).
+pub fn render_track(
+    patch: &Patch,
+    events: &[Event],
+    p: &Params,
+    dynv: &DynCurve,
+    src: &mut dyn SampleSource,
+    cache: &mut Cache,
+) -> Result<(Vec<f32>, BTreeMap<String, u64>), String> {
+    let plan = plan_track(patch, events, p, dynv, src, cache)?;
+    let mut out = vec![0f32; plan.n * 2];
+    for job in &plan.jobs {
+        let y = render_job((events, p, dynv, patch), job);
+        place_at(&mut out, plan.n, job.at, p.sr, &y);
+    }
+    finish(&mut out, p);
+    Ok((out, plan.stats))
+}
