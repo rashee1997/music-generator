@@ -311,6 +311,26 @@ def _fmt(x):
     return 'none' if x is None else (f'{x:g}' if isinstance(x, (int, float)) else str(x))
 
 
+def _hybrid_lines():
+    """The hybrid layer schema for the guide, from the engine's own lists (hybrid.py), so it never drifts."""
+    try:
+        import hybrid
+    except Exception:
+        return []
+    nums = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b) in hybrid.RANGES.items() if k not in ('expr_fade', 'attack_ms', 'sustain_delay_ms'))
+    return [
+        '  A layer: name (unique), source (model | sf2 | sfz), instrument, why; then any of ' + nums + '; mute, polarity_align (true/false).',
+        '  Layer zones: pitch_range [low, high] MIDI notes; vel_range [low, high] and vel_xfade [from, to] velocities 0..127'
+        ' (a soft layer under a hard one); expr_range [low, high] 0..127 with expr_fade 0..127: the layer fades in and out'
+        ' (equal-power) as the part\'s dynamics curve moves while a note is held, so a swell can bring in a brighter layer.',
+        f'  Layer role: env_mode {" | ".join(hybrid.ENV_MODES)} (attack: heard at the onset for attack_ms 1..2000;'
+        ' sustain: fades in after the onset over sustain_delay_ms 0..1000).',
+        f'  Hybrid top level: name, character, invention, sustain, range [low, high], family, sources, phase_align, fx, macros;'
+        f' the designer shows {hybrid.MAX_LAYERS} layers.',
+        '- instrument/2 voice zones: keys, vels and exprs [low, high] 0..127 with key_fade, vel_fade and expr_fade.',
+    ]
+
+
 def guide():
     """Plain instructions for an AI or agent writing a test setup: shown under "Show an example" and given to the co-pilot."""
     lib, rack = _fx_lib(), _fx_types()
@@ -324,6 +344,7 @@ def guide():
         'INSTRUMENTS: "instruments": {"<name>": <a whole preset>}. Each is checked by the engine exactly like a saved preset.',
         '- instrument/2 model: "engine": "instrument/2", "voices" [...] and the rest of an instrument/2 preset (copy a shipped one as a start).',
         '- hybrid: "layers" [...] with at least 2 layers of different sources (model, sf2, sfz), each with a "why" of 12+ characters.',
+        *_hybrid_lines(),
         '- An invented instrument needs "invention": true, a "character" sentence and "sources" that name what the numbers rest on'
         ' (a paper, a measurement, a book, or "starting values" when they are guesses). Never cite a source you have not read.',
         '- A hybrid model layer may name an inline model of the same setup ("source": "model", "instrument": "<inline name>").',
@@ -334,7 +355,8 @@ def guide():
         '- "sfz:<library>/<instrument>" plays a registered SFZ library (add one with + Add SFZ library first; an unregistered library is refused).',
         '- A General MIDI name (piano, cello, flute, strings, choir_aahs ...) plays the SoundFont (SF2) program of that name.',
         '- synth:<model> or hybrid:<name> plays a saved preset.',
-        '- A hybrid sf2 layer uses a GM name; an sfz layer uses {"source": "sfz", "library": "<lib>", "instrument": "<inst>"}.',
+        '- A hybrid sf2 layer uses a GM name ({"source": "sf2", "instrument": "strings"}); an sfz layer uses {"source": "sfz",'
+        ' "library": "<lib>", "instrument": "<inst>"} (or "patch" for one patch of the library); the library must be registered.',
         '',
         'PARTS: name, group, instrument, notes, dynamics, rack, place, gain_db (-40..12), mute.',
         '- group: a name such as strings or percussion; parts in one group play, solo and mute together in the designer.',
@@ -408,14 +430,14 @@ def multi_example(pid):
     model.pop('fx', None)
     libs = {k: v for k, v in _libs(pid).items() if v}
     lib = sorted(libs)[0] if libs else None
-    second = ({'name': 'body', 'source': 'sfz', 'library': lib, 'instrument': libs[lib][0], 'gain_db': -4.0,
-               'why': 'sampled body from the registered SFZ library'} if lib else
+    second = ({'name': 'body', 'source': 'sfz', 'library': lib, 'instrument': libs[lib][0], 'gain_db': -4.0, 'expr_range': [70, 127],
+               'expr_fade': 24, 'why': 'sampled body from the registered SFZ library, brought in as the swell rises'} if lib else
               {'name': 'shimmer', 'source': 'model', 'instrument': 'glass_bell', 'gain_db': -8.0, 'expr_range': [70, 127],
                'expr_fade': 24, 'why': 'the inline glass bell adds a bright top as the swell rises'})
     hybrid = {'name': 'ember_strings', 'invention': True, 'sustain': True, 'range': [36, 96], 'family': 'bowed',
               'character': 'An invented string pad: a sampled string section with a second layer that blooms on swells.',
               'sources': ['Layer balance and ranges: starting values, not measured.'],
-              'layers': [{'name': 'bed', 'source': 'sf2', 'instrument': 'strings', 'gain_db': -3.0,
+              'layers': [{'name': 'bed', 'source': 'sf2', 'instrument': 'strings', 'gain_db': -3.0, 'vel_xfade': [0, 40],
                           'why': 'General MIDI string section as the sustained bed'}, second]}
     parts = [
         {'name': 'bells', 'group': 'keys', 'instrument': 'inst:glass_bell',

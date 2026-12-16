@@ -20,6 +20,10 @@ a General MIDI name, played by the bank) or `source: "sfz"` (a recorded library 
 names one of its instruments - its articulations map supplies the patch per note `art`, so the library picks sustain, staccato and so on - or
 `patch` names one patch directly). Per layer: `gain_db`, `pan` (-1..1, constant power), `mute`, `transpose` (semitones), `delay_ms` (a sampled body that speaks a little late),
 `hpf_hz` / `lpf_hz` (the band a layer is allowed), `velocity_scale`, `pitch_range` [low, high] (the notes this layer plays), and a `why`.
+Zones: `vel_range` / `vel_xfade` [low, high] velocities (a soft layer under a hard one), `expr_range` [low, high] 0..127 with `expr_fade`
+(the layer fades in and out, equal-power, as the part's expression curve moves while a note is held). `env_mode` "attack" (heard for
+`attack_ms` after the onset) or "sustain" (fades in over `sustain_delay_ms`). Preset level: `polarity_align` (default true) and
+`phase_align` (blend periodic cycles of the layers in phase, for swells) choose how the layers are summed.
 A hybrid must hold at least two layers of DIFFERENT kinds (model, sf2, sfz), or it is not a hybrid; an unknown key or a value out of range
 is an error. Preset-level `macros` (instrument_engine/shaping.py) are named 0..1 knobs that set layer values such as
 "layers.body.gain_db" before the preset is read. Every layer plays the same humanized performance (the same seed), so the layers move together like one player.
@@ -33,7 +37,7 @@ PREFIX = 'hybrid:'
 SOURCES = ('model', 'sf2', 'sfz')
 LAYER_KEYS = {'name', 'source', 'instrument', 'library', 'patch', 'gain_db', 'transpose', 'delay_ms', 'hpf_hz', 'lpf_hz', 'velocity_scale', 'pitch_range', 'vel_range', 'vel_xfade', 'expr_range', 'expr_fade', 'env_mode', 'attack_ms', 'sustain_delay_ms', 'polarity_align', 'why', 'pan', 'mute'}
 TOP_KEYS = {'name', 'character', 'invention', 'sustain', 'range', 'layers', 'sources', 'notes', 'spatial', 'role', 'family', 'humanize',
-            'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', 'polarity_align', 'macros', '_source'}
+            'inst_eq', 'expression', 'vibrato', 'articulation', 'performance', 'fx', 'polarity_align', 'phase_align', 'macros', '_source'}
 RANGES = {'gain_db': (-40.0, 12.0), 'transpose': (-36, 36), 'delay_ms': (0.0, 250.0), 'hpf_hz': (20.0, 8000.0), 'lpf_hz': (200.0, 20000.0),
           'velocity_scale': (0.1, 2.0), 'attack_ms': (1.0, 2000.0), 'sustain_delay_ms': (0.0, 1000.0), 'pan': (-1.0, 1.0),
           'expr_fade': (0.0, 127.0)}

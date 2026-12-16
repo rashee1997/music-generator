@@ -252,6 +252,23 @@ def _rules(kind, p, pdir):
     return out
 
 
+def _inline_root(tmp, instruments, skip=None):
+    """A test setup's own instruments (testbed/1 "instruments") written under tmp, so a design opened from the setup is
+    checked and heard as the setup plays it: a hybrid layer may name an inline model of the same setup."""
+    if not isinstance(instruments, dict):
+        return
+    for n, q in instruments.items():
+        if n == skip or not isinstance(q, dict) or not re.fullmatch(r'[a-z0-9_]{1,48}', str(n)):
+            continue
+        k = 'model' if str(q.get('engine') or '').startswith('instrument/') or 'voices' in q else 'hybrid' if 'layers' in q else None
+        if not k:
+            continue
+        d = os.path.join(tmp, 'presets', KINDS[k])
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, n + '.json'), 'w', encoding='utf-8') as fh:
+            json.dump(dict(_clean(k, q), name=n), fh)
+
+
 def _clean(kind, p):
     p = {k: v for k, v in (p or {}).items() if not str(k).startswith('_')}
     if kind == 'vocal':
@@ -278,7 +295,8 @@ def _engine_problems(kind, p):
 
 
 def check(pid, body):
-    """{kind, preset} -> {kind (as the JSON is written), problems (the engine's), rules (the project's), fill}.
+    """{kind, preset, instruments?} -> {kind (as the JSON is written), problems (the engine's), rules (the project's), fill}.
+    `instruments`: the test setup the design was opened from (its inline presets), so a layer may name one of them.
     A preset written in another kind's schema (an instrument/2 model pasted into the hybrid page) is checked as
     what it is, and `kind` tells the page to switch; `fill` holds what the page can fill in for a missing field."""
     pdir = project_dir(pid)
@@ -287,7 +305,14 @@ def check(pid, body):
         raise ValueError(f'kind must be one of {", ".join(KINDS)}')
     kind = detect_kind(body.get('preset'), kind)
     p = _clean(kind, body.get('preset'))
-    probs = _with_project(pdir, lambda: _engine_problems(kind, p))
+    tmp = tempfile.mkdtemp(prefix='mixer_check_') if body.get('instruments') else None
+    try:
+        if tmp:
+            _inline_root(tmp, body.get('instruments'), skip=p.get('name'))
+        probs = _with_project(pdir, lambda: _engine_problems(kind, p), extra_root=tmp)
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
     rules = _rules(kind, p, pdir)
     name = str(p.get('name') or '')
     if not NAME.match(name):
@@ -327,7 +352,8 @@ def _audition_note(t, d, pitch, v, extra, raw):
 
 
 def audition(pid, body, want_meta=False):
-    """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?, room?, send?, solo?} -> WAV bytes of the engine's render.
+    """{kind, preset, notes?: [[t_beats, d_beats, pitch, vel 0..1]], bpm?, room?, send?, solo?, instruments?} -> WAV bytes of the engine's render.
+    `instruments`: the test setup the design was opened from, so a hybrid layer naming one of its inline models plays.
 
     With want_meta: (wav, meta), meta = _expressive (GigaMIDI's detectors on the performed notes and on the dry audio).
     `solo` (hybrid only): a layer index - that layer alone, as the hybrid plays it (hybrid.layer_track + hybrid.treat).
@@ -400,6 +426,7 @@ def audition(pid, body, want_meta=False):
         os.makedirs(os.path.join(tmp, 'presets', KINDS[kind]))
         with open(os.path.join(tmp, 'presets', KINDS[kind], name + '.json'), 'w', encoding='utf-8') as fh:
             json.dump(dict(p_aud, name=name), fh)
+        _inline_root(tmp, body.get('instruments'), skip=orig_name)   # opened from a test setup: its other instruments
 
         def run():
             bad = _engine_problems(kind, dict(p_aud, name=name))
