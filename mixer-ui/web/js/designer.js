@@ -753,7 +753,9 @@ export function createDesigner(el, cb) {
       pendingKey = null;
       await play(buf, key);
       showAudition(buf); addTake(buf, label);
-      info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`;
+      const pl = (exprOf.get(buf) || {}).played;     // what the engine actually rendered: this design's own voices or layers
+      info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`
+        + (pl ? ` · played ${pl.parts.length ? pl.parts.join(', ') : pl.kind} · design #${pl.design} · brightness ${pl.brightness_hz} Hz` : '');
     } catch (e) { if (mySeq === audSeq) { info.textContent = ''; cb.toast(e.message, true); } }
     if (mySeq === audSeq) { busy = false; pendingKey = null; syncPv(); }
   }

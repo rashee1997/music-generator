@@ -436,12 +436,33 @@ def audition(pid, body, want_meta=False):
     y = np.asarray(y, dtype=np.float32)
     if y.ndim == 2 and y.shape[0] in (1, 2) and y.shape[1] > 2:
         y = y.T
+    meta = dict(meta or {}, played=_played(kind, p_aud, y, sr, body.get('solo')))
     peak = float(np.max(np.abs(y))) if y.size else 0.0
     if peak > 0.98:                      # an audition is a listening level, not a mix level
         y = y * (0.98 / peak)
     buf = io.BytesIO()
     sf.write(buf, y, sr, format='WAV', subtype='PCM_16')
     return (buf.getvalue(), meta) if want_meta else buf.getvalue()
+
+
+def _played(kind, p, y, sr, solo=None):
+    """What this audition actually rendered, said on the page: the design's own voices or layers, a fingerprint of the
+    preset that was sent, and the take's brightness (spectral centroid). Two designs that show different numbers were
+    rendered differently; the same numbers for different designs would mean one of them never reached the engine."""
+    import hashlib
+    import numpy as np
+    mono = np.asarray(y, dtype=np.float64)
+    mono = mono.mean(axis=1) if mono.ndim == 2 else mono
+    S = np.abs(np.fft.rfft(mono[: int(sr * 4)])) if mono.size else np.zeros(1)
+    f = np.fft.rfftfreq(max(1, min(mono.size, int(sr * 4))), 1.0 / sr)[: len(S)]
+    cen = float((S * f).sum() / (S.sum() + 1e-12))
+    parts = [str(v.get('name') or f'voice {i + 1}') for i, v in enumerate(p.get('voices') or []) if isinstance(v, dict)] \
+        if kind == 'model' else [str(ly.get('name') or f'layer {i + 1}') for i, ly in enumerate(p.get('layers') or []) if isinstance(ly, dict)] \
+        if kind == 'hybrid' else []
+    if solo is not None and kind == 'hybrid' and isinstance(solo, int) and 0 <= solo < len(parts):
+        parts = [parts[solo]]
+    fp = hashlib.sha1(json.dumps({k: v for k, v in p.items() if k != 'name'}, sort_keys=True).encode()).hexdigest()[:6]
+    return dict(kind=kind, parts=parts, design=fp, brightness_hz=round(cen))
 
 
 def _expressive(y, sr, bpm, report):
