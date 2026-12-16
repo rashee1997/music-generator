@@ -57,6 +57,8 @@ const _: () = assert!(BLOCK == GRAPH_BLOCK);
 pub mod program;
 pub mod sfz_preview;
 pub mod synth_live;
+pub mod mjson;
+pub mod model_voice;
 
 pub(crate) const BLOCK: usize = 128;
 pub(crate) const CHUNK_FRAMES: usize = 16384;
