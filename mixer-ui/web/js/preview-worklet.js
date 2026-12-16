@@ -15,14 +15,21 @@
 // Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
 // context time (and the time the speakers are playing) to a song position exactly.
 
-const ABI = 11;           // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
+import { StemFeed } from './stem-feed.js';
+
+const ABI = 13;           // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
                           // 5: the film program bus (program-worklet.js, its own instance of the same module);
                           // 6: the stereo height cue ('cues', mix preset stereo_cues);
                           // 7: the headphone monitor ('monitor', 'binaural-filters', 'rotation');
                           // 8: the music ducked under a recorded voice ('duck')
                           // 10: the routing graph ('graph': buses with their effects, sends and sidechain keys)
                           // 11: an SFZ part rendered in the browser (sfz-worker.js, its own instance; nothing here)
-const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
+                          // 12: the field at the render's order 5, and speaker layouts ('monitor' mode 'layout',
+                          //     'layout-decoder': the render's AllRAD matrix and the fold; speaker meters in telemetry)
+                          // 13: long stems streamed through a window (stem-feed.js), and render-ahead helpers
+                          //     ('helpers': Web Workers with a share of the parts, each writing its blocks into a
+                          //     SharedArrayBuffer ring that this engine adds before its own decode, graph and room)
+const RING = 32;                  // blocks per helper ring (render-worker.js writes them ahead of the playhead)
 
 class MusicgenPreviewWorklet extends AudioWorkletProcessor {
   constructor() {
@@ -37,7 +44,10 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     this.numStems = 0;
     this.chunkFrames = 0;
     this.staging = null;          // Int16Array view on the engine's staging buffer (rebuilt when memory grows)
-    this.pending = [];            // [{idx, data, channels, frames, done}] stems still being copied in
+    this.feed = null;             // StemFeed: stems being copied in, and long stems streamed around the playhead
+    this.helpers = null;          // [{blocks: Float32Array, pos: Float64Array}] render-ahead rings (ABI 13)
+    this.ctl = null;              // Int32Array [generation] + Float64Array [playhead]: what the helpers render toward
+    this.underruns = 0;
     this.playing = false;
     this.disposed = false;
     this.telemTick = 0;
@@ -66,6 +76,13 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       this.meters = (mp && this.numStems > 0) ? new Float32Array(buf, mp, this.numStems) : null;
       const sp = this.wasm.stem_chunk_ptr();
       this.staging = sp ? new Int16Array(buf, sp, this.chunkFrames * 2) : null;
+      this.spkView = null;
+    }
+    const n = this.wasm.speaker_count ? this.wasm.speaker_count() : 0;
+    if (n > 0 && (!this.spkView || this.spkView.length !== n)) {
+      const p = this.wasm.speaker_meters_ptr();
+      this.spkView = p ? new Float32Array(buf, p, n) : null;
+      this.spkCopy = new Float32Array(n);
     }
   }
 
@@ -82,7 +99,8 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       this.outR = null;
       this.meters = null;
       this.staging = null;
-      this.pending = [];
+      this.feed = null;
+      this.helpers = null;
       this.playing = false;
       this.motion = []; this.base = []; this.motionCount = 0;
       this.disposed = true;
@@ -110,7 +128,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         this.chunkFrames = ex.chunk_frames();
         this.staging = null;
         this.metersCopy = new Float32Array(Math.max(1, numStems));
-        this.pending = [];
+        this.feed = new StemFeed(ex, sampleRate, (m) => this.port.postMessage(m));
         this.disposed = false;
         this.telemTick = 0;
         this._syncViews();
@@ -124,22 +142,27 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
 
     switch (msg.type) {
       case 'stem': {
-        const idx = msg.stemIdx | 0;
-        const channels = msg.channels === 2 ? 2 : 1;
-        const frames = (msg.data.length / channels) | 0;
-        this.pending = this.pending.filter((p) => p.idx !== idx);   // a reload replaces a half-copied stem
-        const rc = this.wasm.stem_begin(idx, msg.start >>> 0, frames, channels, msg.scale);
-        if (rc !== 0) {
-          this.port.postMessage({ type: 'stem-error', stemIdx: idx, code: rc });
-          break;
-        }
-        this.pending.push({ idx, data: msg.data, channels, frames, done: 0 });
+        this.feed.add(msg);
         break;
       }
       case 'clear': {
-        const idx = msg.stemIdx | 0;
-        this.pending = this.pending.filter((p) => p.idx !== idx);
-        this.wasm.stem_clear(idx);
+        this.feed.clear(msg.stemIdx | 0);
+        break;
+      }
+      case 'helpers': {
+        // ABI 13: the render-ahead workers' rings ([] turns them off); their blocks join this engine's before decode
+        const rings = msg.rings || [];
+        if (!rings.length || !msg.ctl) {
+          this.helpers = null; this.ctl = null; this.wasm.set_import(0);
+          break;
+        }
+        const xl = this.wasm.xport_len();
+        this.helpers = rings.map((r) => ({ blocks: new Float32Array(r.blocks), pos: new Float64Array(r.pos) }))
+          .filter((h) => h.blocks.length === RING * xl && h.pos.length === RING);
+        this.ctl = { gen: new Int32Array(msg.ctl, 0, 2), pos: new Float64Array(msg.ctl, 8, 2) };
+        this.xlen = xl;
+        this.wasm.set_import(this.helpers.length ? 1 : 0);
+        this.importView = null;
         break;
       }
       case 'poses': {
@@ -242,7 +265,24 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         break;
       }
       case 'monitor': {
-        this.wasm.set_monitor(msg.mode === 'headphones' ? 1 : 0);
+        // 'layout' (ABI 12): sub 0 the room through the head filters, 1 the fold, 2 mono, 3 one speaker (solo)
+        this.wasm.set_monitor(msg.mode === 'headphones' ? 1 : msg.mode === 'layout' ? 2 : 0);
+        if (msg.mode === 'layout') this.wasm.set_layout_monitor((msg.sub | 0) >>> 0, (msg.solo | 0) >>> 0);
+        break;
+      }
+      case 'layout-decoder': {
+        // [spk][36] AllRAD rows (trims and polarity applied by the page), then [spk][2] fold coefficients
+        const spk = msg.speakers | 0;
+        let rc = spk > 0 && msg.data && msg.data.length === spk * (this.wasm.binaural_order() + 1) ** 2 + 2 * spk
+          ? this.wasm.layout_begin(spk) : -1;
+        if (rc === 0) {
+          const ptr = this.wasm.layout_ptr();
+          new Float32Array(this.mem.buffer, ptr, msg.data.length).set(msg.data);
+          rc = this.wasm.layout_commit();
+          this.spkView = null;
+          this._syncViews();
+        }
+        this.port.postMessage({ type: 'layout-ready', ok: rc === 0, code: rc, key: msg.key });
         break;
       }
       case 'binaural-filters': {
@@ -281,28 +321,26 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     }
   }
 
-  // Copy up to CHUNKS_PER_QUANTUM chunks of the oldest pending stem(s) into the engine.
-  _pump() {
-    let budget = CHUNKS_PER_QUANTUM;
-    while (budget > 0 && this.pending.length) {
-      const p = this.pending[0];
-      const n = Math.min(this.chunkFrames, p.frames - p.done);
-      if (n > 0) {
-        this._syncViews();
-        this.staging.set(p.data.subarray(p.done * p.channels, (p.done + n) * p.channels));
-        if (this.wasm.stem_append(p.idx, n) < 0) {
-          this.pending.shift();
-          this.port.postMessage({ type: 'stem-error', stemIdx: p.idx, code: -3 });
-          continue;
-        }
-        p.done += n;
-        budget--;
-      }
-      if (p.done >= p.frames) {
-        this.wasm.stem_end(p.idx);
-        this.pending.shift();
-        this.port.postMessage({ type: 'stem-ready', stemIdx: p.idx });
-      }
+  // ABI 13: add every helper's block for this playhead into the engine's import buffer (a helper that has not got
+  // there yet adds nothing this block), and tell the helpers where the playhead is.
+  _importHelpers(run) {
+    const pos = this.wasm.playhead_samples();
+    this.ctl.pos[0] = pos;
+    this.ctl.pos[1] = run ? 1 : 0;
+    Atomics.add(this.ctl.gen, 0, 1);
+    Atomics.notify(this.ctl.gen, 0);
+    const buf = this.mem.buffer;
+    if (!this.importView || this.importView.buffer !== buf) {
+      this.importView = new Float32Array(buf, this.wasm.import_ptr(), this.xlen);
+    }
+    const imp = this.importView;
+    imp.fill(0);
+    if (!run) return;
+    const slot = Math.floor(pos / 128) % RING, xl = this.xlen;
+    for (const h of this.helpers) {
+      if (h.pos[slot] !== pos) { this.underruns++; continue; }
+      const src = h.blocks.subarray(slot * xl, slot * xl + xl);
+      for (let i = 0; i < xl; i++) imp[i] += src[i];
     }
   }
 
@@ -336,7 +374,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       if (R) R.fill(0);
       return true;
     }
-    if (this.pending.length) this._pump();
+    if (this.feed.busy) this.feed.pump();
     const run = this.playing && currentTime >= this.startAt;
     if (run && this.align) {
       // this block starts up to a block after startAt: begin it where the song is at its own start time
@@ -346,6 +384,7 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
     }
     if (run && this.motionCount) this._applyMotion();
     const blockPos = this.wasm.playhead_samples(), blockAt = currentTime;
+    if (this.helpers) this._importHelpers(run);
     this.wasm.render_128(run ? 1 : 0);
     this._syncViews();
     if (this.outL && this.outR) {
@@ -366,7 +405,10 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         this.metersCopy.set(this.meters);
         meters = this.metersCopy;
       }
-      this.port.postMessage({ type: 'telemetry', samplePos: blockPos, ctxTime: blockAt, running: run, meters });
+      let speakers = null;
+      if (this.spkView && this.spkCopy) { this.spkCopy.set(this.spkView); speakers = this.spkCopy; }
+      this.port.postMessage({ type: 'telemetry', samplePos: blockPos, ctxTime: blockAt, running: run, meters, speakers,
+        underruns: this.underruns });
     }
     return true;
   }

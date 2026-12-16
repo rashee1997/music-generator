@@ -33,6 +33,14 @@
 //!   or by another bus, then go to the master or into other buses, with sends before or after their level
 //!   (`graph_*` calls). A part with an out goes to its bus instead of the master; under the headphone monitor such a
 //!   part reaches its bus as the speaker pan, while parts that go straight to the master stay in the field.
+//! - ABI 12 raises the headphone field to the render's order 5 (36 harmonics) and adds speaker layouts (`set_monitor(2)`,
+//!   `layout_*`): the field is decoded by the render's AllRAD matrix to the layout's speakers for the fold, mono and
+//!   solo monitors and the speaker meters, or heard through the MagLS head filters for the room monitor. A
+//!   36-speaker layout costs one matrix, not hundreds of browser nodes.
+//! - ABI 13 streams long stems (`stem_stream_begin` / `stem_window`: the engine holds a window of a few seconds around
+//!   the playhead, fed by the page, so its memory no longer grows with the song) and splits the parts over engines
+//!   (`set_helper`: a Web Worker's engine renders its share ahead and exports the field, the direct pair and the
+//!   send; `set_import`: the worklet's engine adds them before its own decode, graph and room).
 //! - ABI 11 adds an SFZ part rendered in the browser (`sfz_preview.rs`, its own `sfz_*` calls, run in a Web Worker's
 //!   instance of this module, never the worklet's): the native engine's sampler (`sfz_core`) plays the part's notes
 //!   from the library's samples, and the stem it makes is loaded like any other.
@@ -187,6 +195,11 @@ struct Stem {
     data: Vec<i16>,
     channels: usize,
     start: usize,
+    /// ABI 13: a streamed stem holds a window of its frames, `win0` frames after its start, at most `win_cap` frames
+    /// (the page feeds it ahead of the playhead); a whole stem has `win0` 0 and holds every frame
+    win0: usize,
+    win_cap: usize,
+    stream: bool,
     frames: usize,
     scale: f32,
     ready: bool,
@@ -224,6 +237,9 @@ impl Stem {
             data: Vec::new(),
             channels: 1,
             start: 0,
+            win0: 0,
+            win_cap: 0,
+            stream: false,
             frames: 0,
             scale: 0.0,
             ready: false,
@@ -470,7 +486,17 @@ pub struct PreviewEngine {
     pre_l: [f32; BLOCK],
     pre_r: [f32; BLOCK],
     bus_rms: Vec<f32>,
+    /// ABI 13: a helper engine (a Web Worker with a share of the parts) exports its block instead of decoding it;
+    /// the worklet's engine adds the helpers' blocks (`import`) before its own decode, graph and room
+    helper: bool,
+    import_on: bool,
+    xport: Vec<f32>,
+    import: Vec<f32>,
 }
+
+/// The block a helper exports and the worklet's engine imports: the field `[K][BLOCK]`, then the direct pair and the
+/// room send pair, `BLOCK` each.
+pub const XPORT_LEN: usize = (binaural::K + 4) * BLOCK;
 
 impl PreviewEngine {
     pub fn new(sr: u32, num_stems: u32, _max_samples: u32) -> Option<Self> {
@@ -507,6 +533,10 @@ impl PreviewEngine {
             pre_l: [0.0; BLOCK],
             pre_r: [0.0; BLOCK],
             bus_rms: Vec::new(),
+            helper: false,
+            import_on: false,
+            xport: vec![0.0; XPORT_LEN],
+            import: vec![0.0; XPORT_LEN],
         })
     }
 
@@ -520,6 +550,9 @@ impl PreviewEngine {
         s.channels = ch;
         s.start = start as usize;
         s.frames = frames as usize;
+        s.win0 = 0;
+        s.win_cap = frames as usize;
+        s.stream = false;
         s.scale = if scale.is_finite() && scale > 0.0 { scale } else { 0.0 };
         s.air_zl = 0.0;
         s.air_zr = 0.0;
@@ -544,7 +577,8 @@ impl PreviewEngine {
         let Some(s) = self.stems.get_mut(idx as usize) else { return -1 };
         let n = (n_frames as usize).min(CHUNK_FRAMES);
         let have = s.filled_frames();
-        if have + n > s.frames {
+        let cap = if s.stream { s.win_cap.min(s.frames - s.win0.min(s.frames)) } else { s.frames };
+        if have + n > cap {
             return -3;
         }
         s.data.extend_from_slice(&self.staging[..n * s.channels]);
@@ -554,7 +588,9 @@ impl PreviewEngine {
     /// Mark a stem complete; it fades in from silence over the glide time.
     pub fn stem_end(&mut self, idx: u32) -> i32 {
         let Some(s) = self.stems.get_mut(idx as usize) else { return -1 };
-        s.frames = s.filled_frames();
+        if !s.stream {
+            s.frames = s.filled_frames();
+        }
         s.ready = true;
         s.cur_gl = 0.0;
         s.cur_gr = 0.0;
@@ -568,6 +604,62 @@ impl PreviewEngine {
             s.ready = false;
             s.data = Vec::new();
             s.frames = 0;
+            s.win0 = 0;
+            s.stream = false;
+        }
+    }
+
+    /// ABI 13: start a streamed stem: `total` frames in all, of which the engine holds at most `window` at a time
+    /// (reserved now, so feeding it later never allocates on the audio thread). Nothing plays until `stem_end`.
+    pub fn stem_stream_begin(&mut self, idx: u32, start: u32, total: u32, channels: u32, scale: f32, window: u32) -> i32 {
+        let win = (window as usize).min(total as usize).max(1);
+        let rc = self.stem_begin(idx, start, win as u32, channels, scale);
+        if rc != 0 {
+            return rc;
+        }
+        let s = &mut self.stems[idx as usize];
+        s.frames = total as usize;
+        s.win_cap = win;
+        s.stream = true;
+        0
+    }
+
+    /// ABI 13: move a streamed stem's window to start `win0` frames after the stem's start. The frames it already
+    /// holds past that point are kept (moved to the front); a jump outside them (a seek) empties it. Returns the
+    /// frames it now holds, which the page then tops up with `stem_append`.
+    pub fn stem_window(&mut self, idx: u32, win0: u32) -> i32 {
+        let Some(s) = self.stems.get_mut(idx as usize) else { return -1 };
+        if !s.stream {
+            return -1;
+        }
+        let w = (win0 as usize).min(s.frames);
+        let have = s.filled_frames();
+        if w >= s.win0 && w <= s.win0 + have {
+            let drop = (w - s.win0) * s.channels;
+            if drop > 0 {
+                let len = s.data.len();
+                s.data.copy_within(drop..len, 0);
+                s.data.truncate(len - drop);
+            }
+        } else {
+            s.data.clear();
+        }
+        s.win0 = w;
+        s.filled_frames() as i32
+    }
+
+    /// ABI 13: a helper engine exports its block (`export_ptr`, `XPORT_LEN` floats) and never decodes, mixes the
+    /// graph or runs the room.
+    pub fn set_helper(&mut self, on: u32) {
+        self.helper = on != 0;
+    }
+
+    /// ABI 13: add the block at `import_ptr` (the helpers' blocks, summed by the page) to this engine's own, before
+    /// its decode, graph and room. The page writes it fresh before every block.
+    pub fn set_import(&mut self, on: u32) {
+        self.import_on = on != 0;
+        if !self.import_on {
+            self.import.fill(0.0);
         }
     }
 
@@ -773,10 +865,13 @@ impl PreviewEngine {
         self.monitor.reset();
     }
 
-    /// ABI 7: 0 = the speaker pan, 1 = the headphone monitor (heard once a filter set is committed).
+    /// ABI 7: 0 = the speaker pan, 1 = the headphone monitor (heard once a filter set is committed);
+    /// ABI 12: 2 = a speaker layout's field (heard once its decoder is committed).
     pub fn set_monitor(&mut self, mode: u32) {
-        let on = mode == 1;
-        if on != self.monitor.on {
+        let on = mode == 1 || mode == 2;
+        let layout = mode == 2;
+        if on != self.monitor.on || layout != self.monitor.layout {
+            self.monitor.layout = layout;
             self.monitor.reset();
             for s in &mut self.stems {
                 s.sh.snap();
@@ -798,7 +893,7 @@ impl PreviewEngine {
         let pos0 = self.playhead;
         let sa = self.smooth_a;
         let mut any_send = false;
-        let bin = self.monitor.active();
+        let bin = if self.helper { self.monitor.on } else { self.monitor.active() };
         let glide = self.monitor.glide;
         if bin {
             self.monitor.clear_field();
@@ -809,16 +904,17 @@ impl PreviewEngine {
             if s.key {
                 self.keys[si] = [0.0; BLOCK];
             }
-            let end = s.start + s.filled_frames();
+            let base = s.start + s.win0;
+            let end = base + s.filled_frames();
             let silent_gain = s.cur_gl == 0.0 && s.cur_gr == 0.0 && s.cur_gs == 0.0
                 && s.tgt_gl == 0.0 && s.tgt_gr == 0.0 && s.tgt_gs == 0.0;
-            if !s.ready || s.scale == 0.0 || pos0 + BLOCK <= s.start || pos0 >= end || silent_gain {
+            if !s.ready || s.scale == 0.0 || pos0 + BLOCK <= base || pos0 >= end || silent_gain {
                 // nothing to hear: take the target at once (no audio, so no click)
                 s.snap();
                 self.stem_rms[si] = 0.0;
                 continue;
             }
-            let i0 = s.start.saturating_sub(pos0);
+            let i0 = base.saturating_sub(pos0);
             let i1 = (end - pos0).min(BLOCK);
             let ch = s.channels;
             let scale = s.scale;
@@ -851,7 +947,7 @@ impl PreviewEngine {
                 let (gl, gr, gs) = (s.cur_gl, s.cur_gr, s.cur_gs);
                 any_send |= gs > 0.0;
                 for i in i0..i1 {
-                    let k = (pos0 + i - s.start) * ch;
+                    let k = (pos0 + i - base) * ch;
                     let sc = scale * (d0 + dd * i as f32);
                     let xl = data[k] as f32 * sc;
                     let xr = if ch == 2 { data[k + 1] as f32 * sc } else { xl };
@@ -887,7 +983,7 @@ impl PreviewEngine {
                     gr += sa * (tgr - gr);
                     gs += sa * (tgs - gs);
                     aa += sa * (taa - aa);
-                    let k = (pos0 + i - s.start) * ch;
+                    let k = (pos0 + i - base) * ch;
                     let sc = scale * (d0 + dd * i as f32);
                     let xl = data[k] as f32 * sc;
                     let xr = if ch == 2 { data[k + 1] as f32 * sc } else { xl };
@@ -954,6 +1050,42 @@ impl PreviewEngine {
             }
             self.stem_rms[si] = (0.5 * sq * inv_n).sqrt();
         }
+        if self.helper {
+            // a helper hands its block on: the worklet's engine decodes, mixes and rooms it with its own parts
+            let kb = binaural::K * BLOCK;
+            if bin {
+                self.xport[..kb].copy_from_slice(&self.monitor.field[..kb]);
+            } else {
+                self.xport[..kb].fill(0.0);
+            }
+            self.xport[kb..kb + BLOCK].copy_from_slice(&self.out_l);
+            self.xport[kb + BLOCK..kb + 2 * BLOCK].copy_from_slice(&self.out_r);
+            self.xport[kb + 2 * BLOCK..kb + 3 * BLOCK].copy_from_slice(&self.send_l);
+            self.xport[kb + 3 * BLOCK..kb + 4 * BLOCK].copy_from_slice(&self.send_r);
+            if !self.xport.iter().all(|v| v.is_finite()) {
+                self.xport.fill(0.0);
+            }
+            self.playhead = self.playhead.saturating_add(BLOCK).min(u32::MAX as usize);
+            return self.playhead as u32;
+        }
+        if self.import_on {
+            let kb = binaural::K * BLOCK;
+            if bin {
+                for (f, v) in self.monitor.field[..kb].iter_mut().zip(&self.import[..kb]) {
+                    *f += *v;
+                }
+            }
+            let mut sends = 0.0_f32;
+            for i in 0..BLOCK {
+                self.out_l[i] += self.import[kb + i];
+                self.out_r[i] += self.import[kb + BLOCK + i];
+                let (a, b) = (self.import[kb + 2 * BLOCK + i], self.import[kb + 3 * BLOCK + i]);
+                self.send_l[i] += a;
+                self.send_r[i] += b;
+                sends += a.abs() + b.abs();
+            }
+            any_send |= sends > 0.0;
+        }
         if bin {
             self.monitor.decode(&mut self.out_l, &mut self.out_r);
         }
@@ -1013,6 +1145,14 @@ impl PreviewEngine {
 
     pub fn out_right_ptr(&self) -> *const f32 {
         self.out_r.as_ptr()
+    }
+
+    pub fn export_ptr(&self) -> *const f32 {
+        self.xport.as_ptr()
+    }
+
+    pub fn import_ptr(&mut self) -> *mut f32 {
+        self.import.as_mut_ptr()
     }
 
     pub fn stem_meters_ptr(&self) -> *const f32 {
@@ -1134,7 +1274,39 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    11
+    13
+}
+
+/// ABI 12: a speaker layout's decoder, `spk` speakers: `[spk][K]` AllRAD rows then `[spk][2]` fold coefficients.
+#[no_mangle]
+pub extern "C" fn layout_begin(spk: u32) -> i32 {
+    with_engine!(-1, |e| e.monitor.layout_begin(spk))
+}
+
+#[no_mangle]
+pub extern "C" fn layout_ptr() -> *mut f32 {
+    with_engine!(core::ptr::null_mut(), |e| e.monitor.layout_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn layout_commit() -> i32 {
+    with_engine!(-1, |e| e.monitor.layout_commit())
+}
+
+/// 0 the room (MagLS head filters), 1 the stereo fold, 2 mono, 3 one speaker (`solo`).
+#[no_mangle]
+pub extern "C" fn set_layout_monitor(sub: u32, solo: u32) {
+    with_engine!((), |e| e.monitor.set_layout_monitor(sub, solo))
+}
+
+#[no_mangle]
+pub extern "C" fn speaker_count() -> u32 {
+    with_engine!(0, |e| e.monitor.speakers())
+}
+
+#[no_mangle]
+pub extern "C" fn speaker_meters_ptr() -> *const f32 {
+    with_engine!(core::ptr::null(), |e| e.monitor.spk_rms.as_ptr())
 }
 
 #[no_mangle]
@@ -1318,7 +1490,7 @@ pub extern "C" fn set_monitor(mode: u32) {
     with_engine!((), |e| e.set_monitor(mode))
 }
 
-/// Reserve the headphone decoder: `taps` per (ear, harmonic), written as `[2][16][taps]` f32 at `binaural_filter_ptr`.
+/// Reserve the headphone decoder: `taps` per (ear, harmonic), written as `[2][36][taps]` f32 (order 5) at `binaural_filter_ptr`.
 #[no_mangle]
 pub extern "C" fn binaural_begin(taps: u32) -> i32 {
     with_engine!(-1, |e| e.monitor.begin(taps))
@@ -1365,6 +1537,43 @@ pub extern "C" fn set_stem_ducked(idx: u32, on: u32) {
 #[no_mangle]
 pub extern "C" fn seek(sample_pos: u32) {
     with_engine!((), |e| e.seek(sample_pos))
+}
+
+/// ABI 13: a streamed stem (`window` frames held at a time) and its window (`stem_window`).
+#[no_mangle]
+pub extern "C" fn stem_stream_begin(idx: u32, start: u32, total: u32, channels: u32, scale: f32, window: u32) -> i32 {
+    with_engine!(-1, |e| e.stem_stream_begin(idx, start, total, channels, scale, window))
+}
+
+#[no_mangle]
+pub extern "C" fn stem_window(idx: u32, win0: u32) -> i32 {
+    with_engine!(-1, |e| e.stem_window(idx, win0))
+}
+
+/// ABI 13: a helper engine (export) and the worklet's engine taking the helpers' blocks (import).
+#[no_mangle]
+pub extern "C" fn set_helper(on: u32) {
+    with_engine!((), |e| e.set_helper(on))
+}
+
+#[no_mangle]
+pub extern "C" fn set_import(on: u32) {
+    with_engine!((), |e| e.set_import(on))
+}
+
+#[no_mangle]
+pub extern "C" fn export_ptr() -> *const f32 {
+    with_engine!(core::ptr::null(), |e| e.export_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn import_ptr() -> *mut f32 {
+    with_engine!(core::ptr::null_mut(), |e| e.import_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn xport_len() -> u32 {
+    XPORT_LEN as u32
 }
 
 #[no_mangle]
@@ -1504,6 +1713,58 @@ mod tests {
         // settled at the centre: balance pan is unity per channel
         assert!((eng.out_l[64] - 0.5).abs() < 1e-3, "got {}", eng.out_l[64]);
         assert!((eng.out_r[64] - 0.5).abs() < 1e-3);
+    }
+
+    #[test]
+    fn a_streamed_stem_plays_its_window_and_moves_it() {
+        let mut eng = PreviewEngine::new(48000, 1, 0).unwrap();
+        eng.set_stem_pose(0, 0.0, 0.0, 1.0, 1.0, 0, 0.0);
+        let scale = 0.5 / 32767.0;
+        // 4096 frames in all, a window of 1024: frames 0..1024 first
+        assert_eq!(eng.stem_stream_begin(0, 0, 4096, 1, scale, 1024), 0);
+        unsafe { core::slice::from_raw_parts_mut(eng.stem_chunk_ptr(), 1024) }.fill(32767);
+        assert_eq!(eng.stem_append(0, 1024), 1024);
+        assert_eq!(eng.stem_append(0, 1), -3, "never past the window");
+        assert_eq!(eng.stem_end(0), 4096);
+        for _ in 0..7 {
+            eng.render_128(1);
+        }
+        assert!(energy(&eng.out_l) > 0.0);
+        // slide the window to 512: the 512 frames it held past that are kept, 512 more fit
+        assert_eq!(eng.stem_window(0, 512), 512);
+        assert_eq!(eng.stem_append(0, 512), 1024);
+        eng.render_128(1); // 896..1024, inside the window
+        assert!(energy(&eng.out_l) > 0.0);
+        // a seek past the window: empty until fed, silent meanwhile
+        eng.seek(3000);
+        assert_eq!(eng.stem_window(0, 3000), 0);
+        eng.render_128(1);
+        assert_eq!(energy(&eng.out_l), 0.0);
+    }
+
+    #[test]
+    fn a_helpers_block_imported_sounds_like_the_part_played_here() {
+        let x: Vec<f32> = (0..8192).map(|i| (i as f32 * 0.05).sin() * 0.3).collect();
+        let mut alone = PreviewEngine::new(48000, 1, 0).unwrap();
+        alone.set_stem_pose(0, 0.7, 0.0, 1.0, 1.0, 0, 0.2);
+        load(&mut alone, 0, 0, &x, 1);
+        let mut helper = PreviewEngine::new(48000, 1, 0).unwrap();
+        helper.set_helper(1);
+        helper.set_stem_pose(0, 0.7, 0.0, 1.0, 1.0, 0, 0.2);
+        load(&mut helper, 0, 0, &x, 1);
+        let mut main = PreviewEngine::new(48000, 1, 0).unwrap();
+        main.set_import(1);
+        for _ in 0..30 {
+            alone.render_128(1);
+            helper.render_128(1);
+            let src = unsafe { core::slice::from_raw_parts(helper.export_ptr(), XPORT_LEN) }.to_vec();
+            unsafe { core::slice::from_raw_parts_mut(main.import_ptr(), XPORT_LEN) }.copy_from_slice(&src);
+            main.render_128(1);
+        }
+        for i in 0..BLOCK {
+            assert!((alone.out_l[i] - main.out_l[i]).abs() < 1e-5, "{i}: {} vs {}", alone.out_l[i], main.out_l[i]);
+            assert!((alone.out_r[i] - main.out_r[i]).abs() < 1e-5);
+        }
     }
 
     #[test]

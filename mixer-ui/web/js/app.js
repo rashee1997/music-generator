@@ -92,6 +92,18 @@ audio.lanesOf = (t) => lanesSec(t);                 // the score's automation, s
 audio.routingOf = () => ({ buses: busesNow(), routing: routingNow() });   // the routing graph the preview runs
 audio.clipFadeOf = (t, i) => clipFadeSec(t, i);
 audio.clipLayersOf = (t, i) => clipLayersOf(t, i);
+// The engine prints a part's insert effects itself (fx_engine, POST /live/print) so the preview hears the render's
+// effects, not the browser's copies; localStorage ENGINE_PRINT=browser keeps the browser's offline print.
+audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem('ENGINE_PRINT') === 'browser') ? null : async (t) => {
+  if (!st.pid || !t.stem) throw new Error('no stem to print');
+  if (audio.sfzLocal.has(t.name)) throw new Error('the page renders this SFZ part itself');
+  const chain = audio._chainOf(t), sent = JSON.stringify(chain);
+  const r = await api.livePrint(st.pid, t.name, chain);
+  t.fx_print = Object.assign({}, r.state, { _chain: sent });
+  audio.buffers.delete(t.name);
+  await audio.reloadStems([t.name]);
+  audio.buildTrack(t);
+};
 audio.sfzSourceOf = () => (st.pid ? { preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
   score: (st.S && st.S.score_file) || null } : null);
 window.__mixer = { audio, st };          // for the browser console and the page tests
@@ -726,7 +738,7 @@ function edit(t, patch, opts = {}) {
   leaveB();
   if (!pendingMemo) { remember(`${t.name}: ${Object.keys(patch).map((k) => EDIT_WORDS[k] || k.replace(/_/g, ' ')).join(', ')}`); pendingMemo = true; }
   setEdit(t, patch);
-  if (opts.rebuild) audio.buildTrack(t); else audio.setLevel(t);
+  if (opts.move) audio.movePart(t); else if (opts.rebuild) audio.buildTrack(t); else audio.setLevel(t);
   if ('keys' in patch) { refreshMotion(); timeline && timeline.draw(); }
   stage && stage.update(placeNow);
   if (!opts.light) scheduleMess();
@@ -1853,8 +1865,8 @@ async function main() {
           audio.seek(k.t); timeline.setTime(k.t);
           toast(`Moving key ${k.index + 1} (${k.anchor.section || `${k.t} s`}) of ${t.name}: the playhead jumped to it`);
         }
-        editKey(t, k.index, sp);
-      } else edit(t, { spatial: Object.assign({}, valuesOf(t).spatial, sp) }, { rebuild: true });
+        editKey(t, k.index, sp, { move: true });
+      } else edit(t, { spatial: Object.assign({}, valuesOf(t).spatial, sp) }, { move: true });   // no rebuild while dragging
       if (st.selected === t.name) renderPanel();
     },
     onCommit: commit,
@@ -1884,7 +1896,7 @@ async function main() {
       const tr = st.S && st.selected && (st.S.tracks || []).find((x) => x.name === st.selected);
       if (!tr) return;
       if (patch.gain_db !== undefined) edit(tr, { gain_db: patch.gain_db });
-      if (patch.distance !== undefined) edit(tr, { spatial: Object.assign({}, valuesOf(tr).spatial, { distance: patch.distance }) }, { rebuild: true });
+      if (patch.distance !== undefined) edit(tr, { spatial: Object.assign({}, valuesOf(tr).spatial, { distance: patch.distance }) }, { move: true });
     },
   });
   // the Film workspace (film.js, picturelanes.js): the picture is slaved to the heard time; the lanes share the
