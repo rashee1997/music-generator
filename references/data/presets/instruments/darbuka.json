@@ -23,15 +23,16 @@
           "kind": "modal",
           "f1": "note",
           "t60": 0.224,
-          "damp_exp": 0.8,
+          "damp_exp": 0.6,
           "gain_exp": 1.0,
           "strike_spread": 0.2,
           "ratios": [
             1.0,
-            1.5,
-            1.98,
-            2.44,
-            2.9
+            1.594,
+            2.136,
+            2.296,
+            2.653,
+            2.918
           ]
         }
       ],
@@ -70,18 +71,18 @@
     },
     {
       "name": "mallet",
-      "gain_db": -30.0,
+      "gain_db": -12,
       "excite": {
         "kind": "burst",
-        "tau": 0.004,
+        "tau": 0.003,
         "color": "pink"
       },
       "resonators": [
         {
           "kind": "bandpass",
           "band": [
-            300,
-            4000
+            1500,
+            8000
           ],
           "order": 2
         }
@@ -92,7 +93,7 @@
     }
   ],
   "family": "struck_membrane",
-  "notes": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap). A circular membrane (Bessel-zero mode ratios 1, 1.594, 2.136, 2.296, 2.653, 2.918) over a Helmholtz cavity. The recipe covers MIDI 40-62 of the instrument's 40-72. Values are starting values, not measurements of one instrument.",
+  "notes": "A hand strikes the skin at the centre (bass) or at the rim (tone, slap). A circular membrane (Bessel-zero mode ratios 1, 1.594, 2.136, 2.296, 2.653, 2.918) over a Helmholtz cavity. The recipe covers MIDI 40-62 of the instrument's 40-72. Values are starting values, not measurements of one instrument. Voiced for this instrument: membrane mode ratios, brighter upper modes and a sharp tak. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Rossing, T. D., Acoustical Science and Technology 25(6) (2004)",

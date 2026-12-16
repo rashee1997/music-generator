@@ -17,9 +17,9 @@
       "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 10,
-        "noise_mix": 0.3,
-        "attack": 0.025
+        "harmonics": 5,
+        "noise_mix": 0.35,
+        "attack": 0.08
       },
       "resonators": [
         {
@@ -35,14 +35,9 @@
           "kind": "formant",
           "formants": [
             [
-              2500,
               900,
-              0.6
-            ],
-            [
-              4200,
-              1600,
-              0.35
+              800,
+              0.5
             ]
           ]
         }
@@ -51,8 +46,8 @@
         "kind": "continuous"
       },
       "vibrato": {
-        "hz": 5.5,
-        "cents": 12,
+        "hz": 4.5,
+        "cents": 4,
         "delay_s": 0.3,
         "ease_s": 0.35
       },
@@ -62,7 +57,7 @@
     },
     {
       "name": "breath",
-      "gain_db": -26.0,
+      "gain_db": -22,
       "excite": {
         "kind": "noise",
         "color": "white",
@@ -91,7 +86,7 @@
     }
   ],
   "family": "blown_reed",
-  "notes": "A thin air jet splits on an edge or notch (edge tone) and drives the tube; modelled as a periodic source with breath noise. An open (or end-open) tube: all harmonics, with a breathy noise layer. Uses the shipped flute model as an approximation: this instrument's own body, bore or ornaments are not modelled. Values are starting values, not measurements of one instrument.",
+  "notes": "A thin air jet splits on an edge or notch (edge tone) and drives the tube; modelled as a periodic source with breath noise. An open (or end-open) tube: all harmonics, with a breathy noise layer. Values are starting values, not measurements of one instrument. Voiced for this instrument: soft, airy, a slow start. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "Wolfe, J., UNSW Music Acoustics, flute pages",

@@ -350,6 +350,34 @@ def session(pid, score=None):
         return _session(pid, pdir, score)
 
 
+
+def _preview_master(score, mix_resolved, space_cfg, warnings):
+    """What the render's master and room return will do, for the preview to do the same (audio.js buildMaster, roomGraph):
+    the loudness target and ceiling as mastering._master_cfg resolves them (profile, register, the score's own master),
+    width and mono_below, the room return level (mix.reverb_return) and the return band (spatial_hrtf.room.return_band)."""
+    out = {'lufs': None, 'true_peak': -1.5, 'width': None, 'mono_below': None,
+           'reverb_return': float(((score.get('mix') or {}).get('reverb_return', 1.0)) or 0.0), 'return_band': None}
+    try:
+        from mix_engine import mastering
+        import mix_schema
+        m = dict(score.get('master') or {})
+        m['_registers'] = list(((score.get('intent') or {}).get('registers')) or [])
+        cfg = mastering._master_cfg(m, mix_resolved)
+        out['lufs'] = float(cfg.get('lufs', mix_schema.master_targets()['default']['lufs']))
+        out['true_peak'] = float(cfg.get('true_peak', -1.5))
+        out['width'] = cfg.get('width')
+        out['mono_below'] = cfg.get('mono_below')
+    except Exception as exc:
+        warnings.append(f'preview master target unavailable ({exc})')
+    try:
+        from spatial_hrtf import room as room_mod
+        ret = ((mix_resolved.get('space') or {}).get('return')) or {}
+        hp, lp, low_db = room_mod.return_band(space_cfg if isinstance(space_cfg, dict) else {}, ret)
+        out['return_band'] = {'highpass_hz': hp, 'lowpass_hz': lp, 'low_db': low_db}
+    except Exception as exc:
+        warnings.append(f'preview room return band unavailable ({exc})')
+    return out
+
 def _session(pid, pdir, score):
     name = os.path.basename(pdir)
     with ENGINE_LOCK:
@@ -640,6 +668,7 @@ def _session(pid, pdir, score):
             grid=_grid(sess, tm, float(sess.get('beats_end') or 0.0)),
             beatmap=_beatmap(tm, float(sess.get('beats_end') or 0.0)), theory=_theory(),
             master=dict(score.get('master') or {}),
+            preview_master=_preview_master(score, mix_resolved, space_cfg, warnings),
             # the space the mix resolver uses for THIS score (daw_session reads the first file in presets/spaces/)
             space=dict(name=space_name, rt60=room.get('rt60'),
                        pre_delay_ms=room.get('pre_delay_ms'), hf_decay=room.get('hf_decay'),

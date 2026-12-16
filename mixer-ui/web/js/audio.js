@@ -728,8 +728,10 @@ export class AudioEngine {
       try {
         const sess = this.session;
         await this._withSlot(() => (this.session === sess ? this.enginePrint(t, true) : null));      // not into another project
-        if (!printedUrl(t)) this._enginePrintBad.add(chainKey);   // printed but not current: never loop on it
-        return;
+        if (printedUrl(t)) return;
+        // printed but not current: never loop on it, and do not leave the part dry - the browser prints it below
+        this._enginePrintBad.add(chainKey);
+        this._notice(`${name}: the engine's print of its effects is out of date; the browser prints them for now`);
       } catch (e) {
         this._enginePrintBad.add(chainKey);
         this._notice(`${name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
@@ -1352,6 +1354,11 @@ export class AudioEngine {
         this.worklet = true;
       } catch (e) { console.warn('one-pole worklet unavailable: a moving part uses a biquad low-pass', e); this.worklet = false; }
     }
+    if (this.masterWorklet == null || this.masterWorklet.ctx !== ctx) {
+      try { await ctx.audioWorklet.addModule('./js/master-worklet.js'); this.masterWorklet = { ctx }; }
+      catch (e) { console.warn('master worklet unavailable: the preview limits with a compressor and does not match loudness', e); this.masterWorklet = false; }
+    }
+    this.loudness = null;
     await loadPlugins(ctx);                     // installed plugins' effects (live when they have a WebAssembly build)
     this.buildMaster();
     for (const t of session.tracks) this.buildTrack(t);
@@ -1696,9 +1703,34 @@ export class AudioEngine {
   }
 
   // ---------------------------------------------------------------- master and room
+  // The master's loudness (master-worklet.js): what is heard (momentary, short-term, integrated) against the target, and
+  // the gain that brings the mix there, kept per project so the next play starts at it instead of learning it again.
+  _onLoudness(d) {
+    this.loudness = d;
+    const id = this.session && this.session.id;
+    if (id && d.gain_db != null && typeof localStorage !== 'undefined') {
+      try { localStorage.setItem(`musicgen.loudgain.${id}`, String(Math.round(d.gain_db * 10) / 10)); } catch { /* private mode */ }
+    }
+  }
+  _savedLoudGain() {
+    const id = this.session && this.session.id;
+    try { const v = id && typeof localStorage !== 'undefined' ? localStorage.getItem(`musicgen.loudgain.${id}`) : null; return v == null ? null : +v; }
+    catch { return null; }
+  }
+  setMatchLoudness(on) {
+    this.matchLoudness = !!on;
+    if (this.masterNode) this.masterNode.port.postMessage({ type: 'config', match: !!on,
+      target: ((this.session || {}).master || {}).lufs ?? ((this.session || {}).preview_master || {}).lufs ?? -16,
+      width: ((this.session || {}).preview_master || {}).width, mono_below: ((this.session || {}).preview_master || {}).mono_below });
+  }
+
   buildMaster() {
     const ctx = this.ctx, s = this.session, mix = s.mix || {};
     if (this.master) { try { this.master.input.disconnect(); this.master.out.disconnect(); } catch { /* fresh */ } }
+    if (this.masterNode) {                       // the old master's worklet stops (it would meter silence and spend CPU)
+      try { this.masterNode.port.onmessage = null; this.masterNode.port.postMessage({ type: 'dispose' }); this.masterNode.disconnect(); } catch { /* gone */ }
+      this.masterNode = null;
+    }
     const input = ctx.createGain();
     const ms = mix.mastering || {};
     let node = input;
@@ -1719,9 +1751,24 @@ export class AudioEngine {
       if (fx._bypass) continue;
       const e = buildEffect(ctx, fx, this.library); node.connect(e.input); node = e.output; this.masterFx.push(e);
     }
-    const lim = ctx.createDynamicsCompressor();          // a stand-in for the brickwall limiter at the true-peak target
-    lim.threshold.value = (s.master || {}).true_peak ?? -1.0; lim.ratio.value = 20; lim.knee.value = 0;
-    lim.attack.value = 0.001; lim.release.value = 0.12; chainTo(lim);
+    // the render's end of the master (mastering.master_chain): width, mono_below, the gain to the LUFS target and the
+    // brickwall limiter at the ceiling, in master-worklet.js; a compressor stand-in only where the worklet cannot load
+    const pm = s.preview_master || {};
+    const ceiling = (s.master || {}).true_peak ?? pm.true_peak ?? -1.5;
+    if (this.masterWorklet && this.masterWorklet.ctx === ctx) {
+      const lim = new AudioWorkletNode(ctx, 'musicgen-master', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
+      lim.port.onmessage = (e) => { if (e.data && e.data.type === 'meters') this._onLoudness(e.data); };
+      lim.port.postMessage({ type: 'config', target: (s.master || {}).lufs ?? pm.lufs ?? -16, ceiling_db: ceiling,
+        match: this.matchLoudness !== false, width: pm.width, mono_below: pm.mono_below, gain_db: this._savedLoudGain() });
+      this.masterNode = lim;
+      chainTo(lim);
+    } else {
+      const lim = ctx.createDynamicsCompressor();
+      lim.threshold.value = ceiling; lim.ratio.value = 20; lim.knee.value = 0;
+      lim.attack.value = 0.001; lim.release.value = 0.12; chainTo(lim);
+      const mk = ctx.createGain(); mk.gain.value = compMakeupUndo(lim.threshold.value, lim.ratio.value); chainTo(mk);
+      this.masterNode = null;
+    }
     const preVol = node;                                 // the film program bus goes here, after the limiter
     const vol = ctx.createGain(); vol.gain.value = this.volume; chainTo(vol);
     const an = ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.7; chainTo(an);
@@ -1756,14 +1803,24 @@ export class AudioEngine {
       lvl: (sc.level_db != null && scenes[0] && scenes[0].level_db != null) ? dbToGain(sc.level_db - scenes[0].level_db) : 1 }));
     // one room with the engine's own IR (when it has arrived), else the synthetic stand-in shaped from rt60
     const eng = specs.length === 1 && this.engineIR && this.engineIR.ctx === ctx && this.engineIR.name === sp.name ? this.engineIR : null;
-    const key = JSON.stringify([specs, ret.highpass_hz, ret.lowpass_hz, ret.low_gain_db, eng ? eng.id : null]);
+    // the render's return (dsp_utils.reverb_bus x mix.reverb_return): first-order high- and low-pass at the band
+    // spatial_hrtf.room.return_band gives this space, its low band added back at low_db, then the return level
+    const pm = s.preview_master || {}, band = pm.return_band || {};
+    const hpHz = band.highpass_hz ?? ret.highpass_hz ?? 150, lpHz = band.lowpass_hz ?? ret.lowpass_hz ?? 7500;
+    const lowDb = band.low_db ?? ret.low_gain_db ?? 0, retGain = pm.reverb_return ?? 1;
+    const key = JSON.stringify([specs, hpHz, lpHz, lowDb, retGain, eng ? eng.id : null]);
     if (this._room && this._room.key === key && this._room.ctx === ctx) return this._room;
     if (this._room) { try { this._room.roomIn.disconnect(); this._room.out.disconnect(); } catch { /* */ } }
-    const rhp = ctx.createBiquadFilter(); rhp.type = 'highpass'; rhp.frequency.value = ret.highpass_hz || 150;
-    const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = ret.lowpass_hz || 7500;
-    const rls = ctx.createBiquadFilter(); rls.type = 'lowshelf'; rls.frequency.value = 250; rls.gain.value = ret.low_gain_db ?? -3;
+    const first = (hz, high) => {                 // pedalboard's High/LowpassFilter: first order, bilinear
+      const K = Math.tan(Math.PI * Math.min(hz, ctx.sampleRate * 0.45) / ctx.sampleRate), a1 = (K - 1) / (K + 1);
+      return high ? ctx.createIIRFilter([1 / (1 + K), -1 / (1 + K)], [1, a1]) : ctx.createIIRFilter([K / (1 + K), K / (1 + K)], [1, a1]);
+    };
+    const rhp = first(hpHz, true), rlp = first(lpHz, false);
+    const rls = ctx.createGain(); rls.gain.value = retGain;
+    const lowBand = ctx.createBiquadFilter(); lowBand.type = 'lowpass'; lowBand.frequency.value = Math.min(ctx.sampleRate * 0.45, 2 * hpHz);
+    const lowAmt = ctx.createGain(); lowAmt.gain.value = Math.pow(10, lowDb / 20) - 1;
     const roomIn = ctx.createGain();
-    rhp.connect(rlp); rlp.connect(rls);
+    rhp.connect(rlp); rlp.connect(rls); rlp.connect(lowBand); lowBand.connect(lowAmt); lowAmt.connect(rls);
     const rooms = specs.map(({ lvl, ...ir }) => {
       const conv = ctx.createConvolver();
       if (eng) conv.normalize = false;             // the engine's IR carries its own level, as the render convolves it

@@ -9,13 +9,21 @@ export const SUPPORT = {
   exciter: 'approx', air: 'approx', parallel_comp: 'approx', band_width: 'approx', tape_wobble: 'approx',
   resonator_bank: 'approx',
   // no faithful browser equivalent: passed dry in preview
-  transient: 'approx', gate: 'approx', de_esser: 'approx', upward_comp: 'offline', shimmer: 'offline',
+  transient: 'approx', gate: 'offline', de_esser: 'approx', upward_comp: 'offline', shimmer: 'offline',
   freeze: 'offline', grain_cloud: 'offline', tape_stop: 'offline', pitch_glide: 'offline', pitch_correct: 'offline', doppler: 'offline',
   stutter: 'offline', reverse_swell: 'offline', freq_shift: 'offline', pedalboard: 'offline', external: 'offline',
   custom: 'offline',
 };
 
 export const dbToGain = (db) => Math.pow(10, (db || 0) / 20);
+
+// A DynamicsCompressorNode adds its own make-up gain ((1/full-range gain)^0.6, about +7 dB at -18 dB 3:1); the engine's
+// compressors add none, so every browser compressor takes it back off (the same law as audio.js compMakeupUndo; exact at
+// knee 0, within a dB with a soft knee). Without it a compressed part played up to 16 dB louder than the render.
+export function makeupUndo(thrDb, ratio) {
+  const thr = Math.min(0, Number(thrDb) || 0), r = Math.max(1, Number(ratio) || 1);
+  return Math.pow(10, ((thr - thr / r) / 20) * 0.6);
+}
 
 // An exponentially decaying stereo noise tail: rt60 seconds to -60 dB, with the top end decaying faster.
 // Cached + precomputed once per context: same seed noise, exponential decay as a post-multiply pass,
@@ -139,27 +147,22 @@ const BUILD = {
     const c = ctx.createDynamicsCompressor();
     c.threshold.value = p.threshold_db ?? -30; c.ratio.value = Math.min(20, p.ratio ?? 2);
     c.attack.value = (p.attack_ms ?? 3) / 1000; c.release.value = (p.release_ms ?? 120) / 1000; c.knee.value = 0;
-    inp.connect(c); c.connect(out);
+    const mk = ctx.createGain(); mk.gain.value = makeupUndo(c.threshold.value, c.ratio.value);
+    inp.connect(c); c.connect(mk); mk.connect(out);
   },
-  gate(ctx, p, inp, out) {
-    // browser expander stand-in: low threshold dynamics as a soft gate (approx; render is truth)
-    const c = ctx.createDynamicsCompressor();
-    c.threshold.value = p.threshold_db ?? -48; c.ratio.value = Math.max(1, 1 / Math.max(0.1, (p.expansion ?? 0.4))); c.knee.value = 12;
-    c.attack.value = (p.attack_ms ?? 5) / 1000; c.release.value = (p.release_ms ?? 100) / 1000;
-    const g = ctx.createGain(); g.gain.value = p.range_db != null ? Math.pow(10, p.range_db / 20) : 0.4;
-    inp.connect(c); c.connect(g); g.connect(out);
-  },
+  // gate: Web Audio has no expander. The old stand-in compressed and then multiplied by range_db as a gain (+40 dB at
+  // the default). It now passes at unity and SUPPORT says 'offline': the engine print (or a render) plays the gate.
   de_esser(ctx, p, inp, out) {
-    const f = Math.max(1000, p.freq_hz ?? 6500);
-    const split = ctx.createBiquadFilter(); split.type = 'lowpass'; split.frequency.value = f;
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = f;
-    const dry = ctx.createGain(); dry.gain.value = 1;
+    // out = x + (C(hp(x)) - hp(x)): exactly the dry signal while the sibilance band is under the threshold, and only that
+    // band turned down above it (the old wiring added the low band twice and let the compressor's make-up lift the band)
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = Math.max(1000, p.freq_hz ?? 6500);
     const c = ctx.createDynamicsCompressor();
-    c.threshold.value = p.threshold_db ?? -30; c.ratio.value = Math.min(10, p.ratio ?? 3); c.knee.value = 6;
-    const hg = ctx.createGain(); hg.gain.value = 1;
-    inp.connect(dry); dry.connect(out);
-    inp.connect(split); split.connect(out);
-    inp.connect(hp); hp.connect(c); c.connect(hg); hg.connect(out);
+    c.threshold.value = p.threshold_db ?? -30; c.ratio.value = Math.min(20, p.ratio ?? 3); c.knee.value = 0;
+    c.attack.value = 0.002; c.release.value = (p.release_ms ?? 40) / 1000;
+    const mk = ctx.createGain(); mk.gain.value = makeupUndo(c.threshold.value, c.ratio.value);
+    const neg = ctx.createGain(); neg.gain.value = -1;
+    inp.connect(out);
+    inp.connect(hp); hp.connect(c); c.connect(mk); mk.connect(out); hp.connect(neg); neg.connect(out);
   },
   autopan(ctx, p, inp, out) {
     const pan = ctx.createStereoPanner(); pan.pan.value = 0;
@@ -204,7 +207,7 @@ const BUILD = {
     const c = ctx.createDynamicsCompressor();
     c.threshold.value = p.threshold_db; c.ratio.value = Math.min(20, p.ratio); c.knee.value = 0;
     c.attack.value = p.attack_ms / 1000; c.release.value = p.release_ms / 1000;
-    const g = ctx.createGain(); g.gain.value = dbToGain(p.makeup_db);
+    const g = ctx.createGain(); g.gain.value = dbToGain(p.makeup_db) * makeupUndo(c.threshold.value, c.ratio.value);
     inp.connect(c); c.connect(g); g.connect(out);
   },
   parallel_comp(ctx, p, inp, out) {
@@ -212,7 +215,7 @@ const BUILD = {
     const c = ctx.createDynamicsCompressor();
     c.threshold.value = p.threshold_db; c.ratio.value = Math.min(20, p.ratio); c.knee.value = p.knee_db;
     c.attack.value = p.attack_ms / 1000; c.release.value = p.release_ms / 1000;
-    const g = ctx.createGain(); g.gain.value = dbToGain(p.makeup_db) * 0.5;
+    const g = ctx.createGain(); g.gain.value = dbToGain(p.makeup_db) * 0.5 * makeupUndo(c.threshold.value, c.ratio.value, c.knee.value);
     inp.connect(out); inp.connect(hp); hp.connect(c); c.connect(g); g.connect(out);
   },
   stereo_width(ctx, p, inp, out) { msWidth(ctx, inp, out, p.width); },

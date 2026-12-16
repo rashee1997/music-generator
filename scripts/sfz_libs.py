@@ -202,10 +202,17 @@ def project_dirs():
     return [Path(r).parent for r in reversed(presets.PROJECT_ROOTS)]
 
 
+def user_root():
+    """The user's own library, shared by every project: the folder holding the user's presets
+    (~/.config/music-generator, or the parent of MUSICGEN_USER_PRESETS). Its samples live in <it>/libs/sfz/<name>."""
+    return Path(presets.user_dir()).parent
+
+
 def search_roots(project=None):
-    """Project root(s) plus the skill's own shared folder (`<skill>/libs/`), deduplicated in priority order."""
+    """Project root(s), the user's own library, then the skill's shared folder (`<skill>/libs/`), deduplicated in
+    priority order."""
     out, seen = [], set()
-    for p in ([Path(project)] if project else []) + project_dirs() + [SKILL_ROOT]:
+    for p in ([Path(project)] if project else []) + project_dirs() + [user_root(), SKILL_ROOT]:
         rp = p.resolve()
         if rp not in seen:
             seen.add(rp)

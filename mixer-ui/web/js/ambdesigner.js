@@ -23,6 +23,7 @@ import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
 import { choose } from './ui.js';
 import { stemColor } from './colors.js';
+import { downloadWav } from './wavfile.js';
 
 const RINGS = [1, 3, 10, 30, 100];
 const RMAX = 120;
@@ -212,6 +213,19 @@ export function createAmbienceDesigner(cb) {
       g.gain.setTargetAtTime(on ? undb((+(it.gain_db ?? 0)) - (renderedGain.get(n) ?? 0)) : 0, 0, 0.02);
     });
   }
+  // The rendered bed as you hear it (each part at its gain, mutes and solo applied; the listening gain is left out) as one WAV.
+  function exportBed() {
+    if (!R || !bufs.size) { cb.toast('Render first, then Export WAV saves the bed.', true); return; }
+    const all = [...bufs.values()], sr = all[0].sampleRate, len = Math.max(...all.map((b) => b.length));
+    const out = new AudioBuffer({ length: len, numberOfChannels: 2, sampleRate: sr }), L = out.getChannelData(0), Rt = out.getChannelData(1);
+    items().forEach((it, i) => {
+      const n = nameOf(it, i), b = bufs.get(n);
+      if (!b || (solo ? solo !== n : mutes.has(n))) return;
+      const g = undb((+(it.gain_db ?? 0)) - (renderedGain.get(n) ?? 0)), a = b.getChannelData(0), c = b.getChannelData(Math.min(1, b.numberOfChannels - 1));
+      for (let k = 0; k < b.length; k++) { L[k] += a[k] * g; Rt[k] += c[k] * g; }
+    });
+    downloadWav(out, `${(P && P.name) || 'ambience'}_seed${seed}`);
+  }
   function tickHead() {
     if (!nodes) return;
     const ctx = nodes.mon.context, p = Math.max(0, ctx.currentTime - t0), d = R ? R.duration_s : 1;
@@ -309,6 +323,7 @@ export function createAmbienceDesigner(cb) {
       sounding() ? h('button', { class: 'primary playing', title: 'Stop everything this view is playing', onclick: stopAudio }, nodes && nodes.layer != null ? `■ Stop (${nodes.layer})` : layerPending != null ? `■ Stop (${layerPending}…)` : mixPending || filePending != null ? '■ Stop (rendering…)' : '■ Stop')
         : h('button', { class: 'primary', disabled: !R && rendering || undefined, onclick: play }, '▶ Play'),
       h('button', { disabled: rendering || undefined, onclick: render, title: 'Render every part with the engine' }, rendering ? 'Rendering…' : stale ? '⟳ Render (changed)' : '⟳ Render'),
+      h('button', { disabled: !R || rendering || undefined, onclick: exportBed, title: 'Save the rendered bed as a 24-bit WAV: every part at its gain, with mutes and solo as set' }, '⇩ Export WAV'),
       check('auto', () => autoRender, (v) => { autoRender = v; if (v && stale) scheduleRender(10); }, { title: 'Render again shortly after each change (levels are heard at once either way)' }),
       check('loop', () => loop, (v) => { loop = v; if (nodes) for (const n of nodes.src) n.loop = v; }),
       durSel, h('span', { class: 'sub' }, 'seed'), seedIn, h('button', { class: 'ds-x', title: 'Another seed: the same parts, other events', onclick: () => { seed = 1 + Math.floor(Math.random() * 9999); seedIn.value = seed; scheduleRender(10); } }, '🎲'),

@@ -1115,6 +1115,7 @@ function renderPanel() {
       scenes: sc, current: sc.length > 1 ? sceneAt(sc, audio.position()) : 0, onScene: editScene, onCommit: commit,
       onGo: (x) => { audio.seek(x); timeline.setTime(x); renderPanel(); },
       onVolume: (v) => audio.setVolume(v),
+      matchLoudness: audio.matchLoudness !== false, onMatchLoudness: (on) => audio.setMatchLoudness(on),
       onStagePreview: async () => {
         try {
           const ab = await api.room.stagePreview(st.pid, {
@@ -1932,6 +1933,12 @@ function tick() {
       const m = audio.masterDb();
       $('meter').style.width = `${Math.max(0, Math.min(100, (m.rms + 50) * 2))}%`;
       $('meter').classList.toggle('hot', m.peak > -1);
+      const ld = audio.loudness, le = $('lufs');
+      if (le && ld) {
+        const f = (v) => (v > -70 ? v.toFixed(1) : '—');
+        le.textContent = `S ${f(ld.s)} · I ${f(ld.i)} / ${ld.target} LUFS${ld.limit_db > 0.5 ? ` · limit −${ld.limit_db.toFixed(1)}` : ''}`;
+        le.classList.toggle('off', ld.i > -70 && Math.abs(ld.i - ld.target) > 1.5);
+      }
       if (stagefs) stagefs.sync();
     }
   }

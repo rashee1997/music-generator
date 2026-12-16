@@ -17,32 +17,32 @@
       "excite": {
         "kind": "periodic",
         "f0": "note",
-        "harmonics": 20,
+        "harmonics": 24,
         "noise_mix": 0.04,
         "attack": 0.02
       },
       "resonators": [
         {
           "kind": "modal",
-          "law": "tube_closed",
+          "law": "string",
           "f1": "note",
           "n": 8,
           "t60": 0.15,
           "damp_exp": 0.12,
-          "gain_exp": 0.15
+          "gain_exp": 0.05
         },
         {
           "kind": "formant",
           "formants": [
             [
-              1500,
-              400,
-              1.0
+              1200,
+              800,
+              0.8
             ],
             [
-              3000,
-              900,
-              0.4
+              2800,
+              1200,
+              0.5
             ]
           ]
         }
@@ -52,13 +52,63 @@
       },
       "vibrato": {
         "hz": 5.0,
-        "cents": 6,
+        "cents": 0,
         "delay_s": 0.35,
         "ease_s": 0.4
       },
       "velocity": {
         "brightness": 0.5
       }
+    },
+    {
+      "name": "reed2",
+      "excite": {
+        "kind": "periodic",
+        "f0": "note",
+        "harmonics": 24,
+        "noise_mix": 0.04,
+        "attack": 0.02
+      },
+      "resonators": [
+        {
+          "kind": "modal",
+          "law": "string",
+          "f1": "note",
+          "n": 8,
+          "t60": 0.15,
+          "damp_exp": 0.12,
+          "gain_exp": 0.05
+        },
+        {
+          "kind": "formant",
+          "formants": [
+            [
+              1200,
+              800,
+              0.8
+            ],
+            [
+              2800,
+              1200,
+              0.5
+            ]
+          ]
+        }
+      ],
+      "events": {
+        "kind": "continuous"
+      },
+      "vibrato": {
+        "hz": 5.0,
+        "cents": 0,
+        "delay_s": 0.35,
+        "ease_s": 0.4
+      },
+      "velocity": {
+        "brightness": 0.5
+      },
+      "tune_cents": 12,
+      "gain_db": -3.0
     },
     {
       "name": "air",
@@ -91,7 +141,7 @@
     }
   ],
   "family": "blown_reed",
-  "notes": "A metal tongue vibrates through a slot driven by air from bellows or breath; modelled as a periodic source with a reed-like harmonic spectrum. A small chamber and slot per reed; a buzzy, nearly harmonic spectrum, often two reeds slightly detuned. Uses the shipped clarinet model as an approximation: this instrument's own body, bore or ornaments are not modelled. The recipe covers MIDI 50-89 of the instrument's 43-91. Musette registers add reeds detuned about 0 to +25 cents; layer two or three detuned reed voices. Values are starting values, not measurements of one instrument.",
+  "notes": "A metal tongue vibrates through a slot driven by air from bellows or breath; modelled as a periodic source with a reed-like harmonic spectrum. A small chamber and slot per reed; a buzzy, nearly harmonic spectrum, often two reeds slightly detuned. The recipe covers MIDI 50-89 of the instrument's 43-91. Musette registers add reeds detuned about 0 to +25 cents; layer two or three detuned reed voices. Values are starting values, not measurements of one instrument. Voiced for this instrument: free reeds with all harmonics, a second reed tuned +12 cents for the musette beat. These are starting values from its described sound and mechanism, not measurements of one instrument.",
   "sources": [
     "Fletcher, N. H. and Rossing, T. D., The Physics of Musical Instruments, 2nd ed., Springer (1998)",
     "knowledgebase/cultures/western.md (repository note, status unverified)"

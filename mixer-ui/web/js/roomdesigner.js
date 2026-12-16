@@ -20,6 +20,7 @@ import { fixRow } from './fixkit.js';
 import { card, check, num, sel, text } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { choose } from './ui.js';
+import { downloadWav } from './wavfile.js';
 import * as RR from './roomrack.js';
 
 const MAT_COLOR = { wood: '#b0793f', plaster: '#cfd3dc', concrete: '#8d8d8d', glass: '#7fd3ff', carpet: '#b04a6b', curtain: '#8a4fbf',
@@ -221,7 +222,8 @@ export function createRoomDesigner(cb) {
     const hearBar = h('div', { class: 'rd-hear' }, h('b', {}, 'Hear'), sigSel, sendIn, sendLbl,
       h('button', { class: 'primary', title: 'Render through this room (Space)', onclick: () => hear() }, '▶ This room'),
       h('button', { title: 'The same sound through the room as it was opened or last saved', disabled: !saved || undefined, onclick: () => hear(true) }, '▶ Saved (B)'),
-      h('button', { onclick: stop }, '■'), hearInfo);
+      h('button', { onclick: stop }, '■'),
+      h('button', { title: 'Save the last thing you heard through the room (the engine\'s render) as a 24-bit WAV', onclick: () => { if (lastHeard) downloadWav(lastHeard, `${(P && P.name) || 'room'}_${sig}`); else cb.toast('Press Hear first, then Export WAV saves what you heard.', true); } }, '⇩ Export WAV'), hearInfo);
     const legend = h('div', { class: 'rd-legend' }, ...Object.entries(MAT_COLOR).filter(([k]) => k !== 'open').map(([k, c]) => h('span', {}, h('i', { style: `background:${c}` }), k)));
     const scenesList = P.scenes || [];
     const sceneBar = h('div', { class: 'rd-hear' },
@@ -697,7 +699,7 @@ export function createRoomDesigner(cb) {
 
 
   // ------------------------------------------------------------------ hear
-  let hearSeq = 0;
+  let hearSeq = 0, lastHeard = null;
   const auditionCache = new Map();
   function stop() { ++hearSeq; if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } }
   async function hear(savedOne) {
@@ -721,6 +723,7 @@ export function createRoomDesigner(cb) {
         auditionCache.set(cacheKey, buf);
       }
       if (my !== hearSeq) return;
+      lastHeard = buf;
       const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.monitor || ctx.destination); s.start(); playing = s;
       s.onended = () => { if (playing === s) playing = null; };
       hearInfo.textContent = `${savedOne ? 'the saved room' : focusScene != null ? `scene ${focusScene + 1}` : 'this room'} · ${buf.duration.toFixed(1)} s`;
@@ -738,6 +741,7 @@ export function createRoomDesigner(cb) {
       if (ctx.state === 'suspended') await ctx.resume();
       const buf = await ctx.decodeAudioData(await api.room.outdoorAudition(cb.pid(), body));
       if (my !== hearSeq) return;
+      lastHeard = buf;
       const s2 = ctx.createBufferSource(); s2.buffer = buf; s2.connect(ctx.monitor || ctx.destination); s2.start(); playing = s2;
       s2.onended = () => { if (playing === s2) playing = null; };
       hearInfo.textContent = `outdoors, ${cfg.distance_m} m over ${cfg.ground} · ${buf.duration.toFixed(1)} s`;

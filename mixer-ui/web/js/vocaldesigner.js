@@ -24,6 +24,7 @@ import { treeForm } from './treeform.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView } from './expressive.js';
 import { choose } from './ui.js';
+import { downloadWav } from './wavfile.js';
 import { knob, seg, sv, keymap, macroBar, learn, setLearn } from './synthkit.js';
 import { specOf, paramKnob, blockRack, tabbed, rackModule, toggle, labelOf, describePath, getPath, setPath } from './rackkit.js';
 
@@ -168,7 +169,9 @@ export function createVocalDesigner(cb) {
     (P.macros || []).forEach((m, i) => (m.targets || []).forEach((t) => learn.mapped.set(t.path, i)));
     const phSel = h('select', { title: 'What the audition sings' }, ...[['line', 'A sung line'], ['softline', 'A soft, breathy line'], ['syllables', 'Syllables (consonants)'], ['one', 'One long note'], ['swell', 'A swell pp → ff (the sections enter)'], ['chord', 'A held chord'], ['range', 'Across the register'], ['part', 'The selected part, from the playhead']].map(([v, t]) => h('option', { value: v }, t)));
     phSel.value = phrase; phSel.addEventListener('change', () => { phrase = phSel.value; });
-    const hearBar = h('div', { class: 'rd-hear vd-hear' }, h('b', {}, 'Hear'), phSel, singBtn, info, h('span', { class: 'grow' }), statusBox);
+    const hearBar = h('div', { class: 'rd-hear vd-hear' }, h('b', {}, 'Hear'), phSel, singBtn,
+      h('button', { title: 'Save the last thing you heard (the vocal engine\'s render) as a 24-bit WAV', onclick: () => { if (lastBuf) downloadWav(lastBuf, `${P.name || 'vocal'}_${phrase}`); else cb.toast('Press Sing first, then Export WAV saves what you heard.', true); } }, '⇩ Export WAV'),
+      info, h('span', { class: 'grow' }), statusBox);
     mid.replaceChildren(note ? h('div', { class: 'ds-note' }, note) : '', hearBar, h('div', { class: 'vd-audrow', hidden: !lastBuf }, aud, readout),
       macrosModule(), voiceModule(), sourceModule(), exprModule(), dynModule(), choirModule(), postModule(), moreModule());
     syncBtn();

@@ -21,6 +21,7 @@ import os
 import re
 import shutil
 import tempfile
+from pathlib import Path
 
 from common import ENGINE_LOCK, ROOT, _load_json, _show, load_json_strict, preset_root, write_all
 from projects import pick_score, project_dir
@@ -614,3 +615,62 @@ def example(pid, body):
         except Exception:
             continue
     raise KeyError(f'no shipped {kind} preset passes the check to show as an example')
+
+
+def add_sfz_library(pid, body):
+    """{folder, name, licence, licence_read, attribution?, homepage?, where: 'project'|'library'} -> an SFZ library the
+    instrument designer can play. The folder is copied into <project>/libs/sfz/<name> (this project only) or the
+    user's own library (~/.config/music-generator/libs/sfz/<name>, read by every project), scanned by
+    library_ingest.py, and its sfzlib preset written beside it. Refuses an unread licence, as the command line does.
+    Returns {ok, name, instruments, where, problems, notes}."""
+    import library_ingest
+    import presets
+    import sfz_libs
+    pdir = project_dir(pid)
+    folder = os.path.abspath(os.path.expanduser(str(body.get('folder') or '').strip().strip('"')))
+    name = presets._norm(str(body.get('name') or '').strip())
+    licence = str(body.get('licence') or '').strip()
+    where = 'library' if body.get('where') == 'library' else 'project'
+    problems = []
+    if not body.get('licence_read'):
+        problems.append('Tick "I have read the licence" first. A library whose licence nobody read can\'t be used.')
+    if not licence:
+        problems.append('Say which licence the library is under (for example "CC0 1.0").')
+    if not re.fullmatch(r'[a-z0-9][a-z0-9_]{1,40}', name or ''):
+        problems.append('Give the library a short name: letters, numbers and _ only (for example my_strings).')
+    if not os.path.isdir(folder):
+        problems.append(f'No folder at {folder}. Pick the folder that holds the .sfz files.')
+    if problems:
+        return dict(ok=False, problems=problems)
+    base = sfz_libs.user_root() if where == 'library' else Path(pdir)
+    exists = _with_project(pdir, lambda: name in sfz_libs.registry())
+    if exists and not body.get('overwrite'):
+        return dict(ok=False, problems=[f'A library called "{name}" already exists. Pick another name.'])
+    dest = sfz_libs.lib_dir(sfz_libs.libs_root(base), name)
+    if os.path.realpath(folder) != os.path.realpath(dest):
+        if os.path.realpath(str(dest)).startswith(os.path.realpath(folder) + os.sep):
+            return dict(ok=False, problems=['The library can\'t be copied into a folder inside itself. Pick its own folder.'])
+        if not any(f.lower().endswith('.sfz') for _, _, fs in os.walk(folder) for f in fs):
+            return dict(ok=False, problems=['That folder has no .sfz files in it (or in its subfolders).'])
+        if dest.exists():
+            shutil.rmtree(dest)
+        shutil.copytree(folder, dest)
+    report = library_ingest.build_report(str(dest), name, licence, True, body.get('homepage') or None, None, False,
+                                         body.get('attribution') or None)
+    library_ingest.write_outputs(report, str(base), str(dest))
+    pre = os.path.join(str(base), 'presets', 'sfzlib', name + '.json')
+    if where == 'library' and os.path.realpath(os.path.dirname(os.path.dirname(pre))) != os.path.realpath(presets.user_dir()) and os.path.exists(pre):
+        os.makedirs(os.path.join(presets.user_dir(), 'sfzlib'), exist_ok=True)     # MUSICGEN_USER_PRESETS moved the library
+        pre = shutil.move(pre, os.path.join(presets.user_dir(), 'sfzlib', name + '.json'))
+    insts = []
+    if os.path.exists(pre):
+        with open(pre, encoding='utf-8') as fh:
+            insts = sorted((json.load(fh).get('instruments') or {}))
+    bad = [p for p in (report['inventory'].get('sfz_patches') or []) if p.get('error')]
+    out_problems = [f'{p["sfz"]}: could not be read ({p["error"]})' for p in bad[:8]]
+    if not insts:
+        out_problems.append('No playable .sfz patch was found, so the library has no instruments to pick.')
+    entry_bad = _with_project(pdir, lambda: sfz_libs.entry_problems(name, sfz_libs.registry().get(name, {}))) if insts else []
+    out_problems += [str(x) for x in entry_bad]
+    return dict(ok=bool(insts) and not entry_bad, name=name, where=where, instruments=insts, folder=str(dest),
+                problems=out_problems, notes=[n for n in report.get('notes') or [] if 'libs/' not in n][:2])
