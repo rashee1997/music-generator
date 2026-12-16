@@ -257,6 +257,7 @@ export class AudioEngine {
   async _initWasm(ctx, session) {
     if (this.wasm && this.wasm.node) {
       try { this.wasm.node.port.postMessage({ type: 'dispose' }); } catch { /* */ }
+      for (const h of this.wasm.helpers || []) { try { h.w.terminate(); } catch { /* */ } }
       try { this.wasm.node.disconnect(); } catch { /* */ }
     }
     this.wasm = null;
@@ -283,6 +284,7 @@ export class AudioEngine {
         numberOfInputs: 0, numberOfOutputs: 2, outputChannelCount: [2, 2],
       });
       const numStems = Math.max(1, Math.min(WASM_MAX_STEMS, (session.tracks || []).length));
+      let helperBytes = null;
       const maxSamples = Math.max(ctx.sampleRate, Math.ceil(((session.duration_s || 0) + 4) * ctx.sampleRate));
       const ok = await new Promise((resolve) => {
         const timer = setTimeout(() => { console.warn('wasm preview init timed out'); resolve(false); }, 10000);
@@ -330,7 +332,7 @@ export class AudioEngine {
             if (name != null && this._wasmCopying.delete(name)) this._refreshOwners();
           } else if (d.type === 'telemetry') {
             if (!this.wasm || this.wasm.node !== node) return;     // a replaced engine's late message
-            if (d.meters) this.wasmMeters = d.meters;
+            if (d.meters) this.wasmMeters = this._mergeMeters(d.meters);
             if (d.speakers) this.wasmSpk = d.speakers;
             // the worklet's playhead at the start of a render quantum, and that quantum's context time: an exact
             // anchor (the message's arrival time would add the main thread's delay to every reading)
@@ -341,6 +343,7 @@ export class AudioEngine {
             }
           }
         };
+        helperBytes = this._helperCount(numStems) ? wasmBytes.slice(0) : null;   // the worklet takes the original
         node.port.postMessage({ type: 'init', wasmBytes, numStems, maxSamples }, [wasmBytes]);
       });
       if (!ok) {
@@ -359,12 +362,131 @@ export class AudioEngine {
         maxSamples,
       };
       this.wasmBinaural = null;
+      await this._startHelpers(node, helperBytes, numStems, ctx.sampleRate);
       node.port.postMessage({ type: 'rotation', ...this.rotation });
       this._wasmMonitor();
     } catch (e) {
       console.warn('wasm preview unavailable, using Web Audio fallback', e);
       this.wasm = null;
     }
+  }
+
+  // ---------------------------------------------------------------- render-ahead helpers (ABI 13)
+  // With cross-origin isolation (the mixer server sends COOP/COEP), a big project's parts are shared between the
+  // worklet's engine and a few Web Workers, each running its own engine a few blocks ahead into a SharedArrayBuffer
+  // ring (render-worker.js); the worklet adds their blocks before it decodes, runs the graph and the room. A part in
+  // the routing graph always stays on the worklet. localStorage PREVIEW_WORKERS = n sets the count (0 turns it off).
+  _helperCount(numStems) {
+    try {
+      if (typeof SharedArrayBuffer === 'undefined' || !globalThis.crossOriginIsolated || typeof Worker === 'undefined') return 0;
+      const ls = window.localStorage && window.localStorage.getItem('PREVIEW_WORKERS');
+      if (ls != null && ls !== '') return Math.max(0, Math.min(4, parseInt(ls, 10) || 0));
+      const cores = navigator.hardwareConcurrency || 4;
+      return numStems >= 16 ? Math.max(0, Math.min(3, Math.floor(cores / 2) - 1)) : 0;
+    } catch { return 0; }
+  }
+
+  async _startHelpers(node, bytes, numStems, sr) {
+    const n = bytes ? this._helperCount(numStems) : 0;
+    if (!n || !this.wasm) return;
+    const RING = 32, XLEN = (36 + 4) * 128;      // ABI 13 xport_len at order 5 (the worklet checks it)
+    const ctl = new SharedArrayBuffer(24);
+    const helpers = [];
+    for (let i = 0; i < n; i++) {
+      const ring = { blocks: new SharedArrayBuffer(RING * XLEN * 4), pos: new SharedArrayBuffer(RING * 8) };
+      let w;
+      try { w = new Worker(new URL('./render-worker.js', import.meta.url), { type: 'module' }); } catch { break; }
+      const ok = await new Promise((res) => {
+        const tm = setTimeout(() => res(false), 8000);
+        w.onmessage = (ev) => { if (ev.data && ev.data.type === 'helper-ready') { clearTimeout(tm); res(!!ev.data.ok); } };
+        w.onerror = () => { clearTimeout(tm); res(false); };
+        w.postMessage({ type: 'init', wasmBytes: bytes.slice(0), sr, numStems, ring, ctl });
+      });
+      if (!ok) { try { w.terminate(); } catch { /* */ } break; }
+      const k = helpers.length;
+      w.onmessage = (ev) => this._helperMsg(node, k, ev.data);
+      helpers.push({ w, ring });
+    }
+    if (!helpers.length || !this.wasm || this.wasm.node !== node) { helpers.forEach((h) => h.w.terminate()); return; }
+    Object.assign(this.wasm, { helpers, routed: new Set(), owner: new Map(), helperMeters: [] });
+    node.port.postMessage({ type: 'helpers', rings: helpers.map((h) => h.ring), ctl });
+    this._routePort(node);
+  }
+
+  _helperMsg(node, k, d) {
+    if (!d || !this.wasm || this.wasm.node !== node) return;
+    if (d.type === 'helper-meters') { this.wasm.helperMeters[k] = d.meters; return; }
+    if (node.port.onmessage) node.port.onmessage({ data: d });     // stem-ready / stem-error, as from the worklet
+  }
+
+  // a part's meter is the loudest any engine reports for it (each part plays on one engine)
+  _mergeMeters(m) {
+    const hm = this.wasm && this.wasm.helperMeters;
+    if (!hm || !hm.length) return m;
+    const out = Float32Array.from(m);
+    for (const h of hm) if (h) for (let i = 0; i < out.length && i < h.length; i++) if (h[i] > out[i]) out[i] = h[i];
+    return out;
+  }
+
+  // Every message to the engine goes where its part plays: a part's stem and settings to its own engine, the
+  // transport and the shared settings to all, the decoders, graph and room to the worklet alone.
+  _routePort(node) {
+    const port = node.port, send = port.postMessage.bind(port), W = this.wasm, N = W.helpers.length;
+    const owner = (i) => (W.routed.has(i) ? 0 : i % (N + 1));
+    const to = (k, m, tr) => (k === 0 ? send(m, tr) : W.helpers[k - 1].w.postMessage(m, tr));
+    const ALL = new Set(['duck', 'law', 'cues', 'monitor', 'rotation', 'seek', 'play', 'dispose']);
+    const OWNED = new Set(['stem', 'chain', 'stemSwell', 'motion']);
+    port.postMessage = (m, tr) => {
+      if (!m || !m.type) return send(m, tr);
+      const idx = m.stemIdx | 0;
+      if (m.type === 'clear') { for (let k = 0; k <= N; k++) to(k, m); W.owner.delete(idx); return; }
+      if (OWNED.has(m.type)) {
+        const k = owner(idx);
+        if (m.type === 'stem') {
+          const prev = W.owner.get(idx);
+          if (prev != null && prev !== k) to(prev, { type: 'clear', stemIdx: idx });
+          W.owner.set(idx, k);
+        }
+        return to(k, m, tr);
+      }
+      if (m.type === 'poses') {
+        const parts = Array.from({ length: N + 1 }, () => []);
+        for (const it of m.items || []) parts[owner(it[0] | 0)].push(it);
+        parts.forEach((items, k) => { if (items.length || k === 0) to(k, { type: 'poses', items }); });
+        return;
+      }
+      if (m.type === 'graph') {
+        const routed = new Set();
+        for (const pt of m.parts || []) if ((pt.out | 0) >= 0 || (pt.sends || []).length) routed.add(pt.idx >>> 0);
+        for (const b of m.buses || []) for (const f of b.fx || []) if ((f.key ?? -1) >= 0) routed.add(f.key);
+        W.routed = routed;
+        send(m, tr);
+        this._reown();
+        return;
+      }
+      if (ALL.has(m.type)) {
+        send(m, tr);
+        for (const h of W.helpers) h.w.postMessage(m);
+        if (m.type === 'dispose') for (const h of W.helpers) h.w.terminate();
+        return;
+      }
+      return send(m, tr);
+    };
+  }
+
+  // the graph moved a part between engines: load it on its new one (the old one is cleared as it goes)
+  _reown() {
+    const W = this.wasm;
+    if (!W || !W.helpers || !this.session) return;
+    const N = W.helpers.length;
+    for (const [idx, k] of W.owner) {
+      const want = W.routed.has(idx) ? 0 : idx % (N + 1);
+      if (want === k) continue;
+      const name = W.nameByIdx[idx], t = name != null && this.session.tracks.find((x) => x.name === name);
+      const buf = name != null && this.buffers.get(name);
+      if (t && buf && this.wasmStems.has(name)) this._pushWasmStem(t, buf);   // a print is made again on its new engine
+    }
+    this._pushWasmPoses(this.playing ? this.position() : this.pos0);
   }
 
   // A stem goes to the engine as 16-bit interleaved PCM scaled by its own peak (half the memory of float, and the

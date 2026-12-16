@@ -285,6 +285,18 @@ def _engine_status():
             _ENGINE_STATUS = dict(ok=True, messages=[], error=str(exc))
     return _ENGINE_STATUS
 
+# A request the page dropped (a reload, a closed tab, a cancelled long-poll): writing to it fails with one of these
+# (WinError 10053 on Windows), and so would a 500 sent back on the same socket.
+CLIENT_GONE = (ConnectionAbortedError, ConnectionResetError, BrokenPipeError)
+
+
+class QuietServer(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], CLIENT_GONE):
+            return                                      # the client went away mid-answer: not an error of the server
+        super().handle_error(request, client_address)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = 'MixerAPI/1'
     # HTTP/1.1 keeps the connection open between the page's requests (dozens of modules and stems on open), so each
@@ -354,6 +366,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(304)
             self.send_header('ETag', etag)
             self.send_header('Cache-Control', 'no-cache')
+            self._isolate(ctype)
             self._cors()
             return self.end_headers()
         # A video element seeks with Range requests; without them it can only play from the start. One range per
@@ -376,6 +389,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length', str(len(data)))
             self.send_header('ETag', etag)
             self.send_header('Cache-Control', 'no-cache')
+            self._isolate(ctype)
             self._cors()
             self.end_headers()
             if not self._head:
@@ -390,6 +404,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Range', f'bytes {first}-{last}/{st.st_size}')
         self.send_header('ETag', etag)
         self.send_header('Cache-Control', 'no-cache')
+        self._isolate(ctype)
         self._cors()
         self.end_headers()
         if self._head:
@@ -403,6 +418,14 @@ class Handler(BaseHTTPRequestHandler):
                     break
                 self.wfile.write(chunk)
                 left -= len(chunk)
+
+    def _isolate(self, ctype):
+        # The page is cross-origin isolated (COOP + COEP), so the preview can share memory between the audio thread
+        # and its render-ahead workers (SharedArrayBuffer). Its one outside script, Three.js from unpkg, loads with
+        # CORS and is allowed. MIXER_ISOLATE=0 turns it off; the preview then runs on the audio thread alone.
+        if ctype.startswith('text/html') and os.environ.get('MIXER_ISOLATE', '1') != '0':
+            self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
+            self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
 
     def _cors(self):
         o = self.headers.get('Origin')
@@ -447,6 +470,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(500, {'error': f'missing key {msg!r} (a malformed request or file)'})
         except ValueError as exc:
             return self._send(400, {'error': str(exc)})
+        except CLIENT_GONE:
+            self.close_connection = True                # the page dropped the request (reload, close, cancelled wait):
+            return None                                 # nothing to answer and nothing to log
         except Exception as exc:
             traceback.print_exc()
             return self._send(500, {'error': f'{type(exc).__name__}: {exc}'})
@@ -969,7 +995,7 @@ def main(argv=None):
     else:
         print('[mixer-api] warning: bound to every interface; the API has no authentication, so only loopback Host '
               'names are answered', file=sys.stderr)
-    srv = ThreadingHTTPServer((a.host, a.port), Handler)
+    srv = QuietServer((a.host, a.port), Handler)
     def _prewarm():
         with common.ENGINE_LOCK:
             for mod in ('numpy', 'scipy.signal', 'soundfile', 'presets', 'soundbank', 'daw_session'):
