@@ -51,6 +51,11 @@ function guessKind(p, asked) {
 
 export function createDesigner(el, cb) {
   let tbEditing = null;                             // the name of the test setup's instrument open here, if any
+  // a design opened from a test setup: the setup's other inline instruments go with every check and audition, so a hybrid
+  // layer can name one of its models ("source": "model", "instrument": "<inline name>") and is checked and heard as the setup plays it
+  const inlineCtx = () => (tbEditing && P && P.name === tbEditing && Object.keys(tb.instruments || {}).length > 1 ? { instruments: tb.instruments } : {});
+  const inlineModels = () => Object.entries(inlineCtx().instruments || {})
+    .filter(([n, q]) => n !== tbEditing && q && (String(q.engine || '').startsWith('instrument/') || q.voices)).map(([n]) => n);
   let clean = null, fresh = false, cat = null, kind = 'hybrid', P = null, note = '', status = { problems: [], rules: [] }, timer = null, playing = null, busy = false;
   let playingKey = null, pendingKey = null;                     // which preview button is heard now / still rendering: 'main', 'layer2', 'voice0', 'take5'
   const cache = new Map();
@@ -401,7 +406,11 @@ export function createDesigner(el, cb) {
         rebuild();
       });
       let inst;
-      if (ly.source === 'model') inst = field('Model', ly, 'instrument', { options: cat.models.map((m) => m.name) });
+      if (ly.source === 'model') {
+        const own = inlineModels();                // the test setup's own models first, when the design came from one
+        inst = field('Model', ly, 'instrument', { options: [...new Set([...own, ...cat.models.map((m) => m.name), ...(ly.instrument ? [ly.instrument] : [])])],
+          title: own.length ? `A saved model, or one of this test setup's own: ${own.join(', ')}` : 'A saved modelled instrument' });
+      }
       else if (ly.source === 'sf2') inst = field('GM program', ly, 'instrument', { options: cat.gm });
       else {
         const libs = Object.keys(cat.sfz);
@@ -592,7 +601,7 @@ export function createDesigner(el, cb) {
     clearTimeout(timer);
     timer = setTimeout(async () => {
       if (!P) return;
-      try { status = await api.design.check(cb.pid(), { kind, preset: P }); } catch (e) { status = { problems: [e.message], rules: [] }; }
+      try { status = await api.design.check(cb.pid(), { kind, preset: P, ...inlineCtx() }); } catch (e) { status = { problems: [e.message], rules: [] }; }
       if ((status.kind === 'hybrid' || status.kind === 'model') && status.kind !== kind) { kind = status.kind; drawLeft(); drawMid(); }
       drawStatus();
     }, now ? 0 : 400);
@@ -1041,7 +1050,8 @@ export function createDesigner(el, cb) {
     const room = roomSel.value || null, sendV = +send.value;
     const preset = opt.preset || P;
     const expression = opt.expression !== undefined ? opt.expression : exprCurve(notes);
-    const ck = JSON.stringify([cb.pid(), preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null, expression]);
+    const ctx = preset === P ? inlineCtx() : {};
+    const ck = JSON.stringify([cb.pid(), preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null, expression, ctx.instruments || null]);
     let buf = cache.get(ck), live = false;
     if (buf) return { buf, live: !exprOf.has(buf) };
     if (kind === 'model' && notes.length === 1 && Array.isArray(notes[0]) && !room && opt.solo == null && !hasFx(preset)
@@ -1053,7 +1063,7 @@ export function createDesigner(el, cb) {
       if (buf) { cache.set(ck, buf); live = true; }
     }
     if (!buf) {
-      const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...(expression ? { expression } : {}), ...(opt.solo != null ? { solo: opt.solo } : {}) });
+      const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...ctx, ...(expression ? { expression } : {}), ...(opt.solo != null ? { solo: opt.solo } : {}) });
       const meta = wav.expressive;                       // read before decoding: decodeAudioData detaches the buffer
       buf = await cb.ctx().decodeAudioData(wav); cache.set(ck, buf); exprOf.set(buf, meta);   // kept even when stopped: the next click is instant
     }

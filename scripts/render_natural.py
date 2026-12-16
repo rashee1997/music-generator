@@ -910,7 +910,8 @@ def _hybrid_track(tr, tm, sfpath, global_dyn, cfg, seed, ts, swing, key_lead):
             y = y * _expr_layer_gain(ly, len(y), tm, global_dyn, tr.get('dynamics'))[:, None]
         parts.append(y)
     _record(tr.get('name', 'hybrid'), hybrid=[ly['name'] for ly in p['layers']])
-    return hybrid.mix(parts) if parts else np.zeros((SR // 10, 2), np.float32)
+    return (hybrid.mix(parts, polarity_align=p.get('polarity_align') is not False, phase_align=bool(p.get('phase_align')), sr=SR)
+            if parts else np.zeros((SR // 10, 2), np.float32))
 
 
 def _prepare_editing(tr, tm):
