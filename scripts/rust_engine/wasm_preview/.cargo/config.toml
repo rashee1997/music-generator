@@ -1,0 +1,4 @@
+# WebAssembly SIMD (128-bit): every current Chrome, Edge, Firefox and Safari runs it. The per-sample loops
+# (encode glide, EQ, decoder FFTs) vectorise; the browser refuses a SIMD module only on a browser from before 2021.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128"]

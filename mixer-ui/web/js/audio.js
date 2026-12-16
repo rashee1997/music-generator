@@ -23,9 +23,15 @@
 // Web Audio chain (stage, EQ, compressor, every effect) in an OfflineAudioContext and that print plays in the engine,
 // so its groups, sends, keys and room stay in one real-time graph on one clock (_print). Until its print is current
 // (loading, or an edit being re-printed) the part plays live on its Web Audio chain and hands over with a short
-// crossfade, never a restart (_refreshOwners). Every part on a speaker layout stays on its Web Audio chain (_wasmCan). On headphones (ABI 7) the engine encodes its parts into an order-3 field
-// and decodes it with the piece's own MagLS filters (projectdocs.headphone_filters: the head set and decoder settings
-// the render uses), turned by setRotation; until those filters arrive, headphone parts stay on the PannerNode HRTF.
+// crossfade, never a restart (_refreshOwners). On headphones (ABI 7, order 5 since ABI 12) the engine encodes its parts
+// into the render's order-5 field and decodes it with the piece's own MagLS filters (projectdocs.headphone_filters:
+// the head set and decoder settings the render uses), turned by setRotation; until those filters arrive, headphone
+// parts stay on the PannerNode HRTF. On a speaker layout (ABI 12, any channel count, 36 included) the same field is
+// decoded by the render's AllRAD matrix (projectdocs.layout_decoder) to the layout's speakers for the fold, mono and
+// solo monitors and the speaker meters, and the room monitor hears the field through the MagLS head filters: one
+// matrix in the engine, where rig.js built hundreds of browser nodes. rig.js plays only until that decoder is in.
+// Insert effects are printed by the engine itself (POST /live/print, fx_engine, enginePrint) when it can; the
+// browser's offline print is the fallback. Stems are packed to 16-bit in a worker, off the main thread.
 //
 // One room for every part: the shared room's convolver plays the space's own impulse response, the one the render's
 // stereo bus builds (rooms.py impulse -> mix_engine.dsp_utils.make_ir: image taps, a ray-traced or Eyring tail, any
@@ -40,7 +46,7 @@
 import { SUPPORT, buildEffect, dbToGain, makeIR } from './fx.js';
 import { loadPlugins, pluginContext } from './plugins.js';
 import { sceneWeights } from './motion.js';
-import { mains, vbap } from './layouts.js';
+import { installed, mains, vbap } from './layouts.js';
 import { buildRig, lr4 } from './rig.js';
 import { panGains, sampled as laneSampled, shape as laneShape, valueAt as laneAt } from './automation.js';
 import { gainAt as clipGainAt } from './cliplayers.js';
@@ -182,6 +188,12 @@ export class AudioEngine {
     this.playing = false; this.pos0 = 0; this.t0 = 0; this.mode = 'stems'; this.route = 'speakers';
     // the WASM headphone monitor: {key, ok} once the piece's decoder is loaded; the listener's turn in degrees
     this.wasmBinaural = null; this.rotation = { yaw: 0, pitch: 0, roll: 0 };
+    // ABI 12, a speaker layout in the engine: {key, ok, names, error}; the raw AllRAD rows per speaker set (cache)
+    this.wasmLayout = null; this._decCache = new Map(); this.wasmSpk = null;
+    this.enginePrint = null;       // (track) => Promise: the engine prints the part's inserts (app.js, POST /live/print)
+    this._enginePrintBad = new Set();
+    this._packer = null; this._packQ = []; this._packSeq = 0;
+    this._moveQ = new Map(); this._moveRaf = 0; this._moveSettle = new Map();
     this.onHeadphones = null;          // called when headphoneState() changes (the Head menu redraws its status)
     // A project whose session takes seconds to build (a big band of parts, a long piece) leaves the page interactive
     // before its graph exists: `st.S` is set first, so Play used to start a transport against a half-built or absent
@@ -220,13 +232,15 @@ export class AudioEngine {
     if (this.onNotice) try { this.onNotice(msg); } catch { /* */ }
   }
 
-  // SFZ parts rendered in the browser in place of the engine's stems: ?sfz=browser, or localStorage SFZ_PREVIEW=browser
+  // SFZ parts (VSCO CE and every other SFZ library) rendered in the browser by the engine's own sampler (sfz_core in
+  // sfz-worker.js) in place of the server's stems: on by default, so a note edit is heard at once.
+  // ?sfz=engine or localStorage SFZ_PREVIEW=engine keeps the server's stems.
   _sfzBrowser() {
     try {
       if (typeof window === 'undefined' || typeof Worker === 'undefined' || !this.sfzSourceOf) return false;
       const q = new URLSearchParams(window.location.search).get('sfz');
-      if (q) return q === 'browser';
-      return !!(window.localStorage && window.localStorage.getItem('SFZ_PREVIEW') === 'browser');
+      if (q) return q !== 'engine';
+      return !(window.localStorage && window.localStorage.getItem('SFZ_PREVIEW') === 'engine');
     } catch { return false; }
   }
 
@@ -292,7 +306,11 @@ export class AudioEngine {
             }
             this.wasmBinaural.ok = true;
             this._headChanged();
-            if (this.route === 'headphones') this.rebuildAll();
+            if (this.route === 'headphones' || this.rigSpec) this.rebuildAll();
+          } else if (d.type === 'layout-ready') {
+            if (!this.wasm || this.wasm.node !== node || !this.wasmLayout || this.wasmLayout.key !== d.key) return;
+            if (d.ok) { this.wasmLayout.ok = true; this.rebuildAll(); }
+            else { this.wasmLayout.error = `the engine refused the layout decoder (code ${d.code})`; this._notice('Speaker layout plays on the browser mixer: ' + this.wasmLayout.error); }
           } else if (d.type === 'graph-status') {
             if (!this.wasm || this.wasm.node !== node) return;
             this.wasm.graphOk = !!d.ok;
@@ -313,6 +331,7 @@ export class AudioEngine {
           } else if (d.type === 'telemetry') {
             if (!this.wasm || this.wasm.node !== node) return;     // a replaced engine's late message
             if (d.meters) this.wasmMeters = d.meters;
+            if (d.speakers) this.wasmSpk = d.speakers;
             // the worklet's playhead at the start of a render quantum, and that quantum's context time: an exact
             // anchor (the message's arrival time would add the main thread's delay to every reading)
             if (d.samplePos != null && this.ctx && this.playing) {
@@ -363,21 +382,15 @@ export class AudioEngine {
     if (!this.wasm || !buf) return;
     const idx = this.wasm.idxByName.get(t.name);
     if (idx == null) return;
-    const len = buf.length, channels = buf.numberOfChannels >= 2 ? 2 : 1;
-    const c0 = buf.getChannelData(0), c1 = channels === 2 ? buf.getChannelData(1) : null;
-    let peak = 0;
-    for (let i = 0; i < len; i++) { const a = Math.abs(c0[i]); if (a > peak) peak = a; }
-    if (c1) for (let i = 0; i < len; i++) { const a = Math.abs(c1[i]); if (a > peak) peak = a; }
-    const scale = peak > 0 && Number.isFinite(peak) ? peak / 32767 : 0;
-    const inv = scale > 0 ? 1 / scale : 0;
-    const data = new Int16Array(len * channels);
-    if (c1) {
-      for (let i = 0, k = 0; i < len; i++, k += 2) { data[k] = Math.round(c0[i] * inv); data[k + 1] = Math.round(c1[i] * inv); }
-    } else {
-      for (let i = 0; i < len; i++) data[i] = Math.round(c0[i] * inv);
-    }
+    const channels = buf.numberOfChannels >= 2 ? 2 : 1;
     const start = Math.max(0, Math.round(this._stemStart(t) * this.ctx.sampleRate));
-    this.wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, start, channels, scale, data }, [data.buffer]);
+    const wasm = this.wasm;
+    // the peak scan and the 16-bit packing run in a worker (a long stem used to hold the main thread for 100 ms or
+    // more); replies come back in order, so a print that replaces a stem still lands after it
+    this._pack(buf, channels).then(({ data, scale }) => {
+      if (this.wasm !== wasm) return;
+      wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, start, channels, scale, data }, [data.buffer]);
+    }).catch((e) => console.warn('stem pack', t.name, e));
     this.wasmStems.add(t.name);
     this._wasmCopying.add(t.name);          // live on Web Audio until the worklet says the copy is complete
     this._pushWasmChain(t);
@@ -385,6 +398,42 @@ export class AudioEngine {
     this._pushWasmDuck();
     this._refreshOwners();
     this._pushWasmRoom(this.playing ? this.position() : this.pos0);
+  }
+
+  _pack(buf, channels) {
+    const c0 = buf.getChannelData(0).slice(), c1 = channels === 2 ? buf.getChannelData(1).slice() : null;
+    if (!this._packer && typeof Worker !== 'undefined' && typeof Blob !== 'undefined') {
+      try {
+        const src = `onmessage = (ev) => { const { id, c0, c1 } = ev.data, len = c0.length; let peak = 0;
+          for (let i = 0; i < len; i++) { const a = Math.abs(c0[i]); if (a > peak) peak = a; }
+          if (c1) for (let i = 0; i < len; i++) { const a = Math.abs(c1[i]); if (a > peak) peak = a; }
+          const scale = peak > 0 && Number.isFinite(peak) ? peak / 32767 : 0, inv = scale > 0 ? 1 / scale : 0;
+          const data = new Int16Array(len * (c1 ? 2 : 1));
+          if (c1) for (let i = 0, k = 0; i < len; i++, k += 2) { data[k] = Math.round(c0[i] * inv); data[k + 1] = Math.round(c1[i] * inv); }
+          else for (let i = 0; i < len; i++) data[i] = Math.round(c0[i] * inv);
+          postMessage({ id, data, scale }, [data.buffer]); };`;
+        this._packer = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+        this._packer.onmessage = (ev) => {
+          const j = this._packQ.findIndex((q) => q.id === ev.data.id);
+          if (j >= 0) this._packQ.splice(j, 1)[0].resolve(ev.data);
+        };
+      } catch { this._packer = null; }
+    }
+    if (!this._packer) {          // no worker: pack here, as before
+      const len = c0.length; let peak = 0;
+      for (let i = 0; i < len; i++) { const a = Math.abs(c0[i]); if (a > peak) peak = a; }
+      if (c1) for (let i = 0; i < len; i++) { const a = Math.abs(c1[i]); if (a > peak) peak = a; }
+      const scale = peak > 0 && Number.isFinite(peak) ? peak / 32767 : 0, inv = scale > 0 ? 1 / scale : 0;
+      const data = new Int16Array(len * channels);
+      if (c1) for (let i = 0, k = 0; i < len; i++, k += 2) { data[k] = Math.round(c0[i] * inv); data[k + 1] = Math.round(c1[i] * inv); }
+      else for (let i = 0; i < len; i++) data[i] = Math.round(c0[i] * inv);
+      return Promise.resolve({ data, scale });
+    }
+    const id = ++this._packSeq;
+    return new Promise((resolve) => {
+      this._packQ.push({ id, resolve });
+      this._packer.postMessage({ id, c0, c1 }, c1 ? [c0.buffer, c1.buffer] : [c0.buffer]);
+    });
   }
 
   // ---------------------------------------------------------------- insert effects, printed for the engine
@@ -396,6 +445,11 @@ export class AudioEngine {
   // print is in, the part plays live through its Web Audio chain. Offline-only effects pass dry, as they always did.
   _inserts(t, v = this.valuesOf(t)) {
     if (printedUrl(t)) return [];                  // the file already carries the whole chain
+    return this._chainOf(t, v);
+  }
+
+  // the part's insert chain as the render runs it (preset, shared, mix; bypassed effects left out)
+  _chainOf(t, v = this.valuesOf(t)) {
     const shared = (t.fx_shared || []).flatMap((s) => s.chain || []);
     return [...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])].filter((fx) => fx && !fx._bypass);
   }
@@ -421,6 +475,21 @@ export class AudioEngine {
   // after an edit: print again, or go back to the plain stem when the last effect came off
   _syncPrint(t) {
     if (!this.wasm || !this.wasm.idxByName.has(t.name) || t.audio || !this.buffers.has(t.name)) return;
+    // an engine print whose chain was edited: the engine prints again from the plain stem (debounced); the old print
+    // plays meanwhile, so an effect is never applied twice
+    const fp = t.fx_print;
+    if (this.enginePrint && fp && fp._chain != null && printedUrl(t) && fp._chain !== JSON.stringify(this._chainOf(t))) {
+      clearTimeout(this._printTimers.get(t.name));
+      this._printTimers.set(t.name, setTimeout(() => {
+        this._printTimers.delete(t.name);
+        this._printQ = this._printQ.then(() => this.enginePrint(t)).catch((e) => {
+          this._notice(`${t.name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
+          fp.off = true; this._enginePrintBad.add(`${t.name}|${JSON.stringify(this._chainOf(t))}`);
+          this.buffers.delete(t.name); return this.reloadStems([t.name]);
+        });
+      }, 400));
+      return;
+    }
     if (this._needsPrint(t)) {
       const p = this.prints.get(t.name);
       if (!p || p.key !== this._printKey(t)) this._schedulePrint(t, p ? 250 : 0);
@@ -445,6 +514,20 @@ export class AudioEngine {
     if (!t || !buf || !this.wasm || this.rig || !this._needsPrint(t)) return;     // a speaker layout plays Web Audio
     const key = this._printKey(t), have = this.prints.get(name), wasm = this.wasm;
     if (have && have.key === key) return;
+    // the engine's own print first (fx_engine, every effect the render runs, nothing passed dry); the part then plays
+    // that file as its stem with no inserts left to print. The browser's offline print is the fallback.
+    const chainKey = `${name}|${JSON.stringify(this._inserts(t))}`;
+    if (this.enginePrint && t.stem && !this._enginePrintBad.has(chainKey)) {
+      try {
+        await this.enginePrint(t);
+        if (!printedUrl(t)) this._enginePrintBad.add(chainKey);   // printed but not current: never loop on it
+        return;
+      } catch (e) {
+        this._enginePrintBad.add(chainKey);
+        this._notice(`${name}: the engine could not print its effects (${(e && e.message) || e}); the browser prints them`);
+      }
+      if (this.wasm !== wasm || this.buffers.get(name) !== buf || this._printKey(t) !== key) return;
+    }
     const dry = [...new Set(this._inserts(t).filter((fx) => (SUPPORT[fx.type] || 'offline') === 'offline').map((fx) => fx.type))];
     if (dry.length) this._notice(`${name}: ${dry.join(', ')} can only run in a render; the preview passes ${dry.length > 1 ? 'them' : 'it'} dry`);
     try {
@@ -545,7 +628,8 @@ export class AudioEngine {
   // drops a step the render takes.
   _wasmCan(t) {
     if (this.rig) return false;
-    if (this.route === 'headphones' && !(this.wasmBinaural && this.wasmBinaural.ok)) return false;
+    if (this.rigSpec) { if (!this._wasmField()) return false; }
+    else if (this.route === 'headphones' && !(this.wasmBinaural && this.wasmBinaural.ok)) return false;
     if (!this._needsPrint(t)) return !this.prints.has(t.name);
     const p = this.prints.get(t.name);
     return !!p && !p.failed && p.key === this._printKey(t);
@@ -636,6 +720,43 @@ export class AudioEngine {
 
   // the page's routing changed: send the graph again
   routingChanged() { this._pushWasmGraph(); }
+
+  // A drag in the stage (a part's place or one key of its path): placement only, so nothing is rebuilt while the
+  // pointer moves. A part the engine plays gets its new pose (or its re-sampled path) in one message per frame; its
+  // idle browser chain is brought up to date once the drag settles. A part on its browser chain is rebuilt at most
+  // once per frame.
+  movePart(t) {
+    this._moveQ.set(t.name, t);
+    if (this._moveRaf) return;
+    const run = () => {
+      this._moveRaf = 0;
+      const q = [...this._moveQ.values()]; this._moveQ.clear();
+      let poses = false;
+      for (const x of q) poses = this._moveNow(x) || poses;
+      if (poses) this._pushWasmPoses(this.playing ? this.position() : this.pos0);
+    };
+    this._moveRaf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : setTimeout(run, 16);
+  }
+
+  _moveNow(t) {
+    const c = this.chains.get(t.name);
+    if (!c || !this.wasm || !c.owned || !this.wasm.idxByName.has(t.name)) { this.buildTrack(t); return false; }
+    if (c.motion && this.pathOf) {
+      const path = this.pathOf(t);
+      if (path) c.motion = Object.assign({}, c.motion, { path, v: this.valuesOf(t) });
+    }
+    // a part whose pose comes from a track (a path, or automation lanes over a fixed place) gets its track again;
+    // the worklet ignores a plain pose for it
+    const idx = this.wasm.idxByName.get(t.name), sent = this.wasmMotion.get(idx);
+    if (sent) sent.key = null;
+    if (c.motion || sent) this._pushWasmMotion(t);
+    clearTimeout(this._moveSettle.get(t.name));
+    this._moveSettle.set(t.name, setTimeout(() => {
+      this._moveSettle.delete(t.name);
+      if (this.session && this.session.tracks.includes(t)) this.buildTrack(t);
+    }, 600));
+    return true;
+  }
 
   // whether the engine's graph plays this part's groups (so its level folds in only its VCAs)
   graphOwns(name) { return !!(this.wasm && this.wasm.graphOk && this.wasm.graphParts && this.wasm.graphParts.has(name)); }
@@ -1164,7 +1285,8 @@ export class AudioEngine {
     an.connect(ctx.destination);
     // on a speaker layout the parts and the room return go to the virtual loudspeakers (rig.js), which feed the master
     if (this.rig) this.rig.dispose();
-    this.rig = this.rigSpec ? buildRig(ctx, this.rigSpec.L, this.rigSpec.I, input, this.rigSpec.c) : null;
+    // a layout the engine decodes itself (ABI 12) needs no browser speakers at all
+    this.rig = this.rigSpec && !this._wasmField() ? buildRig(ctx, this.rigSpec.L, this.rigSpec.I, input, this.rigSpec.c) : null;
     const room = this.roomGraph();
     try { room.out.disconnect(); } catch { /* new */ }
     room.out.connect(this.rig ? this.rig.reverbIn : input);
@@ -1289,9 +1411,71 @@ export class AudioEngine {
   }
 
   // spec: {L (layout), I (the room as installed), c (speed of sound)} or null for the stereo/headphone mix
-  setRig(spec) { this.rigSpec = spec; this.rebuildAll(); }
+  setRig(spec) { this.rigSpec = spec; this._wasmMonitor(); this.rebuildAll(); }
 
-  speakerDb(name) { return this.rig ? this.rig.level(name) : -100; }
+  speakerDb(name) {
+    if (this.rig) return this.rig.level(name);
+    const L = this.wasmLayout, m = this.wasmSpk;
+    if (!L || !L.ok || !m || !this.rigSpec) return -100;
+    const i = L.names.indexOf(name), v = i >= 0 ? m[i] : 0;
+    return v > 0 ? 20 * Math.log10(v) : -100;
+  }
+
+  // The layout's monitor as the engine's sub-mode: 0 the room (head filters), 1 the fold, 2 mono, 3 one speaker.
+  _layoutSub() {
+    const mon = (this.rigSpec && this.rigSpec.I && this.rigSpec.I.monitor) || 'room';
+    if (mon === 'fold') return { sub: 1, solo: 0 };
+    if (mon === 'mono') return { sub: 2, solo: 0 };
+    if (mon.startsWith('solo:')) {
+      const i = mains(this.rigSpec.L).findIndex((s) => s.name === mon.slice(5));
+      return { sub: 3, solo: Math.max(0, i) };     // the LFE alone has no field feed: it is silent here
+    }
+    return { sub: 0, solo: 0 };
+  }
+
+  // whether the engine plays the speaker layout (its decoder is in, and for the room the head filters too)
+  _wasmField() {
+    const L = this.wasmLayout;
+    if (!this.rigSpec || !this.wasm || !L || !L.ok) return false;
+    return this._layoutSub().sub !== 0 || !!(this.wasmBinaural && this.wasmBinaural.ok);
+  }
+
+  // The layout's decoder for the engine: the render's AllRAD rows (fetched once per speaker set), each scaled by the
+  // speaker's installed trim and polarity, then the fold-down coefficients.
+  async _wasmLayoutLoad() {
+    const w = this.wasm, s = this.session, spec = this.rigSpec;
+    if (!w || !s || !s.id || !spec) return;
+    const spk = mains(spec.L), I = spec.I || {};
+    const setKey = JSON.stringify(spk.map((x) => [x.name, x.azimuth, x.elevation || 0]));
+    const key = JSON.stringify([setKey, I.speakers || {}, I.radius, spec.L.downmix || {}]);
+    if (this.wasmLayout && this.wasmLayout.key === key && !this.wasmLayout.error) return;
+    this.wasmLayout = { key, ok: false, names: spk.map((x) => x.name), pending: true };
+    try {
+      let rows = this._decCache.get(setKey);
+      if (!rows) {
+        const base = (typeof window !== 'undefined' && window.__apiBase) || '';
+        const res = await fetch(`${base}/api/project/${s.id}/spatial/layout-decoder`, { method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ speakers: spk.map((x) => ({ name: x.name, azimuth: x.azimuth, elevation: x.elevation || 0 })) }) });
+        if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
+        rows = new Float32Array(await res.arrayBuffer());
+        this._decCache.set(setKey, rows);
+      }
+      if (this.wasm !== w || !this.wasmLayout || this.wasmLayout.key !== key) return;
+      const n = spk.length, k = rows.length / n, inst = spec.I ? installed(spec.L, spec.I, spec.c) : {};
+      const data = new Float32Array(n * k + 2 * n);
+      spk.forEach((x, i) => {
+        const q = inst[x.name] || { amp: 1, sign: 1 }, g = (q.amp ?? 1) * (q.sign ?? 1);
+        for (let j = 0; j < k; j++) data[i * k + j] = rows[i * k + j] * g;
+        const cf = (spec.L.downmix || {})[x.name] || [0, 0];
+        data[n * k + 2 * i] = +cf[0] || 0; data[n * k + 2 * i + 1] = +cf[1] || 0;
+      });
+      w.node.port.postMessage({ type: 'layout-decoder', key, speakers: n, data }, [data.buffer]);
+    } catch (e) {
+      console.warn('layout decoder unavailable, keeping the browser speakers', e);
+      if (this.wasmLayout && this.wasmLayout.key === key) this.wasmLayout = { key, ok: false, names: [], error: String(e.message || e) };
+    }
+  }
 
   setMasterChain(chain) { this.masterChain = chain; this.rebuildAll(); }
 
@@ -1315,10 +1499,12 @@ export class AudioEngine {
   async _wasmMonitor() {
     const w = this.wasm, s = this.session, ctx = this.ctx;
     if (!w || !s || !ctx) return;
-    const phones = this.route === 'headphones';
-    w.node.port.postMessage({ type: 'monitor', mode: phones ? 'headphones' : 'speakers' });
+    const phones = this.route === 'headphones', layout = !!this.rigSpec;
+    const { sub, solo } = this._layoutSub();
+    w.node.port.postMessage({ type: 'monitor', mode: layout ? 'layout' : phones ? 'headphones' : 'speakers', sub, solo });
+    if (layout) this._wasmLayoutLoad();
     const key = `${s.id}@${s.version}@${ctx.sampleRate}`;
-    if (!phones || !s.id || (this.wasmBinaural && this.wasmBinaural.key === key)) return;
+    if (!(phones || (layout && sub === 0)) || !s.id || (this.wasmBinaural && this.wasmBinaural.key === key)) return;
     this.wasmBinaural = { key, ok: false };
     const base = (typeof window !== 'undefined' && window.__apiBase) || '';
     try {

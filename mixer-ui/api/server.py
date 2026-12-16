@@ -112,6 +112,8 @@ Routes
   GET  /api/project/<p>/export/file?path=  one file under out/, midi/, stems/ or reports/
   GET  /api/project/<p>/spatial            deliverables (score output_targets) and the mix preset's immersive block (projectdocs.py)
   POST /api/project/<p>/spatial            {targets?: [names] | null, immersive?: {...}}: checked, then written
+  POST /api/project/<p>/spatial/layout-decoder     {speakers, order?}: the render's AllRAD decoder for a speaker
+                                           layout, [speakers][(order+1)^2] float32 (X-Decoder: meta); WASM layouts
   POST /api/project/<p>/spatial/headphone-filters  {sr?, order?}: the piece's MagLS decoder for the page's headphone
                                            monitor, [2][(order+1)^2][taps] float32 (header X-Filters: shape, head set)
   POST /api/project/<p>/spatial/map       {file?, expect?: [[az, el, label]]}: where an AmbiX deliverable in out/ puts its
@@ -836,6 +838,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, plugins.analyze(parts[2], parts[4], body))
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['spatial', 'map']:
             return self._send(200, projectdocs.spatial_map(parts[2], body))
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['spatial', 'layout-decoder']:
+            data, meta = projectdocs.layout_decoder(body)
+            return self._send(200, data, 'application/octet-stream',
+                              {'X-Decoder': json.dumps(meta, separators=(',', ':'))})
         if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3:] == ['spatial', 'headphone-filters']:
             data, meta = projectdocs.headphone_filters(parts[2], body)
             return self._send(200, data, 'application/octet-stream',

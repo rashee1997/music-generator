@@ -33,6 +33,10 @@
 //!   or by another bus, then go to the master or into other buses, with sends before or after their level
 //!   (`graph_*` calls). A part with an out goes to its bus instead of the master; under the headphone monitor such a
 //!   part reaches its bus as the speaker pan, while parts that go straight to the master stay in the field.
+//! - ABI 12 raises the headphone field to the render's order 5 (36 harmonics) and adds speaker layouts (`set_monitor(2)`,
+//!   `layout_*`): the field is decoded by the render's AllRAD matrix to the layout's speakers for the fold, mono and
+//!   solo monitors and the speaker meters, or heard through the MagLS head filters for the room monitor. A
+//!   36-speaker layout costs one matrix, not hundreds of browser nodes.
 //! - ABI 11 adds an SFZ part rendered in the browser (`sfz_preview.rs`, its own `sfz_*` calls, run in a Web Worker's
 //!   instance of this module, never the worklet's): the native engine's sampler (`sfz_core`) plays the part's notes
 //!   from the library's samples, and the stem it makes is loaded like any other.
@@ -773,10 +777,13 @@ impl PreviewEngine {
         self.monitor.reset();
     }
 
-    /// ABI 7: 0 = the speaker pan, 1 = the headphone monitor (heard once a filter set is committed).
+    /// ABI 7: 0 = the speaker pan, 1 = the headphone monitor (heard once a filter set is committed);
+    /// ABI 12: 2 = a speaker layout's field (heard once its decoder is committed).
     pub fn set_monitor(&mut self, mode: u32) {
-        let on = mode == 1;
-        if on != self.monitor.on {
+        let on = mode == 1 || mode == 2;
+        let layout = mode == 2;
+        if on != self.monitor.on || layout != self.monitor.layout {
+            self.monitor.layout = layout;
             self.monitor.reset();
             for s in &mut self.stems {
                 s.sh.snap();
@@ -1134,7 +1141,39 @@ pub extern "C" fn dispose() {
 /// ABI version of this engine; the worklet refuses a build it does not speak.
 #[no_mangle]
 pub extern "C" fn abi_version() -> u32 {
-    11
+    12
+}
+
+/// ABI 12: a speaker layout's decoder, `spk` speakers: `[spk][K]` AllRAD rows then `[spk][2]` fold coefficients.
+#[no_mangle]
+pub extern "C" fn layout_begin(spk: u32) -> i32 {
+    with_engine!(-1, |e| e.monitor.layout_begin(spk))
+}
+
+#[no_mangle]
+pub extern "C" fn layout_ptr() -> *mut f32 {
+    with_engine!(core::ptr::null_mut(), |e| e.monitor.layout_ptr())
+}
+
+#[no_mangle]
+pub extern "C" fn layout_commit() -> i32 {
+    with_engine!(-1, |e| e.monitor.layout_commit())
+}
+
+/// 0 the room (MagLS head filters), 1 the stereo fold, 2 mono, 3 one speaker (`solo`).
+#[no_mangle]
+pub extern "C" fn set_layout_monitor(sub: u32, solo: u32) {
+    with_engine!((), |e| e.monitor.set_layout_monitor(sub, solo))
+}
+
+#[no_mangle]
+pub extern "C" fn speaker_count() -> u32 {
+    with_engine!(0, |e| e.monitor.speakers())
+}
+
+#[no_mangle]
+pub extern "C" fn speaker_meters_ptr() -> *const f32 {
+    with_engine!(core::ptr::null(), |e| e.monitor.spk_rms.as_ptr())
 }
 
 #[no_mangle]
@@ -1318,7 +1357,7 @@ pub extern "C" fn set_monitor(mode: u32) {
     with_engine!((), |e| e.set_monitor(mode))
 }
 
-/// Reserve the headphone decoder: `taps` per (ear, harmonic), written as `[2][16][taps]` f32 at `binaural_filter_ptr`.
+/// Reserve the headphone decoder: `taps` per (ear, harmonic), written as `[2][36][taps]` f32 (order 5) at `binaural_filter_ptr`.
 #[no_mangle]
 pub extern "C" fn binaural_begin(taps: u32) -> i32 {
     with_engine!(-1, |e| e.monitor.begin(taps))

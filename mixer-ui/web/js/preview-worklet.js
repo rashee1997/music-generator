@@ -15,13 +15,15 @@
 // Telemetry reports the playhead at the start of a quantum with that quantum's context time, so the UI can map any
 // context time (and the time the speakers are playing) to a song position exactly.
 
-const ABI = 11;           // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
+const ABI = 12;           // 3: per-stem EQ bands and compressor ('chain'); 4: the send bus as a second output ('room-external');
                           // 5: the film program bus (program-worklet.js, its own instance of the same module);
                           // 6: the stereo height cue ('cues', mix preset stereo_cues);
                           // 7: the headphone monitor ('monitor', 'binaural-filters', 'rotation');
                           // 8: the music ducked under a recorded voice ('duck')
                           // 10: the routing graph ('graph': buses with their effects, sends and sidechain keys)
                           // 11: an SFZ part rendered in the browser (sfz-worker.js, its own instance; nothing here)
+                          // 12: the field at the render's order 5, and speaker layouts ('monitor' mode 'layout',
+                          //     'layout-decoder': the render's AllRAD matrix and the fold; speaker meters in telemetry)
 const CHUNKS_PER_QUANTUM = 8;     // 8 x 16384 frames of i16 per 128-sample block: ~0.1 ms of copying
 
 class MusicgenPreviewWorklet extends AudioWorkletProcessor {
@@ -66,6 +68,13 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
       this.meters = (mp && this.numStems > 0) ? new Float32Array(buf, mp, this.numStems) : null;
       const sp = this.wasm.stem_chunk_ptr();
       this.staging = sp ? new Int16Array(buf, sp, this.chunkFrames * 2) : null;
+      this.spkView = null;
+    }
+    const n = this.wasm.speaker_count ? this.wasm.speaker_count() : 0;
+    if (n > 0 && (!this.spkView || this.spkView.length !== n)) {
+      const p = this.wasm.speaker_meters_ptr();
+      this.spkView = p ? new Float32Array(buf, p, n) : null;
+      this.spkCopy = new Float32Array(n);
     }
   }
 
@@ -242,7 +251,24 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         break;
       }
       case 'monitor': {
-        this.wasm.set_monitor(msg.mode === 'headphones' ? 1 : 0);
+        // 'layout' (ABI 12): sub 0 the room through the head filters, 1 the fold, 2 mono, 3 one speaker (solo)
+        this.wasm.set_monitor(msg.mode === 'headphones' ? 1 : msg.mode === 'layout' ? 2 : 0);
+        if (msg.mode === 'layout') this.wasm.set_layout_monitor((msg.sub | 0) >>> 0, (msg.solo | 0) >>> 0);
+        break;
+      }
+      case 'layout-decoder': {
+        // [spk][36] AllRAD rows (trims and polarity applied by the page), then [spk][2] fold coefficients
+        const spk = msg.speakers | 0;
+        let rc = spk > 0 && msg.data && msg.data.length === spk * (this.wasm.binaural_order() + 1) ** 2 + 2 * spk
+          ? this.wasm.layout_begin(spk) : -1;
+        if (rc === 0) {
+          const ptr = this.wasm.layout_ptr();
+          new Float32Array(this.mem.buffer, ptr, msg.data.length).set(msg.data);
+          rc = this.wasm.layout_commit();
+          this.spkView = null;
+          this._syncViews();
+        }
+        this.port.postMessage({ type: 'layout-ready', ok: rc === 0, code: rc, key: msg.key });
         break;
       }
       case 'binaural-filters': {
@@ -366,7 +392,9 @@ class MusicgenPreviewWorklet extends AudioWorkletProcessor {
         this.metersCopy.set(this.meters);
         meters = this.metersCopy;
       }
-      this.port.postMessage({ type: 'telemetry', samplePos: blockPos, ctxTime: blockAt, running: run, meters });
+      let speakers = null;
+      if (this.spkView && this.spkCopy) { this.spkCopy.set(this.spkView); speakers = this.spkCopy; }
+      this.port.postMessage({ type: 'telemetry', samplePos: blockPos, ctxTime: blockAt, running: run, meters, speakers });
     }
     return true;
   }

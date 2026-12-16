@@ -116,7 +116,7 @@ def spatial(pid):
                 docs=docs, about=about, headsets=heads, mix_preset=_show(mix_path, pdir))
 
 
-PREVIEW_ORDER = 3           # the WASM headphone monitor's order (wasm_preview/src/binaural.rs ORDER)
+PREVIEW_ORDER = 5           # the WASM monitor's order (wasm_preview/src/binaural.rs ORDER, ABI 12): the render's own
 
 
 def headphone_filters(pid, body):
@@ -168,6 +168,30 @@ def headphone_filters(pid, body):
     dec = np.ascontiguousarray(dec, dtype='<f4')
     meta = dict(order=order, channels=int(dec.shape[1]), taps=int(dec.shape[2]), sr=sr, head_set=head)
     return dec.tobytes(), meta
+
+
+def layout_decoder(body):
+    """{speakers: [{name, azimuth, elevation}], order?} -> (float32 bytes, meta): the render's AllRAD (max-rE) decoder
+    for a speaker layout, `[speakers][(order+1)^2]`, in the order the speakers were given (LFE speakers left out by
+    the page). It decodes the engine's own field (`hoa.allrad_matrix`, the decoder `spatial_engine` renders a layout
+    with and channel QA decodes AmbiX with), so the page's WASM engine runs a 36-speaker layout as one matrix."""
+    import numpy as np
+    from spatial_engine import hoa, pan
+    order = int(body.get('order') or PREVIEW_ORDER)
+    if not 1 <= order <= PREVIEW_ORDER:
+        raise ValueError(f'order: 1 to {PREVIEW_ORDER}')
+    raw = body.get('speakers') or []
+    if not isinstance(raw, list) or not 1 <= len(raw) <= 128:
+        raise ValueError('speakers: 1 to 128 non-LFE speakers')
+    spk = []
+    for sp in raw:
+        az, el = float(sp['azimuth']), float(sp.get('elevation') or 0.0)
+        spk.append(dict(name=str(sp['name']), azimuth=az, elevation=el, vector=pan.vector(az, el)))
+    dec = np.asarray(hoa.allrad_matrix(spk, order), dtype=np.float64)     # pure, cached per layout
+    if dec.shape != (len(spk), (order + 1) ** 2):
+        raise ValueError(f'decoder shape {dec.shape}')
+    dec = np.ascontiguousarray(dec, dtype='<f4')
+    return dec.tobytes(), dict(order=order, speakers=len(spk), channels=int(dec.shape[1]))
 
 
 def binaural_sr():
