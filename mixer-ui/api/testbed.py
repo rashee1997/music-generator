@@ -394,10 +394,10 @@ def guide():
         'Every effect also takes mix 0..1. Safe ranges: keep wet/feedback levels under their defaults + 6 dB, feedback below 0.8,'
         ' and drive/distortion low until you have heard it.',
         '',
-        'SAVING: Open an inline instrument in the designer (Open in designer), then Save (this project) or Save to library (every'
-        ' project). Save setup stores the whole JSON in this project\'s presets/testbeds.',
-        'IN THE DESIGNER: the Test setup card lists the instruments (Edit makes one the instrument being edited; your edits go'
-        ' back into the setup) and the parts by group, each with play alone, solo (not saved) and mute (saved).',
+        'SAVING: Open an inline instrument in the designer (its button in the setup bar), then Save (this project) or Save to'
+        ' library (every project). Save setup stores the whole JSON in this project\'s presets/testbeds.',
+        'IN THE DESIGNER: paste the setup into the designer\'s JSON box and Apply. Its first instrument opens as usual (layers or'
+        ' voices); a bar on top switches instruments (edits go back into the setup), plays the arrangement and exports it.',
         'CO-PILOT COMMANDS: studio.testbed.guide (this text), .get, .set {testbed}, .list (instruments, parts, groups, solo/mute),'
         ' .edit {name}, .play {part | group | instrument, or nothing for all}, .solo {part | group, on, clear}, .mute {part | group, on},'
         ' .group {part, group}, .instrument.set {name, preset}, .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}.'

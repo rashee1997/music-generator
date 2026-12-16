@@ -1514,6 +1514,45 @@ async function refreshStems(tracks) {
   if (busy) setBusy(null);
 }
 
+// one layer of a hybrid (or one voice of a modelled instrument), edited where the timeline groups it under its part:
+// level, mute, transpose, pan and its key / velocity / expression zones, saved in the preset (presetlib.save checks it)
+async function editZone(t, i) {
+  const kind = t.preset && t.preset.kind, name = String(t.preset && t.preset.path || '').split(/[\\/]/).pop().replace(/\.json$/, '');
+  if (!name || !['hybrids', 'instruments'].includes(kind)) { toast('This part has no preset file to edit', true); return; }
+  let r;
+  try { r = await api.presets.open(st.pid, kind, name); } catch (e) { toast(e.message, true); return; }
+  const P = r.preset, hyb = kind === 'hybrids', list = hyb ? P.layers : P.voices, z = list && list[i];
+  if (!z) { toast('That layer is no longer in the preset', true); return; }
+  const K = hyb ? { keys: 'pitch_range', vels: 'vel_range', exprs: 'expr_range' } : { keys: 'keys', vels: 'vels', exprs: 'exprs' };
+  const num = (v, lo, hi, step = 1) => h('input', { type: 'number', value: v ?? '', min: lo, max: hi, step, style: 'width:64px' });
+  const pair = (k) => { const v = z[K[k]] || [0, 127]; return [num(v[0], 0, 127), num(v[1], 0, 127)]; };
+  const f = { gain: num(z.gain_db ?? 0, -40, 12, 0.5), pan: num(z.pan ?? 0, -1, 1, 0.05), tr: num(z.transpose ?? 0, -36, 36),
+    mute: h('input', { type: 'checkbox', checked: !!z.mute }), keys: pair('keys'), vels: pair('vels'), exprs: pair('exprs') };
+  const row = (label, ...els) => h('div', { class: 'row' }, h('span', { style: 'width:110px' }, label), ...els);
+  const body = h('div', {},
+    h('p', { class: 'note' }, `${t.name} plays ${kind === 'hybrids' ? 'hybrid' : 'instrument'} ${name}. These change ${hyb ? 'this layer' : 'this voice'} in the preset; a render plays them.`),
+    row('Level (dB)', f.gain), row('Pan', f.pan), hyb ? row('Transpose', f.tr) : '', hyb ? row('Muted', f.mute) : '',
+    row('Keys', ...f.keys), row('Velocity', ...f.vels), row('Expression', ...f.exprs));
+  if (!(await modal(`${hyb ? 'Layer' : 'Voice'}: ${z.name || i + 1}`, body, 'Save'))) return;
+  const setNum = (k, el, dflt) => { const v = parseFloat(el.value); if (!Number.isFinite(v) || v === dflt) delete z[k]; else z[k] = v; };
+  setNum('gain_db', f.gain, 0); setNum('pan', f.pan, 0);
+  if (hyb) { setNum('transpose', f.tr, 0); if (f.mute.checked) z.mute = true; else delete z.mute; }
+  for (const k of ['keys', 'vels', 'exprs']) {
+    const a = Math.round(+f[k][0].value), b = Math.round(+f[k][1].value);
+    if (!Number.isFinite(a) || !Number.isFinite(b) || (a <= 0 && b >= 127)) delete z[K[k]]; else z[K[k]] = [Math.max(0, Math.min(a, b)), Math.min(127, Math.max(a, b))];
+  }
+  const save = (extra) => api.presets.save(st.pid, { kind, name, preset: P, from: name, ...extra });
+  try {
+    let res = await save({});
+    if (!res.ok && res.exists) {
+      if (!(await modal('Save this preset in the project?', h('p', {}, res.problems.join(' ')), 'Save it'))) return;
+      res = await save({ overwrite: true });
+    }
+    if (!res.ok) { toast(res.problems.join(' · '), true); return; }
+    toast(`Saved ${res.file}: render to hear the change`);
+    await openProjectQuiet(t.name);
+  } catch (e) { toast(e.message, true); }
+}
 async function openProjectQuiet(keep) {
   const pos = audio.position();
   const S = await api.session(st.pid, st.S && st.S.score_file);
@@ -2126,6 +2165,7 @@ async function main() {
     buses: busesNow, routing: routingNow, projectKey: () => st.pid || '',
     onGroupMute: (name) => { const b = busesNow().find((x) => x.name === name); if (b) setRouting({ buses: busesNow().map((x) => (x.name === name ? Object.assign({}, x, { mute: !x.mute }) : x)), routing: routingNow() }, `${name}: ${b.mute ? 'unmuted' : 'muted'}`); },
     onGroupOpen: (name) => { showDock('mixer'); mixerView && mixerView.openFx(name); },
+    onZoneEdit: (t, i) => editZone(t, i),
     chordsOf: () => chordSpans(),
     clipLayersOf: (t, idx) => clipLayersOf(t, idx),
     frozenOf: (name) => isFrozen(name),

@@ -205,6 +205,23 @@ def _sections(score, pdir, tm, plan):
     return secs, sorted({round(h['t'], 3): h for h in hits}.values(), key=lambda h: h['t'])
 
 
+def _zones(pre):
+    """A hybrid's layers or a modelled instrument's voices, as the timeline groups them under the part: name, what plays it,
+    and the key / velocity / expression zones it answers (None = the whole range)."""
+    out = []
+    for i, ly in enumerate(pre.get('layers') or []):
+        if isinstance(ly, dict):
+            out.append(dict(name=str(ly.get('name') or f'layer {i + 1}'), what=str(ly.get('instrument') or ly.get('patch') or ly.get('source') or ''),
+                            source=ly.get('source'), keys=ly.get('pitch_range'), vels=ly.get('vel_range'), exprs=ly.get('expr_range'), mute=bool(ly.get('mute'))))
+    if not out:
+        for i, v in enumerate(pre.get('voices') or []):
+            if isinstance(v, dict):
+                ex = v.get('excite')
+                out.append(dict(name=str(v.get('name') or f'voice {i + 1}'), what=str(ex.get('kind') or ex.get('type') or '') if isinstance(ex, dict) else '',
+                                source='voice', keys=v.get('keys'), vels=v.get('vels'), exprs=v.get('exprs'), mute=False))
+    return out or None
+
+
 def _find_preset(inst):
     """(kind, preset dict) for a track's instrument, with the project already added to presets."""
     import presets
@@ -561,7 +578,7 @@ def _session(pid, pdir, score):
                 name=tname, instrument=inst, inst_key=inst_key, role=tr.get('role'), role_source=tr.get('role_source'),
                 preset=dict(kind=kind, path=_show(src, pdir), owned=owned,
                             writable=bool(preset) and kind in ('instruments', 'vocals', 'environments'),
-                            family=pre.get('family'), character=pre.get('character') or pre.get('description')),
+                            family=pre.get('family'), character=pre.get('character') or pre.get('description'), zones=_zones(pre)),
                 gain_db=tr.get('gain_db', 0.0), send=tr.get('send', 0.0), widen=tr.get('width', 0.0),
                 spatial=dict(tr.get('spatial') or {}), library_profile=tr.get('library_profile'),
                 library_profile_override=raw_tr.get('library_profile'),

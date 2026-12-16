@@ -342,7 +342,9 @@ export function createDesigner(el, cb) {
     if (!P) {
       mid.replaceChildren(h('div', { class: 'ds-empty' }, h('b', {}, 'Design an instrument'),
         h('p', {}, 'Choose a starting point on the left. Shape its layers or its physics with the rack (envelopes, filter, LFOs, a mod matrix, macros, key and velocity zones), hear it through the engine, then save it to this project and play a part on it.'),
-        h('p', { class: 'sub' }, 'A design is a preset: hybrids go to presets/hybrids/, models to presets/instruments/. Nothing is written until you save.')));
+        h('p', { class: 'sub' }, 'A design is a preset: hybrids go to presets/hybrids/, models to presets/instruments/. Nothing is written until you save.'),
+        h('p', { class: 'sub' }, 'Or paste JSON below: one instrument opens here; a setup with several instruments and parts opens its first instrument, with the arrangement in a bar on top.')),
+        tbBar, rawJson(true));
       return;
     }
     mapMacros();
@@ -360,7 +362,7 @@ export function createDesigner(el, cb) {
     jump.clear();
     const parts = kind === 'hybrid' ? hybridForm() : modelForm();
     drawMap(); drawTools();
-    mid.replaceChildren(tools, h('div', { class: 'ds-note' }, note), top, macrosCard(), mappingCard(), exprMapCard(), map, ...parts, fxCard(),
+    mid.replaceChildren(tbBar, tools, h('div', { class: 'ds-note' }, note), top, macrosCard(), mappingCard(), exprMapCard(), map, ...parts, fxCard(),
       card('Sources', field('', P, 'sources', { type: 'area', lines: true, wide: true, rows: 3, ph: 'One per line: the paper, book, knowledge-base id or measurement each layer’s physics rests on' })),
       card('Notes', field('', P, 'notes', { type: 'area', wide: true, rows: 3, ph: 'Why these choices; for an invented instrument, that its numbers are starting values' })),
       rawJson());
@@ -583,22 +585,24 @@ export function createDesigner(el, cb) {
     return card([h('b', {}, 'Insert effects'), h('span', { class: 'sub' }, ' run on the instrument\'s stem by the mixer, in this order, and heard in the audition')], ...rows, pick);
   }
 
-  function rawJson() {
-    return h('details', { class: 'ds-card' }, h('summary', {}, 'The preset as JSON (whole, or one layer, voice, resonator or effect)'),
-      jsonBox({ get: () => P, set: (d) => { if (isTestbed(d)) return toSetup(d); adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind) }));
+  function rawJson(open = false) {
+    return h('details', { class: 'ds-card', open: open || undefined }, h('summary', {}, 'JSON: one instrument (whole, or one layer, voice, resonator or effect), or a setup with several instruments and parts'),
+      jsonBox({ get: () => P || {}, set: (d) => { if (isTestbed(d)) return toSetup(d); adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind),
+        setupExample: async () => { const r = await api.design.testbed.example(cb.pid()); tbSchema = r.schema; return r.testbed; }, extra: tbLoad }));
   }
 
 
   // a pasted or co-pilot design: switch Hybrid/Model to the schema it is written in, so it is checked and edited as what it is
-  // a test setup (testbed/1) pasted where an instrument goes: it belongs to the Test setup card, checked by its own schema
+  // a setup (testbed/1: several instruments and parts) pasted where an instrument goes: checked by its own schema, shown in the setup bar
   const isTestbed = (d) => !!d && typeof d === 'object' && !Array.isArray(d)
     && (d.format === 'testbed/1' || ((d.parts || d.for_an_ai) && !d.layers && !d.voices && !d.engine));
-  function toSetup(d) {
-    tbText.value = JSON.stringify(d, null, 2);
-    tbSet(d).then(() => cb.toast('This JSON is a test setup: it is applied in the Test setup card'), (e) => cb.toast(`Test setup: ${e.message}`, true));
-    tbCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    return 'This JSON is a test setup (testbed/1), not an instrument: it went to the Test setup card, where its own check runs.';
+  async function toSetup(d) {                       // several instruments and an arrangement: the setup bar shows them, the first opens
+    await tbSet(d);
+    const names = Object.keys(tb.instruments || {});
+    if (names.length) openInst(names[0]); else { drawMid(); }
+    return `A setup: ${names.length} instrument${names.length === 1 ? '' : 's'} and ${tb.parts.length} part${tb.parts.length === 1 ? '' : 's'}. The bar at the top switches instruments and plays the arrangement.`;
   }
+
   function adopt(d) {
     P = d;
     const k = guessKind(P, kind);
@@ -694,11 +698,6 @@ export function createDesigner(el, cb) {
   const tbJson = () => ({ format: 'testbed/1', ...(tb.name ? { name: tb.name } : {}), ...(tb.about ? { about: tb.about } : {}), bpm: tb.bpm || 96,
     ...(tb.instruments && Object.keys(tb.instruments).length ? { instruments: tb.instruments } : {}), ...rack.json(),
     ...(tb.parts && tb.parts.length ? { parts: tb.parts } : {}) });
-  const tbText = h('textarea', { class: 'mono rd-raw', rows: 12, spellcheck: 'false', placeholder: 'A test setup as JSON: Show an example for the shape' });
-  tbText.addEventListener('keydown', (e) => e.stopPropagation());
-  const tbMsg = h('div', { class: 'note' });
-  const tbGuide = h('pre', { class: 'mono note ds-guide', hidden: true });
-  const tbInsts = h('div', { class: 'ds-tb-insts' });
   const tbLoad = h('select', { title: 'A test setup saved in this project (presets/testbeds/)' }, h('option', { value: '' }, 'Load a saved setup…'));
   async function tbList() {
     try { const r = await api.design.testbed.list(cb.pid()); tbSchema = r.schema; tbLoad.replaceChildren(h('option', { value: '' }, r.testbeds.length ? 'Load a saved setup…' : 'No saved setups yet'), ...r.testbeds.map((n) => h('option', { value: n }, n))); } catch { /* the list is optional */ }
@@ -716,59 +715,41 @@ export function createDesigner(el, cb) {
     const { name: _n, ...rest } = JSON.parse(JSON.stringify(P));
     tb.instruments = { ...tb.instruments, [tbEditing]: rest };
   }
-  async function saveInst(n, to) {
-    const p = { ...tb.instruments[n], name: n };
-    try {
-      const r = await api.design.save(cb.pid(), { kind: instKind(p), preset: p, overwrite: false, ...(to ? { to } : {}) });
-      cb.toast(`Saved ${r.instrument}: ${r.written.join(', ')}`); cat = null; await ensure();
-    } catch (e) { cb.toast(`${n}: ${e.message}`, true); }
-  }
   let solo = new Set();                              // parts (by index) heard alone; not saved, mute is
   const editingNow = (n) => tbEditing === n && P && P.name === n;
   const groupOf = (pt) => pt.group || '';
   const audible = () => (tb.parts || []).filter((pt, i) => (solo.size ? solo.has(i) : !pt.mute));
-  const tog = (on, label, title, onclick) => h('button', { class: `ds-tog${on ? ' on' : ''}`, title, onclick }, label);
-  const groupList = h('datalist', { id: `tb-groups-${Math.random().toString(36).slice(2, 8)}` });
-  function drawInsts() {                            // the setup's instruments and its parts, grouped, each with play / solo / mute
+  // a setup with several instruments (testbed/1, pasted in the JSON box or written by the co-pilot): one bar on top of the
+  // designer. Its instruments open here one at a time (the normal view, layers or voices), the arrangement plays and exports.
+  const tbBar = h('div', { class: 'ds-setup', hidden: true });
+  const tbActive = () => !!((tb.parts || []).length || Object.keys(tb.instruments || {}).length);
+  const tbExport = h('select', { title: 'Export the arrangement', onchange: (e) => {
+    const v = e.target.value; e.target.value = '';
+    if (v === 'wet') exportMix(true); else if (v === 'dry') exportMix(false); else if (v === 'stems') exportStems();
+    else if (v === 'midi') { if (!(tb.parts || []).length) cb.toast('This setup has no parts yet.'); else download(midiBytes(), `${tbName()}.mid`, 'audio/midi'); }
+    else if (v === 'json') download(JSON.stringify(tbJson(), null, 2), `${tbName()}.json`, 'application/json');
+  } }, h('option', { value: '' }, '⇩ Export…'), h('option', { value: 'wet' }, 'Mix with racks (WAV)'), h('option', { value: 'dry' }, 'Mix dry (WAV)'),
+  h('option', { value: 'stems' }, 'Stems (zip)'), h('option', { value: 'midi' }, 'MIDI'), h('option', { value: 'json' }, 'Setup JSON'));
+  function drawInsts() {
+    tbBar.hidden = !tbActive();
+    if (tbBar.hidden) return;
+    if (!tbBar.isConnected) drawMid();                // the bar sits on top of the designer's middle
     const names = Object.keys(tb.instruments || {}), parts = tb.parts || [];
-    const groups = [...new Set(parts.map(groupOf))];
-    groupList.replaceChildren(...groups.filter(Boolean).map((g) => h('option', { value: g })));
-    const instCards = names.map((n) => h('div', { class: `ds-tb-card${editingNow(n) ? ' on' : ''}` },
-      h('div', { class: 'ds-tb-head' }, h('b', { class: 'mono' }, n), h('span', { class: 'sub' }, instKind(tb.instruments[n]) === 'model' ? 'model' : 'hybrid'),
-        editingNow(n) ? h('span', { class: 'ds-tb-badge' }, 'editing') : null),
-      h('div', { class: 'ds-row' },
-        h('button', { class: editingNow(n) ? '' : 'primary', title: 'Make it the instrument being edited: Hear, the rack, the keys and exports then play it, and your edits go back into this setup', onclick: () => openInst(n) }, editingNow(n) ? 'Editing' : 'Edit'),
-        h('button', { title: 'Hear every part that plays this instrument, alone', onclick: () => playSet(parts.map((pt, i) => (pt.instrument === `inst:${n}` ? i : -1)).filter((i) => i >= 0), n) }, '▶ Its parts'),
-        h('button', { title: 'Save it as a preset in this project', onclick: () => saveInst(n) }, 'Save'),
-        h('button', { title: 'Save it to your own library, read by every project', onclick: () => saveInst(n, 'library') }, 'To library'),
-        h('button', { title: 'Render one WAV per key into a zip', onclick: () => { openInst(n); exportSet(); } }, '⇩ Samples'))));
-    const partRow = (pt, i) => h('div', { class: `ds-tb-part${pt.mute && !solo.has(i) ? ' muted' : ''}` },
-      h('button', { title: 'Hear this part alone, through its own rack and placement', onclick: () => playSet([i], pt.name || pt.instrument) }, '▶'),
-      tog(solo.has(i), 'S', 'Solo: only soloed parts play (not saved)', () => { solo.has(i) ? solo.delete(i) : solo.add(i); drawInsts(); }),
-      tog(!!pt.mute, 'M', 'Mute: this part does not play (saved in the setup)', () => { pt.mute = !pt.mute || undefined; if (!pt.mute) delete pt.mute; drawInsts(); }),
-      h('span', { class: 'ds-tb-name' }, pt.name || `part ${i + 1}`),
-      pt.instrument.startsWith('inst:') && tb.instruments[pt.instrument.slice(5)]
-        ? h('button', { class: 'link', title: 'Edit this instrument', onclick: () => openInst(pt.instrument.slice(5)) }, pt.instrument)
-        : h('span', { class: 'sub mono' }, pt.instrument),
-      h('input', { class: 'ds-tb-group', list: groupList.id, value: pt.group || '', placeholder: 'group', title: 'Put the part in a group (e.g. strings): groups play, solo and mute together',
-        onchange: (e) => { const g = e.target.value.toLowerCase().trim().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48); if (g) pt.group = g; else delete pt.group; drawInsts(); },
-        onkeydown: (e) => e.stopPropagation() }));
-    const groupCard = (g) => {
-      const idx = parts.map((pt, i) => (groupOf(pt) === g ? i : -1)).filter((i) => i >= 0);
-      const allMuted = idx.every((i) => parts[i].mute), allSolo = idx.every((i) => solo.has(i));
-      return h('div', { class: 'ds-tb-card' },
-        h('div', { class: 'ds-tb-head' }, h('b', {}, g || 'No group'), h('span', { class: 'sub' }, `${idx.length} part${idx.length > 1 ? 's' : ''}`),
-          h('button', { title: 'Hear this group alone', onclick: () => playSet(idx, g || 'parts with no group') }, '▶ Group'),
-          tog(allSolo, 'S', 'Solo the group', () => { idx.forEach((i) => (allSolo ? solo.delete(i) : solo.add(i))); drawInsts(); }),
-          tog(allMuted, 'M', 'Mute the group (saved)', () => { idx.forEach((i) => { if (allMuted) delete parts[i].mute; else parts[i].mute = true; }); drawInsts(); })),
-        ...idx.map((i) => partRow(parts[i], i)));
-    };
-    tbInsts.replaceChildren(groupList,
-      ...(names.length ? [h('div', { class: 'sub' }, 'Instruments in this setup'), h('div', { class: 'ds-tb-grid' }, ...instCards)] : []),
-      ...(parts.length ? [h('div', { class: 'ds-row' }, h('span', { class: 'sub' }, 'Parts'),
-        h('button', { class: 'primary', title: 'Play every part that is not muted (or only the soloed ones)', onclick: () => playArrangement() }, solo.size ? `▶ Play soloed (${solo.size})` : '▶ Play all'),
-        solo.size ? h('button', { onclick: () => { solo = new Set(); drawInsts(); } }, 'Clear solo') : null),
-        h('div', { class: 'ds-tb-grid' }, ...groups.map(groupCard))] : []));
+    const uses = (n) => parts.filter((pt) => pt.instrument === `inst:${n}`).length;
+    const others = parts.filter((pt) => !String(pt.instrument).startsWith('inst:'));
+    tbBar.replaceChildren(
+      h('div', { class: 'ds-row' }, h('b', {}, tb.name ? `Setup ${tb.name}` : 'Setup'),
+        h('span', { class: 'sub' }, `${names.length} instrument${names.length === 1 ? '' : 's'} · ${parts.length} part${parts.length === 1 ? '' : 's'} · ${tb.bpm || 96} bpm`),
+        h('button', { class: 'primary', title: 'Every part, each through its own rack and placement, mixed and heard through the test rack', onclick: () => playArrangement() }, '▶ Play arrangement'),
+        tbExport,
+        h('button', { title: 'Copy the whole setup as JSON (with your edits)', onclick: async () => { try { await navigator.clipboard.writeText(JSON.stringify(tbJson(), null, 2)); cb.toast('Setup JSON copied'); } catch { cb.toast('The browser blocked copying: use Export, Setup JSON', true); } } }, '⧉ Copy JSON'),
+        h('button', { title: 'Save this setup in the project as presets/testbeds/<name>.json (it needs a name)', onclick: async () => {
+          try { const r = await api.design.testbed.save(cb.pid(), tbJson()); cb.toast(`Setup saved: ${r.path}`); tbList(); } catch (e) { cb.toast(e.message, true); } } }, 'Save setup'),
+        h('button', { title: 'Close the setup: back to one instrument (the one open stays open)', onclick: () => {
+          tb = { bpm: 96, parts: [], instruments: {} }; tbEditing = null; solo = new Set(); rack.setJson({}, {}); drawInsts(); } }, '✕')),
+      h('div', { class: 'ds-row' }, ...names.map((n) => h('button', { class: editingNow(n) ? 'primary' : '', title: `Open ${n} here: its ${instKind(tb.instruments[n]) === 'model' ? 'voices' : 'layers'}, Hear and Save work on it, and edits go back into the setup`,
+        onclick: () => openInst(n) }, `${n} · ${instKind(tb.instruments[n])}${uses(n) ? ` · ${uses(n)} part${uses(n) > 1 ? 's' : ''}` : ''}`)),
+      others.length ? h('span', { class: 'sub' }, `also: ${others.map((pt) => `${pt.name || 'part'} (${pt.instrument})`).join(', ')}`) : null));
   }
   function partIdx(ref) {                          // a part by its index (from 0) or its name
     const parts = tb.parts || [];
@@ -795,14 +776,10 @@ export function createDesigner(el, cb) {
   }
   async function tbSet(d) {
     const r = await api.design.testbed.check(cb.pid(), d);
-    if (r.problems.length) { tbText.classList.add('bad'); tbMsg.className = 'note bad'; tbMsg.replaceChildren(...r.problems.map((t) => h('div', {}, t))); throw new Error(r.problems[0]); }
+    if (r.problems.length) throw new Error(`The setup check found ${r.problems.length} problem${r.problems.length > 1 ? 's' : ''}: ${r.problems.join(' · ')}`);
     rack.setJson(d.rack || {}, d.place || {});
     tb = { name: d.name, about: d.about, bpm: d.bpm || 96, parts: d.parts || [], instruments: d.instruments || {} };
     solo = new Set(); if (tbEditing && !tb.instruments[tbEditing]) tbEditing = null;
-    tbText.value = JSON.stringify(tbJson(), null, 2); tbText.classList.remove('bad');
-    tbMsg.className = 'note';
-    const ni = Object.keys(tb.instruments).length;
-    tbMsg.textContent = `Applied: the rack and placement now play every take${tb.parts.length ? `, and the arrangement has ${tb.parts.length} part${tb.parts.length > 1 ? 's' : ''}` : ''}${ni ? ` and ${ni} instrument${ni > 1 ? 's' : ''} of its own` : ''}.`;
     drawInsts();
     return tbJson();
   }
@@ -912,32 +889,6 @@ export function createDesigner(el, cb) {
     try { await tbSet((await api.design.testbed.load(cb.pid(), tbLoad.value)).testbed); } catch (e) { cb.toast(e.message, true); }
     tbLoad.value = '';
   });
-  const showGuide = (g) => { tbGuide.textContent = g; tbGuide.hidden = false; };
-  const tbCard = h('div', { class: 'ds-rack' },
-    h('div', { class: 'ds-rk-top' }, h('span', { class: 'ds-h' }, 'Test setup (JSON)'),
-      h('span', { class: 'sub' }, 'instruments of its own, the rack, the placement and an arrangement of parts to hear them in context. The rack is never saved in an instrument.')),
-    h('div', { class: 'ds-row' },
-      h('button', { title: 'Show the rack and placement as they are now, with the arrangement', onclick: () => { tbText.value = JSON.stringify(tbJson(), null, 2); tbText.classList.remove('bad'); tbMsg.textContent = ''; } }, 'Show current'),
-      h('button', { title: 'A setup the check accepts: two invented instruments (a model and a hybrid), a GM part and, with an SFZ library added, an SFZ part, each with notes, dynamics, rack and placement',
-        onclick: async () => { try { const r = await api.design.testbed.example(cb.pid()); tbSchema = r.schema; tbText.value = JSON.stringify(r.testbed, null, 2); tbText.classList.remove('bad'); tbMsg.className = 'note'; tbMsg.textContent = 'The instructions for an AI are inside it (for_an_ai): Copy JSON and paste it into any AI, or press Apply to use it.'; tbGuide.hidden = true; } catch (e) { cb.toast(e.message, true); } } }, 'Show an example'),
-      h('button', { title: 'Copy the JSON in the box (an example carries the AI instructions in for_an_ai, so it is a whole prompt for an outside AI)',
-        onclick: async () => { try { await navigator.clipboard.writeText(tbText.value); cb.toast('JSON copied: paste it into your AI'); } catch { tbText.focus(); tbText.select(); cb.toast('The browser blocked copying: the JSON is selected, press Ctrl+C', true); } } }, '⧉ Copy JSON'),
-      h('button', { title: 'The instructions an AI or agent follows to write a setup: keys, ranges, every effect, EQ, rooms, SFZ and SF2, limits',
-        onclick: async () => { if (!tbGuide.hidden) { tbGuide.hidden = true; return; } try { showGuide((await api.design.testbed.guide(cb.pid())).guide); } catch (e) { cb.toast(e.message, true); } } }, 'For an AI / agent'),
-      h('button', { class: 'primary', title: 'Check the JSON and use it: the rack and placement change at once', onclick: async () => {
-        let d; try { d = JSON.parse(tbText.value); } catch (e) { tbText.classList.add('bad'); tbMsg.className = 'note bad'; tbMsg.textContent = `Not JSON: ${e.message}`; return; }
-        try { await tbSet(d); } catch { /* shown */ } } }, 'Apply'),
-      h('button', { title: 'Save this setup in the project as presets/testbeds/<name>.json (it needs a name)', onclick: async () => {
-        try { const r = await api.design.testbed.save(cb.pid(), tbJson()); cb.toast(`Test setup saved: ${r.path}`); tbList(); } catch (e) { cb.toast(e.message, true); } } }, 'Save'),
-      tbLoad,
-      h('button', { title: 'Render every part (the engine plays each one), each through its own rack and placement, mixed and heard through the test rack', onclick: () => playArrangement() }, '▶ Play arrangement')),
-    h('div', { class: 'ds-row' }, h('span', { class: 'sub' }, 'Export'),
-      h('button', { title: 'The arrangement mixed, every part through its own rack and placement, then the test rack', onclick: () => exportMix(true) }, '⇩ Mix with racks'),
-      h('button', { title: 'The arrangement mixed with part gains only: no rack, room or placement', onclick: () => exportMix(false) }, '⇩ Mix dry'),
-      h('button', { title: 'One WAV per part (through its own rack and placement), all the same length, in a zip', onclick: exportStems }, '⇩ Stems (zip)'),
-      h('button', { title: 'The parts as a MIDI file: one track per part, the tempo, and the GM program for General MIDI parts', onclick: () => { if (!(tb.parts || []).length) { cb.toast('This setup has no parts yet.'); return; } download(midiBytes(), `${tbName()}.mid`, 'audio/midi'); } }, '⇩ MIDI'),
-      h('button', { title: 'The whole setup as a JSON file', onclick: () => download(JSON.stringify(tbJson(), null, 2), `${tbName()}.json`, 'application/json') }, '⇩ Setup JSON')),
-    tbInsts, tbText, tbMsg, tbGuide);
   tbList();
   async function play(buf, key = null) {
     if (playing) { const p = playing; playing = null; try { p.stop(); } catch { /* ended */ } }
@@ -1212,7 +1163,7 @@ export function createDesigner(el, cb) {
         h('button', { title: 'Save the last take through the test rack (EQ, effects, room), as you hear it', onclick: () => exportTake(true) }, '⇩ Export with rack'), info),
       h('div', { class: 'ds-row' }, h('span', { class: 'lbl' }, 'heard'), roomSel, send, sendLbl, exprSel),
       kbWrap, h('div', { class: 'note' }, 'Keys A W S E D F T G Y H U J K play from the pitch above; Z / X shift an octave; Space plays the phrase or stops everything.'),
-      view, readout, rack.el, tbCard,
+      view, readout, rack.el,
       h('div', { class: 'ds-h' }, 'Sample set'),
       h('div', { class: 'ds-row' }, setStep, setVel, h('label', {}, setWet, ' through the rack'),
         h('button', { title: 'Render one WAV per key across the instrument\'s range and save them in one zip, named by key, for a sampler', onclick: exportSet }, '⇩ Export samples')),
@@ -1229,7 +1180,7 @@ export function createDesigner(el, cb) {
     isNew: () => !!P && fresh,
     status: () => ({ problems: P ? status.problems.length + status.rules.length : 0 }),
     // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
-    design: { get: () => P, set(d) { if (isTestbed(d)) { toSetup(d); return; } adopt(d); cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
+    design: { get: () => P, set(d) { if (isTestbed(d)) return toSetup(d); adopt(d); cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
     // the test setup (testbed/1): the rack, placement and arrangement, for the co-pilot (studio.testbed.*)
     testbed: {
       get: () => tbJson(), set: (d) => tbSet(d), guide: async () => (await api.design.testbed.guide(cb.pid())).guide,

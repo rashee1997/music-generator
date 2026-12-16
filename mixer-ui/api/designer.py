@@ -306,7 +306,7 @@ def check(pid, body):
     pre = body.get('preset')
     if isinstance(pre, dict) and (pre.get('format') == 'testbed/1' or ('parts' in pre and not {'layers', 'voices', 'engine'} & set(pre))):
         return dict(kind=kind, rules=[], fill={}, problems=[
-            'This JSON is a test setup (testbed/1), not an instrument preset: paste it into the Test setup box, where its own check runs.'])
+            'This JSON is a test setup (testbed/1), not an instrument preset: apply it in the designer JSON box, which opens it as a setup and runs the setup check.'])
     kind = detect_kind(pre, kind)
     p = _clean(kind, pre)
     tmp = tempfile.mkdtemp(prefix='mixer_check_') if body.get('instruments') else None
