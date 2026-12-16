@@ -28,6 +28,7 @@ import { propose } from './fixes.js';
 import { check, defaultInstall, group, installed, isFaulty } from './layouts.js';
 import { blendScene, editedKeys, editedScenes, pathOf, sceneAt } from './motion.js';
 import { createStage } from './stage.js';
+import { createOrbit } from './orbitview.js';
 import { createStageFullscreen } from './stagefs.js';
 import { h, renderMaster, renderTrack, slider } from './strip.js';
 import { createTimeline } from './timeline.js';
@@ -136,7 +137,7 @@ audio.onHydrate = (name) => {                       // a released stem is decode
   refreshMotion(true);
 };
 window.__mixer = { audio, st };          // for the browser console and the page tests
-let stage = null, stagefs = null, timeline = null;
+let stage = null, stagefs = null, timeline = null, orbit = null, orbitSync = () => {};
 let film = null, lanes = null, spotting = null, program = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
 
 // ------------------------------------------------------------------------------------------------ values
@@ -1062,7 +1063,7 @@ function select(t) {
   if (t) audio.hydrate(t.name).catch(() => {});          // the editor and the fx panel read this part's samples
   audio.scheduleRelease(8000);                           // and the part that was selected before lets go of its samples
   const sn = $('stripname'); if (sn) sn.textContent = t ? `· ${t.name}` : '· Master';
-  stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
+  stage.setSelected(st.selected); orbitSync(); refreshMotion(); timeline.setSelected(st.selected);
   if (stagefs) stagefs.sync();
   if (t && editor) { editor.setTrack(t, notesBeats(t)); $('edname').textContent = `· ${t.name}${t.audio ? ' (clips)' : ''}`; }
   if (mixerView && !$('dock-mixer').hidden) mixerView.build();
@@ -1255,7 +1256,7 @@ async function openProject(pid, score) {
     streamStems(seq);
     if (S.telemetry_available) api.telemetry(pid).then((tel) => { if (seq === openSeq) { st.tel = tel; $('telemetry').hidden = true; computeMess(); } }).catch(() => {});
     pushOverrides();
-    stage.setData(S.tracks, placeNow, colorOf, S.space);
+    stage.setData(S.tracks, placeNow, colorOf, S.space); orbitSync();
     drawSpeakers(); stage.setFocus(null); st.hover = null;
     refreshMotion(true);
     timeline.fit();
@@ -1447,7 +1448,7 @@ async function openProjectQuiet(keep) {
   audio.buffers = bufs; audio.pos0 = pos; audio.syncWasmStems();
   if (audio.mode === 'stems' && !bufs.size) await audio.loadStems();
   await audio.loadAudioClips(); pushOverrides(); renderTransport(); mixerView && mixerView.build();
-  stage.setData(S.tracks, placeNow, colorOf, S.space);
+  stage.setData(S.tracks, placeNow, colorOf, S.space); orbitSync();
   drawSpeakers();
   refreshMotion(true);
   computeMess(); select(S.tracks.find((t) => t.name === keep) || null); updateBar();
@@ -1915,6 +1916,18 @@ async function main() {
     onCommit: commit,
   });
   $('stagekind').textContent = stage.kind === '3d' ? '3D' : 'top view (3D library not loaded)';
+  // the Orbit tab: the same card, a 2D view of every part's notes round the listener (orbitview.js)
+  orbit = createOrbit($('orbit'), { onSelect: (t) => select(t) });
+  const orbitData = () => orbit.setData(st.S ? st.S.tracks : [], { notesOf: (t) => audio.notesOf(t), colorOf, distOf: (t) => (valuesOf(t).spatial || {}).distance ?? 1.5,
+    timeOf: () => viewPos(), durOf: () => (st.S && st.S.duration_s) || 60 });
+  const showStageTab = (orb) => {
+    $('stage').hidden = orb; $('orbit').hidden = !orb; $('tab3d').classList.toggle('on', !orb); $('tabOrbit').classList.toggle('on', orb);
+    if (orb) { orbitData(); orbit.setSelected(st.selected); orbit.resize(); } else if (stage.resize) stage.resize();
+    localStorage.setItem('stage.tab', orb ? 'orbit' : '3d');
+  };
+  $('tab3d').addEventListener('click', () => showStageTab(false)); $('tabOrbit').addEventListener('click', () => showStageTab(true));
+  orbitSync = () => { if (!$('orbit').hidden) { orbitData(); orbit.setSelected(st.selected); } };
+  if (localStorage.getItem('stage.tab') === 'orbit') showStageTab(true);
   stagefs = createStageFullscreen({
     wrap: $('stagewrap'), stageEl: $('stage'), cardsEl: $('stagecards'),
     backBtn: $('stageback'), fsBtn: $('stagefs'),
