@@ -827,9 +827,19 @@ export class AudioEngine {
     try { if (open) c.pre.connect(c.level); else c.pre.disconnect(c.level); c.linked = open; } catch { /* rebuilt */ }
   }
 
+  // Read by the meters of every part, several times a frame. Ownership means comparing the part's whole effect chain with
+  // its print (a JSON string of it), which showed as 10% of the page's own time while playing; it only changes with an
+  // edit, a print or a route change, so it is kept for a quarter of a second.
   _ownsName(name) {
-    const t = this.session && this.session.tracks.find((x) => x.name === name);
-    return !!t && this._wasmOwns(t);
+    const now = performance.now(), memo = this._ownsMemo || (this._ownsMemo = new Map());
+    if (now - (this._ownsAt || 0) > 250) { this._ownsAt = now; memo.clear(); }
+    let r = memo.get(name);
+    if (r === undefined) {
+      const t = this.session && this.session.tracks.find((x) => x.name === name);
+      r = !!t && this._wasmOwns(t);
+      memo.set(name, r);
+    }
+    return r;
   }
 
   _gateChains() { if (this.session) for (const t of this.session.tracks) this._gateChain(t); this._pushWasmGraph(); }
