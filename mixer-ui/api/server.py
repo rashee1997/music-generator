@@ -52,6 +52,9 @@ Routes
   POST /api/plugins/<id>/enable            {on}: the plugin manager turns a plugin on or off (its state file only)
   POST /api/plugins/folders                {add | remove}: a folder on the plugin search path (nothing is copied)
   POST /api/plugins/rescan                 read the plugin folders again
+  POST /api/plugins/catalog                the open-source VST3 / CLAP catalog (scripts/plugin_fetch.py)
+  POST /api/plugins/catalog/<id>/fetch     download one (official release, SHA-256 checked) into the per-user cache
+  POST /api/plugins/catalog/<id>/remove    delete it from the cache
   POST /api/project/<id>/upload?name=&role=&start=&source=&licence=   a recorded part (raw audio body)
   GET  /api/project/<id>/custom/<file>      a recorded part as dropped
   GET  /api/project/<p>/design/catalog     what an instrument design can be made of (designer.py)

@@ -51,6 +51,17 @@ def post(path, body):
             plugin_host.remove_folder(remove)
     elif path == ['rescan']:
         plugin_host.rescan()
+    elif path == ['catalog']:                         # the open-source VST3 / CLAP catalog (plugin_fetch.py)
+        return catalog()
+    elif len(path) == 3 and path[0] == 'catalog' and path[2] in ('fetch', 'remove'):
+        import plugin_fetch
+        if path[1] not in plugin_fetch.entries():
+            raise KeyError(f'no catalog plugin {path[1]}')
+        if path[2] == 'fetch':                        # the user pressed Download: official release, checksum-checked
+            plugin_fetch.fetch(path[1], log=lambda *_a, **_k: None)
+        else:
+            plugin_fetch.remove(path[1])
+        return catalog()
     elif path == ['updates']:                         # what changed since the last accept (plugin_updates.py)
         import plugin_updates
         return plugin_updates.check()
@@ -63,6 +74,12 @@ def post(path, body):
     else:
         raise KeyError(f'no plugin action /api/plugins/{"/".join(path)}')
     return listing()
+
+
+def catalog():
+    """Open-source VST3 / CLAP plugins the engine can download on demand, with licence and whether each is here."""
+    import plugin_fetch
+    return dict(plugins=plugin_fetch.listing(), cache=plugin_fetch.cache_dir(), os=plugin_fetch.this_os())
 
 
 def file_path(pid, name):

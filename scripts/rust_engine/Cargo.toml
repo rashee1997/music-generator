@@ -21,6 +21,14 @@ realfft = "3"
 spatial_core = { path = "spatial_core" }
 # The SFZ sampler, shared with the browser preview the same way.
 sfz_core = { path = "sfz_core" }
+# CLAP plugin hosting (src/clap_host.rs). On by default; `--no-default-features` builds without it.
+clack-host = { version = "0.2", optional = true }
+clack-extensions = { version = "0.2", optional = true, features = ["clack-host", "params", "state", "audio-ports"] }
+serde_json = { version = "1", optional = true }
+
+[features]
+default = ["clap"]
+clap = ["dep:clack-host", "dep:clack-extensions", "dep:serde_json"]
 
 [profile.release]
 lto = true

@@ -267,7 +267,6 @@ What this path cannot send, and what must therefore not be claimed:
 
 **CC1/CC11 crossfades.** A patch with `xfin_locc1`/`xfout_locc1` layers (or CC11) moves through its recorded dynamics
 when the controller moves. Draw the ride on the track, or on one note:
-
 ```json
 "sfz": {"library": "vsco2_ce", "patch": "...", "cc_curves": {"1": [[0, 30], [4, 115], [7, 60]]}}
 {"t": 2.0, "d": 3.0, "p": 64, "v": 0.7, "cc": {"1": [[0, 40], [2.5, 120]]}}

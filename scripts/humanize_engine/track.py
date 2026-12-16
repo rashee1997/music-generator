@@ -398,7 +398,8 @@ def humanize_track(notes, tm, cfg='natural', role=None, seed=0, ts=(4, 4), swing
         extra = {k: ns[j][k] for k in ('art', 'c', 'gl', 'gs', 'vd', 'vowel', 'style', 'formants', 'voices', 'lyric',
                                       # a note's own performance keys survive humanization, for the vocal renderer
                                       # (syllable/consonant/breath and per-note attack/release/vibrato) and any synth that reads them
-                                      'syl', 'consonant', 'breath', 'attack', 'release', 'vib_cents', 'vib_hz', 'vib_delay', 'formant_scale') if k in ns[j]}
+                                      'syl', 'consonant', 'breath', 'attack', 'release', 'vib_cents', 'vib_hz', 'vib_delay', 'formant_scale',
+                                      'mod', 'cc') if k in ns[j]}   # mod: per-note CLAP modulation (clap_host.py); cc: SFZ controller curves
         if cents_extra[j] or 'c' in extra:
             extra['c'] = float(extra.get('c', 0.0)) + float(cents_extra[j])
         ev.append(dict(t=float(clamped[j]), dur=float(max(0.03, dur[j])), p=int(ns[j]['p']),
