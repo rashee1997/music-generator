@@ -39,7 +39,8 @@ export function jsonBox(opts) {
     const p = path(), P = opts.get();
     if (!p.length) {
       if (kindOf(d) !== 'object') { bad('A preset is one JSON object { ... }'); return; }
-      opts.set(d);
+      const said = opts.set(d);                    // a designer may route the JSON elsewhere and say where it went
+      if (typeof said === 'string') { ta.classList.remove('bad'); msg.textContent = said; return; }
     } else {
       const was = at(P, p);
       if (kindOf(d) !== kindOf(was)) { bad(`${sel.selectedOptions[0].textContent} is a JSON ${kindOf(was)}: paste one of those`); return; }

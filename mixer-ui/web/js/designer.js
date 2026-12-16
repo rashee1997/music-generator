@@ -585,11 +585,20 @@ export function createDesigner(el, cb) {
 
   function rawJson() {
     return h('details', { class: 'ds-card' }, h('summary', {}, 'The preset as JSON (whole, or one layer, voice, resonator or effect)'),
-      jsonBox({ get: () => P, set: (d) => { adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind) }));
+      jsonBox({ get: () => P, set: (d) => { if (isTestbed(d)) return toSetup(d); adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind) }));
   }
 
 
   // a pasted or co-pilot design: switch Hybrid/Model to the schema it is written in, so it is checked and edited as what it is
+  // a test setup (testbed/1) pasted where an instrument goes: it belongs to the Test setup card, checked by its own schema
+  const isTestbed = (d) => !!d && typeof d === 'object' && !Array.isArray(d)
+    && (d.format === 'testbed/1' || ((d.parts || d.for_an_ai) && !d.layers && !d.voices && !d.engine));
+  function toSetup(d) {
+    tbText.value = JSON.stringify(d, null, 2);
+    tbSet(d).then(() => cb.toast('This JSON is a test setup: it is applied in the Test setup card'), (e) => cb.toast(`Test setup: ${e.message}`, true));
+    tbCard.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    return 'This JSON is a test setup (testbed/1), not an instrument: it went to the Test setup card, where its own check runs.';
+  }
   function adopt(d) {
     P = d;
     const k = guessKind(P, kind);
@@ -910,7 +919,9 @@ export function createDesigner(el, cb) {
     h('div', { class: 'ds-row' },
       h('button', { title: 'Show the rack and placement as they are now, with the arrangement', onclick: () => { tbText.value = JSON.stringify(tbJson(), null, 2); tbText.classList.remove('bad'); tbMsg.textContent = ''; } }, 'Show current'),
       h('button', { title: 'A setup the check accepts: two invented instruments (a model and a hybrid), a GM part and, with an SFZ library added, an SFZ part, each with notes, dynamics, rack and placement',
-        onclick: async () => { try { const r = await api.design.testbed.example(cb.pid()); tbSchema = r.schema; tbText.value = JSON.stringify(r.testbed, null, 2); tbText.classList.remove('bad'); tbMsg.className = 'note'; tbMsg.textContent = 'Press Apply to use it. The instructions for an AI or agent are below.'; showGuide(r.schema.guide); } catch (e) { cb.toast(e.message, true); } } }, 'Show an example'),
+        onclick: async () => { try { const r = await api.design.testbed.example(cb.pid()); tbSchema = r.schema; tbText.value = JSON.stringify(r.testbed, null, 2); tbText.classList.remove('bad'); tbMsg.className = 'note'; tbMsg.textContent = 'The instructions for an AI are inside it (for_an_ai): Copy JSON and paste it into any AI, or press Apply to use it.'; tbGuide.hidden = true; } catch (e) { cb.toast(e.message, true); } } }, 'Show an example'),
+      h('button', { title: 'Copy the JSON in the box (an example carries the AI instructions in for_an_ai, so it is a whole prompt for an outside AI)',
+        onclick: async () => { try { await navigator.clipboard.writeText(tbText.value); cb.toast('JSON copied: paste it into your AI'); } catch { tbText.focus(); tbText.select(); cb.toast('The browser blocked copying: the JSON is selected, press Ctrl+C', true); } } }, '⧉ Copy JSON'),
       h('button', { title: 'The instructions an AI or agent follows to write a setup: keys, ranges, every effect, EQ, rooms, SFZ and SF2, limits',
         onclick: async () => { if (!tbGuide.hidden) { tbGuide.hidden = true; return; } try { showGuide((await api.design.testbed.guide(cb.pid())).guide); } catch (e) { cb.toast(e.message, true); } } }, 'For an AI / agent'),
       h('button', { class: 'primary', title: 'Check the JSON and use it: the rack and placement change at once', onclick: async () => {
@@ -1218,7 +1229,7 @@ export function createDesigner(el, cb) {
     isNew: () => !!P && fresh,
     status: () => ({ problems: P ? status.problems.length + status.rules.length : 0 }),
     // what the co-pilot and the control API read and write (wiring/studiocmds.js): the design open now, as JSON
-    design: { get: () => P, set(d) { adopt(d); cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
+    design: { get: () => P, set(d) { if (isTestbed(d)) { toSetup(d); return; } adopt(d); cache.clear(); drawMid(); drawRight(); changed(); }, problems: () => [...status.problems, ...status.rules] },
     // the test setup (testbed/1): the rack, placement and arrangement, for the co-pilot (studio.testbed.*)
     testbed: {
       get: () => tbJson(), set: (d) => tbSet(d), guide: async () => (await api.design.testbed.guide(cb.pid())).guide,
