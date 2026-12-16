@@ -3,9 +3,17 @@
     "TESTBED/1: HOW TO WRITE IT (for an AI agent)",
     "Write ONE JSON object. Use only the keys listed here. Numbers are plain numbers, never strings.",
     "",
+    "HOW TO WORK (in this order)",
+    "1. GOAL: start from what the user wants: a mood, a style, a scene, a reference track or a sound they describe. Write it in research.goal as one sentence a listener would recognise. Ask one question if the goal is unclear.",
+    "2. RESEARCH FIRST: before writing any number, look up the instruments, playing techniques, rooms and loudness that serve the goal. Put each fact you rely on in research.sources with where it comes from (a book, paper, measurement, spec or the repo's knowledge base). Values you choose by ear are written as \"starting values, not measured\". Never invent a citation.",
+    "3. CHOOSE, CREATIVELY: pick the instruments (invent new ones when the goal needs a sound that does not exist), the parts and their roles (melody, pad, bass, pulse, colour), the groups and their glue, the room, the placement and the loudness, each because it moves the sound toward the goal. Write the main reasons in research.choices.",
+    "4. WRITE THE JSON with the fields below, then keep only what the check accepts. The designer lists every problem.",
+    "5. LISTEN AND ADJUST: Play arrangement, then change volumes, glue, send or zones until it matches the goal.",
+    "",
     "TOP LEVEL",
     "- format: \"testbed/1\" (required)",
     "- name: string, lowercase a-z 0-9 _, 1..48 chars (needed to save)",
+    "- research: {\"goal\": string, \"references\": [strings], \"sources\": [strings], \"choices\": [strings]}: write it first",
     "- about: string, one sentence",
     "- bpm: number 30..300 (default 96); time is 4/4",
     "- instruments: object {\"<name>\": INSTRUMENT}, at most 6; a part plays one as \"inst:<name>\"",
@@ -13,7 +21,8 @@
     "- place: PLACE (optional)",
     "- parts: array of PART, 1..8 (required)",
     "- room: the shared room every group sends to: small_room | studio | chamber | plate | hall | cathedral (default hall when a group sends)",
-    "- groups: object {\"<group>\": {\"glue\": GLUE, \"send\": 0..1}}: the bus each part group plays through",
+    "- groups: object {\"<group>\": {\"glue\": GLUE, \"send\": 0..1, \"gain_db\": -40..12}}: the bus each part group plays through",
+    "- loudness_lufs: number -36..-6: the whole arrangement is normalised to this integrated loudness (peaks held under -1 dBFS); leave it out to keep the mix level",
     "- for_an_ai: these lines; ignored when applied, dropped on save",
     "",
     "PART",
@@ -61,8 +70,10 @@
     "4. Put a sound in an instrument's own fx only when it is part of the instrument; the RACK is for listening tests only.",
     "5. Unknown keys are refused. The designer checks the JSON and lists every problem.",
     "",
-    "WORKED EXAMPLE (valid; one invented hybrid and a GM flute):",
-    "{\"format\":\"testbed/1\",\"name\":\"flute_over_pad\",\"about\":\"A flute line over an invented two-layer pad\",\"bpm\":90,\"room\":\"hall\",\"groups\":{\"strings\":{\"glue\":\"strings_pad\"},\"winds\":{\"glue\":\"lead\",\"send\":0.2}},\"instruments\":{\"soft_pad\":{\"invention\":true,\"character\":\"An invented pad: a GM string bed with a bowed cello model that comes in on swells.\",\"sources\":[\"Layer balance and zones: starting values, not measured.\"],\"sustain\":true,\"range\":[36,84],\"layers\":[{\"name\":\"bed\",\"source\":\"sf2\",\"instrument\":\"strings\",\"gain_db\":-3,\"why\":\"a General MIDI string section as the bed\"},{\"name\":\"bow\",\"source\":\"model\",\"instrument\":\"cello_family\",\"gain_db\":-6,\"expr_range\":[70,127],\"expr_fade\":24,\"why\":\"the bowed model adds grain only when the part swells\"}]}},\"parts\":[{\"name\":\"pad\",\"group\":\"strings\",\"instrument\":\"inst:soft_pad\",\"notes\":[[0,4,60,0.5],[0,4,64,0.5],[4,4,65,0.5]],\"dynamics\":[[0,0.3],[6,1.0],[8,0.5]],\"rack\":{\"on\":true,\"room\":{\"preset\":\"hall\",\"amount\":0.4}},\"place\":{\"azimuth\":0,\"elevation\":0,\"distance\":5,\"width\":1}},{\"name\":\"flute\",\"group\":\"winds\",\"instrument\":\"flute\",\"notes\":[[0,1,72,0.7],[1,1,74,0.7],[2,2,76,0.8]],\"gain_db\":-2,\"rack\":{\"on\":true,\"fx\":[{\"type\":\"delay\",\"mix\":0.2}]},\"place\":{\"azimuth\":-30,\"elevation\":0,\"distance\":3,\"width\":0.3}}]}",
+    "VOLUMES: part gain_db, then group gain_db, then the group glue, then loudness_lufs on the whole mix.",
+    "",
+    "WORKED EXAMPLE (valid; research first, one invented hybrid and a GM flute):",
+    "{\"research\":{\"goal\":\"A calm dusk: a breathy flute over a string pad that swells and settles, heard from a seat in a small hall.\",\"references\":[\"Slow film-score pads under a solo wind: the pad swells under long notes, the solo sits in front\"],\"sources\":[\"General MIDI program list (GM 1 spec): strings = program 49, flute = program 74\",\"EBU R 128 / ITU-R BS.1770: loudness in LUFS; -16 LUFS is a common streaming preview level\",\"Pad layer balance, glue and send: starting values chosen by ear, not measured\"],\"choices\":[\"Pad swells to 1.0 at beat 6 so the bowed layer (expr 70..127) enters only at the peak\",\"Flute 30 degrees left and closer (3 m) than the pad (5 m) so it reads as the soloist\"]},\"format\":\"testbed/1\",\"name\":\"flute_over_pad\",\"about\":\"A flute line over an invented two-layer pad\",\"bpm\":90,\"room\":\"hall\",\"loudness_lufs\":-16,\"groups\":{\"strings\":{\"glue\":\"strings_pad\",\"gain_db\":-2},\"winds\":{\"glue\":\"lead\",\"send\":0.2}},\"instruments\":{\"soft_pad\":{\"invention\":true,\"character\":\"An invented pad: a GM string bed with a bowed cello model that comes in on swells.\",\"sources\":[\"Layer balance and zones: starting values, not measured.\"],\"sustain\":true,\"range\":[36,84],\"layers\":[{\"name\":\"bed\",\"source\":\"sf2\",\"instrument\":\"strings\",\"gain_db\":-3,\"why\":\"a General MIDI string section as the bed\"},{\"name\":\"bow\",\"source\":\"model\",\"instrument\":\"cello_family\",\"gain_db\":-6,\"expr_range\":[70,127],\"expr_fade\":24,\"why\":\"the bowed model adds grain only when the part swells\"}]}},\"parts\":[{\"name\":\"pad\",\"group\":\"strings\",\"instrument\":\"inst:soft_pad\",\"notes\":[[0,4,60,0.5],[0,4,64,0.5],[4,4,65,0.5]],\"dynamics\":[[0,0.3],[6,1.0],[8,0.5]],\"rack\":{\"on\":true,\"room\":{\"preset\":\"hall\",\"amount\":0.4}},\"place\":{\"azimuth\":0,\"elevation\":0,\"distance\":5,\"width\":1}},{\"name\":\"flute\",\"group\":\"winds\",\"instrument\":\"flute\",\"notes\":[[0,1,72,0.7],[1,1,74,0.7],[2,2,76,0.8]],\"gain_db\":-2,\"rack\":{\"on\":true,\"fx\":[{\"type\":\"delay\",\"mix\":0.2}]},\"place\":{\"azimuth\":-30,\"elevation\":0,\"distance\":3,\"width\":0.3}}]}",
     "",
     "IN THE DESIGNER: paste into the JSON box and press Apply. The bar on top shows the arrangement: each instrument with its layers or voices under its parts. Play arrangement hears every part through its rack; Export gives a WAV, stems, MIDI or the JSON; Save setup stores it in presets/testbeds.",
     "CO-PILOT: studio.testbed.guide, .get, .set {testbed}, .list, .edit {name}, .play {part | group | instrument}, .solo {part | group, on, clear}, .mute {part | group, on}, .group {part, group}, .glue {group, glue, send}, .room {room}, .instrument.set {name, preset}, .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}. A part is named by its name or its index from 0.",
@@ -112,6 +123,22 @@
     "- upward_comp: threshold_db -70..-5 (-35); ratio 1.2..20 (3); attack_ms 0.5..200 (10); release_ms 20..3000 (250); max_gain_db 1..30 (12); floor_db -90..-30 (-60)",
     "- vst3: plugin none..none (none); path none..none (none); params none..none ({}); automate_params none..none ({}); state none..none (none)"
   ],
+  "research": {
+    "goal": "A glassy, slowly blooming cue: struck glass bells over a warm string pad and a low cello, heard from the middle of a hall.",
+    "references": [
+      "Ambient film cues where a bell motif rings over a sustained string bed"
+    ],
+    "sources": [
+      "Glass bell model: the shipped model preset it was copied from, with invented expression zones (starting values, not measured)",
+      "General MIDI program list (GM 1 spec): strings = program 49, cello = program 43",
+      "EBU R 128 / ITU-R BS.1770: loudness in LUFS; -16 LUFS is a common streaming preview level",
+      "Glue, sends and group volumes: starting values chosen by ear, not measured"
+    ],
+    "choices": [
+      "Bells left and high, pad centred and wide, cello right: three clear places",
+      "Strings group gets strings_pad glue and -2 dB so the bells stay in front"
+    ]
+  },
   "format": "testbed/1",
   "name": "multi_instrument_template",
   "bpm": 84,
@@ -263,9 +290,11 @@
       "glue": "light"
     },
     "strings": {
-      "glue": "strings_pad"
+      "glue": "strings_pad",
+      "gain_db": -2
     }
   },
+  "loudness_lufs": -16,
   "parts": [
     {
       "name": "bells",

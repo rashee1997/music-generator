@@ -703,7 +703,8 @@ export function createDesigner(el, cb) {
   let tb = { bpm: 96, parts: [], instruments: {} }, tbSchema = null;
   const tbJson = () => ({ format: 'testbed/1', ...(tb.name ? { name: tb.name } : {}), ...(tb.about ? { about: tb.about } : {}), bpm: tb.bpm || 96,
     ...(tb.instruments && Object.keys(tb.instruments).length ? { instruments: tb.instruments } : {}), ...rack.json(),
-    ...(tb.room ? { room: tb.room } : {}), ...(tb.groups && Object.keys(tb.groups).length ? { groups: tb.groups } : {}),
+    ...(tb.research ? { research: tb.research } : {}), ...(tb.room ? { room: tb.room } : {}), ...(tb.groups && Object.keys(tb.groups).length ? { groups: tb.groups } : {}),
+    ...(tb.loudness_lufs != null ? { loudness_lufs: tb.loudness_lufs } : {}),
     ...(tb.parts && tb.parts.length ? { parts: tb.parts } : {}) });
   const tbLoad = h('select', { title: 'A template, or a setup saved in this project (presets/testbeds/)' }, h('option', { value: '' }, 'Load a setup or template…'));
   async function tbList() {
@@ -815,14 +816,20 @@ export function createDesigner(el, cb) {
       h('div', { class: 'an' }, ...Array.from({ length: arrBeats / 4 }, (_, b) => h('span', { style: `left:${100 * b * 4 / arrBeats}%` }, String(b + 1)))));
     const rows = [ruler];
     const gnames = [...new Set(parts.map(groupOf).filter(Boolean))], lib = (tbSchema && tbSchema.glue) || {};
-    if (gnames.length && Object.keys(lib).length) {
-      const setGlue = (g, v) => { const gs = { ...(tb.groups || {}) }; if (v && v !== 'none') gs[g] = { ...(gs[g] || {}), glue: v }; else delete gs[g]; tb.groups = gs; drawArr(); };
+    if (Object.keys(lib).length) {                    // the mix row: group volume + glue, shared room, loudness target
+      const tidy = (gs, g) => { const e = gs[g] || {}; if ((!e.glue || e.glue === 'none') && !+e.gain_db && !+e.send) delete gs[g]; };
+      const setGlue = (g, v) => { const gs = { ...(tb.groups || {}) }; gs[g] = { ...(gs[g] || {}) }; if (v && v !== 'none') gs[g].glue = v; else delete gs[g].glue; tidy(gs, g); tb.groups = gs; drawArr(); };
+      const setGdb = (g, v) => { const gs = { ...(tb.groups || {}) }; gs[g] = { ...(gs[g] || {}) }; const x = Math.max(-40, Math.min(12, +v || 0)); if (x) gs[g].gain_db = x; else delete gs[g].gain_db; tidy(gs, g); tb.groups = gs; };
+      const lufsIn = h('input', { type: 'number', step: 1, min: -36, max: -6, placeholder: 'off', value: tb.loudness_lufs ?? '', style: 'width:4.5em',
+        title: 'Loudness target for the whole arrangement in LUFS (empty = off). Plays and exports are turned to this, with peaks kept under -1 dBFS. Streaming is about -14, film and ambient about -23 to -16.',
+        onchange: (e) => { const v = e.target.value.trim(); tb.loudness_lufs = v === '' ? null : Math.max(-36, Math.min(-6, +v)); e.target.value = tb.loudness_lufs ?? ''; } });
       const roomSel = h('select', { title: 'The one room every group sends to (each group\'s send sets how much)', onchange: (e) => { tb.room = e.target.value; } },
         ...((tbSchema && tbSchema.rooms) || ['hall']).map((r) => h('option', { value: r, selected: (tb.room || 'hall') === r }, r.replace('_', ' '))));
-      rows.push(h('div', { class: 'ar glue' }, h('div', { class: 'al' }, 'Group glue', h('small', {}, ' bus comp + room send')),
+      rows.push(h('div', { class: 'ar glue' }, h('div', { class: 'al' }, 'Mix', h('small', {}, gnames.length ? ' groups, room, loudness' : ' loudness')),
         h('div', { class: 'ag' }, ...gnames.map((g) => h('label', { title: `The bus the ${g} group plays through: ${Object.entries(lib).map(([k, v]) => `${k}: ${v.about}`).join('; ')}` }, `${g} `,
-          h('select', { onchange: (e) => setGlue(g, e.target.value) }, ...Object.keys(lib).map((k) => h('option', { value: k, selected: (((tb.groups || {})[g] || {}).glue || 'none') === k }, k.replace('_', ' ')))))),
-        h('label', {}, 'shared room ', roomSel))));
+          h('select', { onchange: (e) => setGlue(g, e.target.value) }, ...Object.keys(lib).map((k) => h('option', { value: k, selected: (((tb.groups || {})[g] || {}).glue || 'none') === k }, k.replace('_', ' ')))),
+          h('input', { type: 'number', step: 0.5, min: -40, max: 12, value: +(((tb.groups || {})[g] || {}).gain_db || 0), style: 'width:4em', title: `Volume of the ${g} group in dB (before its glue)`, onchange: (e) => setGdb(g, e.target.value) }), ' dB')),
+        gnames.length ? h('label', {}, 'shared room ', roomSel) : null, h('label', {}, 'loudness ', lufsIn, ' LUFS'))));
     }
     for (const [n, idx] of groups) {
       const p = n ? insts[n] : null, mk = p ? instKind(p) : '', list = p ? ((mk === 'model' ? p.voices : p.layers) || []) : [];
@@ -834,7 +841,10 @@ export function createDesigner(el, cb) {
         const pt = parts[i], ns = notesOf[i], ps = ns.map((x) => x[2]), lo = Math.min(...ps, 127), hi = Math.max(...ps, 0);
         const off = pt.mute || (solo.size && !solo.has(i));
         rows.push(h('div', { class: `ar part${off ? ' off' : ''}`, title: `${pt.name || `part ${i + 1}`}: ${pt.instrument}${pt.group ? `, group ${pt.group}` : ''}. Click to hear this part alone (with its rack)`, onclick: () => playSet([i], pt.name || `part ${i + 1}`) },
-          h('div', { class: 'al' }, `♪ ${pt.name || `part ${i + 1}`}`, h('small', {}, `${pt.group ? ` · ${pt.group}` : ''}${n ? '' : ` · ${pt.instrument}`}${pt.rack && pt.rack.on !== false && ((pt.rack.fx || []).length || pt.rack.room || pt.rack.eq) ? ' · fx' : ''}`)),
+          h('div', { class: 'al' }, `♪ ${pt.name || `part ${i + 1}`}`, h('small', {}, `${pt.group ? ` · ${pt.group}` : ''}${n ? '' : ` · ${pt.instrument}`}${pt.rack && pt.rack.on !== false && ((pt.rack.fx || []).length || pt.rack.room || pt.rack.eq) ? ' · fx' : ''}`),
+            h('input', { class: 'adb', type: 'number', step: 0.5, min: -40, max: 12, value: +pt.gain_db || 0, title: 'Volume of this part in dB',
+              onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation(),
+              onchange: (e) => { const x = Math.max(-40, Math.min(12, +e.target.value || 0)); e.target.value = x; if (x) pt.gain_db = x; else delete pt.gain_db; } }), h('small', {}, 'dB')),
           lane(ns.map(([t, d, pp]) => [t, d, pp, 1]), lo, hi, 'p')));
         if (open) list.forEach((o, zi) => {
           const zn = ns.map(([t, d, pp, v]) => [t, d, pp, zoneWeight(o, pp, v, Math.min(1, Math.max(0, dynAt(pt.dynamics, t))) * 127)]).filter((x) => x[3] > 0);
@@ -882,7 +892,7 @@ export function createDesigner(el, cb) {
     const r = await api.design.testbed.check(cb.pid(), d);
     if (r.problems.length) throw new Error(`The setup check found ${r.problems.length} problem${r.problems.length > 1 ? 's' : ''}: ${r.problems.join(' · ')}`);
     rack.setJson(d.rack || {}, d.place || {});
-    tb = { name: d.name, about: d.about, bpm: d.bpm || 96, parts: d.parts || [], instruments: d.instruments || {}, room: d.room || null, groups: d.groups || {} };
+    tb = { name: d.name, about: d.about, bpm: d.bpm || 96, parts: d.parts || [], instruments: d.instruments || {}, room: d.room || null, groups: d.groups || {}, loudness_lufs: d.loudness_lufs ?? null, research: d.research || null };
     solo = new Set(); if (tbEditing && !tb.instruments[tbEditing]) tbEditing = null;
     drawInsts();
     return tbJson();
@@ -907,7 +917,7 @@ export function createDesigner(el, cb) {
     return bufs;
   }
   // wet: every part through its own rack and placement (and, with master, then the setup's test rack); dry: gains only
-  async function mixParts(parts, bufs, wet, master) {
+  async function mixParts(parts, bufs, wet, master, loud = true) {
     const sr = 48000, tail = wet ? (parts.some((x) => (x.rack && x.rack.room) || (groupOf(x) && (glueOf(groupOf(x)) || {}).send)) || master ? 5 * sr : sr / 2) : sr / 4;
     const oc = new OfflineAudioContext(2, Math.max(1, ...bufs.map((b) => Math.ceil(b.duration * sr))) + tail, sr);
     const stops = [], bus = oc.createGain();
@@ -915,10 +925,12 @@ export function createDesigner(el, cb) {
     const glued = new Map();                         // group -> its bus: a light compressor and a send to the one shared room
     let shared = null;
     const busOf = (pt) => {
-      const gname = groupOf(pt), gl = wet && gname ? glueOf(gname) : null;
-      if (!gl || (gl.ratio <= 1 && !gl.send)) return bus;
+      const gname = groupOf(pt), gdb = gname ? +(((tb.groups || {})[gname] || {}).gain_db || 0) : 0;
+      const gl = (wet && gname ? glueOf(gname) : null) || { threshold: 0, ratio: 1, attack: 10, release: 100, makeup: 0, send: 0 };
+      if (!gname || (gl.ratio <= 1 && !gl.send && !gdb)) return bus;
       if (glued.has(gname)) return glued.get(gname);
       const inp = oc.createGain(), comp = oc.createDynamicsCompressor(), mk = oc.createGain();
+      inp.gain.value = Math.pow(10, gdb / 20);       // the group's volume, before its glue
       comp.threshold.value = gl.threshold; comp.ratio.value = Math.max(1, gl.ratio); comp.knee.value = 6;
       comp.attack.value = gl.attack / 1000; comp.release.value = gl.release / 1000; mk.gain.value = Math.pow(10, (gl.makeup || 0) / 20);
       inp.connect(comp); comp.connect(mk); mk.connect(bus);
@@ -938,6 +950,43 @@ export function createDesigner(el, cb) {
     });
     const buf = await oc.startRendering();
     stops.forEach((f) => { try { f(); } catch { /* */ } });
+    return wet && loud ? toLoudness(buf) : buf;
+  }
+  // integrated loudness (ITU-R BS.1770: K-weighting, 400 ms blocks, -70 LUFS and -10 LU gates), LUFS; -Infinity when silent
+  function lufsOf(buf) {
+    const sr = buf.sampleRate;                     // the K-weighting coefficients are the 48 kHz ones (mixes here are 48 kHz)
+    const b1 = [1.53512485958697, -2.69169618940638, 1.19839281085285], a1 = [-1.69065929318241, 0.73248077421585];
+    const a2 = [-1.99004745483398, 0.99007225036621];
+    const n = buf.length, blk = Math.round(0.4 * sr), hop = Math.round(0.1 * sr), sq = new Float64Array(n);
+    for (let c = 0; c < buf.numberOfChannels; c++) {
+      const x = buf.getChannelData(c);
+      let x1 = 0, x2 = 0, y1 = 0, y2 = 0, z1 = 0, z2 = 0;
+      for (let i = 0; i < n; i++) {
+        const y = b1[0] * x[i] + b1[1] * x1 + b1[2] * x2 - a1[0] * y1 - a1[1] * y2;   // shelf
+        const z = y - 2 * y1 + y2 - a2[0] * z1 - a2[1] * z2;                          // high-pass
+        x2 = x1; x1 = x[i]; y2 = y1; y1 = y; z2 = z1; z1 = z;
+        sq[i] += z * z;
+      }
+    }
+    const pw = [];
+    for (let s0 = 0; s0 + blk <= n; s0 += hop) { let e = 0; for (let i = s0; i < s0 + blk; i++) e += sq[i]; pw.push(e / blk); }
+    const L = (p) => -0.691 + 10 * Math.log10(p);
+    let g = pw.filter((p) => L(p) > -70);
+    if (!g.length) return -Infinity;
+    const rel = L(g.reduce((a, b) => a + b, 0) / g.length) - 10;
+    g = g.filter((p) => L(p) > rel);
+    return g.length ? L(g.reduce((a, b) => a + b, 0) / g.length) : -Infinity;
+  }
+  let lastLoud = '';
+  function toLoudness(buf) {                         // the mix to the setup's loudness target (peaks under -1 dBFS); says what it measured
+    const m = lufsOf(buf);
+    let peak = 0; for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > peak) peak = a; } }
+    const t = tb.loudness_lufs;
+    if (t == null || !isFinite(m)) { lastLoud = isFinite(m) ? `${m.toFixed(1)} LUFS, peak ${(20 * Math.log10(peak || 1e-9)).toFixed(1)} dBFS` : 'silent'; return buf; }
+    const want = Math.pow(10, (t - m) / 20), ceil = 0.891 / (peak || 1), gain = Math.min(want, ceil);
+    for (let c = 0; c < buf.numberOfChannels; c++) { const x = buf.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] *= gain; }
+    const got = m + 20 * Math.log10(gain);
+    lastLoud = `${got.toFixed(1)} LUFS (target ${t}${gain < want ? ', held by the -1 dBFS peak ceiling' : ''}), was ${m.toFixed(1)}`;
     return buf;
   }
   async function arrangement(parts = audible()) {    // the parts that play, rendered, or null (a toast says why)
@@ -959,7 +1008,7 @@ export function createDesigner(el, cb) {
       await play(buf, 'arr'); showAudition(buf);
       const label = what ? `${what} (${a.parts.length} part${a.parts.length > 1 ? 's' : ''})` : `arrangement${tb.name ? ` ${tb.name}` : ''} (${a.parts.length} parts)`;
       addTake(buf, label);
-      say(`Playing ${label} · ${buf.duration.toFixed(1)} s · each part through its own rack and placement, then the test rack`, 'done');
+      say(`Playing ${label} · ${buf.duration.toFixed(1)} s · each part through its own rack and placement, then the test rack · ${lastLoud}`, 'done');
     } catch (e) { say(`Could not play: ${e.message}`, 'err'); cb.toast(e.message, true); }
   }
   const tbName = () => tb.name || 'test_setup';
@@ -973,7 +1022,7 @@ export function createDesigner(el, cb) {
     try {
       say(`mixing the ${wet ? 'arrangement with its racks' : 'dry arrangement'}…`, 'busy', 1);
       downloadWav(await mixParts(a.parts, a.bufs, wet, wet), `${tbName()}_${wet ? 'with_racks' : 'dry'}.wav`);
-      say(`Exported ${tbName()}_${wet ? 'with_racks' : 'dry'}.wav: the ${wet ? 'mix with every rack, placement and the test rack' : 'dry mix (part gains only)'}.`, 'done');
+      say(`Exported ${tbName()}_${wet ? 'with_racks' : 'dry'}.wav: the ${wet ? 'mix with every rack, placement and the test rack' : 'dry mix (part gains only)'}${wet ? ` · ${lastLoud}` : ''}.`, 'done');
     } catch (e) { say(`Export failed: ${e.message}`, 'err'); cb.toast(e.message, true); }
   }
   async function exportStems() {
@@ -982,7 +1031,7 @@ export function createDesigner(el, cb) {
       const files = [];
       for (const [i, pt] of a.parts.entries()) {
         say(`mixing stem ${i + 1} of ${a.parts.length}…`, 'busy', i / a.parts.length);
-        files.push({ name: `${String(i + 1).padStart(2, '0')}_${slug(pt.name || pt.instrument)}.wav`, data: wavBytes(await mixParts([pt], [a.bufs[i]], true, false)) });
+        files.push({ name: `${String(i + 1).padStart(2, '0')}_${slug(pt.name || pt.instrument)}.wav`, data: wavBytes(await mixParts([pt], [a.bufs[i]], true, false, false)) });
       }
       downloadZip(files, `${tbName()}_stems.zip`);
       say(`Exported ${tbName()}_stems.zip: ${files.length} stems, each part through its own rack and placement, all the same length so they line up.`, 'done');

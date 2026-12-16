@@ -25,7 +25,9 @@ ROOMS = ('small_room', 'studio', 'chamber', 'plate', 'hall', 'cathedral')      #
 EQ = {'low_db': (-12.0, 12.0, 0.0), 'mid_db': (-12.0, 12.0, 0.0), 'mid_hz': (200.0, 6000.0, 1000.0), 'high_db': (-12.0, 12.0, 0.0)}
 PLACE = {'azimuth': (-180.0, 180.0, 0.0), 'elevation': (-90.0, 90.0, 0.0), 'distance': (0.3, 50.0, 1.0), 'width': (0.0, 1.0, 1.0)}
 MAX_FX, MAX_PARTS, MAX_NOTES, MAX_SECONDS, MAX_INSTRUMENTS = 3, 8, 256, 32.0, 6
-TOP_KEYS = {'format', 'name', 'about', 'bpm', 'instruments', 'rack', 'place', 'parts', 'room', 'groups', 'for_an_ai'}
+TOP_KEYS = {'format', 'name', 'about', 'research', 'bpm', 'instruments', 'rack', 'place', 'parts', 'room', 'groups', 'loudness_lufs', 'for_an_ai'}
+RESEARCH_KEYS = {'goal', 'references', 'sources', 'choices'}
+LUFS_RANGE = (-36.0, -6.0)
 # glue per part group: a light bus compressor and a send to the setup's one shared room, so the parts sound like one
 # arrangement. Starting values (not measured). threshold dBFS, ratio, attack/release ms, makeup dB, send 0..1
 GLUE = {
@@ -36,7 +38,7 @@ GLUE = {
     'lead':         dict(threshold=-16, ratio=2.5, attack=15, release=180, makeup=1, send=0.12, about='holds a melody steady in front'),
     'ambient_wash': dict(threshold=-24, ratio=1.5, attack=60, release=600, makeup=1, send=0.45, about='soft glue, deep in the room'),
 }
-GROUP_KEYS = {'glue', 'send'}
+GROUP_KEYS = {'glue', 'send', 'gain_db'}
 AI_KEY = 'for_an_ai'     # the guide carried inside an example, so one copy of the JSON is a whole prompt; ignored on Apply, dropped on save
 PART_KEYS = {'name', 'group', 'instrument', 'sfz', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute'}
 # the effects the browser test rack plays live (fx.js SUPPORT live/approx, reverb aside: the rack's room is the reverb);
@@ -282,6 +284,21 @@ def problems(tb, pid=None):
                     out.append(f'groups.{k}.glue must be one of {", ".join(GLUE)}')
                 if 'send' in v and not (_num(v['send']) and 0 <= v['send'] <= 1):
                     out.append(f'groups.{k}.send needs a number from 0 to 1')
+                if 'gain_db' in v and not (_num(v['gain_db']) and -40 <= v['gain_db'] <= 12):
+                    out.append(f'groups.{k}.gain_db needs a number from -40 to 12')
+    if 'loudness_lufs' in tb and tb['loudness_lufs'] is not None and not (_num(tb['loudness_lufs']) and LUFS_RANGE[0] <= tb['loudness_lufs'] <= LUFS_RANGE[1]):
+        out.append(f'loudness_lufs needs a number from {_fmt(LUFS_RANGE[0])} to {_fmt(LUFS_RANGE[1])} (or leave it out)')
+    if 'research' in tb:
+        r = tb['research']
+        if not isinstance(r, dict):
+            out.append('research must be an object {"goal", "references", "sources", "choices"}')
+        else:
+            out += [f'research: unknown key "{x}" (known: {", ".join(sorted(RESEARCH_KEYS))})' for x in r if x not in RESEARCH_KEYS]
+            if 'goal' in r and not (isinstance(r['goal'], str) and r['goal'].strip()):
+                out.append('research.goal is one sentence: what the listener should feel or hear')
+            for k in ('references', 'sources', 'choices'):
+                if k in r and not (isinstance(r[k], list) and all(isinstance(x, str) and x.strip() for x in r[k])):
+                    out.append(f'research.{k} must be a list of strings')
     parts = tb.get('parts')
     if parts is not None:
         if not isinstance(parts, list) or len(parts) > MAX_PARTS:
@@ -345,8 +362,17 @@ def _fmt(x):
 
 
 WORKED = {
+    'research': {
+        'goal': 'A calm dusk: a breathy flute over a string pad that swells and settles, heard from a seat in a small hall.',
+        'references': ['Slow film-score pads under a solo wind: the pad swells under long notes, the solo sits in front'],
+        'sources': ['General MIDI program list (GM 1 spec): strings = program 49, flute = program 74',
+                    'EBU R 128 / ITU-R BS.1770: loudness in LUFS; -16 LUFS is a common streaming preview level',
+                    'Pad layer balance, glue and send: starting values chosen by ear, not measured'],
+        'choices': ['Pad swells to 1.0 at beat 6 so the bowed layer (expr 70..127) enters only at the peak',
+                    'Flute 30 degrees left and closer (3 m) than the pad (5 m) so it reads as the soloist']},
     'format': FORMAT, 'name': 'flute_over_pad', 'about': 'A flute line over an invented two-layer pad', 'bpm': 90,
-    'room': 'hall', 'groups': {'strings': {'glue': 'strings_pad'}, 'winds': {'glue': 'lead', 'send': 0.2}},
+    'room': 'hall', 'loudness_lufs': -16,
+    'groups': {'strings': {'glue': 'strings_pad', 'gain_db': -2}, 'winds': {'glue': 'lead', 'send': 0.2}},
     'instruments': {'soft_pad': {
         'invention': True, 'character': 'An invented pad: a GM string bed with a bowed cello model that comes in on swells.',
         'sources': ['Layer balance and zones: starting values, not measured.'], 'sustain': True, 'range': [36, 84],
@@ -385,9 +411,23 @@ def guide():
         'TESTBED/1: HOW TO WRITE IT (for an AI agent)',
         'Write ONE JSON object. Use only the keys listed here. Numbers are plain numbers, never strings.',
         '',
+        'HOW TO WORK (in this order)',
+        '1. GOAL: start from what the user wants: a mood, a style, a scene, a reference track or a sound they describe.'
+        ' Write it in research.goal as one sentence a listener would recognise. Ask one question if the goal is unclear.',
+        '2. RESEARCH FIRST: before writing any number, look up the instruments, playing techniques, rooms and loudness'
+        ' that serve the goal. Put each fact you rely on in research.sources with where it comes from (a book, paper,'
+        ' measurement, spec or the repo\'s knowledge base). Values you choose by ear are written as "starting values, not'
+        ' measured". Never invent a citation.',
+        '3. CHOOSE, CREATIVELY: pick the instruments (invent new ones when the goal needs a sound that does not exist),'
+        ' the parts and their roles (melody, pad, bass, pulse, colour), the groups and their glue, the room, the placement'
+        ' and the loudness, each because it moves the sound toward the goal. Write the main reasons in research.choices.',
+        '4. WRITE THE JSON with the fields below, then keep only what the check accepts. The designer lists every problem.',
+        '5. LISTEN AND ADJUST: Play arrangement, then change volumes, glue, send or zones until it matches the goal.',
+        '',
         'TOP LEVEL',
         '- format: "testbed/1" (required)',
         '- name: string, lowercase a-z 0-9 _, 1..48 chars (needed to save)',
+        '- research: {"goal": string, "references": [strings], "sources": [strings], "choices": [strings]}: write it first',
         '- about: string, one sentence',
         '- bpm: number 30..300 (default 96); time is 4/4',
         f'- instruments: object {{"<name>": INSTRUMENT}}, at most {MAX_INSTRUMENTS}; a part plays one as "inst:<name>"',
@@ -395,7 +435,9 @@ def guide():
         '- place: PLACE (optional)',
         f'- parts: array of PART, 1..{MAX_PARTS} (required)',
         '- room: the shared room every group sends to: ' + ' | '.join(ROOMS) + ' (default hall when a group sends)',
-        '- groups: object {"<group>": {"glue": GLUE, "send": 0..1}}: the bus each part group plays through',
+        '- groups: object {"<group>": {"glue": GLUE, "send": 0..1, "gain_db": -40..12}}: the bus each part group plays through',
+        '- loudness_lufs: number %s..%s: the whole arrangement is normalised to this integrated loudness (peaks held under'
+        ' -1 dBFS); leave it out to keep the mix level' % (_fmt(LUFS_RANGE[0]), _fmt(LUFS_RANGE[1])),
         f'- {AI_KEY}: these lines; ignored when applied, dropped on save',
         '',
         'PART',
@@ -449,7 +491,9 @@ def guide():
         '4. Put a sound in an instrument\'s own fx only when it is part of the instrument; the RACK is for listening tests only.',
         '5. Unknown keys are refused. The designer checks the JSON and lists every problem.',
         '',
-        'WORKED EXAMPLE (valid; one invented hybrid and a GM flute):',
+        'VOLUMES: part gain_db, then group gain_db, then the group glue, then loudness_lufs on the whole mix.',
+        '',
+        'WORKED EXAMPLE (valid; research first, one invented hybrid and a GM flute):',
         json.dumps(WORKED, separators=(',', ':')),
         '',
         'IN THE DESIGNER: paste into the JSON box and press Apply. The bar on top shows the arrangement: each instrument with'
@@ -531,11 +575,19 @@ def multi_example(pid, with_libs=True):
         parts.append({'name': 'sampled', 'group': 'samples', 'instrument': f'sfz:{lib}/{libs[lib][0]}', 'notes': [[2, 2, 67, 0.6], [6, 2, 64, 0.6]],
                       'dynamics': [[0, 0.8], [8, 0.8]], 'gain_db': -6,
                       'place': {'azimuth': 50, 'elevation': 0, 'distance': 6, 'width': 0.5}})
-    return {'format': FORMAT, 'name': 'glass_and_ember', 'bpm': 84,
+    research = {'goal': 'A glassy, slowly blooming cue: struck glass bells over a warm string pad and a low cello, heard from the middle of a hall.',
+                'references': ['Ambient film cues where a bell motif rings over a sustained string bed'],
+                'sources': ['Glass bell model: copied from a shipped model preset, with invented expression zones (starting values, not measured)',
+                            'General MIDI program list (GM 1 spec): strings = program 49, cello = program 43',
+                            'EBU R 128 / ITU-R BS.1770: loudness in LUFS; -16 LUFS is a common streaming preview level',
+                            'Glue, sends and group volumes: starting values chosen by ear, not measured'],
+                'choices': ['Bells left and high, pad centred and wide, cello right: three clear places',
+                            'Strings group gets strings_pad glue and -2 dB so the bells stay in front']}
+    return {'research': research, 'format': FORMAT, 'name': 'glass_and_ember', 'bpm': 84, 'loudness_lufs': -16,
             'about': 'Two invented instruments (a glass bell model and a string hybrid) with a GM cello, each placed and racked',
             'instruments': {'glass_bell': model, 'ember_strings': hybrid},
             'rack': {'on': True, 'room': {'preset': 'hall', 'amount': 0.2}}, 'room': 'hall',
-            'groups': {'keys': {'glue': 'light'}, 'strings': {'glue': 'strings_pad'}, 'samples': {'glue': 'light'}}, 'parts': parts}
+            'groups': {'keys': {'glue': 'light'}, 'strings': {'glue': 'strings_pad', 'gain_db': -2}, 'samples': {'glue': 'light'}}, 'parts': parts}
 
 
 def schema_info():
