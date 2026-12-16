@@ -118,6 +118,10 @@ audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem
 };
 audio.sfzSourceOf = () => (st.pid ? { pid: st.pid, preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
   score: (st.S && st.S.score_file) || null } : null);
+audio.editNotesOf = (name) => {      // an SFZ part's edited notes as the save sends them (the server applies them to the score's notes)
+  const arr = st.noteEdits[name];
+  return arr ? arr.map((n) => [+n.t.toFixed(4), +n.d.toFixed(4), n.p, n.v, n.idx ?? null, null, n.art || null, n.kw || null]) : null;
+};
 // stems the engine plays alone are released from memory (audio.js); these stay decoded: the selected part (editor, fx
 // panel) and every follower's source
 audio.pinned = () => {

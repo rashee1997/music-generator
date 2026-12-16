@@ -1,6 +1,6 @@
 """sfzpreview.py - an SFZ part rendered in the browser (preview_dsp.wasm ABI 11, web/js/sfz-worker.js).
 
-  spec(pid, body)              POST /api/project/<p>/sfz/preview {track, score?, sr?}: what the page's sampler needs to
+  spec(pid, body)              POST /api/project/<p>/sfz/preview {track, score?, sr?, notes?}: what the page's sampler needs to
                                play one part, prepared by the render's own code. The part's notes go through the same
                                path a render takes (render_natural._sfz_track: humanisation, the dynamics curve, the
                                articulation map, divisi), and each patch it plays becomes one entry of `parts`:
@@ -70,6 +70,44 @@ def spec(pid, body):
         raise
 
 
+def _edited_notes(tr, notes):
+    """The track's notes with the page's edits applied: [t, d, p, v, idx, off, art, kw] per note (beats), as the save
+    sends them. A note with an idx starts from that score note (so what the page does not edit stays), the rest is new.
+    Only what a sampler plays is read (time, length, pitch, velocity, articulation, cc11, bend, glide)."""
+    if not isinstance(notes, list) or len(notes) > 20000:
+        raise ValueError('notes: a list of up to 20000 notes')
+    old = list(tr.get('notes') or [])
+    gain_scale = bool(old) and all(float(n.get('v', 80)) <= 1.0 for n in old if isinstance(n, dict))
+    out = []
+    for n in notes:
+        t_b, d_b, p, v = float(n[0]), float(n[1]), int(n[2]), float(n[3])
+        if not (t_b >= 0 and 0 < d_b <= 4096 and 0 <= p <= 127 and 1 <= v <= 127):
+            raise ValueError(f'note {list(n[:4])} out of range')
+        idx = n[4] if len(n) > 4 else None
+        base = dict(old[idx]) if isinstance(idx, int) and 0 <= idx < len(old) and isinstance(old[idx], dict) else {}
+        base.update(t=round(t_b, 4), d=round(d_b, 4), p=p, v=round(v / 127.0, 4) if gain_scale else int(round(v)))
+        if len(n) > 6:
+            if n[6]:
+                base['art'] = str(n[6])
+            else:
+                base.pop('art', None)
+        if len(n) > 7 and (n[7] is None or isinstance(n[7], dict)):
+            kw = dict(base.get('kw') or {})
+            sent = n[7] or {}
+            for ek in ('cc11', 'bend_cents', 'gl'):
+                if sent.get(ek) is None:
+                    kw.pop(ek, None)
+                else:
+                    kw[ek] = round(float(sent[ek]), 3)
+            if kw:
+                base['kw'] = kw
+            else:
+                base.pop('kw', None)
+        out.append(base)
+    out.sort(key=lambda n: (n['t'], n['p']))
+    return out
+
+
 def _spec(pdir, body):
     import sfz_libs
     import sfz_py
@@ -86,6 +124,10 @@ def _spec(pdir, body):
     tr = next((t for t in tracks if t.get('name') == name), None)
     if tr is None:
         raise KeyError(f'no track {name!r} in the score')
+    if body.get('notes') is not None:         # the page's unsaved edits to this part, in the save payload's encoding
+        tr = dict(tr)
+        tr['notes'] = _edited_notes(tr, body['notes'])
+        tracks = [tr if t.get('name') == name else t for t in tracks]
     sr = int(body.get('sr') or 48000)
     if not 8000 <= sr <= 192000:
         raise ValueError(f'sr {sr} is out of range')
