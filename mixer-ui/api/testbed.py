@@ -28,6 +28,7 @@ MAX_FX, MAX_PARTS, MAX_NOTES, MAX_SECONDS, MAX_INSTRUMENTS = 3, 8, 256, 32.0, 6
 TOP_KEYS = {'format', 'name', 'about', 'research', 'bpm', 'instruments', 'rack', 'place', 'parts', 'room', 'groups', 'loudness_lufs', 'for_an_ai'}
 RESEARCH_KEYS = {'goal', 'references', 'sources', 'choices'}
 LUFS_RANGE = (-36.0, -6.0)
+DEFAULT_LUFS = -18.0                       # what an arrangement plays and exports at when its JSON sets no loudness_lufs (designer.js)
 # glue per part group: a light bus compressor and a send to the setup's one shared room, so the parts sound like one
 # arrangement. Starting values (not measured). threshold dBFS, ratio, attack/release ms, makeup dB, send 0..1
 GLUE = {
@@ -52,7 +53,7 @@ HELP = {
     'instruments': f'up to {MAX_INSTRUMENTS} invented instruments by name: a whole instrument/2 or hybrid preset each, checked by the engine; parts play them as "inst:<name>"',
     'rack.fx': f'up to {MAX_FX} effects in order: {{type, mix 0..1, any of its parameters}}; type is an effect the test rack plays (not reverb: use the room)',
     'rack.room': f'{{preset: {"|".join(ROOMS)}, amount 0..1}}, or null for none',
-    'place': 'azimuth -180..180 degrees (0 ahead, 90 right, -90 left), elevation -90..90, distance 0.3..50 m, width 0..1 (0 mono)',
+    'place': 'azimuth -180..180 degrees (0 ahead, 90 right, -90 left), elevation -90..90, distance 0.3..50 m (mostly more room; level 0 dB to 2 m, -3 at 5 m, -8 at 12 m), width 0..1 (0 mono)',
     'parts': f'up to {MAX_PARTS} score tracks played together: {{name, instrument ("@design" = the preset being edited, '
              'inst:<name>, sfz:<library>/<instrument>, synth:<model>, hybrid:<name>, a GM name), notes [[beat, beats, midi, vel 0..1], ...], dynamics [[beat, 0..1.5], ...], '
              'gain_db -40..12, mute, group, rack, place}',
@@ -537,7 +538,7 @@ def guide():
         '- room: the shared room every group sends to: ' + ' | '.join(ROOMS) + ' (default hall when a group sends)',
         '- groups: object {"<group>": {"glue": GLUE, "send": 0..1, "gain_db": -40..12}}: the bus each part group plays through',
         '- loudness_lufs: number %s..%s: the whole arrangement is normalised to this integrated loudness (peaks held under'
-        ' -1 dBFS); leave it out to keep the mix level' % (_fmt(LUFS_RANGE[0]), _fmt(LUFS_RANGE[1])),
+        ' -1 dBFS); leave it out for the default, %s LUFS' % (_fmt(LUFS_RANGE[0]), _fmt(LUFS_RANGE[1]), _fmt(DEFAULT_LUFS)),
         f'- {AI_KEY}: these lines; ignored when applied, dropped on save',
         '',
         'PART',
@@ -561,6 +562,8 @@ def guide():
         f'- FX: at most {MAX_FX}, in order: {{"type": <one of the rack types below>, "mix": 0..1, <that effect\'s parameters>}}',
         '- ROOM: {"preset": ' + ' | '.join(ROOMS) + ', "amount": 0..1}. There is no "reverb" FX: the room is the reverb.',
         f'PLACE = {{{place}}} (degrees; azimuth -90 = left, 90 = right; distance in metres; width 0 = mono)',
+        '- distance mostly sets how far away it sounds through the room; it costs little level (0 dB up to 2 m, about -3 dB at'
+        ' 5 m, -6 at 9 m, -8 at 12 m, -10 at 16 m). Use gain_db for balance, not distance.',
         'GLUE (a light bus compressor plus a send to the shared room; starting values, not measured): '
         + '; '.join(f'{k} = {v["about"]} (send {_fmt(v["send"])})' for k, v in GLUE.items())
         + '. "send" overrides the preset\'s send. Parts with no group, or a group not listed, play with no glue.',
