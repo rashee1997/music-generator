@@ -421,11 +421,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def _isolate(self, ctype):
         # The page is cross-origin isolated (COOP + COEP), so the preview can share memory between the audio thread
-        # and its render-ahead workers (SharedArrayBuffer). Its one outside script, Three.js from unpkg, loads with
-        # CORS and is allowed. MIXER_ISOLATE=0 turns it off; the preview then runs on the audio thread alone.
-        if ctype.startswith('text/html') and os.environ.get('MIXER_ISOLATE', '1') != '0':
+        # and its render-ahead workers (SharedArrayBuffer). COEP has to be on EVERY response, not only the page: a
+        # dedicated worker whose script comes without it is blocked (net::ERR_BLOCKED_BY_RESPONSE) by an isolated page,
+        # which silently turned the render-ahead workers and the SFZ worker off. CORP cross-origin lets the page's own
+        # files load for a page hosted elsewhere (--api-only); its one outside script, Three.js from unpkg, loads with
+        # CORS. MIXER_ISOLATE=0 turns it off; the preview then runs on the audio thread alone.
+        if os.environ.get('MIXER_ISOLATE', '1') == '0':
+            return
+        if ctype.startswith('text/html'):
             self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
-            self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
+        self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
+        self.send_header('Cross-Origin-Resource-Policy', 'cross-origin')
 
     def _cors(self):
         o = self.headers.get('Origin')
@@ -1005,6 +1011,8 @@ def main(argv=None):
                     pass
     import threading
     threading.Thread(target=_prewarm, daemon=True).start()
+    import livefx
+    threading.Thread(target=livefx.warm, daemon=True).start()          # the print workers start now, not at the first print
     print(f'[mixer-api] http://{a.host}:{a.port}/api/projects'
           + ('' if not WEB['dir'] else f'   page: http://{a.host}:{a.port}/'))
     print(f'[mixer-api] scanning: {", ".join(projects.SCAN_ROOTS)}; recent/opened kept in {projects.STATE_PATH}')

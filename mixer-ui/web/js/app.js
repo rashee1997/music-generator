@@ -94,18 +94,42 @@ audio.clipFadeOf = (t, i) => clipFadeSec(t, i);
 audio.clipLayersOf = (t, i) => clipLayersOf(t, i);
 // The engine prints a part's insert effects itself (fx_engine, POST /live/print) so the preview hears the render's
 // effects, not the browser's copies; localStorage ENGINE_PRINT=browser keeps the browser's offline print.
-audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem('ENGINE_PRINT') === 'browser') ? null : async (t) => {
+audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem('ENGINE_PRINT') === 'browser') ? null : async (t, overlap = false) => {
   if (!st.pid || !t.stem) throw new Error('no stem to print');
   if (audio.sfzLocal.has(t.name)) throw new Error('the page renders this SFZ part itself');
   const chain = audio._chainOf(t), sent = JSON.stringify(chain);
   const r = await api.livePrint(st.pid, t.name, chain);
   t.fx_print = Object.assign({}, r.state, { _chain: sent });
-  audio.buffers.delete(t.name);
-  await audio.reloadStems([t.name]);
-  audio.buildTrack(t);
+  const adopt = async () => {
+    audio.buffers.delete(t.name);
+    await audio.reloadStems([t.name]);
+    audio.buildTrack(t);
+  };
+  // The server prints one part at a time. A caller that queues prints (the first load) does not wait for the page to
+  // fetch and decode this one before asking for the next, so the server is never idle behind the page's own work.
+  if (!overlap) return adopt();
+  adopt().catch((e) => {
+    audio._notice(`${t.name}: its print could not be loaded (${(e && e.message) || e}); the part plays unprinted`);
+    t.fx_print = Object.assign({}, t.fx_print, { off: true });
+    audio.buffers.delete(t.name);
+    audio.reloadStems([t.name]).then(() => audio.buildTrack(t)).catch(() => {});
+  });
 };
 audio.sfzSourceOf = () => (st.pid ? { preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
   score: (st.S && st.S.score_file) || null } : null);
+// stems the engine plays alone are released from memory (audio.js); these stay decoded: the selected part (editor, fx
+// panel) and every follower's source
+audio.pinned = () => {
+  const keep = new Set();
+  if (st.selected) keep.add(st.selected);
+  for (const t of (st.S && st.S.tracks) || []) for (const m of modsOf(t.name)) if (m.type === 'follower') keep.add(m.source || t.name);
+  return keep;
+};
+audio.onHydrate = (name) => {                       // a released stem is decoded again: what waited for its samples redraws
+  lanesMemo.clear(); envMemo.clear();
+  if (st.selected === name) { if (editor) editor.draw(); if (fxPanel && !$('dock-fx').hidden) fxPanel.select(name); }
+  refreshMotion(true);
+};
 window.__mixer = { audio, st };          // for the browser console and the page tests
 let stage = null, stagefs = null, timeline = null;
 let film = null, lanes = null, spotting = null, program = null;               // the Film workspace: the picture viewer and the Picture tab's lanes
@@ -366,7 +390,7 @@ function modsOf(name) {
 function macrosNow() { return 'macros' in st.scoreMeta && !st.ab ? (st.scoreMeta.macros || []) : ((st.S && st.S.macros) || []); }
 const lanesMemo = new Map(), envMemo = new Map();
 function followerEnv(m, owner) {
-  const src = m.source || owner, buf = audio.buffers.get(src);
+  const src = m.source || owner, buf = audio.stemData(src);       // a follower's source is pinned, so this is the decoded stem
   if (!buf) return null;
   const key = `${src}|${m.attack_ms}|${m.release_ms}|${m.gain_db}`;
   const hit = envMemo.get(key);
@@ -954,8 +978,11 @@ function focusSet() {
   const solo = st.S.tracks.filter((t) => t._solo).map((t) => t.name);
   return solo.length ? new Set(solo) : null;
 }
-function updateFocus() {
-  const f = focusSet(), chip = $('isofocus');
+let focusKey = null, issuesTimer = 0;
+function updateFocus(hover) {
+  const f = focusSet(), chip = $('isofocus'), key = f ? [...f].join('\u0001') : '';
+  if (hover && key === focusKey) return;          // the pointer moved inside the same part: nothing to redraw
+  focusKey = key;
   stage && stage.setFocus(f);
   chip.hidden = !f;
   if (f) {
@@ -963,7 +990,10 @@ function updateFocus() {
     chip.replaceChildren(h('span', {}, `${solo ? 'Soloed' : 'Showing'}: problems with ${[...f].join(', ')}`),
       solo ? h('button', { title: 'Clear the solos', onclick: () => { st.S.tracks.forEach((t) => { t._solo = false; }); audio.refreshMutes(); timeline.refreshRows(); renderPanel(); updateFocus(); } }, '×') : '');
   }
-  if (st.M) renderIssues();
+  if (st.M) {
+    if (hover) { clearTimeout(issuesTimer); issuesTimer = setTimeout(renderIssues, 120); }   // a pointer sweeping across lanes rebuilds the list once, not per lane
+    else renderIssues();
+  }
 }
 
 function goIssue(i) {
@@ -1024,6 +1054,8 @@ function openSpatialQuickEdit(t, at) {
 function toggleSolo(t) { t._solo = !t._solo; audio.refreshMutes(); renderPanel(); timeline.refreshRows(); updateFocus(); }
 function select(t) {
   st.selected = t ? t.name : null;
+  if (t) audio.hydrate(t.name).catch(() => {});          // the editor and the fx panel read this part's samples
+  audio.scheduleRelease(8000);                           // and the part that was selected before lets go of its samples
   const sn = $('stripname'); if (sn) sn.textContent = t ? `· ${t.name}` : '· Master';
   stage.setSelected(st.selected); refreshMotion(); timeline.setSelected(st.selected);
   if (stagefs) stagefs.sync();
@@ -1222,7 +1254,7 @@ async function openProject(pid, score) {
     refreshMotion(true);
     timeline.fit();
     if (film && pid !== prevPid) film.load(pid);   // the picture: its own fetch, the mix does not wait for it
-    if (spotting && pid !== prevPid) spotting.load(pid);
+    if (spotting && pid !== prevPid) spotting.load((st.projects.find((p) => p.id === pid) || {}).film ? pid : null);   // only a film's cue has a cue sheet (the server answers 400 for any other)
     refreshBrowser();
     computeMess(); select(null); updateBar();
     $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${rigLayout() ? ` · on ${rigLayout().label} (${rigLayout().name})` : ''}`;
@@ -1777,7 +1809,12 @@ function updateBar() {
 
 function tick() {
   const t = viewPos(), nowMs = performance.now();
-  $('time').textContent = fmt(t);
+  // one persistent text node, written only when the text changes: replacing the element's children every frame made the
+  // scroll-hint observer (and a style recalculation) run once a frame
+  const timeEl = $('time');
+  if (!tick.tn || tick.tn.parentNode !== timeEl) { timeEl.textContent = ''; tick.tn = timeEl.appendChild(document.createTextNode('')); }
+  const ts = fmt(t);
+  if (tick.tn.nodeValue !== ts) tick.tn.nodeValue = ts;
   if (st.S && (audio.playing || t !== tick.last)) {
     tick.last = t;
     // the stage moves every frame while playing (positions are read at the heard time, so motion is smooth and
@@ -2005,7 +2042,7 @@ async function main() {
     onDropSound: (snd, at) => browser && browser.drop(snd, at),
     onDropInstrument: (t, inst) => assignInstrument(t, inst.value, inst.sfz),
     onDropVoice: (t, name) => applyVoice(t, name),
-    onHover: (t) => { st.hover = t ? t.name : null; updateFocus(); },
+    onHover: (t) => { st.hover = t ? t.name : null; updateFocus(true); },
     onSelect: (t) => t && select(t),
     onMute: toggleMute,
     onSolo: toggleSolo,
@@ -2043,7 +2080,7 @@ async function main() {
     onAudition: (p, v) => { const t = editor.track(); if (t && !audio.playing) audio.audition(t, p, v); $('dockhint').textContent = `${pitchName(p)} · ${p}`; },
     onSeek: (x) => scrubTo(x, { scrub: true }),
     scale: scalePcs, chords: () => (st.S ? chordSpans() : []), color: () => { const t = editor.track(); return t ? colorOf(t) : '#7aa2ff'; },
-    buffer: () => { const t = editor.track(); return t && audio.buffers.get(t.name); },
+    buffer: () => { const t = editor.track(); return t && audio.stemData(t.name); },
     clipLength: () => { const t = editor.track(), b = t && audio.buffers.get(t.name); return b ? b.duration : 1e9; },
     playing: () => !!audio.playing, loopOf: () => loopSec(),
     setLoop: (a, b) => timeline && timeline.setLoop({ a, b }),
@@ -2157,7 +2194,7 @@ async function main() {
   });
   fxPanel = createFxPanel($('dock-fx'), {
     pid: () => st.pid, session: () => st.S, library: () => st.lib, selected: () => st.selected, colorOf, toast,
-    select: (t) => select(t), ctx: () => audio.ensure(), stemBuffer: (n) => audio.buffers.get(n),
+    select: (t) => select(t), ctx: () => audio.ensure(), stemBuffer: (n) => audio.stemData(n),
     now: () => audio.position(), loop: () => timeline.getLoop(),
     stopMain: () => { if (audio.playing) { audio.pause(); $('play').textContent = '▶'; } },
     applyToPart: (t, chain) => { edit(t, { fx_mix: chain }, { rebuild: true }); commit(); renderPanel(); toast(`${t.name}: the rack is on the part in the mix (Save writes it)`); },

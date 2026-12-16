@@ -55,6 +55,22 @@ def _inside(path, root):
 
 
 def spec(pid, body):
+    """The request's entry: the work runs in a pool worker process (its own presets and renderer, so several parts are
+    prepared at once); MIXER_PRINT_WORKERS=0 keeps the old in-process path behind ENGINE_LOCK."""
+    pdir = project_dir(pid)
+    import livefx
+    if livefx._workers() == 0:
+        with ENGINE_LOCK:
+            return _spec(pdir, body)
+    pool = livefx._pool()
+    try:
+        return pool.submit(_spec, pdir, dict(body)).result(timeout=900)
+    except livefx.cf.BrokenExecutor:
+        livefx._drop(pool)
+        raise
+
+
+def _spec(pdir, body):
     import sfz_libs
     import sfz_py
     import sfz_render
@@ -63,7 +79,6 @@ def spec(pid, body):
     import numpy as np
     import render_natural as rn
 
-    pdir = project_dir(pid)
     name = str(body.get('track') or '')
     path, _ = pick_score(pdir, body.get('score'))
     score = _load_json(path, {}) or {}
@@ -83,7 +98,7 @@ def spec(pid, body):
         parts.append((blk, got))
         return np.zeros((1, 2), np.float32)
 
-    with ENGINE_LOCK:
+    if True:                                   # (was `with ENGINE_LOCK`: the caller isolates the process-global state)
         presets.reset_projects()
         presets.add_project(pdir)
         if not rn._is_sfz_track(tr):          # after add_project: the project's own instrument presets must be visible

@@ -44,10 +44,13 @@ function inv3(m) {
 const mulv = (m, v) => [dot(m[0], v), dot(m[1], v), dot(m[2], v)];
 const transpose = (m) => [[m[0][0], m[1][0], m[2][0]], [m[0][1], m[1][1], m[2][1]], [m[0][2], m[1][2], m[2][2]]];
 
-const triCache = new Map();
+const triCache = new Map(), triByArray = new WeakMap();
 function triplets(spk) {
+  // keyed by the array itself first: building the string key of 36 speakers on every call cost more than the lookup it saved
+  const hit = triByArray.get(spk);
+  if (hit) return hit;
   const key = spk.map((s) => `${s.name}:${s.azimuth}:${s.elevation}`).join('|');
-  if (triCache.has(key)) return triCache.get(key);
+  if (triCache.has(key)) { triByArray.set(spk, triCache.get(key)); return triCache.get(key); }
   const out = [], v = spk.map((s) => vector(s.azimuth, s.elevation));
   for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) for (let k = j + 1; k < v.length; k++) {
     const m = [v[i], v[j], v[k]];
@@ -55,7 +58,36 @@ function triplets(spk) {
     const mt = transpose(m);
     out.push({ i, j, k, mt, inv: inv3(mt) });
   }
+  out.v = v;
   triCache.set(key, out);
+  triByArray.set(spk, out);
+  return out;
+}
+
+// The triplets that can win a direction are the facets of the speakers' convex hull: the gains of a triplet sum to
+// 1/t, t being where the direction's ray meets the triplet's plane, and the winner has the smallest sum, that is the
+// outermost plane the ray crosses inside its triangle. All C(n,3) triplets were tried per direction (7,140 for 36
+// speakers, 0.4 ms a call, so a 2 min path froze the page for 2.4 s); the hull has about 2n-4 facets. Coplanar
+// triples (a flat quad) are all kept. Built once per speaker set.
+function facetsOf(spk) {
+  const all = triplets(spk);
+  if (all.facets) return all.facets;
+  const v = all.v, out = [], EPSH = 1e-9;
+  for (const t of all) {
+    const a = v[t.i], b = v[t.j], c = v[t.k];
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const len = Math.hypot(n[0], n[1], n[2]);
+    if (len < 1e-12) continue;
+    n[0] /= len; n[1] /= len; n[2] /= len;
+    let d = dot(n, a);
+    if (d < 0) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; d = -d; }
+    const ok = (nn, dd) => { for (let m = 0; m < v.length; m++) if (dot(nn, v[m]) > dd + EPSH) return false; return true; };
+    if (ok(n, d) || (d < 1e-6 && ok([-n[0], -n[1], -n[2]], d))) { t.pn = n; t.pd = d; out.push(t); }
+  }
+  // a facet alone on its plane wins any direction it holds; coplanar siblings (a flat quad) still go through the full compare
+  for (const t of out) t.uniq = !out.some((o) => o !== t && Math.abs(o.pd - t.pd) < 1e-7 && Math.abs(dot(o.pn, t.pn)) > 1 - 1e-9);
+  all.facets = out;
   return out;
 }
 
@@ -80,21 +112,41 @@ function pairGains(p, spk) {
 
 // {speaker: gain} for a direction over the non-LFE speakers `spk` ([{name, azimuth, elevation}]). sum(g^2) = 1.
 export function vbap(az, el, spk) {
-  const p = vector(az, el);
-  for (const s of spk) if (dot(p, vector(s.azimuth, s.elevation)) > 1 - 1e-6) return { [s.name]: 1 };
+  const p = vector(az, el), sv = triplets(spk).v;       // the speakers' unit vectors, built once per set
+  for (let i = 0; i < spk.length; i++) if (dot(p, sv[i]) > 1 - 1e-6) return { [spk[i].name]: 1 };
   if (spk.every((s) => Math.abs(s.elevation) < EPS)) return pairGains(p, spk);
+  const fac0 = facetsOf(spk);
+  const search = (list) => {
+    let found = null;
+    for (const t of list) {
+      const m = t.inv, g0 = m[0][0] * p[0] + m[0][1] * p[1] + m[0][2] * p[2];
+      if (g0 < -1e-6) continue;                                     // most facets fail on the first coefficient: no allocation
+      const g1 = m[1][0] * p[0] + m[1][1] * p[1] + m[1][2] * p[2];
+      if (g1 < -1e-6) continue;
+      const g2 = m[2][0] * p[0] + m[2][1] * p[1] + m[2][2] * p[2];
+      if (g2 < -1e-6) continue;
+      const g = [g0, g1, g2];
+      const back = mulv(t.mt, g);
+      if (Math.hypot(back[0] - p[0], back[1] - p[1], back[2] - p[2]) > 1e-9) continue;
+      const score = -(g[0] + g[1] + g[2]);
+      if (!found || score > found[0] + 1e-9) { found = [score, { [spk[t.i].name]: g[0], [spk[t.j].name]: g[1], [spk[t.k].name]: g[2] }]; found.t = t; }
+    }
+    if (found && list === fac0) list.last = found.t;
+    return found;
+  };
+  const fac = facetsOf(spk);
   let best = null;
-  for (const t of triplets(spk)) {
-    const g = mulv(t.inv, p);
-    if (Math.min(...g) < -1e-6) continue;
-    const back = mulv(t.mt, g);
-    if (Math.hypot(back[0] - p[0], back[1] - p[1], back[2] - p[2]) > 1e-9) continue;
-    const score = -(g[0] + g[1] + g[2]);
-    if (!best || score > best[0] + 1e-9) best = [score, { [spk[t.i].name]: g[0], [spk[t.j].name]: g[1], [spk[t.k].name]: g[2] }];
+  // a path moves a little between samples: the facet that held the last direction usually holds this one
+  const lt = fac.last;
+  if (lt && lt.uniq) {
+    const m = lt.inv, g0 = m[0][0] * p[0] + m[0][1] * p[1] + m[0][2] * p[2], g1 = m[1][0] * p[0] + m[1][1] * p[1] + m[1][2] * p[2], g2 = m[2][0] * p[0] + m[2][1] * p[1] + m[2][2] * p[2];
+    if (g0 > 1e-6 && g1 > 1e-6 && g2 > 1e-6) best = [0, { [spk[lt.i].name]: g0, [spk[lt.j].name]: g1, [spk[lt.k].name]: g2 }];
   }
+  if (!best) best = search(fac);
+  if (!best) best = search(triplets(spk));      // a direction no facet holds (a layout with a hole): every triplet, as before
   if (!best) {
     let bi = 0, bd = -2;
-    spk.forEach((s, i) => { const d = dot(p, vector(s.azimuth, s.elevation)); if (d > bd) { bd = d; bi = i; } });
+    spk.forEach((s, i) => { const d = dot(p, sv[i]); if (d > bd) { bd = d; bi = i; } });
     return { [spk[bi].name]: 1 };
   }
   const g = best[1], n = Math.sqrt(Object.values(g).reduce((s, x) => s + x * x, 0)) || 1;

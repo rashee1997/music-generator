@@ -120,7 +120,7 @@ class StemsOnlyAndWasmMimeTests(unittest.TestCase):
         self.assertIn('lead', man)
         self.assertIn('pad', man)
 
-    def test_server_serves_wasm_mime_without_coop_coep(self):
+    def test_server_serves_wasm_mime_and_isolates_every_file(self):
         import server
 
         web_dir = os.path.join(self.tmp, 'web')
@@ -128,6 +128,11 @@ class StemsOnlyAndWasmMimeTests(unittest.TestCase):
         os.makedirs(wasm_dir, exist_ok=True)
         with open(os.path.join(wasm_dir, 'preview_dsp.wasm'), 'wb') as fh:
             fh.write(b'\x00asm\x01\x00\x00\x00')
+        os.makedirs(os.path.join(web_dir, 'js'), exist_ok=True)
+        with open(os.path.join(web_dir, 'js', 'render-worker.js'), 'w') as fh:
+            fh.write('postMessage(1)')
+        with open(os.path.join(web_dir, 'index.html'), 'w') as fh:
+            fh.write('<!doctype html><title>x</title>')
 
         old_web = server.WEB['dir']
         server.WEB['dir'] = web_dir
@@ -142,9 +147,17 @@ class StemsOnlyAndWasmMimeTests(unittest.TestCase):
             body = resp.read()
             self.assertEqual(resp.status, 200)
             self.assertEqual(resp.getheader('Content-Type'), 'application/wasm')
+            # COEP is on every file: a worker script served without it is blocked by the isolated page; COOP is the page's
             self.assertIsNone(resp.getheader('Cross-Origin-Opener-Policy'))
-            self.assertIsNone(resp.getheader('Cross-Origin-Embedder-Policy'))
+            self.assertEqual(resp.getheader('Cross-Origin-Embedder-Policy'), 'require-corp')
             self.assertEqual(body, b'\x00asm\x01\x00\x00\x00')
+            for path, coop in (('/js/render-worker.js', None), ('/', 'same-origin')):
+                conn.request('GET', path, headers={'Accept-Encoding': 'identity'})
+                r = conn.getresponse(); r.read()
+                self.assertEqual(r.status, 200, path)
+                self.assertEqual(r.getheader('Cross-Origin-Embedder-Policy'), 'require-corp', path)
+                self.assertEqual(r.getheader('Cross-Origin-Resource-Policy'), 'cross-origin', path)
+                self.assertEqual(r.getheader('Cross-Origin-Opener-Policy'), coop, path)
             conn.close()
         finally:
             srv.shutdown()
