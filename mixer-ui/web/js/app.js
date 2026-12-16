@@ -5,6 +5,7 @@
 import { api } from './api.js';
 import { stemColor } from './colors.js';
 import { AudioEngine } from './audio.js';
+import * as rendercache from './rendercache.js';
 import { createClock, pitchName } from './beats.js';
 import { createMixerView, drawMeter, stepMeter } from './mixerview.js';
 import { createPianoRoll } from './pianoroll.js';
@@ -115,7 +116,7 @@ audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem
     audio.reloadStems([t.name]).then(() => audio.buildTrack(t)).catch(() => {});
   });
 };
-audio.sfzSourceOf = () => (st.pid ? { preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
+audio.sfzSourceOf = () => (st.pid ? { pid: st.pid, preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
   score: (st.S && st.S.score_file) || null } : null);
 // stems the engine plays alone are released from memory (audio.js); these stay decoded: the selected part (editor, fx
 // panel) and every follower's source
@@ -1231,6 +1232,7 @@ async function openProject(pid, score) {
     st.layouts = lays ? lays.layouts : []; st.c = lays ? lays.c : 343; st.install = {}; st.fix = null; renderFixBar();
     const wantRig = localStorage.getItem('mixer.rig') || null;
     st.rigName = st.layouts.some((l) => l.name === wantRig) ? wantRig : null; audio.rigSpec = rigSpec();
+    rendercache.sweepOnce(pid);            // the render cache keeps this project's entries and drops every other project's
     st.pid = pid; st.S = S; st.lib = lib; st.edits = {}; st.sceneEdits = {}; st.mixEdits = {}; pathCache.clear(); clearHistory(); st.selected = null; st.ab = false;
     st.noteEdits = {}; st.scoreMeta = {}; st.removeTracks = []; st.lanePreview = null; clock = createClock(S); adoptLegacyLanes(S);
     keyInfo = null; keyAsk++; if ((S.chords || []).length) refreshKey();

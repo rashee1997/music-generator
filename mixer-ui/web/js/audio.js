@@ -51,6 +51,7 @@ import { buildRig, lr4 } from './rig.js';
 import { panGains, sampled as laneSampled, shape as laneShape, valueAt as laneAt } from './automation.js';
 import { gainAt as clipGainAt } from './cliplayers.js';
 import { previewGraph } from './routing.js';
+import * as rendercache from './rendercache.js';
 import { BLOCK, carryPeaks, hasPeaks, peakBlocks, peaksOf, setPeaks } from './peaks.js';
 
 const ONE_POLE = `class OnePole extends AudioWorkletProcessor {
@@ -1387,6 +1388,18 @@ export class AudioEngine {
     const answerText = await res.text();      // parsed once, in the worker (a large answer was parsed here and cloned again)
     if (!res.ok) { let e = null; try { e = JSON.parse(answerText); } catch { /* */ } throw new Error((e && e.error) || `HTTP ${res.status}`); }
     const base = (typeof window !== 'undefined' && window.__apiBase) || '';
+    // a render kept on disk (OPFS) under everything it depends on: the same notes, patches and engine give the same samples
+    const pid = src.pid; let ck = null;
+    if (pid && rendercache.enabled()) {
+      rendercache.sweepOnce(pid);              // other projects' entries go, the folder is capped
+      ck = await rendercache.keyOf(pid, sr, await this._renderEngineTag(abs(base + '/wasm/preview_dsp.wasm')), answerText);
+      const hit = await rendercache.get(pid, ck);
+      if (hit && hit.l.length) {
+        const cached = ctx.createBuffer(2, hit.l.length, sr);
+        cached.copyToChannel(hit.l, 0); cached.copyToChannel(hit.r, 1);
+        return cached;
+      }
+    }
     const id = ++this._sfzSeq, w = this._sfzWorkerGet();
     const d = await new Promise((resolve, reject) => {
       this._sfzJobs.set(id, { resolve, reject, onProgress, w });
@@ -1395,7 +1408,16 @@ export class AudioEngine {
     const n = Math.max(1, d.frames);
     const buf = ctx.createBuffer(2, n, sr);
     if (d.frames) { buf.copyToChannel(d.l, 0); buf.copyToChannel(d.r, 1); }
+    if (ck && d.frames) rendercache.put(pid, ck, d.l, d.r);      // written in the background (the arrays are handed over)
     return buf;
+  }
+
+  // which build of the renderer made a cached render: the wasm file's own headers
+  _renderEngineTag(url) {
+    if (!this._engineTag) {
+      this._engineTag = fetch(url, { method: 'HEAD' }).then((r) => [r.headers.get('etag'), r.headers.get('last-modified'), r.headers.get('content-length')].join('|')).catch(() => 'unknown');
+    }
+    return this._engineTag;
   }
 
   // ---------------------------------------------------------------- releasing and decoding stems again
