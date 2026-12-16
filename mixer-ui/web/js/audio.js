@@ -91,7 +91,11 @@ function nativeRate(b) {
 }
 
 function activeDb(buf) {
-  const x = buf.getChannelData(0), y = buf.numberOfChannels > 1 ? buf.getChannelData(1) : x, n = Math.round(buf.sampleRate * 0.05), fr = [];
+  return activeDbOf(buf.getChannelData(0), buf.numberOfChannels > 1 ? buf.getChannelData(1) : null, buf.sampleRate);
+}
+// (the same arithmetic runs in the packing worker below, which is where a loaded stem is measured: it is a full pass)
+function activeDbOf(x, y0, sr) {
+  const y = y0 || x, n = Math.round(sr * 0.05), fr = [];
   for (let i = 0; i + n <= x.length; i += n) {
     let s = 0; for (let j = i; j < i + n; j += 4) s += (x[j] * x[j] + y[j] * y[j]) / 2;
     const db = 10 * Math.log10(s / (n / 4) + 1e-12); if (db > -70) fr.push(db);
@@ -378,7 +382,10 @@ export class AudioEngine {
   // the routing graph always stays on the worklet. localStorage PREVIEW_WORKERS = n sets the count (0 turns it off).
   _helperCount(numStems) {
     try {
-      if (typeof SharedArrayBuffer === 'undefined' || !globalThis.crossOriginIsolated || typeof Worker === 'undefined') return 0;
+      if (typeof SharedArrayBuffer === 'undefined' || !globalThis.crossOriginIsolated || typeof Worker === 'undefined') {
+        if (numStems >= 16) this._notice('The page is not cross-origin isolated (COOP/COEP), so the render-ahead workers are off and the preview plays on the audio thread alone');
+        return 0;
+      }
       const ls = window.localStorage && window.localStorage.getItem('PREVIEW_WORKERS');
       if (ls != null && ls !== '') return Math.max(0, Math.min(4, parseInt(ls, 10) || 0));
       const cores = navigator.hardwareConcurrency || 4;
@@ -402,7 +409,11 @@ export class AudioEngine {
         w.onerror = () => { clearTimeout(tm); res(false); };
         w.postMessage({ type: 'init', wasmBytes: bytes.slice(0), sr, numStems, ring, ctl });
       });
-      if (!ok) { try { w.terminate(); } catch { /* */ } break; }
+      if (!ok) {
+        try { w.terminate(); } catch { /* */ }
+        this._notice('The render-ahead worker could not start (a blocked or failed worker script: check the server sends Cross-Origin-Embedder-Policy on every file); the preview plays on the audio thread alone');
+        break;
+      }
       const k = helpers.length;
       w.onmessage = (ev) => this._helperMsg(node, k, ev.data);
       helpers.push({ w, ring });
@@ -411,6 +422,8 @@ export class AudioEngine {
     Object.assign(this.wasm, { helpers, routed: new Set(), owner: new Map(), helperMeters: [] });
     node.port.postMessage({ type: 'helpers', rings: helpers.map((h) => h.ring), ctl });
     this._routePort(node);
+    this.wasm.lastSent = {};                  // the helpers have heard none of the settings sent so far: send them all again
+    this._pushWasmRoom(this.playing ? this.position() : this.pos0);
   }
 
   _helperMsg(node, k, d) {
@@ -509,7 +522,8 @@ export class AudioEngine {
     const wasm = this.wasm;
     // the peak scan and the 16-bit packing run in a worker (a long stem used to hold the main thread for 100 ms or
     // more); replies come back in order, so a print that replaces a stem still lands after it
-    this._pack(buf, channels).then(({ data, scale }) => {
+    this._pack(buf, channels).then(({ data, scale, adb }) => {
+      if (this.buffers.get(t.name) === buf) { if (adb == null) this.stemDb.delete(t.name); else this.stemDb.set(t.name, adb); }   // measured off the page's thread
       if (this.wasm !== wasm) return;
       wasm.node.port.postMessage({ type: 'stem', stemIdx: idx, start, channels, scale, data }, [data.buffer]);
     }).catch((e) => console.warn('stem pack', t.name, e));
@@ -523,17 +537,19 @@ export class AudioEngine {
   }
 
   _pack(buf, channels) {
+    const sr = buf.sampleRate;
     const c0 = buf.getChannelData(0).slice(), c1 = channels === 2 ? buf.getChannelData(1).slice() : null;
     if (!this._packer && typeof Worker !== 'undefined' && typeof Blob !== 'undefined') {
       try {
-        const src = `onmessage = (ev) => { const { id, c0, c1 } = ev.data, len = c0.length; let peak = 0;
+        const src = `${activeDbOf.toString()}
+          onmessage = (ev) => { const { id, c0, c1, sr } = ev.data, len = c0.length; let peak = 0; const adb = activeDbOf(c0, c1, sr);
           for (let i = 0; i < len; i++) { const a = Math.abs(c0[i]); if (a > peak) peak = a; }
           if (c1) for (let i = 0; i < len; i++) { const a = Math.abs(c1[i]); if (a > peak) peak = a; }
           const scale = peak > 0 && Number.isFinite(peak) ? peak / 32767 : 0, inv = scale > 0 ? 1 / scale : 0;
           const data = new Int16Array(len * (c1 ? 2 : 1));
           if (c1) for (let i = 0, k = 0; i < len; i++, k += 2) { data[k] = Math.round(c0[i] * inv); data[k + 1] = Math.round(c1[i] * inv); }
           else for (let i = 0; i < len; i++) data[i] = Math.round(c0[i] * inv);
-          postMessage({ id, data, scale }, [data.buffer]); };`;
+          postMessage({ id, data, scale, adb }, [data.buffer]); };`;
         this._packer = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
         this._packer.onmessage = (ev) => {
           const j = this._packQ.findIndex((q) => q.id === ev.data.id);
@@ -549,12 +565,12 @@ export class AudioEngine {
       const data = new Int16Array(len * channels);
       if (c1) for (let i = 0, k = 0; i < len; i++, k += 2) { data[k] = Math.round(c0[i] * inv); data[k + 1] = Math.round(c1[i] * inv); }
       else for (let i = 0; i < len; i++) data[i] = Math.round(c0[i] * inv);
-      return Promise.resolve({ data, scale });
+      return Promise.resolve({ data, scale, adb: activeDbOf(c0, c1, sr) });
     }
     const id = ++this._packSeq;
     return new Promise((resolve) => {
       this._packQ.push({ id, resolve });
-      this._packer.postMessage({ id, c0, c1 }, c1 ? [c0.buffer, c1.buffer] : [c0.buffer]);
+      this._packer.postMessage({ id, c0, c1, sr }, c1 ? [c0.buffer, c1.buffer] : [c0.buffer]);
     });
   }
 
@@ -641,7 +657,7 @@ export class AudioEngine {
     const chainKey = `${name}|${JSON.stringify(this._inserts(t))}`;
     if (this.enginePrint && t.stem && !this._enginePrintBad.has(chainKey)) {
       try {
-        await this.enginePrint(t);
+        await this.enginePrint(t, true);
         if (!printedUrl(t)) this._enginePrintBad.add(chainKey);   // printed but not current: never loop on it
         return;
       } catch (e) {
@@ -987,13 +1003,17 @@ export class AudioEngine {
     // each part reaches the room by its own send (set with its pose); this is the room's return level
     const wet = WASM_ROOM_RETURN;
     const law = (this.session.mix || {}).distance_law || {};
-    this.wasm.node.port.postMessage({ type: 'law', falloff: law.direct_falloff_scale ?? 0.18,
+    // the engine keeps each of these until told otherwise: send one only when it changed (the scene timer calls this
+    // every 50 ms, which posted about 60 identical messages a second to the audio thread)
+    const W = this.wasm, last = W.lastSent || (W.lastSent = {});
+    const send = (m) => { const k = JSON.stringify(m); if (last[m.type] === k) return; last[m.type] = k; W.node.port.postMessage(m); };
+    send({ type: 'law', falloff: law.direct_falloff_scale ?? 0.18,
       ref: law.air_absorption_ref_distance ?? 1.5, damp: law.air_absorption_damping ?? 0.4, minHz: law.min_air_cutoff_hz ?? 3200 });
     // the stereo height cue (mix preset stereo_cues): the speaker preview hears what the plain stereo render adds
     const cues = (this.session.mix || {}).stereo_cues || {};
-    this.wasm.node.port.postMessage({ type: 'cues', db: cues.enabled ? (cues.height_db ?? 3) : 0,
+    send({ type: 'cues', db: cues.enabled ? (cues.height_db ?? 3) : 0,
       hz: cues.height_hz ?? 7500, q: cues.height_q ?? 1 });
-    this.wasm.node.port.postMessage({ type: 'room', rt60, wet });
+    send({ type: 'room', rt60, wet });
   }
 
   // a file buffer backwards (kept while the buffer is), for reversed clips
@@ -1178,7 +1198,7 @@ export class AudioEngine {
         const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
         if (this._stemTok.get(t.name) !== tok) return;
         this.buffers.set(t.name, buf);
-        this.stemDb.set(t.name, activeDb(buf));
+        if (!(this.wasm && this.wasm.idxByName.has(t.name))) this.stemDb.set(t.name, activeDb(buf));   // an engine part is measured in the packing worker
         this._pushWasmStem(t, buf);
       } catch (e) { console.warn('stem', t.name, e); }
       onProgress && onProgress(++done, withStem.length, t.name);
@@ -1794,9 +1814,10 @@ export class AudioEngine {
     const air = new Float32Array(n), dg = new Float32Array(n), snd = new Float32Array(n), a1 = new Float32Array(n), a2 = new Float32Array(n), a3 = new Float32Array(n);
     const sc = m.spk ? Object.fromEntries(Object.keys(m.spk).map((k) => [k, new Float32Array(n)])) : null;
     const fin = (x, dflt = 0) => (Number.isFinite(x) ? x : dflt);
+    const spkMains = sc ? mains(this.rig.L) : null;
     for (let j = 0; j < n; j++) {
       const p = m.path(from + j / CURVE_HZ) || {}, d = Math.max(0.5, fin(p.distance, 1.5)), az = fin(p.azimuth, 0), el = fin(p.elevation, 0);
-      if (sc) { const g = vbap(az, el, mains(this.rig.L)); for (const k of Object.keys(sc)) sc[k][j] = fin(g[k], 0); }
+      if (sc) { const g = vbap(az, el, spkMains); for (const k of Object.keys(sc)) sc[k][j] = fin(g[k], 0); }
       air[j] = fin(airCutoff(d, law, ctx.sampleRate), this.worklet ? ctx.sampleRate / 2 : ctx.sampleRate * 0.45);
       dg[j] = fin(directGain(d, law), 1);
       snd[j] = fin(sendLevel(Object.assign({}, m.v, { spatial: { azimuth: az, elevation: el, distance: d } }), mix), 0);

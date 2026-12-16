@@ -255,8 +255,22 @@ export function createTimeline(wrap, cb) {
   const dpr = () => window.devicePixelRatio || 1;
   // gutter width follows the responsive CSS (190px desktop -> 110px tablet); measure it so lanes never
   // collapse to 50px on small screens or overlap the gutter on large ones.
-  const gutW = () => { const g = root.querySelector('.tl-gut'); return Math.max(80, g ? g.offsetWidth : 140); };
-  const W = () => Math.max(50, (top.parentElement.clientWidth || 600) - gutW());
+  // Both are read several times a frame by the playhead and the canvases, and each read of a width forces a layout: they
+  // are measured once and again only when what they measure is resized (the observer below), or on a full draw().
+  let gutC = -1, widC = -1, gutEl = null;
+  const dropSizes = () => { gutC = -1; widC = -1; };
+  const sizeRO = new ResizeObserver(dropSizes);
+  const gutW = () => {
+    if (gutC >= 0) return gutC;
+    const g = root.querySelector('.tl-gut');
+    if (g && g !== gutEl) { gutEl = g; sizeRO.observe(g); }
+    return (gutC = Math.max(80, g ? g.offsetWidth : 140));
+  };
+  const W = () => {
+    if (widC >= 0) return widC;
+    if (top.parentElement && !W.obs) { W.obs = true; sizeRO.observe(top.parentElement); }
+    return (widC = Math.max(50, (top.parentElement.clientWidth || 600) - gutW()));
+  };
   const X = (t) => (t - view.t0) / (view.t1 - view.t0) * W();
   const T = (x) => view.t0 + x / W() * (view.t1 - view.t0);
   const size = (c, w, hgt) => {
@@ -1057,11 +1071,13 @@ export function createTimeline(wrap, cb) {
 
   // Per-tick: only move overlay divs (no canvas work). Full draw() only on scroll/zoom/data/resize.
   function updatePlayhead() {
-    const x = X(now), gut = gutW(), on = x >= 0 && x <= W(), px = `${Math.round((gut + x) * 2) / 2}px`;
-    for (const ph of [phRuler, phAll]) { ph.style.display = on ? 'block' : 'none'; ph.style.left = px; }
-    phMini.style.left = `${now / span0() * (mini.clientWidth || 1)}px`;
-    const L = loop();
-    if (L) { loopDiv.style.display = 'block'; loopDiv.style.left = `${gut + X(L.a)}px`; loopDiv.style.width = `${Math.max(1, X(L.b) - X(L.a))}px`; }
+    // reads first, writes after: a width read after a style write forces a layout, once a frame while playing. The
+    // playheads move by transform (the compositor), not by `left`, so a frame costs no layout at all.
+    const x = X(now), gut = gutW(), on = x >= 0 && x <= W(), px = Math.round((gut + x) * 2) / 2;
+    const miniW = mini.clientWidth || 1, L = loop();
+    for (const ph of [phRuler, phAll]) { ph.style.display = on ? 'block' : 'none'; ph.style.transform = `translateX(${px}px)`; }
+    phMini.style.transform = `translateX(${now / span0() * miniW}px)`;
+    if (L) { loopDiv.style.display = 'block'; loopDiv.style.transform = `translateX(${gut + X(L.a)}px)`; loopDiv.style.width = `${Math.max(1, X(L.b) - X(L.a))}px`; }
     else loopDiv.style.display = 'none';
     if (loopOnVal() && L && L.b > L.a && now >= L.b - 0.02 && cb.onSeek && window.__mixer && window.__mixer.audio && window.__mixer.audio.playing) cb.onSeek(L.a);
   }
@@ -1083,7 +1099,7 @@ export function createTimeline(wrap, cb) {
     else { markStore.clear(); for (const m of list) markStore.add(m.t, m.name); draw(); }
     return true;
   }
-  function draw(fromScroll) { drawTop(); drawLanes(); drawBot(); drawMini(); if (!fromScroll) syncH(); updatePlayhead(); cb.onView && cb.onView(view, gutW()); }
+  function draw(fromScroll) { if (!fromScroll) dropSizes(); drawTop(); drawLanes(); drawBot(); drawMini(); if (!fromScroll) syncH(); updatePlayhead(); cb.onView && cb.onView(view, gutW()); }
   function layout() { headLayout(); refreshRows(); draw(); }
 
   // ------------------------------------------------------------------ interaction

@@ -94,15 +94,26 @@ audio.clipFadeOf = (t, i) => clipFadeSec(t, i);
 audio.clipLayersOf = (t, i) => clipLayersOf(t, i);
 // The engine prints a part's insert effects itself (fx_engine, POST /live/print) so the preview hears the render's
 // effects, not the browser's copies; localStorage ENGINE_PRINT=browser keeps the browser's offline print.
-audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem('ENGINE_PRINT') === 'browser') ? null : async (t) => {
+audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem('ENGINE_PRINT') === 'browser') ? null : async (t, overlap = false) => {
   if (!st.pid || !t.stem) throw new Error('no stem to print');
   if (audio.sfzLocal.has(t.name)) throw new Error('the page renders this SFZ part itself');
   const chain = audio._chainOf(t), sent = JSON.stringify(chain);
   const r = await api.livePrint(st.pid, t.name, chain);
   t.fx_print = Object.assign({}, r.state, { _chain: sent });
-  audio.buffers.delete(t.name);
-  await audio.reloadStems([t.name]);
-  audio.buildTrack(t);
+  const adopt = async () => {
+    audio.buffers.delete(t.name);
+    await audio.reloadStems([t.name]);
+    audio.buildTrack(t);
+  };
+  // The server prints one part at a time. A caller that queues prints (the first load) does not wait for the page to
+  // fetch and decode this one before asking for the next, so the server is never idle behind the page's own work.
+  if (!overlap) return adopt();
+  adopt().catch((e) => {
+    audio._notice(`${t.name}: its print could not be loaded (${(e && e.message) || e}); the part plays unprinted`);
+    t.fx_print = Object.assign({}, t.fx_print, { off: true });
+    audio.buffers.delete(t.name);
+    audio.reloadStems([t.name]).then(() => audio.buildTrack(t)).catch(() => {});
+  });
 };
 audio.sfzSourceOf = () => (st.pid ? { preview: api.sfzPreviewUrl(st.pid), sample: api.sfzSampleUrl(st.pid),   // ?sfz=browser
   score: (st.S && st.S.score_file) || null } : null);
@@ -1222,7 +1233,7 @@ async function openProject(pid, score) {
     refreshMotion(true);
     timeline.fit();
     if (film && pid !== prevPid) film.load(pid);   // the picture: its own fetch, the mix does not wait for it
-    if (spotting && pid !== prevPid) spotting.load(pid);
+    if (spotting && pid !== prevPid) spotting.load((st.projects.find((p) => p.id === pid) || {}).film ? pid : null);   // only a film's cue has a cue sheet (the server answers 400 for any other)
     refreshBrowser();
     computeMess(); select(null); updateBar();
     $('stagekind').textContent = `${stage.kind === '3d' ? '3D' : 'top view'}${rigLayout() ? ` · on ${rigLayout().label} (${rigLayout().name})` : ''}`;

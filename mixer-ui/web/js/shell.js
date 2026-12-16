@@ -60,7 +60,9 @@ export function createShell(ws, onLayout) {
     // in the menu they keep the bar's left-to-right order
     const moved = [...box.children].sort((a, b) => {
       const ka = OVERFLOW.find((k) => el(k) === a), kb = OVERFLOW.find((k) => el(k) === b);
-      return ovfHome.get(ka).compareDocumentPosition(ovfHome.get(kb)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+      const ha = ovfHome.get(ka), hb = ovfHome.get(kb);
+      if (!ha || !hb) return 0;                                      // not one of the bar's own controls, or not yet marked: keep its place
+      return ha.compareDocumentPosition(hb) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
     });
     box.replaceChildren(...moved);
     box.hidden = !moved.some((e) => !e.classList.contains('meterbox'));
