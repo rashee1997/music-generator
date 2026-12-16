@@ -17,6 +17,7 @@ import { h } from './strip.js';
 import { jsonBox } from './jsonbox.js';
 import { fixRow } from './fixkit.js';
 import { pitchName } from './beats.js';
+import { modelNote, warm as warmModel } from './modelvoice.js';
 import { wavBytes, downloadWav } from './wavfile.js';
 import { browseFolders } from './folderbrowser.js';
 import { $ } from './ui.js';
@@ -744,6 +745,14 @@ export function createDesigner(el, cb) {
       const ck = JSON.stringify([cb.pid(), preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
       let buf = cache.get(ck);
       const t0 = performance.now();
+      let live = false;
+      if (!buf && kind === 'model' && notes.length === 1 && Array.isArray(notes[0]) && !room && opt.solo == null && !hasFx(preset)) {
+        // one key of a modelled instrument: the engine's note rendered in the browser (modelvoice.js), dry like the
+        // engine's audition without a room; null when the preset asks for what the browser port lacks
+        const [, nd, np, nv] = notes[0];
+        buf = await modelNote(cb.ctx(), preset, np, nd * 60 / (bpm || 96), nv * 127);
+        if (buf) { cache.set(ck, buf); live = true; }
+      }
       if (!buf) {
         const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...(opt.solo != null ? { solo: opt.solo } : {}) });
         const meta = wav.expressive;                       // read before decoding: decodeAudioData detaches the buffer
@@ -754,10 +763,22 @@ export function createDesigner(el, cb) {
       await play(buf, key);
       showAudition(buf); addTake(buf, label);
       const pl = (exprOf.get(buf) || {}).played;     // what the engine actually rendered: this design's own voices or layers
-      info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`
+      info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${live ? ' · played in the browser' : ''}${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`
         + (pl ? ` · played ${pl.parts.length ? pl.parts.join(', ') : pl.kind} · design #${pl.design} · brightness ${pl.brightness_hz} Hz` : '');
     } catch (e) { if (mySeq === audSeq) { info.textContent = ''; cb.toast(e.message, true); } }
     if (mySeq === audSeq) { busy = false; pendingKey = null; syncPv(); }
+  }
+  const hasFx = (p) => { const fx = p && p.fx; return !!fx && (Array.isArray(fx) ? fx.length > 0 : typeof fx !== 'object' || Object.keys(fx).length > 0); };
+  // the keys A..K rendered ahead in the browser, so the first press of each is instant (a new pitch or a new preset)
+  let warmTimer = null;
+  function warmKeys() {
+    clearTimeout(warmTimer);
+    if (kind !== 'model' || !P || hasFx(P)) return;
+    warmTimer = setTimeout(() => {
+      const base = +pitch.value, r = P.range || [0, 127];
+      const keys = [...QW].map((_, i) => base + i).filter((p) => p >= r[0] && p <= r[1]);
+      warmModel(cb.ctx(), P, keys, 1.5 * 60 / 96, 0.75 * 127);
+    }, 400);
   }
   const current = () => notesFor(phrase.value, +pitch.value);
   function soloLayer(i) {
@@ -787,6 +808,7 @@ export function createDesigner(el, cb) {
     else if (k === ' ') { e.preventDefault(); if (playing || busy) stopAll(); else hear(current(), phrase.selectedOptions[0].textContent, { key: 'main' }); }
   }
   function keyboard() {
+    warmKeys();
     const kb = h('div', { class: 'ds-kb', title: 'Click a key: one note through the engine' });
     const base = Math.max(0, Math.min(103, +pitch.value - 12));
     for (let p = base; p < base + 25; p++) {
