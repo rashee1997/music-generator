@@ -18,7 +18,7 @@ import { jsonBox } from './jsonbox.js';
 import { fixRow } from './fixkit.js';
 import { pitchName } from './beats.js';
 import { modelNote, warm as warmModel } from './modelvoice.js';
-import { wavBytes, downloadWav } from './wavfile.js';
+import { wavBytes, downloadWav, downloadZip } from './wavfile.js';
 import { testRack } from './testrack.js';
 import { browseFolders } from './folderbrowser.js';
 import { $ } from './ui.js';
@@ -742,24 +742,9 @@ export function createDesigner(el, cb) {
     try {
       await loadRooms();
       if (mySeq !== audSeq) return;
-      const room = roomSel.value || null, sendV = +send.value;
-      const preset = opt.preset || P;
-      const ck = JSON.stringify([cb.pid(), preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
-      let buf = cache.get(ck);
+      const room = roomSel.value || null;
       const t0 = performance.now();
-      let live = false;
-      if (!buf && kind === 'model' && notes.length === 1 && Array.isArray(notes[0]) && !room && opt.solo == null && !hasFx(preset)) {
-        // one key of a modelled instrument: the engine's note rendered in the browser (modelvoice.js), dry like the
-        // engine's audition without a room; null when the preset asks for what the browser port lacks
-        const [, nd, np, nv] = notes[0];
-        buf = await modelNote(cb.ctx(), preset, np, nd * 60 / (bpm || 96), nv * 127);
-        if (buf) { cache.set(ck, buf); live = true; }
-      }
-      if (!buf) {
-        const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...(opt.solo != null ? { solo: opt.solo } : {}) });
-        const meta = wav.expressive;                       // read before decoding: decodeAudioData detaches the buffer
-        buf = await cb.ctx().decodeAudioData(wav); cache.set(ck, buf); exprOf.set(buf, meta);   // kept even when stopped: the next click is instant
-      }
+      const { buf, live } = await renderTake(notes, opt, bpm);
       if (mySeq !== audSeq) return;
       pendingKey = null;
       await play(buf, key);
@@ -770,6 +755,62 @@ export function createDesigner(el, cb) {
     } catch (e) { if (mySeq === audSeq) { info.textContent = ''; cb.toast(e.message, true); } }
     if (mySeq === audSeq) { busy = false; pendingKey = null; syncPv(); }
   }
+  // one take: a key of a modelled instrument in the browser (modelvoice.js) where it can, else the engine's audition
+  async function renderTake(notes, opt = {}, bpm = undefined) {
+    const room = roomSel.value || null, sendV = +send.value;
+    const preset = opt.preset || P;
+    const ck = JSON.stringify([cb.pid(), preset, notes, bpm, room, room ? sendV : 0, opt.solo ?? null]);
+    let buf = cache.get(ck), live = false;
+    if (buf) return { buf, live: !exprOf.has(buf) };
+    if (kind === 'model' && notes.length === 1 && Array.isArray(notes[0]) && !room && opt.solo == null && !hasFx(preset)) {
+      // one key of a modelled instrument: the engine's note rendered in the browser, dry like the engine's audition
+      // without a room; null when the preset asks for what the browser port lacks
+      const [, nd, np, nv] = notes[0];
+      buf = await modelNote(cb.ctx(), preset, np, nd * 60 / (bpm || 96), nv * 127);
+      if (buf) { cache.set(ck, buf); live = true; }
+    }
+    if (!buf) {
+      const wav = await api.design.audition(cb.pid(), { kind, preset, notes, bpm, room, send: sendV, ...(opt.solo != null ? { solo: opt.solo } : {}) });
+      const meta = wav.expressive;                       // read before decoding: decodeAudioData detaches the buffer
+      buf = await cb.ctx().decodeAudioData(wav); cache.set(ck, buf); exprOf.set(buf, meta);   // kept even when stopped: the next click is instant
+    }
+    return { buf, live };
+  }
+
+  // ---------------------------------------------------------------- export: the last take, dry or through the rack, or a sample set
+  const fileBase = () => `${(P && P.name) || 'instrument'}_${new Date().toISOString().slice(11, 19).replace(/:/g, '')}`;
+  async function exportTake(wet) {
+    if (!lastBuf) { info.textContent = 'Press Hear first, then Export saves what you heard.'; return; }
+    downloadWav(wet ? await rack.render(lastBuf) : lastBuf, `${fileBase()}${wet ? '_rack' : ''}`);
+  }
+  const setStep = h('select', { title: 'Which keys of the instrument\'s range get a sample' },
+    h('option', { value: 12 }, 'every octave'), h('option', { value: 3 }, 'every 3rd key'), h('option', { value: 1 }, 'every key'));
+  const setVel = h('select', { title: 'Velocity layers: one sample per key and velocity' },
+    h('option', { value: '0.75' }, '1 velocity'), h('option', { value: '0.35,0.75,1' }, '3 velocities'));
+  const setWet = h('input', { type: 'checkbox', title: 'Each sample through the test rack (EQ, effects, room), as you hear it' });
+  let setBusy = false;
+  async function exportSet() {
+    if (!P || setBusy) return;
+    const r = P.range || [36, 84], step = +setStep.value, vels = setVel.value.split(',').map(Number);
+    const keys = []; for (let p = r[0]; p <= r[1]; p += step) keys.push(p);
+    const n = keys.length * vels.length;
+    if (n > 200) { info.textContent = `That is ${n} samples: pick a larger step.`; return; }
+    setBusy = true;
+    const files = [], name = (P && P.name) || 'instrument';
+    try {
+      let i = 0;
+      for (const p of keys) for (const v of vels) {
+        info.textContent = `rendering sample ${++i} of ${n} (${pitchName(p)})`;
+        let { buf } = await renderTake([[0, 4, p, v]]);
+        if (setWet.checked) buf = await rack.render(buf);
+        files.push({ name: `${name}_${String(p).padStart(3, '0')}_${pitchName(p).replace('#', 's')}${vels.length > 1 ? `_v${Math.round(v * 127)}` : ''}.wav`, data: wavBytes(buf) });
+      }
+      downloadZip(files, `${name}_samples${setWet.checked ? '_rack' : ''}`);
+      info.textContent = `${n} samples saved in one zip, named by key${setWet.checked ? ', through the test rack' : ', dry'}.`;
+    } catch (e) { info.textContent = ''; cb.toast(`Sample set: ${e.message}`, true); }
+    setBusy = false;
+  }
+
   const hasFx = (p) => { const fx = p && p.fx; return !!fx && (Array.isArray(fx) ? fx.length > 0 : typeof fx !== 'object' || Object.keys(fx).length > 0); };
   // the keys A..K rendered ahead in the browser, so the first press of each is instant (a new pitch or a new preset)
   let warmTimer = null;
@@ -863,10 +904,14 @@ export function createDesigner(el, cb) {
       h('div', { class: 'ds-h' }, 'Hear it (the engine renders it)'), h('div', { class: 'ds-row' }, phrase, h('span', { class: 'lbl' }, 'from'), pitch),
       h('div', { class: 'ds-row' }, pvBtn('main', 'Hear the phrase through the engine', () => hear(notesFor(phrase.value, +pitch.value), phrase.selectedOptions[0].textContent, { key: 'main' }), 'primary'),
         h('button', { title: 'Stop everything: the phrase, a layer or voice heard alone, a take, and any render still on its way (Space)', onclick: stopAll }, '■ Stop all'),
-        h('button', { title: 'Save the last thing you heard (the engine\'s render) as a 24-bit WAV, for another DAW, a sampler or a game', onclick: () => { if (lastBuf) downloadWav(lastBuf, `${(P && P.name) || 'instrument'}_${new Date().toISOString().slice(11, 19).replace(/:/g, '')}`); else info.textContent = 'Press Hear first, then Export WAV saves what you heard.'; } }, '⇩ Export WAV'), info),
+        h('button', { title: 'Save the last take as a 24-bit WAV without the test rack, for another DAW, a sampler or a game', onclick: () => exportTake(false) }, '⇩ Export dry'),
+        h('button', { title: 'Save the last take through the test rack (EQ, effects, room), as you hear it', onclick: () => exportTake(true) }, '⇩ Export with rack'), info),
       h('div', { class: 'ds-row' }, h('span', { class: 'lbl' }, 'heard'), roomSel, send, sendLbl),
       kbWrap, h('div', { class: 'note' }, 'Keys A W S E D F T G Y H U J K play from the pitch above; Z / X shift an octave; Space plays the phrase or stops everything.'),
       view, readout, rack.el,
+      h('div', { class: 'ds-h' }, 'Sample set'),
+      h('div', { class: 'ds-row' }, setStep, setVel, h('label', {}, setWet, ' through the rack'),
+        h('button', { title: 'Render one WAV per key across the instrument\'s range and save them in one zip, named by key, for a sampler', onclick: exportSet }, '⇩ Export samples')),
       h('div', { class: 'ds-h' }, 'Takes'), takesBox,
       h('div', { class: 'ds-h' }, 'Save'), then, thenBox, h('div', { class: 'ds-row' }, saveBtn, libBtn),
       h('div', { class: 'note' }, kind === 'hybrid' ? 'Written to presets/hybrids/<name>.json, played as hybrid:<name>.' : 'Written to presets/instruments/<name>.json, played as synth:<name>.'));
