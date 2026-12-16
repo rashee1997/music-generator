@@ -1532,7 +1532,9 @@ async function editZone(t, i) {
   const body = h('div', {},
     h('p', { class: 'note' }, `${t.name} plays ${kind === 'hybrids' ? 'hybrid' : 'instrument'} ${name}. These change ${hyb ? 'this layer' : 'this voice'} in the preset; a render plays them.`),
     row('Level (dB)', f.gain), row('Pan', f.pan), hyb ? row('Transpose', f.tr) : '', hyb ? row('Muted', f.mute) : '',
-    row('Keys', ...f.keys), row('Velocity', ...f.vels), row('Expression', ...f.exprs));
+    row('Keys', ...f.keys), row('Velocity', ...f.vels), row('Expression', ...f.exprs),
+    studio ? h('p', {}, h('button', { title: 'Every option of this preset (envelopes, filter, modulation, effects, model physics), opened at this ' + (hyb ? 'layer' : 'voice'),
+      onclick: () => { const m = $('modal'); if (m) m.hidden = true; studio.open('instrument', { from: name, keep: true, goto: `${hyb ? 'layer' : 'voice'}${i}` }); } }, 'Every option: open in the designer')) : '');
   if (!(await modal(`${hyb ? 'Layer' : 'Voice'}: ${z.name || i + 1}`, body, 'Save'))) return;
   const setNum = (k, el, dflt) => { const v = parseFloat(el.value); if (!Number.isFinite(v) || v === dflt) delete z[k]; else z[k] = v; };
   setNum('gain_db', f.gain, 0); setNum('pan', f.pan, 0);

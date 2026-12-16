@@ -153,6 +153,22 @@ def note_list(where, notes, out):
     return res
 
 
+TYPES = ('hybrid', 'model')   # an arrangement instrument says which it is: "type": "hybrid" (layers) or "model" (instrument/2)
+
+
+def bare(p):
+    """An inline instrument as the engine reads it: without the arrangement's "type" key."""
+    return {k: v for k, v in p.items() if k != 'type'} if isinstance(p, dict) else p
+
+
+def typed(tb):
+    """The setup with "type" first on each of its instruments (the one key that says hybrid or model)."""
+    insts = tb.get('instruments')
+    if isinstance(insts, dict):
+        tb = dict(tb, instruments={n: ({'type': inst_kind(p), **bare(p)} if inst_kind(p) else p) for n, p in insts.items()})
+    return tb
+
+
 def inst_kind(p):
     """'model' (instrument/2: engine or voices) or 'hybrid' (layers) for an inline instrument, None otherwise."""
     if not isinstance(p, dict):
@@ -175,7 +191,7 @@ def _staged(pid, instruments, fn):
             d = os.path.join(tmp, 'presets', designer.KINDS[k])
             os.makedirs(d, exist_ok=True)
             with open(os.path.join(d, n + '.json'), 'w', encoding='utf-8') as fh:
-                json.dump(dict(p, name=n), fh)
+                json.dump(dict(bare(p), name=n), fh)
         return designer._with_project(project_dir(pid), fn, extra_root=tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -214,7 +230,7 @@ def _engine_problems(pid, tb, out):
         for n, p in insts.items():
             k = inst_kind(p)
             try:
-                res += [f'instruments.{n}: {b}' for b in designer._engine_problems(k, designer._clean(k, dict(p, name=n)))]
+                res += [f'instruments.{n}: {b}' for b in designer._engine_problems(k, designer._clean(k, dict(bare(p), name=n)))]
             except Exception as exc:                     # a malformed preset is a problem, not a crash
                 res.append(f'instruments.{n}: {exc}')
         libs = presets.load('sfzlib')
@@ -260,6 +276,10 @@ def problems(tb, pid=None):
                 out.append(f'instruments.{n}: a name is lowercase letters, digits and _')
             if not inst_kind(p):
                 out.append(f'instruments.{n} must be a whole instrument/2 preset (engine "instrument/2", voices) or a hybrid (layers)')
+            elif 'type' in p and p['type'] not in TYPES:
+                out.append(f'instruments.{n}.type must be "hybrid" or "model"')
+            elif 'type' in p and p['type'] != inst_kind(p):
+                out.append(f'instruments.{n}.type says "{p["type"]}" but it has {"voices (a model)" if inst_kind(p) == "model" else "layers (a hybrid)"}')
     else:
         insts = {}
     if 'rack' in tb:
@@ -374,7 +394,7 @@ WORKED = {
     'room': 'hall', 'loudness_lufs': -16,
     'groups': {'strings': {'glue': 'strings_pad', 'gain_db': -2}, 'winds': {'glue': 'lead', 'send': 0.2}},
     'instruments': {'soft_pad': {
-        'invention': True, 'character': 'An invented pad: a GM string bed with a bowed cello model that comes in on swells.',
+        'type': 'hybrid', 'invention': True, 'character': 'An invented pad: a GM string bed with a bowed cello model that comes in on swells.',
         'sources': ['Layer balance and zones: starting values, not measured.'], 'sustain': True, 'range': [36, 84],
         'layers': [
             {'name': 'bed', 'source': 'sf2', 'instrument': 'strings', 'gain_db': -3, 'why': 'a General MIDI string section as the bed'},
@@ -390,10 +410,7 @@ WORKED = {
 }
 
 
-def guide():
-    """The instructions for an AI or agent writing a test setup: carried inside the example JSON (for_an_ai) and given to
-    the co-pilot. Short and exact: every field with its type and range, the rules, one worked example, the effect list."""
-    lib, rack = _fx_lib(), _fx_types()
+def _inst_ctx():
     try:
         import hybrid
         rng = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b) in hybrid.RANGES.items())
@@ -405,6 +422,88 @@ def guide():
         excite, reson = ' | '.join(ie.EXCITERS_V2), ' | '.join(ie.RESONATORS_V2)
     except Exception:
         excite, reson = 'impact | friction | burst | noise | periodic | blow', 'modal | waveguide | formant | bandpass | body | reed_bore | contact | none'
+    return rng, modes, max_layers, excite, reson
+
+
+def _hybrid_lines():
+    rng, modes, max_layers, _e, _r = _inst_ctx()
+    return [
+        'INSTRUMENT: HYBRID ("type": "hybrid"; one part played through 2..%d layers, summed)' % max_layers,
+        '- top: type "hybrid", name, character (one sentence, required), invention true|false, sustain true|false, range [low, high] MIDI,'
+        ' family, sources [strings] (required), phase_align true|false, fx [FX ...] (its own insert chain), layers (required)',
+        '- layer: name (unique), source "model" | "sf2" | "sfz", instrument, why (12+ chars, required)',
+        '    source "model": instrument = a saved or inline instrument/2 model name',
+        '    source "sf2": instrument = a General MIDI name; source "sfz": library + instrument (or patch), registered',
+        f'- layer numbers: {rng}',
+        '- layer zones: pitch_range [low, high] 0..127; vel_range [low, high] 0..127; vel_xfade [from, to] 0..127;'
+        ' expr_range [low, high] 0..127 with expr_fade 0..127',
+        f'- layer role: env_mode {modes}; mute true|false; polarity_align true|false',
+        '- at least 2 layers, and not all of the same source',
+    ]
+
+
+def _model_lines():
+    _r, _m, _x, excite, reson = _inst_ctx()
+    return [
+        'INSTRUMENT: MODEL ("type": "model"; instrument/2, a physical model): copy one from an example and change its numbers',
+        '- top: type "model", "engine": "instrument/2", name, range [low, high], sustain, character, invention, sources, voices (required), fx',
+        f'- voice: name, gain_db, pan -1..1, excite {{"kind": {excite}, ...}}, resonators [{{"kind": {reson}, ...}}],'
+        ' events {"kind": "single" | "continuous"}',
+        '- voice zones: keys, vels, exprs [low, high] 0..127 with key_fade, vel_fade, expr_fade',
+    ]
+
+
+def _fx_lines(rack_marks=True):
+    lib, rack = _fx_lib(), _fx_types()
+    L = ['EFFECT PARAMETERS (name min..max (default)%s; every effect also takes mix 0..1):' % ('; * = also a rack type' if rack_marks else '')]
+    for t in sorted(lib):
+        prm = lib[t].get('params') or {}
+        bits = []
+        for k, v in prm.items():
+            if 'choices' in v:
+                bits.append(f'{k} [{"|".join(map(str, v["choices"]))}]')
+            else:
+                bits.append(f'{k} {_fmt(v.get("min"))}..{_fmt(v.get("max"))} ({_fmt(v.get("default"))})')
+        L.append(f'- {t}{" *" if rack_marks and t in rack else ""}: ' + ('; '.join(bits) or 'no parameters'))
+    return L
+
+
+def single_guide(kind):
+    """The instructions inside a single-instrument JSON (hybrid or model): research first, then the exact fields."""
+    word = 'hybrid' if kind == 'hybrid' else 'model'
+    L = [
+        f'ONE {word.upper()} INSTRUMENT: HOW TO WRITE IT (for an AI agent)',
+        'Write ONE JSON object for one instrument. Use only the keys listed here. Numbers are plain numbers, never strings.',
+        '',
+        'HOW TO WORK (in this order)',
+        '1. GOAL: start from the sound the user wants (an instrument, a mood, a reference). Put it in "character" as one sentence'
+        ' a listener would recognise. Ask one question if it is unclear.',
+        '2. RESEARCH FIRST: before writing any number, look up how the real sound is made: its range, attack and decay, what'
+        ' makes it bright or dark, how it changes when played harder. Write each fact you rely on in "sources" with where it'
+        ' comes from (a book, paper, measurement or spec). Values chosen by ear are written as "starting values, not measured".'
+        ' Never invent a citation.',
+        '3. CHOOSE, CREATIVELY: ' + ('pick 2..4 layers that each add something the others lack (a body, a bite, an air, a swell)'
+                                     ' and give each a "why"' if kind == 'hybrid' else
+                                     'pick an exciter and resonators that make the sound the research describes, one voice per'
+                                     ' sound part (strike, body, buzz, breath)') + '; invent freely when the goal needs a new sound'
+        ' ("invention": true).',
+        '4. EFFECTS: put in "fx" only what belongs to the instrument itself (its tone, drive, chorus, width); the room and'
+        ' mix effects belong to the arrangement, not here.',
+        '5. WRITE THE JSON, apply it, read every problem the designer lists, fix them, then listen and adjust.',
+        '',
+        '"type": "%s" says which kind it is (the designer also tells it from the fields). "for_an_ai" (these lines) is ignored when applied.' % word,
+        '',
+    ]
+    L += _hybrid_lines() if kind == 'hybrid' else _model_lines()
+    L += ['- fx: at most %d effects in order: {"type": <an effect below>, "mix": 0..1, <its parameters>}' % MAX_FX, '']
+    L += _fx_lines(rack_marks=False)
+    return '\n'.join(L)
+
+
+def guide():
+    """The instructions for an AI or agent writing a test setup: carried inside the example JSON (for_an_ai) and given to
+    the co-pilot. Short and exact: every field with its type and range, the rules, one worked example, the effect list."""
+    rack = _fx_types()
     eq = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b, _c) in EQ.items())
     place = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b, _c) in PLACE.items())
     L = [
@@ -430,7 +529,8 @@ def guide():
         '- research: {"goal": string, "references": [strings], "sources": [strings], "choices": [strings]}: write it first',
         '- about: string, one sentence',
         '- bpm: number 30..300 (default 96); time is 4/4',
-        f'- instruments: object {{"<name>": INSTRUMENT}}, at most {MAX_INSTRUMENTS}; a part plays one as "inst:<name>"',
+        f'- instruments: object {{"<name>": INSTRUMENT}}, at most {MAX_INSTRUMENTS}; a part plays one as "inst:<name>".'
+        ' Each INSTRUMENT starts with "type": "hybrid" or "type": "model" (both can play in one arrangement)',
         '- rack: RACK for the whole mix (optional)',
         '- place: PLACE (optional)',
         f'- parts: array of PART, 1..{MAX_PARTS} (required)',
@@ -465,23 +565,9 @@ def guide():
         + '; '.join(f'{k} = {v["about"]} (send {_fmt(v["send"])})' for k, v in GLUE.items())
         + '. "send" overrides the preset\'s send. Parts with no group, or a group not listed, play with no glue.',
         '',
-        'INSTRUMENT: HYBRID (one part played through 2..%d layers, summed)' % max_layers,
-        '- top: name, character (one sentence, required), invention true|false, sustain true|false, range [low, high] MIDI,'
-        ' family, sources [strings] (required), phase_align true|false, fx [FX ...] (its own insert chain), layers (required)',
-        '- layer: name (unique), source "model" | "sf2" | "sfz", instrument, why (12+ chars, required)',
-        '    source "model": instrument = a saved or inline instrument/2 model name',
-        '    source "sf2": instrument = a General MIDI name; source "sfz": library + instrument (or patch), registered',
-        f'- layer numbers: {rng}',
-        '- layer zones: pitch_range [low, high] 0..127; vel_range [low, high] 0..127; vel_xfade [from, to] 0..127;'
-        ' expr_range [low, high] 0..127 with expr_fade 0..127',
-        f'- layer role: env_mode {modes}; mute true|false; polarity_align true|false',
-        '- at least 2 layers, and not all of the same source',
+        *_hybrid_lines(),
         '',
-        'INSTRUMENT: MODEL (instrument/2): copy one from the example and change its numbers',
-        '- top: "engine": "instrument/2", name, range [low, high], sustain, character, invention, sources, voices (required), fx',
-        f'- voice: name, gain_db, pan -1..1, excite {{"kind": {excite}, ...}}, resonators [{{"kind": {reson}, ...}}],'
-        ' events {"kind": "single" | "continuous"}',
-        '- voice zones: keys, vels, exprs [low, high] 0..127 with key_fade, vel_fade, expr_fade',
+        *_model_lines(),
         '',
         'RULES',
         '1. Every "inst:<name>" must name a key of instruments.',
@@ -496,26 +582,18 @@ def guide():
         'WORKED EXAMPLE (valid; research first, one invented hybrid and a GM flute):',
         json.dumps(WORKED, separators=(',', ':')),
         '',
-        'IN THE DESIGNER: paste into the JSON box and press Apply. The bar on top shows the arrangement: each instrument with'
-        ' its layers or voices under its parts. Play arrangement hears every part through its rack; Export gives a WAV,'
-        ' stems, MIDI or the JSON; Save setup stores it in presets/testbeds.',
+        'IN THE DESIGNER: paste into the JSON box and press Apply. The top line plays, stops, shows time and loudness and'
+        ' exports (WAV, stems, MIDI, JSON); the timeline below shows each instrument with its parts and its layers or voices'
+        ' (M mute, S solo, play alone, dB); click an instrument to edit every option of it below, or a part to edit its'
+        ' instrument, group, volume, rack and placement. Save setup (in the ... menu) stores it in presets/testbeds.',
         'CO-PILOT: studio.testbed.guide, .get, .set {testbed}, .list, .edit {name}, .play {part | group | instrument},'
         ' .solo {part | group, on, clear}, .mute {part | group, on}, .group {part, group}, .glue {group, glue, send}, .room {room},'
         ' .instrument.set {name, preset},'
         ' .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}. A part is named by its name or its index from 0.',
         '',
         'RACK FX TYPES: ' + ', '.join(sorted(rack)) + '.',
-        'EFFECT PARAMETERS (name min..max (default); * = also a rack type; every effect also takes mix 0..1):',
+        *_fx_lines(),
     ]
-    for t in sorted(lib):
-        prm = lib[t].get('params') or {}
-        bits = []
-        for k, v in prm.items():
-            if 'choices' in v:
-                bits.append(f'{k} [{"|".join(map(str, v["choices"]))}]')
-            else:
-                bits.append(f'{k} {_fmt(v.get("min"))}..{_fmt(v.get("max"))} ({_fmt(v.get("default"))})')
-        L.append(f'- {t}{" *" if t in rack else ""}: ' + ('; '.join(bits) or 'no parameters'))
     return '\n'.join(L)
 
 
@@ -631,7 +709,7 @@ def example(pid, body):
         except Exception:                                # no template on disk: the plain example
             tb = json.loads(json.dumps(EXAMPLE))
     info = schema_info()
-    tb = {AI_KEY: info['guide'].splitlines(), **tb}       # the instructions ride in the example: one copy is a whole prompt
+    tb = {AI_KEY: info['guide'].splitlines(), **typed(tb)}   # the instructions ride in the example: one copy is a whole prompt
     return dict(testbed=tb, schema=info)
 
 
@@ -643,6 +721,18 @@ def _dir(pid):
 # setup of the same name comes first
 SHIPPED = os.path.join(ROOT, 'references', 'data', 'presets', 'testbeds')
 TEMPLATES = {'multi_instrument_template': 'Multi-instrument arrangement'}
+SINGLE_DIR = os.path.join(os.path.dirname(SHIPPED), 'templates')     # one instrument each: single_hybrid.json, single_model.json
+SINGLES = {'single:hybrid': ('single_hybrid', 'hybrid', 'Single hybrid instrument'), 'single:model': ('single_model', 'model', 'Single modelled instrument')}
+
+
+def single(kind):
+    """The shipped single-instrument template of a kind, with the current instructions for an AI inside, or None."""
+    for _key, (fn, k, label) in SINGLES.items():
+        if k == kind and os.path.exists(os.path.join(SINGLE_DIR, fn + '.json')):
+            with open(os.path.join(SINGLE_DIR, fn + '.json'), encoding='utf-8') as fh:
+                p = {k2: v for k2, v in json.load(fh).items() if k2 != AI_KEY}
+            return dict(instrument={AI_KEY: single_guide(kind).splitlines(), **p}, label=label + ' (template)', name=p.get('name'))
+    return None
 
 
 def _names(d):
@@ -652,11 +742,16 @@ def _names(d):
 def list_(pid):
     names = _names(_dir(pid))
     templates = [dict(name=n, label=TEMPLATES.get(n, n.replace('_', ' '))) for n in _names(SHIPPED) if n not in names]
+    templates += [dict(name=key, label=label + ' (template)') for key, (fn, _k, label) in SINGLES.items() if os.path.exists(os.path.join(SINGLE_DIR, fn + '.json'))]
     return dict(testbeds=names, templates=templates, schema=schema_info())
 
 
 def load(pid, body):
     name = str(body.get('name') or '')
+    if name in SINGLES:
+        r = single(SINGLES[name][1])
+        if r:
+            return r
     if not re.fullmatch(r'[a-z0-9_]{1,48}', name):
         raise ValueError('name must be lowercase letters, digits and _')
     path = os.path.join(_dir(pid), name + '.json')
@@ -668,7 +763,7 @@ def load(pid, body):
         raise KeyError(f'no test setup "{name}" in this project')
     with open(path, encoding='utf-8') as fh:
         tb = {k: v for k, v in json.load(fh).items() if k != AI_KEY}
-    return dict(testbed={AI_KEY: guide().splitlines(), **tb}, template=True)   # the current instructions ride in a template
+    return dict(testbed={AI_KEY: guide().splitlines(), **typed(tb)}, template=True)   # the current instructions ride in a template
 
 
 def save(pid, body):
