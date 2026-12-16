@@ -1672,6 +1672,9 @@ dialog.rd:not([open]) { display: none; }
 .ds-tb-part.muted { opacity: .5; }
 .ds-tb-part .ds-tb-name { flex: 1 1 80px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ds-tb-group { width: 90px; }
+.ds-tl { position: relative; margin: 6px 0; border: 1px solid var(--line, #333); border-radius: 8px; overflow: hidden; }
+.ds-tl-cv { display: block; width: 100%; }
+.ds-tl-head { position: absolute; width: 2px; margin-left: -1px; background: var(--accent, #4a9eff); pointer-events: none; }
 .ds-tog { min-width: 26px; padding: 2px 6px; }
 .ds-tog.on { background: var(--accent, #4a9eff); color: #fff; }
 button.link { background: none; border: none; padding: 0; text-decoration: underline; cursor: pointer; font-family: monospace; }

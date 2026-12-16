@@ -768,8 +768,72 @@ export function createDesigner(el, cb) {
       ...(parts.length ? [h('div', { class: 'ds-row' }, h('span', { class: 'sub' }, 'Parts'),
         h('button', { class: 'primary', title: 'Play every part that is not muted (or only the soloed ones)', onclick: () => playArrangement() }, solo.size ? `▶ Play soloed (${solo.size})` : '▶ Play all'),
         solo.size ? h('button', { onclick: () => { solo = new Set(); drawInsts(); } }, 'Clear solo') : null),
-        h('div', { class: 'ds-tb-grid' }, ...groups.map(groupCard))] : []));
+        h('div', { class: 'ds-tb-grid' }, ...groups.map(groupCard)), tbTime] : []));
+    if (parts.length) requestAnimationFrame(drawTimeline);
   }
+  // the arrangement on a timeline: one lane per part (in group order), its notes placed by pitch like a small piano roll,
+  // bars and beats, a playhead while it plays. Dim lanes do not play (muted, or not soloed). Read only.
+  const tlCv = h('canvas', { class: 'ds-tl-cv' }), tlHead = h('div', { class: 'ds-tl-head', hidden: true });
+  const tbTime = h('div', { class: 'ds-tl', title: 'The arrangement: one lane per part, grouped, notes by pitch. Dim lanes do not play (muted, or not soloed).' }, tlCv, tlHead);
+  const NN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const noteName = (p) => `${NN[p % 12]}${Math.floor(p / 12) - 1}`;
+  const tl = { len: 4, lab: 120, W: 600, raf: 0 };
+  function drawTimeline() {
+    const parts = tb.parts || [];
+    if (!parts.length || !tbTime.isConnected) return;
+    const gs = [...new Set(parts.map(groupOf))], named = gs.some(Boolean);
+    const rows = [], laneH = 44, top = 18;
+    let y = top;
+    gs.forEach((g) => {
+      if (named) { rows.push({ g: g || 'No group', y }); y += 16; }
+      parts.forEach((pt, i) => { if (groupOf(pt) === g) { rows.push({ pt, i, notes: tbNotes(pt.notes), y }); y += laneH; } });
+    });
+    const ends = rows.flatMap((r) => (r.notes || []).map(([t, d]) => t + d));
+    tl.len = Math.ceil(Math.max(4, ...ends) / 4) * 4;
+    const W = Math.max(320, tbTime.clientWidth || 600), H = y + 4, lab = tl.lab, dpr = window.devicePixelRatio || 1;
+    tl.W = W;
+    tlCv.width = W * dpr; tlCv.height = H * dpr; tlCv.style.height = `${H}px`; tlHead.style.height = `${H - top}px`; tlHead.style.top = `${top}px`;
+    const c = tlCv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+    const cs = getComputedStyle(tbTime), fg = cs.color || '#ddd', acc = cs.getPropertyValue('--accent').trim() || '#4a9eff';
+    const px = (W - lab) / tl.len, xb = (b) => lab + b * px;
+    c.font = '11px system-ui, sans-serif'; c.textBaseline = 'middle';
+    for (let b = 0; b <= tl.len; b++) {                 // beats, with bars stronger and numbered
+      const bar = b % 4 === 0;
+      c.globalAlpha = bar ? 0.35 : 0.12; c.fillStyle = fg; c.fillRect(Math.round(xb(b)), top, 1, H - top);
+      if (bar && b < tl.len) { c.globalAlpha = 0.7; c.fillText(String(b / 4 + 1), xb(b) + 3, 9); }
+    }
+    rows.forEach((r, k) => {
+      if (r.g != null) { c.globalAlpha = 0.85; c.fillStyle = fg; c.font = 'bold 11px system-ui, sans-serif'; c.fillText(r.g, 4, r.y + 8); c.font = '11px system-ui, sans-serif'; return; }
+      const on = solo.size ? solo.has(r.i) : !r.pt.mute;
+      c.globalAlpha = k % 2 ? 0.06 : 0.03; c.fillStyle = fg; c.fillRect(0, r.y, W, laneH);
+      c.globalAlpha = on ? 0.9 : 0.35; c.fillStyle = fg;
+      const label = r.pt.name || r.pt.instrument, sub = r.pt.name ? r.pt.instrument : '';
+      c.fillText(label.length > 17 ? `${label.slice(0, 16)}…` : label, 4, r.y + (sub ? 13 : laneH / 2));
+      if (sub) { c.globalAlpha *= 0.6; c.fillText(sub.length > 19 ? `${sub.slice(0, 18)}…` : sub, 4, r.y + 29); }
+      if (!r.notes.length) return;
+      const ps = r.notes.map((n) => n[2]), lo = Math.min(...ps), hi = Math.max(...ps), span = Math.max(1, hi - lo);
+      const nh = Math.max(4, Math.min(10, (laneH - 6) / (span + 1)));
+      r.notes.forEach(([t, d, p, v]) => {
+        const x = xb(t), w = Math.max(2, d * px - 1), ny = r.y + 3 + (hi === lo ? (laneH - 6 - nh) / 2 : (1 - (p - lo) / span) * (laneH - 6 - nh));
+        c.globalAlpha = (on ? 0.45 + 0.55 * Math.min(1, v) : 0.2); c.fillStyle = acc; c.fillRect(x, ny, w, nh);
+        const nm = noteName(p);
+        if (nh >= 8 && w >= nm.length * 6 + 4) { c.globalAlpha = on ? 1 : 0.5; c.fillStyle = '#fff'; c.font = '9px system-ui, sans-serif'; c.fillText(nm, x + 2, ny + nh / 2); c.font = '11px system-ui, sans-serif'; }
+        else if (w >= nm.length * 6 + 4) { c.globalAlpha = on ? 0.8 : 0.4; c.fillStyle = fg; c.font = '9px system-ui, sans-serif'; c.fillText(nm, x + 1, ny - 5 < r.y ? ny + nh + 5 : ny - 5); c.font = '11px system-ui, sans-serif'; }
+      });
+    });
+    c.globalAlpha = 1;
+  }
+  function tlRun(t0) {                                // the playhead follows the arrangement while it plays
+    cancelAnimationFrame(tl.raf);
+    const step = () => {
+      const beat = (cb.ctx().currentTime - t0) * (tb.bpm || 96) / 60;
+      if (playingKey !== 'arr' || beat > tl.len || !tbTime.isConnected) { tlHead.hidden = true; return; }
+      tlHead.hidden = false; tlHead.style.left = `${tl.lab + beat * (tl.W - tl.lab) / tl.len}px`;
+      tl.raf = requestAnimationFrame(step);
+    };
+    step();
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => { if ((tb.parts || []).length) drawTimeline(); }).observe(tbTime);
   function partIdx(ref) {                          // a part by its index (from 0) or its name
     const parts = tb.parts || [];
     let i = typeof ref === 'number' ? ref : parts.findIndex((pt) => pt.name === ref);
@@ -948,6 +1012,7 @@ export function createDesigner(el, cb) {
     const s = ctx.createBufferSource(); s.buffer = buf; s.connect(rack.input(ctx));
     s.onended = () => { if (playing === s) { playing = null; playingKey = null; syncPv(); } };
     s.start(); playing = s; playingKey = key; syncPv();
+    if (key === 'arr') tlRun(ctx.currentTime);
   }
   // the global stop: the sound, and any audition still rendering (its result is kept in the cache, not played)
   function stopAll() {
