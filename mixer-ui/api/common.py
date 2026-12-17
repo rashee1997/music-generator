@@ -23,6 +23,23 @@ ENGINE_LOCK = threading.Lock()          # presets.PROJECT_ROOTS and mix_context 
 DISTANCE_LAW_DEFAULTS = dict(air_absorption_ref_distance=1.5, air_absorption_damping=0.40,
                              min_air_cutoff_hz=3200.0, direct_falloff_scale=0.18)
 
+# The length of a test preview (an instrument audition, an arrangement, an ambience, a hit, a preset): minimum,
+# default, maximum seconds. One range for every designer, instead of each file's own literal.
+TEST_SECONDS = (30.0, 90.0, 180.0)
+
+
+def test_seconds(asked=None):
+    """The length a preview runs for: `asked` seconds, or the default, clamped into TEST_SECONDS (never above the
+    maximum, never below the minimum). None asks for the default."""
+    lo, dflt, hi = TEST_SECONDS
+    if asked is None:
+        return dflt
+    try:
+        v = float(asked)
+    except (TypeError, ValueError):
+        return dflt
+    return max(lo, min(hi, v))
+
 
 
 

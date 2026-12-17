@@ -116,9 +116,11 @@ class SfxDesigner(unittest.TestCase):
         self.assertNotEqual(a, c)
 
     def test_a_hit_is_out_of_range(self):
+        import common
         import sfxdesign
         with self.assertRaises(ValueError):
-            sfxdesign.render(self.pid, dict(preset=dict(sfxdesign.STARTERS['spec'], seconds=60)))
+            sfxdesign.render(self.pid, dict(preset=dict(sfxdesign.STARTERS['spec'], seconds=common.TEST_SECONDS[2] + 1)))
+        sfxdesign.render(self.pid, dict(preset=dict(sfxdesign.STARTERS['spec'], seconds=min(60, common.TEST_SECONDS[2]))))
 
     def test_place_writes_a_new_part_with_a_backup(self):
         import sfxdesign

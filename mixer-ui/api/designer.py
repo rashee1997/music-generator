@@ -23,14 +23,14 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from common import ENGINE_LOCK, ROOT, _load_json, _show, load_json_strict, preset_root, write_all
+from common import ENGINE_LOCK, ROOT, TEST_SECONDS, _load_json, _show, load_json_strict, preset_root, write_all
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
 KINDS = {'hybrid': 'hybrids', 'model': 'instruments', 'vocal': 'vocals', 'instrument': 'instruments'}   # instrument: a sampled one
 PREFIX = {'hybrid': 'hybrid:', 'model': 'synth:', 'vocal': '', 'instrument': ''}     # a vocal part names its preset as it is
 WORLD_DB = os.path.join(ROOT, 'knowledgebase', 'world_instruments_db.json')
-MAX_NOTES, MAX_SECONDS = 96, 16.0
+MAX_NOTES, MAX_SECONDS = 512, TEST_SECONDS[2]
 ROOM_TAIL_S = 6.0          # an audition's room tail is cut here (a 26 s tunnel would make every audition a minute long)
 
 

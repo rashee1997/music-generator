@@ -19,10 +19,10 @@ import os
 import re
 import shutil
 
-from common import ENGINE_LOCK, _load_json, _show, _write_json, backup
+from common import ENGINE_LOCK, TEST_SECONDS, _load_json, _show, _write_json, backup
 from projects import pick_score, project_dir
 
-MAX_S = 20.0
+MAX_S = TEST_SECONDS[2]
 NAME = re.compile(r'^[a-z][a-z0-9_]{0,39}$')
 MAX_UPLOAD = 200 * 1024 * 1024
 SOUNDS = os.path.join('sounds', 'sfx')          # <project>/sounds/sfx/<effect>/: sounds brought in, never written by a render

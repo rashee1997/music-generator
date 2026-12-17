@@ -16,7 +16,7 @@ import re
 import shutil
 import tempfile
 
-from common import ROOT, _load_json
+from common import ROOT, TEST_SECONDS, _load_json
 from projects import project_dir
 import roles
 
@@ -25,7 +25,8 @@ FOLDER = os.path.join('presets', 'testbeds')
 ROOMS = ('small_room', 'studio', 'chamber', 'plate', 'hall', 'cathedral')      # testrack.js ROOMS
 EQ = {'low_db': (-12.0, 12.0, 0.0), 'mid_db': (-12.0, 12.0, 0.0), 'mid_hz': (200.0, 6000.0, 1000.0), 'high_db': (-12.0, 12.0, 0.0)}
 PLACE = {'azimuth': (-180.0, 180.0, 0.0), 'elevation': (-90.0, 90.0, 0.0), 'distance': (0.3, 50.0, 1.0), 'width': (0.0, 1.0, 1.0)}
-MAX_FX, MAX_PARTS, MAX_NOTES, MAX_SECONDS, MAX_INSTRUMENTS = 3, 8, 256, 32.0, 6
+MAX_FX, MAX_PARTS, MAX_NOTES, MAX_INSTRUMENTS = 3, 8, 1024, 20
+MAX_SECONDS = TEST_SECONDS[2]        # the shared test length range (common.TEST_SECONDS: 30-180 s)
 TOP_KEYS = {'format', 'name', 'about', 'research', 'bpm', 'instruments', 'rack', 'place', 'parts', 'room', 'groups', 'loudness_lufs', 'for_an_ai'}
 RESEARCH_KEYS = {'goal', 'references', 'sources', 'choices'}
 LUFS_RANGE = (-36.0, -6.0)
