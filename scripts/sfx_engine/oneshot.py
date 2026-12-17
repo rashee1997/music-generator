@@ -23,6 +23,8 @@ A preset may say what the sound is in these ways, and the first present wins:
     "scene"      a physical scene (phys_core/scene.py): materials, objects, interactions, propagation
     "model"      a voice stack (sound_model.py): the shape that existed before the scene schema
     "generator"  one of the 28 built-in recipes in sfx.py: a compatibility adapter, kept so old scores render
+    "layers"     several of the above on a timeline, each placed, pitched, filtered, treated and faded on its own
+                 (sfx_engine/layers.py); a layer may also name another sfx preset
 
 `make()` keeps the contract the rest of the skill depends on: a mono float array, the same bytes for the same seed, and
 a peak of 0.9 unless the caller asks otherwise or the preset declares its own calibration. That peak is a presentation
@@ -79,7 +81,39 @@ def _make(name, seconds=2.0, sr=SR, seed=1, normalize=True, **kw):
             raise ValueError(f'sfx preset "{name}" ({cfg.get("_source")}): ' + '; '.join(bad))
     elif name not in sfx.GENERATORS:
         raise KeyError(f'unknown sound effect: {name}. Known: {", ".join(sfx.GENERATORS)}')
+    return _render_cfg(cfg, name, seconds, sr, seed, normalize, 0, **kw)
 
+
+def _layer_source(parent):
+    """The renderer a layered preset hands its layers: one source (a way, or "preset": another sfx preset by name) at the
+    engine's peak, its recordings found from the parent preset's file."""
+    def render_source(src, seconds, sr, seed, depth):
+        import presets
+        if 'preset' in src:
+            sub = presets.find_sfx(src['preset'])
+            if sub is None:
+                raise ValueError(f'layer source: no sfx preset "{src["preset"]}"')
+            x, _, _ = _render_cfg(sub, src['preset'], seconds, sr, seed, True, depth)
+            if sub.get('space'):
+                import texture
+                x = _norm(np.asarray(texture.space(np.asarray(x, np.float64), sr, sub['space']), dtype=float))
+            return x
+        sub = dict(src, _source=parent.get('_source'))
+        x, _, _ = _render_cfg(sub, '(layer)', seconds, sr, seed, True, depth)
+        return x
+    return render_source
+
+
+def _render_cfg(cfg, name, seconds, sr, seed, normalize, depth, **kw):
+    """One preset (already checked) or, with cfg None, the built-in recipe `name`, as (mono, how, note)."""
+    import presets
+    import sfx
+    if cfg is not None and isinstance(cfg.get('layers'), list):
+        from sfx_engine import layers as _layers
+        if depth >= _layers.MAX_DEPTH:
+            raise ValueError(f'sfx "{name}": layers inside layers more than {_layers.MAX_DEPTH} deep')
+        x = _layers.render(cfg, seconds, sr, seed, _layer_source(cfg), depth)
+        return (_norm(x) if normalize else x), 'layers', f'{len(cfg["layers"])} layers from {cfg.get("_source")}'
     if cfg is not None and isinstance(cfg.get('recorded'), dict):
         x, path = sfx.recorded_take(cfg, seconds, sr, seed)
         keep = bool(cfg['recorded'].get('keep_level'))

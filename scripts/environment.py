@@ -761,6 +761,35 @@ def synth_drone_pad(sec, sr=SR, rng=None, root_hz=110.0, ratios=(1.0, 1.5, 2.0, 
                          breathe_depth=breathe_depth, drift_cents=drift_cents, spread=spread)
 
 
+def synth_sfx_hits(sec, sr=SR, rng=None, hits=None, sfx='', t0_s=0.0):
+    """One-hit effects at set times of the environment's own clock: thunder at 0:42, a branch crack at 1:10. `hits` is
+    [{"at_s": seconds, "sfx": an sfx preset (else the layer's `sfx`), "seconds": length (default 3), "gain_db": 0}, ...];
+    each is rendered by the sfx engine (sfx.make, its hit seed drawn from the layer's own random stream) and placed
+    where it falls in this render, so a preview that starts at `t0_s` hears a hit already sounding from its middle."""
+    import sfx as _sfx
+    rng = np.random.default_rng(0) if rng is None else rng
+    n = int(round(sec * sr))
+    out = np.zeros(n, np.float32)
+    for k, hit in enumerate(hits or []):
+        seed = int(rng.integers(1 << 30))                          # drawn for every hit, so a hit's take does not depend on t0
+        at = float(hit.get('at_s', 0.0)) - float(t0_s)
+        dur = float(hit.get('seconds', 3.0))
+        if at >= sec or at + dur <= 0:
+            continue
+        name = hit.get('sfx') or sfx
+        x, _, _ = _sfx.make(name, seconds=dur, sr=sr, seed=seed)
+        x = np.asarray(x, np.float32) * np.float32(10.0 ** (float(hit.get('gain_db', 0.0)) / 20.0))
+        i0 = int(round(at * sr))
+        a = max(0, -i0)
+        b = min(len(x), n - i0)
+        if b > a:
+            out[i0 + a:i0 + b] += x[a:b]
+    return out
+
+
+SFX_HIT_KEYS = {'at_s', 'sfx', 'seconds', 'gain_db'}
+
+
 PRIMITIVES = {
     'animal_call': synth_animal_call,
     'noise_bed': synth_noise_bed, 'resonant_gust': synth_resonant_gust, 'fm_chirp_cluster': synth_fm_chirp_cluster,
@@ -769,7 +798,7 @@ PRIMITIVES = {
     'cricket_chorus': synth_cricket_chorus, 'bird_chorus': synth_bird_chorus, 'voice_bouts': synth_voice_bouts,
     'syllable_bouts': synth_syllable_bouts, 'model_layer': synth_model_layer,
     'recorded_bed': synth_recorded_bed, 'recorded_events': synth_recorded_events,
-    'granular_texture': synth_granular_texture, 'drone_pad': synth_drone_pad,
+    'granular_texture': synth_granular_texture, 'drone_pad': synth_drone_pad, 'sfx_hits': synth_sfx_hits,
 }
 RECORDED = ('recorded_bed', 'recorded_events', 'granular_texture')   # primitives that read files (source and licence required)
 STEREO = ('recorded_bed', 'recorded_events', 'granular_texture', 'drone_pad')   # primitives that return (n, 2)
@@ -784,17 +813,35 @@ ALIASES = {   # older names that still work
 }
 # keys the renderer itself reads from a layer (the rest must be the primitive's own parameters)
 LAYER_KEYS = {'name', 'primitive', 'type', 'kind', 'gain_db', 'gain_curve', 'spatial', 'decorrelate', 'decorrelate_radius',
-              'trajectory', 'pan', 'normalize', 'diffuse', 'atmosphere', 'physical', 'species', 'space', 'width', 'follow'}
+              'trajectory', 'pan', 'normalize', 'diffuse', 'atmosphere', 'physical', 'species', 'space', 'width', 'follow',
+              'start_s', 'end_s', 'fade_s'}
+# a layer's window on the environment's own clock: it sounds from start_s to end_s (seconds; either may be left out),
+# rising and falling over fade_s (default 2 s, an equal-power fade); a layer without them sounds the whole time
+WINDOW_DEFAULT_FADE_S = 2.0
 BLENDING_KEYS = {'high_pass_hz', 'vocal_pocket_notch_hz', 'vocal_pocket_notch_db', 'target_lufs', 'overall_gain_db', 'space'}
 KINDS = ('bed', 'spot')         # bed: steady, wide, nothing recognisable in it. spot: an event with a place of its own
-EVENT_PRIMITIVES = {'animal_call', 'fm_chirp_cluster', 'impulse_cluster', 'cricket_chorus', 'bird_chorus', 'voice_bouts', 'syllable_bouts',
+EVENT_PRIMITIVES = {'sfx_hits', 'animal_call', 'fm_chirp_cluster', 'impulse_cluster', 'cricket_chorus', 'bird_chorus', 'voice_bouts', 'syllable_bouts',
                     'doppler_sweep', 'recorded_events'}
 EVENT_RADIUS = 0.86             # allpass radius for decorrelating spots / event primitives: short ring, so syllables stay clean
 BED_RADIUS = 0.985
 
 
 def _params(fn):
-    return [p for p in inspect.signature(fn).parameters if p not in ('sec', 'sr', 'rng')]
+    return [p for p in inspect.signature(fn).parameters if p not in ('sec', 'sr', 'rng', 't0_s')]
+
+
+def _window_gain(lyr, t):
+    """The layer's window (start_s, end_s, fade_s) as a gain at times `t` on the environment's clock, or None."""
+    s0, s1 = lyr.get('start_s'), lyr.get('end_s')
+    if s0 is None and s1 is None:
+        return None
+    fade = max(1e-3, float(lyr.get('fade_s', WINDOW_DEFAULT_FADE_S)))
+    g = np.ones(len(t), np.float64)
+    if s0 is not None:
+        g *= np.clip((t - float(s0)) / fade, 0.0, 1.0)
+    if s1 is not None:
+        g *= np.clip((float(s1) - t) / fade, 0.0, 1.0)
+    return np.sin(0.5 * np.pi * g).astype(np.float32)          # equal power through each fade
 
 
 def resolve_primitive(lyr):
@@ -837,6 +884,34 @@ def layer_problems(lyr, source=None):
         out.append(f'{label}.width: a number from 0 (mono) to 2 (wider than recorded); 1 keeps the stereo as it is')
     if 'kind' in lyr and lyr['kind'] not in KINDS:
         out.append(f'{label}: kind "{lyr["kind"]}" must be one of {KINDS}')
+    for k in ('start_s', 'end_s', 'fade_s'):
+        v = lyr.get(k)
+        if v is not None and (not isinstance(v, (int, float)) or isinstance(v, bool) or v < 0):
+            out.append(f'{label}.{k}: seconds, 0 or more')
+    if isinstance(lyr.get('start_s'), (int, float)) and isinstance(lyr.get('end_s'), (int, float)) and lyr['end_s'] <= lyr['start_s']:
+        out.append(f'{label}: end_s ({lyr["end_s"]}) must be after start_s ({lyr["start_s"]})')
+    if canon == 'sfx_hits':
+        hits = lyr.get('hits')
+        if not isinstance(hits, list) or not hits:
+            out.append(f'{label}: hits is a list of {{"at_s", "sfx", "seconds", "gain_db"}}, one per hit')
+        else:
+            import presets as _presets
+            import sfx as _sfx
+            for j, h in enumerate(hits):
+                if not isinstance(h, dict):
+                    out.append(f'{label}.hits[{j}]: an object'); continue
+                bad_h = sorted(set(h) - SFX_HIT_KEYS)
+                if bad_h:
+                    out.append(f'{label}.hits[{j}]: unknown key(s) {bad_h} (known: {", ".join(sorted(SFX_HIT_KEYS))})')
+                nm = h.get('sfx') or lyr.get('sfx')
+                if not nm:
+                    out.append(f'{label}.hits[{j}]: no "sfx" (on the hit or the layer)')
+                elif _presets.find_sfx(nm) is None and nm not in _sfx.GENERATORS:
+                    out.append(f'{label}.hits[{j}]: no sfx preset "{nm}"')
+                if not isinstance(h.get('at_s', 0), (int, float)) or h.get('at_s', 0) < 0:
+                    out.append(f'{label}.hits[{j}].at_s: seconds, 0 or more')
+                if not (0.05 <= float(h.get('seconds', 3.0) if isinstance(h.get('seconds', 3.0), (int, float)) else -1) <= 60):
+                    out.append(f'{label}.hits[{j}].seconds: 0.05 to 60')
     gc = lyr.get('gain_curve')
     if gc is not None:
         ok = isinstance(gc, list) and len(gc) >= 2 and all(isinstance(p, (list, tuple)) and len(p) == 2 for p in gc) \
@@ -1042,7 +1117,7 @@ def render_environment_parts(name_or_dict, duration_s=30.0, sr=SR, seed=42, cont
     # linear, so the parts still sum to the bed. A `target_lufs` match is a measurement of the whole and is left to
     # the bed; with one, the parts are the layers before that match and `gain_applied` is 1.0.
     one = (cfg.get('blending') or {}).get('target_lufs') is not None
-    for name, audio in _layer_parts(cfg, duration_s, sr, seed).items():
+    for name, audio in _layer_parts(cfg, duration_s, sr, seed, t0_s=float(ctx.get('t0_s', 0.0))).items():
         lyr = next((l for l in (cfg.get('layers') or [])
                     if str(l.get('name') or l.get('primitive') or l.get('type')) == name), {})
         y = np.asarray(audio, np.float32)
@@ -1053,7 +1128,13 @@ def render_environment_parts(name_or_dict, duration_s=30.0, sr=SR, seed=42, cont
     return out
 
 
-def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
+def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0, t0_s=0.0, clock_seed=None):
+    y = _layer_stereo_body(lyr, cfg, sr, rng, n, duration_s, t0_s, clock_seed)
+    w = _window_gain(lyr, float(t0_s) + np.arange(len(y)) / sr)
+    return y if w is None else (y * w[:, None]).astype(np.float32)
+
+
+def _layer_stereo_body(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0, t0_s=0.0, clock_seed=None):
     """One layer of a `layers` environment preset as a stereo layer.
 
     This is the body every part shares: `render_environment_preset` sums the parts, and
@@ -1082,9 +1163,14 @@ def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
         kw.setdefault('rh', _opt(atm0.get('rh')))
     if canon in RECORDED and kw.get('files'):
         kw['files'] = texture.resolve(kw['files'], cfg.get('_source'))
-    mono = fn(duration_s, sr, rng, **kw)
+    prng = rng
+    if 't0_s' in inspect.signature(fn).parameters:      # a primitive placed on the clock (sfx_hits) hears where it starts,
+        kw['t0_s'] = float(t0_s)                        # and draws from a stream of its own, so a hit is the same take
+        if clock_seed is not None:                      # whatever the render's start and length
+            prng = np.random.default_rng(list(clock_seed))
+    mono = fn(duration_s, sr, prng, **kw)
     if np.ndim(mono) == 2:                 # a recording, a cloud or a drone: already stereo
-        return _stereo_layer(mono, lyr, cfg, canon, sr, n, gain_lin)
+        return _stereo_layer(mono, lyr, cfg, canon, sr, n, gain_lin, t0_s)
     if len(mono) != n:                     # a primitive's own rounding can land 1 sample off duration_s*sr
         mono = np.pad(mono, (0, n - len(mono))) if len(mono) < n else mono[:n]
 
@@ -1103,7 +1189,7 @@ def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
     mono *= gain_lin
     gc = lyr.get('gain_curve')             # [[seconds, dB], ...]: the layer's level over time, on top of gain_db
     if gc:
-        mono *= (10.0 ** (_curve_db(gc, np.arange(len(mono)) / sr) / 20.0)).astype(mono.dtype)
+        mono *= (10.0 ** (_curve_db(gc, float(t0_s) + np.arange(len(mono)) / sr) / 20.0)).astype(mono.dtype)
     
     # Distance air absorption (physics-based high frequency attenuation)
     sp = lyr.get('spatial', {})
@@ -1172,7 +1258,7 @@ def _layer_stereo(lyr, cfg, sr=SR, rng=None, n=None, duration_s=30.0):
     return stereo_layer
 
 
-def _stereo_layer(x, lyr, cfg, canon, sr, n, gain_lin):
+def _stereo_layer(x, lyr, cfg, canon, sr, n, gain_lin, t0_s=0.0):
     """A layer whose primitive is stereo (a recording, a granular cloud, a drone): its own stereo is kept; level,
     gain_curve, distance air, width (mid/side: 0 mono, 1 as recorded) and a balance toward `pan` / spatial.azimuth.
     A recording already holds its room, so it gets no space unless the layer asks for one."""
@@ -1186,7 +1272,7 @@ def _stereo_layer(x, lyr, cfg, canon, sr, n, gain_lin):
     x = x * gain_lin
     gc = lyr.get('gain_curve')
     if gc:
-        x *= (10.0 ** (_curve_db(gc, np.arange(n) / sr) / 20.0)).astype(np.float32)[:, None]
+        x *= (10.0 ** (_curve_db(gc, float(t0_s) + np.arange(n) / sr) / 20.0)).astype(np.float32)[:, None]
     sp = lyr.get('spatial', {}) or {}
     dist = max(0.5, float(sp.get('distance', 1.0)))
     atm = lyr.get('atmosphere') or cfg.get('atmosphere')
@@ -1205,7 +1291,7 @@ def _stereo_layer(x, lyr, cfg, canon, sr, n, gain_lin):
     return x.astype(np.float32)
 
 
-def _layer_parts(cfg, duration_s=30.0, sr=SR, seed=42, n=None):
+def _layer_parts(cfg, duration_s=30.0, sr=SR, seed=42, n=None, t0_s=0.0):
     """{part name: stereo layer} for a `layers` environment preset, in the preset's order.
 
     A part is named after its layer (`name`, else its primitive), numbered when two layers would
@@ -1236,7 +1322,7 @@ def _layer_parts(cfg, duration_s=30.0, sr=SR, seed=42, n=None):
             if target.get('trajectory'):
                 lyr['trajectory'] = target['trajectory']
             lyr['follow'] = None           # resolved: the child never re-resolves against its own name
-        out[seen] = _layer_stereo(lyr, cfg, sr, rng, n, duration_s)
+        out[seen] = _layer_stereo(lyr, cfg, sr, rng, n, duration_s, t0_s, clock_seed=(int(seed) & 0xFFFFFFFF, i))
     return out
 
 
@@ -1305,7 +1391,7 @@ def render_environment_preset(name_or_dict, duration_s=30.0, sr=SR, seed=42, con
     n = int(duration_s * sr)
     out_stereo = np.zeros((n, 2), dtype=np.float32)
     
-    parts = _layer_parts(cfg, duration_s, sr, seed, n)
+    parts = _layer_parts(cfg, duration_s, sr, seed, n, t0_s=float((context or {}).get('t0_s', 0.0)))
     for _part_name, _part in parts.items():      # the bed is the sum of its parts, in the preset's order
         out_stereo += _part
         

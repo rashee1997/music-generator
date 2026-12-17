@@ -27,6 +27,7 @@ import { choose, startPreview } from './ui.js';
 import { downloadWav } from './wavfile.js';
 import { knob, seg, sv, keymap, macroBar, learn, setLearn } from './synthkit.js';
 import { specOf, paramKnob, blockRack, tabbed, rackModule, toggle, labelOf, describePath, getPath, setPath } from './rackkit.js';
+import { ensureName, suggestName } from './naming.js';
 
 const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 const toMidi = (s) => { const m = /^([A-G])([#b]?)(-?\d)$/.exec(String(s || '')); return m ? 12 * (+m[3] + 1) + NOTE[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) : null; };
@@ -78,9 +79,7 @@ export function createVocalDesigner(cb) {
     P = r.preset; note = r.note || ''; chk = null; cache.clear(); lastBuf = null;
     const e = V.presets.find((x) => x.name === body.from);
     if (!e || e.origin === 'shipped') {
-      const taken = new Set(V.presets.map((x) => x.name)); const base = P.name || 'voice'; let nm = e ? `${base}_mine` : base, i = 2;
-      while (!nm || taken.has(nm)) nm = `${base}_${i++}`;
-      P.name = body.blank ? '' : nm; isNew = true; openedAs = body.from || null;
+      P.name = body.blank ? '' : suggestName(P, 'vocal', V.presets.map((x) => x.name)); isNew = true; openedAs = body.from || null;
     } else { openedAs = body.from; isNew = false; }
     saved = JSON.stringify(P);
     const lo = toMidi((P.register_range || [])[0]), hi = toMidi((P.register_range || [])[1]);
@@ -581,6 +580,9 @@ export function createVocalDesigner(cb) {
 
   async function save(overwrite, to) {
     if (!P) return false;
+    const nm = await ensureName(P.name, P, 'vocal', V.presets.map((x) => x.name).filter((x) => x !== openedAs));
+    if (!nm) return false;
+    if (nm !== P.name) { P.name = nm; drawAll(); }
     const mine = !to && openedAs && openedAs === P.name && V.presets.some((e) => e.name === P.name && e.origin === 'project');
     const body = { kind: 'vocal', preset: P, overwrite: overwrite || mine, to };
     if (!to && then === 'assign' && assignTo) body.assign = assignTo;

@@ -20,8 +20,9 @@ import { fixRow } from './fixkit.js';
 import { card, check, num, sel, text } from './formkit.js';
 import { treeForm } from './treeform.js';
 import { choose } from './ui.js';
-import { downloadWav } from './wavfile.js';
+import { downloadWav, wavBytes } from './wavfile.js';
 import * as RR from './roomrack.js';
+import { ensureName, suggestName } from './naming.js';
 
 const MAT_COLOR = { wood: '#b0793f', plaster: '#cfd3dc', concrete: '#8d8d8d', glass: '#7fd3ff', carpet: '#b04a6b', curtain: '#8a4fbf',
   audience: '#e0a84b', foliage: '#4caf50', metal: '#9fb3c8', water: '#3d7bd9', earth: '#7a5a3a', snow: '#f0f6ff', open: 'transparent' };
@@ -37,6 +38,7 @@ export function createRoomDesigner(cb) {
   let focusScene = null, isNew = false, cat = null, P = null, saved = null, openedAs = null, A = null, note = '', busy = false, timer = null, seq = 0;
   const src = { azimuth: 25, elevation: 0, distance: 4 };
   let useInScore = false, playing = null, sig = 'clap', send = 0.5, stemTrack = '', drag = null;
+  let instName = '', instNames = null, upload = null;            // the signal: an engine instrument, or the person's own file {name, buf}
   let selFace = null, overlay = null;                         // the face picked in the 3-D view; the material browser / lab
   const engineOpt = { rays: 20000 }, outdoorCfg = {};
   const isPhys = (G) => !!G && (String(G.engine || '').toLowerCase() === 'physical' || String(G.shape || 'box').toLowerCase() !== 'box' || !!G.physics || !!G.coupled);
@@ -94,9 +96,9 @@ export function createRoomDesigner(cb) {
       if (arg && arg.label) note = arg.scene != null ? `From the timeline: scene "${arg.label}". Its overrides of this room are in the Scenes card; the box below is the room it starts from.` : `From the timeline: ${arg.label}, the room before any scene.`;
       drawAll();
     },
-    hide() { stop(); },
+    hide() { stop(); liveOff(); },
     revert() { if (saved) { P = JSON.parse(saved); changed(true); } },
-    reset() { sceneOwn.clear(); stop(); cat = null; P = null; saved = null; A = null; openedAs = null; focusScene = null; sig = 'clap'; stemTrack = ''; selFace = null; overlay = null; },
+    reset() { sceneOwn.clear(); stop(); liveOff(); cat = null; P = null; saved = null; A = null; openedAs = null; focusScene = null; sig = 'clap'; stemTrack = ''; selFace = null; overlay = null; },
     save,
     onKey(e) { if (e.code === 'Space') { e.preventDefault(); playing ? stop() : hear(); } },
   };
@@ -118,9 +120,7 @@ export function createRoomDesigner(cb) {
     P = r.preset; note = r.note || '';
     const s = cat.spaces.find((x) => x.name === body.from);
     if (s && s.origin === 'shipped') {                          // a shipped room is copied under a name of its own
-      const taken = new Set(cat.spaces.map((x) => x.name)); let nm = `${P.name}_room`, i = 2;
-      while (taken.has(nm)) nm = `${P.name}_room${i++}`;
-      P.name = nm; openedAs = body.from; isNew = true;
+      P.name = suggestName(P, 'room', cat.spaces.map((x) => x.name)); openedAs = body.from; isNew = true;
     } else { openedAs = body.from || null; isNew = !!body.blank; }
     saved = JSON.stringify(P);
     useInScore = !!(s && s.name === cat.score_space);
@@ -141,6 +141,7 @@ export function createRoomDesigner(cb) {
       const r = await api.room.analyze(cb.pid(), { preset: effectivePreset(), source: src, rays: isPhys(geom()) ? engineOpt.rays : undefined });
       if (my !== seq) return;
       A = r;
+      if (!(r.problems || []).length) liveFollow();
     } catch (e) { if (my === seq) A = { problems: [e.message], warnings: [] }; }
     busy = false; drawSummary(); drawCharts(); drawPlan(); drawSection(); drawStatus(); cb.update();
     if (isPhys(geom())) { draw3d(); drawRight(); }
@@ -211,19 +212,49 @@ export function createRoomDesigner(cb) {
         h('p', { class: 'sub' }, 'Nothing is written until you Save.')));
       return;
     }
-    const sigSel = h('select', { title: 'What the room is heard with' },
-      h('option', { value: 'clap' }, 'A hand clap'), h('option', { value: 'ir' }, 'The impulse response alone'),
-      ...(cb.tracks() || []).map((t) => h('option', { value: `stem:${t.name}` }, `${t.name} (its stem, from the playhead)`)));
-    sigSel.value = sig === 'stem' ? `stem:${stemTrack}` : sig;
-    sigSel.addEventListener('change', () => { const v = sigSel.value; if (v.startsWith('stem:')) { sig = 'stem'; stemTrack = v.slice(5); } else sig = v; });
+    const stems = (cb.tracks() || []).map((t) => h('option', { value: `stem:${t.name}` }, `${t.name} (its stem, from the playhead)`));
+    const sigSel = h('select', { title: 'What the room is heard with: a test signal, a part of this project, an instrument of the engine played dry, or your own recording' },
+      h('optgroup', { label: 'Test signals' }, h('option', { value: 'clap' }, 'A hand clap'), h('option', { value: 'ir' }, 'The impulse response alone')),
+      h('optgroup', { label: 'Your own recording' }, h('option', { value: 'upload' }, upload ? `${upload.name} (${upload.buf.duration.toFixed(1)} s)` : 'Load an audio file…')),
+      stems.length ? h('optgroup', { label: 'This project' }, ...stems) : '',
+      h('optgroup', { label: 'An instrument of the engine, dry' }, ...(instNames || []).map((n) => h('option', { value: `inst:${n}` }, n)),
+        instNames ? '' : h('option', { value: 'inst:', disabled: true }, 'loading…')));
+    sigSel.value = sig === 'stem' ? `stem:${stemTrack}` : sig === 'instrument' ? `inst:${instName}` : sig;
+    if (!instNames) api.design.catalog(cb.pid()).then((c) => {
+      instNames = [...new Set([...(c.models || []), ...(c.hybrids || [])].map((x) => x.name))].sort();
+      if (P && !el.hidden) drawMid();
+    }).catch(() => { instNames = []; });
+    const fileIn = h('input', { type: 'file', accept: 'audio/*', style: 'display:none' });
+    fileIn.addEventListener('change', async () => {
+      const f = fileIn.files && fileIn.files[0]; if (!f) return;
+      try {
+        const buf = await (await cb.ctx()).decodeAudioData(await f.arrayBuffer());
+        upload = { name: f.name, buf }; sig = 'upload'; drawMid(); hear(); if (live) liveOn();
+      } catch (e) { cb.toast(`${f.name}: not an audio file the browser can read (${e.message})`, true); }
+    });
+    sigSel.addEventListener('change', () => {
+      const v = sigSel.value;
+      if (v.startsWith('stem:')) { sig = 'stem'; stemTrack = v.slice(5); }
+      else if (v.startsWith('inst:')) { sig = 'instrument'; instName = v.slice(5); }
+      else if (v === 'upload' && !upload) { sigSel.value = sig === 'stem' ? `stem:${stemTrack}` : sig === 'instrument' ? `inst:${instName}` : sig; fileIn.click(); }
+      else sig = v;
+      if (live && liveFrom === 'file' && sig === 'upload') liveOn();
+    });
     const sendIn = h('input', { type: 'range', min: 0, max: 1.5, step: 0.05, value: send, title: 'How much of the room' });
     const sendLbl = h('span', { class: 'sub mono' }, `room ${send.toFixed(2)}`);
-    sendIn.addEventListener('input', () => { send = +sendIn.value; sendLbl.textContent = `room ${send.toFixed(2)}`; });
-    const hearBar = h('div', { class: 'rd-hear' }, h('b', {}, 'Hear'), sigSel, sendIn, sendLbl,
+    sendIn.addEventListener('input', () => { send = +sendIn.value; sendLbl.textContent = `room ${send.toFixed(2)}`; if (live) live.wet.gain.value = send; });
+    const liveSel = h('select', { title: 'What plays live through the room: your microphone, or your loaded file on a loop' },
+      h('option', { value: 'mic' }, 'microphone'), h('option', { value: 'file' }, 'my file, looped'));
+    liveSel.value = liveFrom;
+    liveSel.addEventListener('change', () => { liveFrom = liveSel.value; if (live) liveOn(); });
+    const liveBtn = h('button', { class: live ? 'on' : '', title: 'Live: the sound goes through the engine\'s impulse response of this room as you play it, and every change to the room is heard within a moment. Use headphones with a microphone.',
+      onclick: () => (live ? liveOff() : liveOn()) }, live ? '● Live (stop)' : '● Live');
+    const hearBar = h('div', { class: 'rd-hear' }, h('b', {}, 'Hear'), sigSel, fileIn,
+      upload ? h('button', { title: 'Load another audio file', onclick: () => fileIn.click() }, '⇧ File') : '', sendIn, sendLbl,
       h('button', { class: 'primary', title: 'Render through this room (Space)', onclick: () => hear() }, '▶ This room'),
       h('button', { title: 'The same sound through the room as it was opened or last saved', disabled: !saved || undefined, onclick: () => hear(true) }, '▶ Saved (B)'),
       h('button', { onclick: stop }, '■'),
-      h('button', { title: 'Save the last thing you heard through the room (the engine\'s render) as a 24-bit WAV', onclick: () => { if (lastHeard) downloadWav(lastHeard, `${(P && P.name) || 'room'}_${sig}`); else cb.toast('Press Hear first, then Export WAV saves what you heard.', true); } }, '⇩ Export WAV'), hearInfo);
+      h('button', { title: 'Save the last thing you heard through the room (the engine\'s render) as a 24-bit WAV', onclick: () => { if (lastHeard) downloadWav(lastHeard, `${(P && P.name) || 'room'}_${sig}`); else cb.toast('Press Hear first, then Export WAV saves what you heard.', true); } }, '⇩ Export WAV'), liveBtn, liveSel, hearInfo);
     const legend = h('div', { class: 'rd-legend' }, ...Object.entries(MAT_COLOR).filter(([k]) => k !== 'open').map(([k, c]) => h('span', {}, h('i', { style: `background:${c}` }), k)));
     const scenesList = P.scenes || [];
     const sceneBar = h('div', { class: 'rd-hear' },
@@ -699,6 +730,75 @@ export function createRoomDesigner(cb) {
 
 
   // ------------------------------------------------------------------ hear
+  // the fields of the dry signal: a stem from the playhead, an engine instrument, or the first seconds of the loaded file
+  function sigFields() {
+    if (sig === 'stem') return { track: stemTrack, start_s: cb.now(), length_s: 6 };
+    if (sig === 'instrument') { if (!instName) throw new Error('choose an instrument'); return { instrument: instName }; }
+    if (sig === 'upload') {
+      if (!upload) throw new Error('load an audio file first');
+      const b = upload.buf, n = Math.min(b.length, Math.round(10 * b.sampleRate));     // the audition window (rooms.MAX_AUDITION_S)
+      const cut = new AudioBuffer({ length: n, numberOfChannels: Math.min(2, b.numberOfChannels), sampleRate: b.sampleRate });
+      for (let c = 0; c < cut.numberOfChannels; c++) cut.copyToChannel(b.getChannelData(c).subarray(0, n), c);
+      const bytes = new Uint8Array(wavBytes(cut)); let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return { audio_b64: btoa(bin) };
+    }
+    return {};
+  }
+
+  // live: a microphone (or the loaded file, looped) through a ConvolverNode holding the engine's own impulse response
+  // of this room (rooms.audition ir_only, unscaled); every change re-fetches the IR, so the room is heard as it is edited
+  let live = null, liveFrom = 'mic', liveSeq = 0, liveTimer = 0;
+  async function liveIr(ctx) {
+    const wav = await api.room.audition(cb.pid(), { preset: effectivePreset(), signal: 'ir', ir_only: true });
+    return ctx.decodeAudioData(wav);
+  }
+  async function liveOn() {
+    if (!P) return;
+    liveOff(); stop(); cb.stopMain();
+    const my = ++liveSeq;
+    try {
+      const ctx = await cb.ctx();
+      if (ctx.state === 'suspended') await ctx.resume();
+      let src, stream = null;
+      if (liveFrom === 'file') {
+        if (!upload) throw new Error('load an audio file first (Hear: Your own recording)');
+        src = ctx.createBufferSource(); src.buffer = upload.buf; src.loop = true;
+      } else {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('this browser gives no microphone here (it needs https or localhost)');
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        src = ctx.createMediaStreamSource(stream);
+      }
+      const conv = ctx.createConvolver(); conv.normalize = false; conv.buffer = await liveIr(ctx);
+      if (my !== liveSeq) { if (stream) stream.getTracks().forEach((t) => t.stop()); return; }
+      const dry = ctx.createGain(), wet = ctx.createGain(); wet.gain.value = send;
+      const out = ctx.monitor || ctx.destination;
+      src.connect(dry).connect(out); src.connect(conv).connect(wet).connect(out);
+      if (src.start) src.start();
+      live = { ctx, src, stream, conv, dry, wet };
+      hearInfo.textContent = `live: ${liveFrom === 'file' ? upload.name : 'microphone'} through ${focusScene != null ? `scene ${focusScene + 1}` : 'this room'}`;
+      drawMid();
+    } catch (e) { if (my === liveSeq) { live = null; cb.toast(`Live: ${e.message}`, true); drawMid(); } }
+  }
+  function liveOff() {
+    ++liveSeq; clearTimeout(liveTimer);
+    if (!live) return;
+    const l = live; live = null;
+    try { if (l.src.stop) l.src.stop(); } catch { /* */ }
+    try { l.src.disconnect(); l.conv.disconnect(); l.wet.disconnect(); l.dry.disconnect(); } catch { /* */ }
+    if (l.stream) l.stream.getTracks().forEach((t) => t.stop());
+    hearInfo.textContent = '';
+    if (P && !el.hidden) drawMid();
+  }
+  function liveFollow() {            // the room changed: the live convolver takes its new IR after a short pause
+    if (!live) return;
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(async () => {
+      const l = live; if (!l) return;
+      try { const ir = await liveIr(l.ctx); if (live === l) l.conv.buffer = ir; } catch (e) { hearInfo.textContent = `live: ${e.message}`; }
+    }, 250);
+  }
+
   let hearSeq = 0, lastHeard = null;
   const auditionCache = new Map();
   function stop() { ++hearSeq; if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } }
@@ -707,9 +807,9 @@ export function createRoomDesigner(cb) {
     stop(); cb.stopMain();
     const my = ++hearSeq;
     const preset = savedOne ? (saved ? JSON.parse(saved) : P) : effectivePreset();
-    const body = { preset, signal: sig, send };
-    if (sig === 'stem') Object.assign(body, { track: stemTrack, start_s: cb.now(), length_s: 6 });
-    const cacheKey = JSON.stringify(body);
+    let fields; try { fields = sigFields(); } catch (e) { cb.toast(e.message, true); return; }
+    const body = { preset, signal: sig, send, ...fields };
+    const cacheKey = JSON.stringify({ ...body, audio_b64: upload && sig === 'upload' ? `${upload.name}:${upload.buf.length}` : undefined });
     hearInfo.textContent = auditionCache.has(cacheKey) ? 'playing cached…' : 'rendering…';
     try {
       const ctx = await cb.ctx();
@@ -733,8 +833,8 @@ export function createRoomDesigner(cb) {
   async function hearOutdoor(cfg) {
     stop(); cb.stopMain();
     const my = ++hearSeq;
-    const body = { cfg, audition: sig === 'ir' ? 'clap' : sig };
-    if (sig === 'stem') Object.assign(body, { track: stemTrack, start_s: cb.now(), length_s: 6 });
+    let fields; try { fields = sigFields(); } catch (e) { cb.toast(e.message, true); return; }
+    const body = { cfg, audition: sig === 'ir' ? 'clap' : sig, ...fields };
     hearInfo.textContent = 'rendering the outdoor path…';
     try {
       const ctx = await cb.ctx();
@@ -751,6 +851,9 @@ export function createRoomDesigner(cb) {
   // ------------------------------------------------------------------ save
   async function save(overwrite, to) {
     if (!P) return false;
+    const nm = await ensureName(P.name, P, 'room', cat.spaces.map((x) => x.name).filter((x) => x !== openedAs));
+    if (!nm) return false;
+    if (nm !== P.name) { P.name = nm; drawAll(); }
     const ownFile = !to && openedAs && openedAs === P.name && cat.spaces.some((s) => s.name === P.name && s.origin === 'project');
     try {
       const r = await api.room.save(cb.pid(), { preset: P, use: !to && useInScore, overwrite: overwrite || ownFile, to });

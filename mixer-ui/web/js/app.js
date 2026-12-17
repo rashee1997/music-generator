@@ -2300,7 +2300,26 @@ async function main() {
     session: () => st.S,
     onSaved: async () => { await openProjectQuiet(st.selected); },
   }));
-  studio = createStudio({ presets: presetsView, compose: composeView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, sfx: sfxDesigner, project: projectView }, {
+  // the FX designer: the mixer's FX tab as a full-screen view among the designers (a chain per part, its own name)
+  const fxEl = h('div', { class: 'fxv' });
+  const fxStudio = createFxPanel(fxEl, {
+    pid: () => st.pid, session: () => st.S, library: () => st.lib, selected: () => st.selected, colorOf, toast,
+    select: (t) => select(t), ctx: () => audio.ensure(), stemBuffer: (n) => audio.stemData(n),
+    now: () => audio.position(), loop: () => timeline.getLoop(),
+    stopMain: () => { if (audio.playing) { audio.pause(); $('play').textContent = '▶'; } },
+    applyToPart: (t, chain) => { edit(t, { fx_mix: chain }, { rebuild: true }); commit(); renderPanel(); toast(`${t.name}: the rack is on the part in the mix (Save writes it)`); },
+    onSaved: (name) => openProjectQuiet(name),
+  });
+  const fxView = {
+    el: fxEl, label: 'FX', noun: 'Chain', hint: 'Effect chains: any effect of the engine\'s library on any part, heard through the engine, saved as presets/fx/<name>.json',
+    title: () => fxStudio.title(), dirty: () => fxStudio.dirty(), isNew: () => false,
+    status: () => ({ problems: (fxStudio.problems() || []).length }),
+    design: { get: () => fxStudio.chain(), set: (d) => fxStudio.setChain(d), problems: () => fxStudio.problems() },
+    async show(arg) { if (arg && arg.from) fxStudio.select(arg.from); await fxStudio.show(); },
+    hide() { fxStudio.hide(); }, revert() { fxStudio.revert(); }, reset() { fxStudio.reset(); },
+    save: () => fxStudio.save(),
+  };
+  studio = createStudio({ presets: presetsView, compose: composeView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, sfx: sfxDesigner, fx: fxView, project: projectView }, {
     onOpen: () => { stCb.stopMain(); if (fxPanel) fxPanel.hide(); shell.closeMenus(); },
     onClose: () => { layout(); },
     // a design saved here changed files the mix's own save checks: take the new disk version, so the next mixer save

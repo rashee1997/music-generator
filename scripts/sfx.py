@@ -413,7 +413,7 @@ AMBIENCE = ('rain', 'wind', 'ocean', 'fire', 'crickets', 'birdsong', 'electric_h
 MIX_KEYS = {'role', 'gain_db', 'pan', 'spatial', 'reverb', 'width', 'eq', 'comp', 'hp', 'lp', 'chain', 'saturation', 'mono_below',
             'duck_by', 'duck_db', 'widen', 'fade_in_s', 'fade_out_s', 'target_lufs', 'fx'}      # where it sits in the mix; the mixer reads them from the preset
 PRESET_KEYS = {'name', 'kind', 'character', 'description', 'note', 'generator', 'params', 'spec', 'model', 'scene',
-               'recorded', 'trailer', 'seconds', 'sources', 'space'} | MIX_KEYS
+               'recorded', 'trailer', 'layers', 'seconds', 'sources', 'space'} | MIX_KEYS
 
 # A recorded effect: files the user brought (their own recording or a third-party library), kept in the project at
 # sounds/sfx/<effect>/. Several files are takes: hit i (seed s) plays file (s - 1) mod n, the round robin a library's
@@ -509,17 +509,25 @@ def _generator_params(gen):
     return [k for k in inspect.signature(GENERATORS[gen]).parameters if k not in ('sec', 'sr', 'rng', 'kw')]
 
 
+def _space_problems(cfg):
+    import texture
+    return texture.space_problems(cfg['space'])
+
+
 def preset_problems(cfg):
     """Problems in a one-hit effect preset (empty = good). An unknown key is an error, never ignored."""
     out = [f'unknown key "{k}" (known: {", ".join(sorted(PRESET_KEYS))})' for k in cfg if k not in PRESET_KEYS and not k.startswith('_')]
     gen, spec = cfg.get('generator'), cfg.get('spec')
+    if cfg.get('layers') is not None:
+        from sfx_engine import layers as _layers
+        return out + _layers.problems(cfg) + (_space_problems(cfg) if cfg.get('space') is not None else [])
     if cfg.get('recorded') is not None:
         out += recorded_problems(cfg)
     elif cfg.get('trailer') is not None:
         from sfx_engine import trailer_kit
         out += [f'trailer: {p}' for p in trailer_kit.problems(cfg['trailer'])]
     elif gen is None and spec is None and cfg.get('model') is None and cfg.get('scene') is None:
-        out.append('needs "recorded" (WAV files you bring, with their source and licence), '
+        out.append('needs "layers" (several sources on a timeline), "recorded" (WAV files you bring, with their source and licence), '
                    '"scene" (the physical scene: materials, objects, interactions; physical.py laws), '
                    '"model" (voices: excitation, resonator, events; sound_model.py laws), "generator" (a built-in '
                    'recipe, sfx.py list) or "spec" (a legacy layer spec)')

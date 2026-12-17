@@ -102,7 +102,9 @@ def catalog(pid):
                        materials=sorted(set(M.PRESETS) | set((presets.load('materials') or {}).keys()))),
             recorded=list(E.RECORDED), stereo=list(E.STEREO), space_keys=sorted(texture.SPACE_KEYS),
             sounds=sfxdesign.listing(pdir, SOUNDS), sounds_dir=SOUNDS.replace(os.sep, '/'),
-            max_upload_mb=MAX_UPLOAD // 2 ** 20, max_file_s=texture.MAX_FILE_S)
+            max_upload_mb=MAX_UPLOAD // 2 ** 20, max_file_s=texture.MAX_FILE_S,
+            sfx=sorted(n for n, p in presets.load('sfx').items() if isinstance(p, dict) and sfxdesign.way_of(p)),
+            window_keys=['start_s', 'end_s', 'fade_s'], window_fade_s=E.WINDOW_DEFAULT_FADE_S, hit_keys=sorted(E.SFX_HIT_KEYS))
     return _with_project(pdir, run)
 
 

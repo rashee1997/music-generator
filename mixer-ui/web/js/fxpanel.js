@@ -13,6 +13,7 @@ import { createMicPanel } from './micpanel.js';
 import { choose } from './ui.js';
 import { knob, seg, fmt as skFmt } from './synthkit.js';
 import { specOf, paramKnob, labelOf, unitOf } from './rackkit.js';
+import { ensureName } from './naming.js';
 
 const AUTO_MS = 450;          // a change re-renders the preview this long after the last edit
 const MAX_SEG = 30;           // fxpanel.MAX_PREVIEW_S on the API
@@ -408,5 +409,20 @@ export function createFxPanel(el, cb) {
     reset() { stop(); state.track = null; state.chains = null; state.seg = null; mics.reset(); left.replaceChildren(); mid.replaceChildren(); right.replaceChildren(); },
     hide() { stop(); mics.stop(); },
     select(name) { if (name !== state.track && S()) load(S().tracks.find((t) => t.name === name)); },
+    // what the studio's FX view reads (a full-screen copy of this tab among the designers)
+    title: () => state.name || (state.track ? `${state.track} chain` : ''),
+    dirty: () => !!state.dirty,
+    problems: () => state.problems,
+    chain: () => state.chain,
+    setChain(c) { state.chain = Array.isArray(c) ? c : []; state.dirty = true; draw(); },
+    revert() { const t = tr(); if (t) load(t); },
+    async save(to) {
+      if (!tr()) return false;
+      const nm = await ensureName(state.name, { character: state.character, chain: state.chain }, 'fx', (state.chains || []).map((c) => c.name).filter((n) => n !== state.from));
+      if (!nm) return false;
+      state.name = nm;
+      await saveChain(to);
+      return !state.dirty;
+    },
   };
 }
