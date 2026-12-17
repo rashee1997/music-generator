@@ -336,14 +336,18 @@ def check(pid, body):
 # a note's own performance keys, as written in a score or sent by the Vocal designer: the humanizer passes them
 # through (scripts/humanize_engine/track.py) and the vocal engine reads syl/consonant/vowel/breath/art per note.
 _AUDITION_EXTRA_STR = ('syl', 'consonant', 'vowel', 'style', 'art', 'lyric')
-_AUDITION_EXTRA_NUM = ('breath', 'attack', 'release', 'vib_cents', 'vib_hz', 'vib_delay', 'formant_scale', 'spread_cents')
+_AUDITION_EXTRA_NUM = ('breath', 'attack', 'release', 'vib_cents', 'vib_hz', 'vib_delay', 'formant_scale', 'spread_cents',
+                       'c', 'gl', 'gs')
 _AUDITION_EXTRA_ANY = ('formants', 'bandwidths')
 
 
 def _audition_note(t, d, pitch, v, extra, raw):
     """One audition note dict, with its performance extras validated loudly: a syllable the engine cannot sing,
     or a key it would silently drop, is an error here, not a quieter render. Unknown keys raise."""
-    note = dict(t=float(t), d=float(d), p=int(pitch), v=float(v))
+    note = dict(t=float(t), d=float(d), p=int(round(float(pitch))), v=float(v))
+    frac = round((float(pitch) - note['p']) * 100.0, 2)       # a fractional pitch is a microtone, kept as cents
+    if frac:
+        note['c'] = frac
     if not isinstance(extra, dict):
         raise ValueError(f'bad audition note extras in {raw}')
     for k, val in extra.items():
@@ -360,7 +364,7 @@ def _audition_note(t, d, pitch, v, extra, raw):
         else:
             raise ValueError(f'unknown audition note key {k!r} in {raw}; allowed: '
                              f'{sorted(_AUDITION_EXTRA_STR + _AUDITION_EXTRA_NUM + _AUDITION_EXTRA_ANY)}')
-        note[k] = val
+        note[k] = note.get(k, 0.0) + val if k == 'c' else val
     return note
 
 

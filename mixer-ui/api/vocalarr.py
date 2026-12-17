@@ -25,7 +25,9 @@ FOLDER = os.path.join('presets', 'vocal_arrangements')
 MAX_SINGERS, MAX_NOTES, MAX_BEATS = 12, 1024, 512
 TOP_KEYS = {'format', 'name', 'about', 'bpm', 'key', 'singers', 'for_an_ai'}
 SINGER_KEYS = {'name', 'voice', 'role', 'why', 'gain_db', 'pan', 'mute', 'notes', 'dynamics'}
-NOTE_EXTRA = {'syl', 'lyric', 'breath', 'vowel', 'consonant', 'style'}
+NOTE_EXTRA = {'syl', 'lyric', 'breath', 'vowel', 'consonant', 'style', 'art',
+              'c', 'gl', 'gs', 'vib_cents', 'vib_hz', 'vib_delay', 'attack', 'release'}
+NOTE_NUM = {'breath', 'c', 'gl', 'gs', 'vib_cents', 'vib_hz', 'vib_delay', 'attack', 'release'}   # numbers; the rest are words
 GAIN_DB, PAN = (-24.0, 12.0), (-1.0, 1.0)
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,47}$')
 GENERIC = re.compile(r'^(singer|voice|vocal|part|track|new|my|untitled|copy)(_?\d+)?$|_(copy|mine|new)$|^my_')
@@ -48,8 +50,11 @@ VOWEL_LETTERS = 'aeiouyï'      # ï: the 'igh' / final 'y' of light, my (writte
 HELP = {
     'singers': f'1 to {MAX_SINGERS} singers: {{name (a real part name: lead_soprano, low_drone_bass), voice (a vocals '
                'preset), role, why, gain_db -24..12 and pan -1..1 (heard here only), mute, notes, dynamics}',
-    'notes': '[[beat, beats, midi, velocity 0..1, {syl, lyric, breath, vowel, consonant, style}], ...]: syl is what the '
-             'engine sings, lyric what a reader sees',
+    'notes': '[[beat, beats, midi, velocity 0..1, {syl, lyric, breath, vowel, consonant, style, art, c, gl, gs, vib_cents, '
+             'vib_hz, vib_delay, attack, release}], ...]: syl is what the engine sings, lyric what a reader sees. midi may be '
+             'fractional (64.3 is E4 30 cents sharp) or keep a whole midi with c (cents off it) for a shruti or a neutral third; '
+             'gl starts the note that many cents off and slides in over gs seconds (default 0.24), a scoop or a meend; '
+             'vib_cents 0 holds a note plain',
     'key': '{tonic: C..B with # or b, scale: ' + ', '.join(SCALES) + '}: what harmonize moves along',
 }
 
@@ -339,6 +344,11 @@ def problems(arr, pid=None):
             for k in x:
                 if k not in NOTE_EXTRA:
                     out.append(f'{nw}: unknown key "{k}" (keys: {", ".join(sorted(NOTE_EXTRA))})')
+                elif k in NOTE_NUM and not _num(x[k]):
+                    out.append(f'{nw}.{k}: a number')
+            for k, lo, hi in (('c', -100, 100), ('gl', -1200, 1200), ('gs', 0.01, 4), ('vib_cents', 0, 300), ('vib_hz', 0, 12)):
+                if _num(x.get(k)) and not lo <= x[k] <= hi:
+                    out.append(f'{nw}.{k}: {lo:g}..{hi:g}')
             if x.get('syl'):
                 bad = syl_problem(x['syl'], cfg)
                 if bad:
@@ -434,9 +444,12 @@ def to_score(pid, body):
     for s in sing:
         notes = []
         for n in s['notes']:
-            d = dict(t=float(n[0]), d=float(n[1]), p=int(n[2]), v=round(float(n[3]), 3))
+            d = dict(t=float(n[0]), d=float(n[1]), p=int(round(float(n[2]))), v=round(float(n[3]), 3))
             if len(n) > 4 and isinstance(n[4], dict):
                 d.update({k: v for k, v in n[4].items() if k in NOTE_EXTRA and not (k == 'lyric' and v == '_')})
+            frac = round((float(n[2]) - d['p']) * 100.0, 2)     # a fractional midi is a microtone: kept as cents
+            if frac:
+                d['c'] = round(float(d.get('c', 0.0)) + frac, 2)
             notes.append(d)
         tr = dict(name=s['name'], instrument=s['voice'], role=roles.canonical(s.get('role') or 'melody'), notes=notes)
         if s.get('why'):
@@ -467,6 +480,9 @@ def guide():
         'never singer1/voice2/my_*; the arrangement name says what it is (dawn_chant_trio).',
         f'WRITE: {HELP["singers"]}.',
         f'WRITE: {HELP["notes"]}. syl is [consonant] + vowel [+ vowel] [+ coda] from the engine inventory; lyric is the written word piece.',
+        'LIVELY: a sung line is not a keyboard line. Write the style\'s own pitch life per note: c for its tuning (a shruti, a '
+        'neutral third), gl + gs for a scoop or slide into the note, vib_cents 0 where the style holds notes plain, and keep '
+        'vibrato where the style has it. Read the culture file in knowledgebase/cultures/ first.',
         f'WRITE: {HELP["key"]}. Harmony lines move along it (intervals: {", ".join(INTERVALS)}).',
         'RULES: gain_db and pan are for listening in the arranger only; Send to score writes notes, voices, roles and dynamics, and the mix preset '
         'places the parts. Lines may cross and answer each other; keep one lead in front (AGENTS.md rule: one hero).',

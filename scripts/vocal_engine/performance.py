@@ -639,7 +639,8 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
         gl = float(e.get('gl', 0.0))
         scoop = A['onset_scoop_cents'] if (i == 0 or not connected[i - 1]) else 0.0
         if gl or scoop:
-            tau = 0.08 if gl else A['onset_scoop_ms'] * 1e-3
+            # gs (seconds) is how long the written glide takes to land; the curve settles in about three time constants
+            tau = (max(float(e.get('gs', 0.24)), 0.01) / 3.0) if gl else A['onset_scoop_ms'] * 1e-3
             seg = np.arange(e_[i] - s[i]) / sr
             cents[s[i]:e_[i]] += (gl if gl else -abs(scoop)) * np.exp(-seg / tau)
     cents += stab * P['drift_cents'] * smooth_noise(rng, n, sr, max(P['drift_hz'], 0.05))
