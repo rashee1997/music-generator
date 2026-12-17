@@ -126,7 +126,7 @@ export function createVocalArranger(cb) {
     }));
     const s = S();
     if (s) out.push({ id: 'dyn', label: `${s.name} dynamics`, sub: 'a swell under the notes', height: 46, color: laneColor(selS),
-      curve: { min: 0, max: 1.5, minPoints: 2, points: (s.dynamics || [[0, 1], [endBeat(), 1]]).map(([b, v]) => [b * spb(), v]) } });
+      curve: { min: 0, max: 1.5, zero: 1, empty: 1, minPoints: 2, points: (s.dynamics && s.dynamics.length ? s.dynamics : [[0, 1], [endBeat(), 1]]).map(([b, v]) => [b * spb(), v]) } });
     return out;
   }
   function drawTimeline() {
@@ -262,7 +262,7 @@ export function createVocalArranger(cb) {
       h('div', { class: 'note' }, `presets/vocal_arrangements/${A.name || '<name>'}.json. Send to score writes each unmuted singer as a part (its voice, role, notes and words); level and pan here are for listening, the mix preset places the parts.`),
       h('div', { class: 'row' }, h('button', { class: 'primary', onclick: () => save(false) }, 'Save'), h('button', { onclick: () => toScore(false) }, 'Send to score')),
     ]));
-    const jb = jsonBox({ get: () => A, set: (d) => { A = d; selS = 0; selN = null; drawAll(); changed(); }, toast: cb.toast,
+    const jb = jsonBox({ kind: 'singers', pid: cb.pid, templates: null, get: () => A, set: (d) => { A = d; selS = 0; selN = null; drawAll(); changed(); }, toast: cb.toast,
       example: async () => { const r = await api.vocals.example(cb.pid()); return { preset: r.arrangement, name: r.arrangement.name }; } });
     const raw = h('details', { class: 'fk-card' }, h('summary', {}, 'Raw JSON (with the AI guide in the example)'), jb);
     right.replaceChildren(raw, ...kids);

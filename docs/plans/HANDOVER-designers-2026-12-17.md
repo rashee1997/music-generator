@@ -68,6 +68,13 @@ Details for the rows that needed more room:
   - Send to score writes each part's notes and voice, without pan or gain.
   - Tested in `tests/test_vocalarr.py`, and in the browser: example trio, play all (3 renders), fit words, add a harmony, typing keeps focus, save.
 
+## Done after this handover (2026-12-17)
+
+- `guides.py`: the environment guide describes the layer window and `sfx_hits`; `guide('singers')` (also `vocal_arrangement(s)`) returns `vocalarr.guide()`, and the Singers JSON box shows it and copies it like the other designers.
+- `docs/MIXER-UI.md`: a short "The other designers" section.
+- Singers: the dynamics lane draws a line at 1.0 (and an empty list draws at 1.0, not at the 1.5 top). Send to score checked on a scratch copy of `jaguar_chase` (writes, refuses a clash until replace, backs up, leaves the score's other keys alone); it now says when the score's tempo differs from the arranger's.
+- Play all stays one render at a time: the page already asks in parallel, but `designer.audition` runs inside `ENGINE_LOCK` (the presets' project roots and the render report are global), so parallel renders would need that state made per call first.
+
 ## Not done (pick up here)
 
 1. **Guides and docs (task #8)**

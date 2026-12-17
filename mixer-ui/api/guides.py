@@ -219,6 +219,11 @@ def _environment_fields():
             '- layers form: {"layers": [LAYER, ...], "blending": {...}}',
             '  primitive: ' + ' | '.join(sorted(environment.PRIMITIVES)),
             '  layer keys: ' + ', '.join(sorted(environment.LAYER_KEYS)),
+            '  window (any layer): start_s, end_s = when it sounds on the piece\'s own clock (seconds; leave out = the whole time), '
+            f'fade_s = its rise and fall (default {environment.WINDOW_DEFAULT_FADE_S:g} s, equal power); end_s after start_s',
+            '  "sfx_hits": one-shot effects at set times, {"primitive": "sfx_hits", "sfx": <default sfx preset>, "hits": '
+            '[{' + ', '.join(sorted(environment.SFX_HIT_KEYS)) + '}, ...]}: at_s = seconds on the clock, sfx = an sfx preset '
+            '(else the layer\'s), seconds = hit length (default 3), gain_db (default 0); every hit needs an sfx that exists',
             '  blending keys: ' + ', '.join(sorted(environment.BLENDING_KEYS)),
             '- biome form: "schema": "biome/1" with world, medium, materials, generators, fauna, ecology (its own guide is the biome schema)']
 
@@ -269,6 +274,8 @@ _DESIGNER = {v: k for k, v in FOLDER.items()}
 def strictness(kind):
     """(unknown keys, out of range) in plain words, as the kind's check really treats them."""
     kind = _DESIGNER.get(kind, kind)
+    if kind in SINGERS:
+        return SINGERS_STRICTNESS
     if kind in STRICTNESS:
         return STRICTNESS[kind]
     if kind in CHECKED:
@@ -287,12 +294,21 @@ def _generic_fields(kind):
     return out or ['- (no shipped preset of this kind to read its fields from)']
 
 
+# an arrangement of singers (vocal_arrangement/1) is not a preset kind: its guide lives with its check in vocalarr.py,
+# and is found here by the same names so an AI asks for it the same way
+SINGERS = ('singers', 'vocal_arrangement', 'vocal_arrangements')
+SINGERS_STRICTNESS = ('an unknown key is an error', 'a number out of range is an error')
+
+
 def guide(kind, preset=None, name=None):
-    """The for_an_ai lines for a preset kind, as a list of strings: a designer kind (model, vocal, ...) or any
-    presets.KINDS kind (cultures, mix, ...)."""
+    """The for_an_ai lines for a preset kind, as a list of strings: a designer kind (model, vocal, ...), any
+    presets.KINDS kind (cultures, mix, ...), or "singers" (a vocal arrangement)."""
     import presets
+    if kind in SINGERS:
+        import vocalarr
+        return vocalarr.guide()
     if kind not in STRICTNESS and kind not in presets.KINDS:
-        raise ValueError(f'no guide for kind {kind!r} (have: {", ".join(sorted(set(STRICTNESS) | set(presets.KINDS)))})')
+        raise ValueError(f'no guide for kind {kind!r} (have: {", ".join(sorted(set(STRICTNESS) | set(presets.KINDS) | {"singers"}))})')
     kind = _DESIGNER.get(kind, kind)                              # instruments -> model, vocals -> vocal, ...
     unknown, rng = strictness(kind)
     lines = list(OPEN)

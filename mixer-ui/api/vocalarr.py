@@ -449,14 +449,18 @@ def to_score(pid, body):
             tracks.append(tr)
         written.append(s['name'])
     bdir = write_all(pdir, {score_path: score})
-    return dict(ok=True, written=written, score=os.path.relpath(score_path, pdir), backup=bdir,
-                note='balance and placement are the mix preset\'s: gain_db and pan were heard here only')
+    note = 'balance and placement are the mix preset\'s: gain_db and pan were heard here only'
+    sb, ab = score.get('bpm'), arr.get('bpm', 96)
+    if _num(sb) and _num(ab) and abs(float(sb) - float(ab)) > 0.5:   # notes are in beats: the score's tempo is the one heard
+        note += f'. The score plays at {float(sb):g} BPM, the arranger at {float(ab):g}: the same beats, at the score\'s tempo'
+    return dict(ok=True, written=written, score=os.path.relpath(score_path, pdir), backup=bdir, note=note)
 
 
 def guide():
     """The for_an_ai lines of an arrangement."""
     return [
         f'GOAL: an arrangement of singers ({FORMAT}): each singer one score part, a vocals preset singing its own line and words.',
+        'RESEARCH FIRST: look up the singing style, language and voicing in the references/, and cite only what you read.',
         'CHOOSE: a voice per singer from the vocals presets (designer catalog, kind vocal): who sings, in which register, and why this '
         'combination fits the brief (AGENTS.md: never the same aah choir by default).',
         'NAMING: every singer gets a real part name that says who sings what (lead_soprano, alto_answer, low_drone_bass, call_tenor), '
