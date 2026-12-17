@@ -233,7 +233,11 @@ export function createPresetsView(cb) {
   }
 
   function rawEditor() {
-    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast, example: EXK[cur.kind] ? () => api.design.example(cb.pid(), cur.kind === 'instruments' && P && P.layers ? 'hybrid' : EXK[cur.kind]) : null });
+    const kindOf = () => (EXK[cur.kind] ? (cur.kind === 'instruments' && P && P.layers ? 'hybrid' : EXK[cur.kind]) : null);
+    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast,
+      example: kindOf() ? () => api.design.example(cb.pid(), kindOf()) : null,
+      templates: kindOf() ? () => api.design.templates(cb.pid(), kindOf()).then((r) => r.templates) : null,
+      template: (name) => api.design.templates(cb.pid(), kindOf()).then((r) => ({ preset: r.presets[name], name })) });
   }
 
 

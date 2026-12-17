@@ -31,6 +31,10 @@ import numpy as np
 from scipy import signal
 
 BANDS_HZ = (125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0)
+# the top-level keys a space preset's room engine reads (a guide lists them; an unread key is not promised to work)
+SPACE_KEYS = ('name', 'character', 'rt60', 'rt60_s', 'rt60_bands_s', 'bands_hz', 'hf_decay', 'seed', 'geometry', 'modal',
+              'rise_s', 'pre_delay_ms', 'reverberance', 'reflections', 'late', 'distance', 'binaural', 'materials',
+              'absorbers', 'engine', 'shape', 'faces', 'physics', 'coupled', 'scenes')
 SR = 44100
 FIR_TAPS = 129                           # the surface filter's own length: 64 samples of linear-phase delay
 _FIR_CACHE = collections.OrderedDict()   # (coefficients, bands, rate, taps) -> the response, read-only

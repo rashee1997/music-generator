@@ -22,7 +22,8 @@ const at = (P, path) => path.reduce((o, k) => (o == null ? undefined : o[k]), P)
 /** opts: get() -> the preset, set(preset) after an Apply (the designer redraws and rechecks), toast(msg, bad),
  *  example() -> a promise of {preset, name}: a shipped preset this designer's own check accepts (designer.py example).
  *  set() may return a string or a promise of one (the JSON went elsewhere, e.g. a setup); setupExample() -> a promise of a
- *  setup JSON; extra: an element added to the buttons. */
+ *  setup JSON; templates() -> a promise of [{name, label}]: shipped presets of this kind to load; extra: an element added
+ *  to the buttons. */
 export function jsonBox(opts) {
   const P0 = opts.get() || {};
   const list = parts(P0);
@@ -76,8 +77,23 @@ export function jsonBox(opts) {
     } catch (e) { msg.textContent = `No example: ${e.message}`; }
   };
   const copy = async () => { try { await navigator.clipboard.writeText(ta.value); msg.textContent = 'Copied.'; } catch { ta.select(); msg.textContent = 'Selected: press Ctrl+C to copy.'; } };
+  // a shipped preset of this kind, with its guide: the same thing "Show an example" shows, picked by name
+  const tpl = opts.templates ? h('select', { title: 'Load a shipped preset of this kind (with its AI guide)' }, h('option', { value: '' }, 'Load a template…')) : null;
+  if (tpl) {
+    opts.templates().then((rows) => tpl.replaceChildren(h('option', { value: '' }, 'Load a template…'),
+      ...(rows || []).map((r) => h('option', { value: r.name }, r.label || r.name))), () => {});
+    tpl.onchange = async () => {
+      if (!tpl.value) return;
+      try {
+        const ex = await opts.template(tpl.value), shown = path().length && at(ex.preset, path()) !== undefined ? at(ex.preset, path()) : ex.preset;
+        ta.value = JSON.stringify(shown, null, 2); ta.classList.remove('bad');
+        msg.textContent = `Loaded "${tpl.value}". Copy it, change it, or press Apply.`;
+      } catch (e) { msg.textContent = `Could not load it: ${e.message}`; }
+      tpl.value = '';
+    };
+  }
   load();
-  return h('div', { class: 'ds-jsonbox' }, h('div', { class: 'row' }, h('span', {}, 'Edit '), sel), ta,
+  return h('div', { class: 'ds-jsonbox' }, h('div', { class: 'row' }, h('span', {}, 'Edit '), sel, tpl), ta,
     h('div', { class: 'row' }, h('button', { onclick: apply }, 'Apply'), h('button', { onclick: load }, 'Refresh'),
       opts.example ? h('button', { title: 'A shipped preset that passes this designer\'s check, as a schema sample', onclick: example }, 'Show an example') : null,
       opts.setupExample ? h('button', { title: 'A setup with several instruments and an arrangement, as a schema sample', onclick: setupExample }, 'Example with several instruments') : null,

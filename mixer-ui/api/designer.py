@@ -715,6 +715,29 @@ def example(pid, body):
     raise KeyError(f'no shipped {kind} preset passes the check to show as an example')
 
 
+def templates(pid, body):
+    """{kind} -> {templates: [{name, label}], presets: {name: preset}}: the shipped presets of that kind, smallest
+    first, each carrying its AI guide (the same JSON "Show an example" shows, picked by name)."""
+    kind = body.get('kind')
+    if kind not in EXAMPLE_KINDS:
+        raise ValueError(f'kind must be one of {", ".join(EXAMPLE_KINDS)}')
+    import presets
+    rows = []
+    for n, p in presets.load(EXAMPLE_KINDS[kind]).items():
+        if not isinstance(p, dict) or n.startswith('_') or not presets.is_shipped(EXAMPLE_KINDS[kind], n):
+            continue
+        if kind == 'model' and not str(p.get('engine') or '').startswith('instrument/'):
+            continue
+        rows.append((len(json.dumps(p)), n, {k: v for k, v in p.items() if not str(k).startswith('_')}))
+    rows.sort(key=lambda x: (x[0], x[1]))
+    sizes = {n: size for size, n, _p in rows}
+    out, names = {}, []
+    for n, p in _with_project(project_dir(pid), lambda: [(n, p) for _s, n, p in rows])[:40]:
+        out[n] = p
+        names.append(dict(name=n, label=f'{n} ({sizes.get(n, 0)} B)'))
+    return dict(templates=names, presets=out)
+
+
 def add_sfz_library(pid, body):
     """{folder, name, licence, licence_read, attribution?, homepage?, where: 'project'|'library'} -> an SFZ library the
     instrument designer can play. The folder is copied into <project>/libs/sfz/<name> (this project only) or the

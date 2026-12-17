@@ -17,6 +17,8 @@ guide cannot promise a field the check would refuse.
 """
 import json
 
+import preset_schema
+
 # how each kind treats a key its engine does not know, and a number out of range (the strictness the
 # validators really have; a guide must say the same thing the check does)
 STRICTNESS = {
@@ -77,17 +79,29 @@ def _vocal_fields():
     from vocal_engine import config as vcfg, data
     d = data.defaults()
     schema = data._read('vocal.schema.json').get('properties') or {}
+    ranges = d.get('ranges') or {}
+    preset_schema.register_fields('vocals', [
+        dict(path=k, type=(m.get('type') if isinstance(m, dict) else None) or 'number',
+             range=list(ranges[k]) if isinstance(ranges.get(k), (list, tuple)) and len(ranges[k]) == 2 else None,
+             default=d.get(k), unit=(m.get('unit') if isinstance(m, dict) else None),
+             doc=(m.get('description') if isinstance(m, dict) else None) or '')
+        for k, m in schema.items()])
     out = ['- sections (each an object of keys): ' + ', '.join(vcfg.SECTIONS),
            '- ignored keys (harmless, never read): ' + ', '.join(sorted(vcfg.IGNORED))]
     for k, meta in schema.items():
         desc = meta.get('description') if isinstance(meta, dict) else None
-        rg = (d.get('ranges') or {}).get(k)
+        rg = ranges.get(k)
         out.append(f'- {k}: {desc or ""}' + (f' [{rg[0]:g}..{rg[1]:g}]' if isinstance(rg, (list, tuple)) and len(rg) == 2 else ''))
     return out
 
 
 def _sfx_fields():
     import sfx
+    preset_schema.register_fields('sfx', [
+        dict(path='character', type='string', doc='one sentence (required)'),
+        dict(path='generator', type='string', choices=sorted(sfx.GENERATORS), doc='how the hit is made'),
+        dict(path='seconds', type='number', doc='the hit length'),
+        *[dict(path=k, type='any', doc='a mix key') for k in sorted(sfx.MIX_KEYS)]])
     return ['- character: one sentence (required)',
             '- one way of making the hit: scene | model | spec | generator + params (or recorded)',
             '- generator: ' + ' | '.join(sorted(sfx.GENERATORS)),
@@ -108,6 +122,8 @@ def _environment_fields():
 def _space_fields():
     from spatial_hrtf import room
     keys = getattr(room, 'SPACE_KEYS', None)
+    if keys:
+        preset_schema.register_fields('spaces', [dict(path=k, type='any', doc='read by the room engine') for k in keys])
     return ['- required: room (the box), distance',
             '- read by the engine: ' + (', '.join(keys) if keys else 'room, distance, geometry, materials, absorbers, late, reflections'),
             '- a physical room: engine "physical", a shape, faces, materials, absorbers, coupled volumes']

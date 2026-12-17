@@ -60,6 +60,18 @@ def effect_names():
     return sorted(library()['effects'])
 
 
+def register_fields():
+    """Declare the fx chain's fields (for the AI guides): `chain`, `character`, and each effect type with its params."""
+    rows = [dict(path='chain', type='array', doc='effects in order, each {type, mix, its parameters}'),
+            dict(path='character', type='string', doc='one sentence on the chain and why')]
+    for t, e in sorted(library()['effects'].items()):
+        for k, m in sorted((e.get('params') or {}).items()):
+            m = m if isinstance(m, dict) else {}
+            rows.append(dict(path=f'{t}.{k}', type=m.get('type') or 'number', range=[m.get('min'), m.get('max')] if m.get('min') is not None else None,
+                             default=m.get('default'), unit=m.get('unit'), doc=m.get('text') or ''))
+    preset_schema.register_fields('fx', rows)
+
+
 def _is_number(v):
     return preset_schema.num(v)
 
