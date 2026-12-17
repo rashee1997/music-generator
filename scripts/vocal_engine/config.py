@@ -37,6 +37,18 @@ IGNORED = {'name', 'description', 'sources', 'character', 'category', 'phonetic_
            # duck_by / duck_db pump it under a kick, and the timing keys set that pump's envelope
            'duck_by', 'duck_db', 'attack_ms', 'release_ms', 'smooth_s', 'mono_below', 'duck_full_band',
            'duck_band_hz', 'chain', 'comp', 'hp', 'lp', 'spectral_profile', 'fade_in_s', 'fade_out_s'}
+
+
+def read_keys():
+    """The top-level keys a vocal preset may carry: the sections, the ignored ones, and the schema's own flat keys
+    (preflight.preset_keys reads this, so a typo in a preset is visible instead of silently ignored)."""
+    try:
+        schema = data._read('vocal.schema.json').get('properties') or {}
+    except Exception:
+        schema = {}
+    return set(schema) | set(SECTIONS) | set(IGNORED)
+
+
 _OLD_ARTIC = {'vib_cents': ('vibrato', 'depth_cents', 1.0), 'vib_hz': ('vibrato', 'rate_hz', 1.0),
               'tremolo_rate_hz': ('vibrato', 'rate_hz', 1.0), 'tremolo_depth_cents': ('vibrato', 'depth_cents', 1.0)}
 _OLD_ARTIC_IGNORED = {'decay_ms', 'sustain_level'}

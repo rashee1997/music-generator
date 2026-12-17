@@ -43,9 +43,15 @@ import numpy as np
 
 AZ_MIN_DEG, EL_MIN_DEG = 25.0, 15.0      # the gate's own z-separation limits (quality gate row spatial.z_separation)
 
+# preflight.preset_fields: the kinds a project may document with presets/<kind>/_fields.json (the ones whose
+# fields preset_schema can answer). preflight.preset_keys: a kind whose engine ignores an unknown top-level key
+# (its read keys come from vocal_engine/config.read_keys and spatial_hrtf/room.SPACE_KEYS).
+PRESET_PROJECT_FIELDS = ('instruments', 'hybrids', 'vocals', 'sfx', 'environments', 'spaces', 'fx', 'voice')
+
 
 # ------------------------------------------------------------------ helpers
 import gate_constants
+import roles
 
 
 def k_SFX_MIN_FRACTION():
@@ -272,6 +278,63 @@ def fx_project_rows(score, project_dir, lookup):
                 out.append(('FAIL', 'preflight.fx_project', f'"{t.get("name", name)}": fx chain "{n}" has no project file presets/fx/{n}.json: '
                             f'copy a shipped starting point into the project, rename it, retime it from this piece\'s sections and restate its parameters (CHECKLIST 4.9g)'))
     return out
+
+
+def preset_rows(score, project_dir, lookup):
+    """`preflight.preset_fields`: a project's presets/<kind>/_fields.json names a key the engine does not read (a typo
+    or a wish: the extension documents the engine, it cannot make a key render). `preflight.preset_keys`: a track's
+    preset carries a top-level key its kind ignores (spaces, vocals, voice), so a typo in a preset is visible once.
+    No project, no rows."""
+    if not project_dir:
+        return []
+    import preset_schema
+    out = []
+    extensions = {}
+    for kind in PRESET_PROJECT_FIELDS:
+        p = os.path.join(str(project_dir), 'presets', kind, preset_schema.EXTENSION_FILE)
+        if not os.path.isfile(p):
+            continue
+        declared = {r.get('path') for r in preset_schema.declared(kind)}
+        with open(p, encoding='utf-8') as fh:
+            data = json.load(fh)
+        rows = data.get('fields') if isinstance(data, dict) else data
+        for r in rows or []:
+            path = r.get('path') if isinstance(r, dict) else None
+            if path and path not in declared:
+                extensions.setdefault(kind, []).append(path)
+    for kind, paths in extensions.items():
+        out.append(('WARN', 'preflight.preset_fields',
+                    f'presets/{kind}/{preset_schema.EXTENSION_FILE}: {", ".join(sorted(paths))} not declared by the engine; '
+                    f'the extension documents what the engine reads, it cannot make a key render'))
+    for t in _tracks(score):
+        kind, name = _kind_name(t)
+        if kind == 'instrument' and roles.canonical(t.get('role') or '') == 'vocal':
+            kind = 'vocals'                          # a vocal part names its preset as it is (no prefix)
+        if kind not in PRESET_PROJECT_FIELDS:
+            continue
+        preset = _preset(lookup, kind, name)
+        known = _read_keys(kind)
+        if known is None:
+            continue
+        extra = sorted(k for k in (preset or {}) if not str(k).startswith('_') and k not in known)
+        if extra:
+            out.append(('WARN', 'preflight.preset_keys',
+                        f'{kind}/{name}: {", ".join(extra)} ignored by the {kind} engine (known: {", ".join(sorted(known))})'))
+    return out
+
+
+def _read_keys(kind):
+    """The top-level keys a lazy kind's engine reads (None for a kind that refuses unknown keys)."""
+    try:
+        if kind == 'vocals':
+            from vocal_engine import config as vcfg
+            return vcfg.read_keys()
+        if kind == 'spaces':
+            from spatial_hrtf import room
+            return set(room.SPACE_KEYS)
+    except Exception:
+        return None
+    return None
 
 
 def sfx_length_rows(score, lookup):
@@ -953,6 +1016,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += fx_rows(score, lookup)
     rows += fx_plan_rows(score, project_dir)
     rows += fx_project_rows(score, project_dir, lookup)
+    rows += preset_rows(score, project_dir, lookup)
     rows += section_edge_rows(score)
     rows += unison_rows(score)
     rows += figure_level_rows(score)

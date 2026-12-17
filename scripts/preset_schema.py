@@ -66,6 +66,73 @@ def register_fields(kind, rows):
     _FIELDS[kind] = list(rows)
 
 
-def fields(kind):
-    """The declared fields of a kind, as dictionaries; empty when the engine has not opted in yet."""
+# project extension files: presets/<kind>/_fields.json, one per kind, read from the project roots in order.
+# The leading "_" keeps them out of presets.load (whose files are presets, by name). A project may add fields
+# (documented, with an AI guide) that the engine already reads; it cannot make an unread key render.
+EXTENSION_FILE = '_fields.json'
+_EXTENSIONS = {}          # (kind, root) -> (path, mtime_ns, size) signature, so an edit is re-read
+
+
+def _project_roots():
+    try:
+        import presets
+        return list(getattr(presets, 'PROJECT_ROOTS', []) or [])
+    except Exception:
+        return []
+
+
+def _extension_rows(kind, root):
+    import json
+    import os
+    path = os.path.join(root, kind, EXTENSION_FILE)
+    try:
+        st = os.stat(path)
+    except OSError:
+        _EXTENSIONS.pop((kind, root), None)
+        return []
+    sig = (path, st.st_mtime_ns, st.st_size)
+    if _EXTENSIONS.get((kind, root)) == sig:
+        return _EXTENSIONS[(kind, root, 'rows')]
+    try:
+        with open(path, encoding='utf-8') as fh:
+            data = json.load(fh)
+        rows = data.get('fields') if isinstance(data, dict) else data
+        rows = [dict(r) for r in rows if isinstance(r, dict) and r.get('path')] if isinstance(rows, list) else []
+    except Exception:
+        rows = []
+    _EXTENSIONS[(kind, root)] = sig
+    _EXTENSIONS[(kind, root, 'rows')] = rows
+    return rows
+
+
+def declared(kind):
+    """The engine's own declaration for a kind (without any project extension), for a check that compares them."""
     return list(_FIELDS.get(kind, ()))
+
+
+def fields(kind):
+    """The declared fields of a kind, as dictionaries: the engine's rows, then each project root's extension
+    (presets/<kind>/_fields.json, later roots winning a path). Empty when nothing is declared."""
+    rows = {r.get('path'): r for r in _FIELDS.get(kind, ()) if isinstance(r, dict) and r.get('path')}
+    for root in _project_roots():
+        for r in _extension_rows(kind, root):
+            rows[r['path']] = r
+    return list(rows.values())
+
+
+def project_guide(kind):
+    """The `for_an_ai` lines a project's own presets/<kind>/_fields.json adds (a project teaching its own
+    vocabulary), or [] when it adds none. Project roots are read in order, so the latest project's lines win."""
+    out = []
+    for root in _project_roots():
+        import json
+        import os
+        try:
+            with open(os.path.join(root, kind, EXTENSION_FILE), encoding='utf-8') as fh:
+                data = json.load(fh)
+        except Exception:
+            continue
+        if isinstance(data, dict) and data.get('for_an_ai'):
+            g = data['for_an_ai']
+            out = g.splitlines() if isinstance(g, str) else [str(x) for x in g]
+    return out

@@ -177,6 +177,7 @@ PREFLIGHT_ROWS = (
     'preflight.object',
     'preflight.stem_level', 'preflight.arc', 'preflight.tempo', 'preflight.roughness', 'preflight.roughness_partials', 'preflight.master_highpass',
     'preflight.performance_features',
+    'preflight.preset_fields', 'preflight.preset_keys', 'preflight.budget', 'preflight.mics',
     'probe.silent', 'probe.clip', 'probe.start', 'probe.tail', 'probe.dc',
 )
 

@@ -182,7 +182,7 @@ def check(pid, body):
     try:
         def run():
             p = presets.load(kind).get(name or 'unsaved') or {}
-            return presets.preset_problems(kind, name or 'unsaved', p)
+            return presets.preset_problems(kind, name or 'unsaved', p) + _extension_problems(kind)
         try:
             probs = [x.replace(tmp, '(unsaved)') for x in _with(pdir, run, tmp)]
         except Exception as exc:                        # a preset the loader cannot merge is its own problem
@@ -190,6 +190,15 @@ def check(pid, body):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return dict(problems=probs)
+
+
+def _extension_problems(kind):
+    """A project's presets/<kind>/_fields.json documents fields; one naming a key the engine does not read is a
+    typo or a wish, so it is reported (the engine's declaration is the truth, the extension only documents it)."""
+    import preset_schema
+    base = {r.get('path') for r in preset_schema.fields(kind)} - {r.get('path') for r in preset_schema.declared(kind)}
+    return [f'presets/{kind}/_fields.json: "{path}" is not a field the engine reads for {kind}; the extension documents '
+            f'the engine, it cannot make a key render' for path in sorted(base) if path]
 
 
 def save(pid, body):

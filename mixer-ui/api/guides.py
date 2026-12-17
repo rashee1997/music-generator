@@ -151,6 +151,21 @@ FIELDS = {
 }
 
 
+def read_keys(kind):
+    """The top-level keys a kind's engine reads (for preflight.preset_keys: an unknown key in a lazy kind is
+    ignored, so a typo should be visible). None when the kind refuses unknown keys or has no list."""
+    try:
+        if kind == 'vocals':
+            from vocal_engine import config as vcfg
+            return vcfg.read_keys()
+        if kind == 'spaces':
+            from spatial_hrtf import room
+            return set(room.SPACE_KEYS)
+    except Exception:
+        return None
+    return None
+
+
 def guide(kind, preset=None, name=None):
     """The for_an_ai lines for a preset kind, as a list of strings."""
     if kind not in STRICTNESS:
@@ -165,6 +180,9 @@ def guide(kind, preset=None, name=None):
     except Exception as e:                       # the engine could not be read here: say so, never guess
         lines.append(f'- (the field list could not be read from the engine: {e})')
     lines += ['', 'RULES:', f'- unknown keys: {unknown}', f'- out of range: {rng}'] + RULES_TAIL
+    own = preset_schema.project_guide(kind)
+    if own:
+        lines += ['', 'THIS PROJECT ADDS:', *own]
     if preset is not None:
         lines += ['', f'EXAMPLE: the JSON above is the shipped preset "{name}" (its own check accepts it). Change it, or apply it as it is.']
     return lines
