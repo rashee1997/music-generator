@@ -632,6 +632,13 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
             steps.append((c, w, d))
             osh = np.sign(d) * min(abs(d) * P['overshoot_frac'], P['overshoot_cents'])
             bumps += _bump(n, c + w // 2, int(5 * P['settle_ms'] * 1e-3 * sr), osh)
+            # preparation: the voice leans away from the coming note just before it moves (Saitou et al. 2005)
+            prep = np.sign(d) * min(abs(d) * float(P.get('preparation_frac', 0.0)), float(P.get('preparation_cents', 0.0)))
+            L = int(min(float(P.get('preparation_ms', 110.0)) * 1e-3 * sr, 0.5 * (e_[i] - s[i])))
+            if prep and L > 8:
+                st, en = max(c - L, 0), min(c, n)
+                if en > st:
+                    bumps[st:en] -= prep * 0.5 * (1 - np.cos(2 * np.pi * (np.arange(st, en) - (c - L)) / L))
         else:
             steps.append(((e_[i] + s[i + 1]) // 2, int(0.02 * sr), d))
     cents = step_curve(n, base[0], steps) + bumps

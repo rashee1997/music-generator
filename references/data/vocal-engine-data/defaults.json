@@ -12,7 +12,8 @@
     "Peterson & Barney 1952, 'Control methods used in a study of the vowels', JASA 24 (F1-F3 of /ae/, /E/, /I/, /O/)",
     "Ohman 1966, 'Coarticulation in VCV utterances', JASA 39 (anticipatory vowel-to-vowel coarticulation)",
     "Titze 1994, 'Principles of Voice Production' (period jitter ~0.5-1 %, shimmer ~3-5 %)",
-    "Ladefoged & Johnson, 'A Course in Phonetics' (voice-onset time 30-90 ms, fricative spectra)"
+    "Ladefoged & Johnson, 'A Course in Phonetics' (voice-onset time 30-90 ms, fricative spectra)",
+    "Saitou, Unoki & Akagi 2005, 'Development of an F0 control model based on F0 dynamic characteristics for singing-voice synthesis', Speech Communication 46 (overshoot, preparation, vibrato and fine fluctuation are what listeners hear as a live singer; overshoot about 13 % of the interval)"
   ],
   "source": {
     "register": "modal",
@@ -373,13 +374,16 @@
     "portamento_interval_ms": 0.0,
     "non_legato_ms": 25.0,
     "anticipation_ms": 25.0,
-    "overshoot_cents": 10.0,
-    "overshoot_frac": 0.1,
+    "overshoot_cents": 40.0,
+    "overshoot_frac": 0.13,
     "settle_ms": 90.0,
+    "preparation_cents": 20.0,
+    "preparation_frac": 0.04,
+    "preparation_ms": 110.0,
     "drift_cents": 5.0,
     "drift_hz": 0.25,
-    "jitter_cents": 3.0,
-    "jitter_hz": 7.0,
+    "jitter_cents": 6.0,
+    "jitter_hz": 11.0,
     "arch_cents": 4.0,
     "end_sag_cents": 6.0,
     "end_sag_s": 0.6,
@@ -1623,6 +1627,14 @@
     "performance.overshoot_cents": [
       0,
       60
+    ],
+    "performance.preparation_cents": [
+      0,
+      60
+    ],
+    "performance.preparation_ms": [
+      0,
+      300
     ],
     "performance.phrase_gap_s": [
       0.05,
