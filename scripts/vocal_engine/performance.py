@@ -481,7 +481,7 @@ def _tuned_formants(F, f0, cfg):
     tune = float(te.get('formant_tuning', 0.0))
     if tune <= 0 or F.size < 2:
         return F
-    f0 = np.asarray(f0, dtype=float)
+    f0 = np.asarray(f0, dtype=float) * float(te.get('tuning_harmonic', 1.0))   # 2: R1 rides the 2nd harmonic (Bulgarian)
     over = f0 > float(te.get('tuning_threshold', 0.9)) * F[0]
     d = np.where(over, tune * (f0 - F[0]), 0.0)
     F[1] = F[1] + float(te.get('tuning_f2_share', 0.5)) * d
@@ -565,6 +565,10 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
     release, vib_cents, vib_hz, vib_delay, formant_scale). `ctx` is a context.phrase_context dict (or None).
     Returns dict(signal, t0, f0, gate, level, contour, arc_db, timing_ms, formants, accents_db, ...)."""
     style = style or {}
+    if isinstance(style.get('pitch'), dict) or isinstance(style.get('technique'), dict):
+        cfg = dict(cfg)                                     # a singing style's own pitch moves and tract technique
+        cfg['performance'] = {**cfg['performance'], **(style.get('pitch') or {})}
+        cfg['technique'] = {**(cfg.get('technique') or {}), **(style.get('technique') or {})}
     P, V, A, D = cfg['performance'], cfg['vibrato'], cfg['articulation'], cfg['dynamics']
     PH = cfg.get('phrasing') or {}
     ctx = ctx or {}
@@ -694,8 +698,14 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
             seg = np.arange(e_[i] - s[i]) / sr
             cents[s[i]:e_[i]] += (gl if gl else -abs(scoop)) * np.exp(-seg / tau)
     orn_vib = np.ones(k)                                    # written pitch shapes: a bend, or a named ornament
+    so_last, so_long = style.get('orn_last'), style.get('orn_long') or {}
     for i, e in enumerate(notes):
         L = e_[i] - s[i]
+        if not (e.get('bend') or e.get('orn')):             # the style's habit, on notes that do not write their own
+            if so_last and i == k - 1 and dur_s[i] >= 0.25:
+                e = {**e, 'orn': so_last}
+            elif so_long.get('name') and dur_s[i] >= float(so_long.get('min_s', 0.4)):
+                e = {**e, 'orn': {q: v for q, v in so_long.items() if q != 'min_s'}}
         if L <= 0 or not (e.get('bend') or e.get('orn')):
             continue
         if e.get('bend'):
@@ -996,7 +1006,7 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
     tune = float(TE.get('formant_tuning', 0.0))
     if tune > 0 and F_track.size >= 2 and not hum:
         F_track = np.asarray(F_track, dtype=float)
-        if np.any(f0 > float(TE.get('tuning_threshold', 0.9)) * F_track[0]):
+        if np.any(f0 * float(TE.get('tuning_harmonic', 1.0)) > float(TE.get('tuning_threshold', 0.9)) * F_track[0]):
             if F_track.ndim == 1:                     # a frozen vowel only becomes a track when tuning moves it
                 F_track = np.repeat(F_track[:, None], n, axis=1)
             F_track = _tuned_formants(F_track, f0, cfg)

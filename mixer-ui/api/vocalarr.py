@@ -506,7 +506,10 @@ def guide():
         f'WRITE: {HELP["notes"]}. syl is [consonant] + vowel [+ vowel] [+ coda] from the engine inventory; lyric is the written word piece.',
         'LIVELY: a sung line is not a keyboard line. Write the style\'s own pitch life per note: c for its tuning (a shruti, a '
         'neutral third), gl + gs for a scoop or slide into the note, orn for the style\'s named ornaments (or bend for your '
-        'own shape), vib_cents 0 where the style holds notes plain, and keep vibrato where the style has it. Read the culture file in knowledgebase/cultures/ first.',
+        'own shape), vib_cents 0 where the style holds notes plain, and keep vibrato where the style has it. A note\'s style '
+        'may name a singing habit (carnatic_vocal, tamil_folk, tamil_oppari, tamil_film, kerala_sopanam, malayalam_folk, '
+        'hindustani_khayal, arabic_maqam, sean_nos, enka, west_african_lead) that sets the slides, vibrato and ornaments; '
+        'tuning stays per note in c. Read the culture file in knowledgebase/cultures/ first.',
         f'WRITE: {HELP["key"]}. Harmony lines move along it (intervals: {", ".join(INTERVALS)}).',
         'RULES: gain_db and pan are for listening in the arranger only; Send to score writes notes, voices, roles and dynamics, and the mix preset '
         'places the parts. Lines may cross and answer each other; keep one lead in front (AGENTS.md rule: one hero).',
