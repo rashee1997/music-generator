@@ -253,7 +253,7 @@ export function createPresetsView(cb) {
       ph.addEventListener('change', () => { phrase = ph.value; hear(); });
       const rm = h('select', {}, h('option', { value: '' }, 'dry'), h('option', { value: 'project' }, "the score's space")); rm.value = room;
       rm.addEventListener('change', () => { room = rm.value; hear(); });
-      const showPhrase = ['phrase', 'room'].includes(cur.preview);
+      const showPhrase = ['phrase', 'room', 'chain'].includes(cur.preview);
       kids.push(h('div', { class: 'panelhead' }, 'Preview'),
         h('div', { class: 'pz-ctl' }, playBtn, h('label', { title: 'Every change renders through the engine and plays' }, lv, ' Live'),
           h('button', { class: 'ds-x', onclick: hear, title: 'Render again' }, '↻')),
@@ -261,11 +261,11 @@ export function createPresetsView(cb) {
         wave(), err ? h('div', { class: 'note bad' }, err) : '', lastMeta && Object.keys(lastMeta.performed || {}).length ? expressiveView(lastMeta) : '',
         h('div', { class: 'note' }, { phrase: 'A short phrase on this instrument, rendered by the engine with the humanizer, as a part would be.',
           hit: 'One hit of this effect, as a part\'s note would trigger it.', call: 'The call as an ambience layer would place it (a few bouts).',
-          groove: 'A kit pattern played with this pocket: its timing and velocity offsets per limb.', room: 'A piano phrase heard in this space through the engine\'s impulse response of it.' }[cur.preview]));
+          groove: 'A kit pattern played with this pocket: its timing and velocity offsets per limb.', room: 'A piano phrase heard in this space through the engine\'s impulse response of it.',
+          chain: 'A piano phrase played through this effect chain, rendered by the engine.' }[cur.preview]));
       drawPlay();
     } else if (cur) {
-      kids.push(h('div', { class: 'panelhead' }, 'Preview'), h('div', { class: 'note' }, cur.kind === 'fx' ? 'An fx chain is heard on a part: the FX tab plays it on a stem.'
-        : cur.kind === 'environments' ? 'An ambience is heard in its designer: Open in designer.' : `A ${cur.kind} preset has no sound of its own; it changes what the render does. Its check is below.`));
+      kids.push(h('div', { class: 'panelhead' }, 'Preview'), h('div', { class: 'note' }, cur.kind === 'environments' ? 'An ambience is heard in its designer: Open in designer.' : `A ${cur.kind} preset has no sound of its own; it changes what the render does. Its check is below.`));
     }
     kids.push(h('div', { class: 'panelhead' }, 'Engine check'),
       !cur ? '' : problems.length ? h('ul', { class: 'pv-checks' }, ...problems.map((p) => h('li', { class: 'bad' }, p.replace(/^[a-z_]+\/[a-z0-9_]+: /, ''), fixRow(p.replace(/^[a-z_]+\/[a-z0-9_]+: /, ''), () => P, (c) => { P = c; changed(true); }))))
