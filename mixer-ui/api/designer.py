@@ -253,7 +253,7 @@ def _rules(kind, p, pdir):
         out.append(f'character: write one sentence on what this {"voice" if kind == "vocal" else "instrument"} is and how it sounds (the project gate requires it)')
     src = p.get('sources')
     if not isinstance(src, list) or not [s for s in src if isinstance(s, str) and len(s.strip()) > 8]:
-        out.append('sources: cite what it rests on (a paper, a book, a knowledge-base id, a research note, a measurement)')
+        out.append('sources: cite what it rests on (a paper, a book, a measurement, a research note, or "starting values, not measured: ...")')
     if kind == 'hybrid' and p.get('invention') is not True and p.get('invention') is not False:
         out.append('invention: say whether this instrument exists (a hybrid that does not is declared invention: true)')
     if kind == 'model' and 'INVENTED' in str(p.get('summary', '')).upper() and 'INVENTED' not in str(p.get('notes', '')).upper():
@@ -696,6 +696,7 @@ def example(pid, body):
 
     def guided(p, n):                              # the AI's instructions ride on top: one copy of the JSON is a whole prompt
         import guides
+        p = {k: v for k, v in p.items() if k != 'for_an_ai'}      # the template's own copy is replaced by the whole guide
         return dict(preset={'for_an_ai': guides.guide(kind, p, n), **p}, name=n)
     if kind in ('hybrid', 'model'):                  # the shipped single-instrument template: fx and the AI's instructions inside
         try:

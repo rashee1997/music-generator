@@ -441,73 +441,82 @@ def _inst_ctx():
     return rng, modes, max_layers, excite, reson
 
 
-def _hybrid_lines():
+def _hybrid_lines(setup=False):
+    import guides
     rng, modes, max_layers, _e, _r = _inst_ctx()
+    models = guides._names('instruments', lambda p: str(p.get('engine') or '').startswith('instrument/'))
+    sfz = guides.sfz_lines()
     return [
         'INSTRUMENT: HYBRID ("type": "hybrid"; one part played through 2..%d layers, summed)' % max_layers,
         '- top: type "hybrid", name, character (one sentence, required), invention true|false, sustain true|false, range [low, high] MIDI,'
-        ' family, sources [strings] (required), phase_align true|false, fx [FX ...] (its own insert chain), layers (required)',
-        '- layer: name (unique), source "model" | "sf2" | "sfz", instrument, why (12+ chars, required)',
-        '    source "model": instrument = a saved or inline instrument/2 model name',
-        '    source "sf2": instrument = a General MIDI name; source "sfz": library + instrument (or patch), registered',
+        ' family (a word: strings, keys, winds...), sources [strings] (required), phase_align true|false, fx [FX ...] (its own insert'
+        ' chain), layers (required)',
+        '- layer: name (unique), source "model" | "sf2" | "sfz", instrument, why (what this layer adds, 12+ chars, required)',
+        '    source "model": instrument = the name of a modelled instrument the app has (MODEL NAMES below)'
+        + (', or the name of a "type": "model" instrument in this setup\'s own "instruments"' if setup else ''),
+        '    source "sf2": instrument = one of the GENERAL MIDI NAMES below (played by the app\'s SoundFont)',
+        '    source "sfz": "library" + "instrument" from SFZ LIBRARIES below; a library plays only when it is installed on the'
+        ' person\'s computer, so use one only when they say they have it',
         f'- layer numbers: {rng}',
         '- layer zones: pitch_range [low, high] 0..127; vel_range [low, high] 0..127; vel_xfade [from, to] 0..127;'
         ' expr_range [low, high] 0..127 with expr_fade 0..127',
-        f'- layer role: env_mode {modes}; mute true|false; polarity_align true|false',
-        '- at least 2 layers, and not all of the same source',
+        f'- layer role: env_mode {modes} ("attack" is heard for attack_ms after the onset, "sustain" fades in over sustain_delay_ms);'
+        ' mute true|false; polarity_align true|false',
+        '- at least 2 layers, and not all of the same source; hpf_hz below lpf_hz',
+        '- MODEL NAMES (source "model"): ' + (', '.join(models) or 'none here: use sf2 layers, or write a model instrument'),
+        '- GENERAL MIDI NAMES (source "sf2"): ' + (', '.join(guides.gm_names()) or 'none here'),
+        '- SFZ LIBRARIES (source "sfz", library: its instruments):' + ('' if sfz else ' none here'),
+        *sfz,
     ]
 
 
+def _saved_hybrids():
+    import guides
+    return guides._names('hybrids')
+
+
 def _model_lines():
-    _r, _m, _x, excite, reson = _inst_ctx()
+    import guides
     return [
-        'INSTRUMENT: MODEL ("type": "model"; instrument/2, a physical model): copy one from an example and change its numbers',
-        '- top: type "model", "engine": "instrument/2", name, range [low, high], sustain, character, invention, sources, voices (required), fx',
-        f'- voice: name, gain_db, pan -1..1, excite {{"kind": {excite}, ...}}, resonators [{{"kind": {reson}, ...}}],'
-        ' events {"kind": "single" | "continuous"}',
-        '- voice zones: keys, vels, exprs [low, high] 0..127 with key_fade, vel_fade, expr_fade',
+        'INSTRUMENT: MODEL ("type": "model"; "engine": "instrument/2", a physical model built from voices)',
+        *guides._instrument_fields(),
+        '- voice zones: keys, vels, exprs [low, high] 0..127 with key_fade, vel_fade, expr_fade 0..127 (the voice plays only inside'
+        ' them, fading over the fade width)',
     ]
 
 
 def _fx_lines(rack_marks=True):
-    lib, rack = _fx_lib(), _fx_types()
-    L = ['EFFECT PARAMETERS (name min..max (default)%s; every effect also takes mix 0..1):' % ('; * = also a rack type' if rack_marks else '')]
-    for t in sorted(lib):
-        prm = lib[t].get('params') or {}
-        bits = []
-        for k, v in prm.items():
-            if 'choices' in v:
-                bits.append(f'{k} [{"|".join(map(str, v["choices"]))}]')
-            else:
-                bits.append(f'{k} {_fmt(v.get("min"))}..{_fmt(v.get("max"))} ({_fmt(v.get("default"))})')
-        L.append(f'- {t}{" *" if rack_marks and t in rack else ""}: ' + ('; '.join(bits) or 'no parameters'))
-    return L
+    import guides
+    return ['EFFECT PARAMETERS (name min..max unit (default)%s; every effect also takes mix 0..1):' % ('; * = also a rack type' if rack_marks else ''),
+            *guides.fx_lines(mark=_fx_types() if rack_marks else ())]
 
 
 def single_guide(kind):
-    """The instructions inside a single-instrument JSON (hybrid or model): research first, then the exact fields."""
+    """The instructions inside a single-instrument JSON (hybrid or model): research first, then the exact fields. Written
+    for any AI, with no repo: every name it may use is listed here."""
     word = 'hybrid' if kind == 'hybrid' else 'model'
     L = [
-        f'ONE {word.upper()} INSTRUMENT: HOW TO WRITE IT (for an AI agent)',
+        f'ONE {word.upper()} INSTRUMENT: HOW TO WRITE IT',
         'Write ONE JSON object for one instrument. Use only the keys listed here. Numbers are plain numbers, never strings.',
         '',
         'HOW TO WORK (in this order)',
-        '1. GOAL: start from the sound the user wants (an instrument, a mood, a reference). Put it in "character" as one sentence'
+        '1. GOAL: start from the sound the person wants (an instrument, a mood, a reference). Put it in "character" as one sentence'
         ' a listener would recognise. Ask one question if it is unclear.',
-        '2. RESEARCH FIRST: before writing any number, look up how the real sound is made: its range, attack and decay, what'
-        ' makes it bright or dark, how it changes when played harder. Write each fact you rely on in "sources" with where it'
-        ' comes from (a book, paper, measurement or spec). Values chosen by ear are written as "starting values, not measured".'
-        ' Never invent a citation.',
+        '2. RESEARCH FIRST: before writing any number, use what is known about how the real sound is made: its range, attack and'
+        ' decay, what makes it bright or dark, how it changes when played harder. Write each fact you rely on in "sources" with'
+        ' where it comes from (a book, paper, measurement or maker spec). Values chosen by ear are written as "starting values,'
+        ' not measured". Never invent a citation.',
         '3. CHOOSE, CREATIVELY: ' + ('pick 2..4 layers that each add something the others lack (a body, a bite, an air, a swell)'
                                      ' and give each a "why"' if kind == 'hybrid' else
                                      'pick an exciter and resonators that make the sound the research describes, one voice per'
                                      ' sound part (strike, body, buzz, breath)') + '; invent freely when the goal needs a new sound'
-        ' ("invention": true).',
+        ' ("invention": true), but only with the keys and names listed here.',
         '4. EFFECTS: put in "fx" only what belongs to the instrument itself (its tone, drive, chorus, width); the room and'
         ' mix effects belong to the arrangement, not here.',
-        '5. WRITE THE JSON, apply it, read every problem the designer lists, fix them, then listen and adjust.',
+        '5. WRITE THE JSON. The person pastes it into the app and presses Apply; the app lists every problem. When they send the'
+        ' problems back, fix them and send the whole JSON again.',
         '',
-        '"type": "%s" says which kind it is (the designer also tells it from the fields). "for_an_ai" (these lines) is ignored when applied.' % word,
+        '"type": "%s" says which kind it is. "for_an_ai" (these lines) is ignored when applied: leave it out of your answer.' % word,
         '',
     ]
     L += _hybrid_lines() if kind == 'hybrid' else _model_lines()
@@ -519,11 +528,14 @@ def single_guide(kind):
 def guide():
     """The instructions for an AI or agent writing a test setup: carried inside the example JSON (for_an_ai) and given to
     the co-pilot. Short and exact: every field with its type and range, the rules, one worked example, the effect list."""
+    import guides
     rack = _fx_types()
     eq = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b, _c) in EQ.items())
     place = ', '.join(f'{k} {_fmt(a)}..{_fmt(b)}' for k, (a, b, _c) in PLACE.items())
     L = [
-        'TESTBED/1: HOW TO WRITE IT (for an AI agent)',
+        *guides.STANDALONE,
+        '',
+        'TESTBED/1: HOW TO WRITE IT',
         'Write ONE JSON object. Use only the keys listed here. Numbers are plain numbers, never strings.',
         '',
         'HOW TO WORK (in this order)',
@@ -531,7 +543,7 @@ def guide():
         ' Write it in research.goal as one sentence a listener would recognise. Ask one question if the goal is unclear.',
         '2. RESEARCH FIRST: before writing any number, look up the instruments, playing techniques, rooms and loudness'
         ' that serve the goal. Put each fact you rely on in research.sources with where it comes from (a book, paper,'
-        ' measurement, spec or the repo\'s knowledge base). Values you choose by ear are written as "starting values, not'
+        ' measurement or maker spec). Values you choose by ear are written as "starting values, not'
         ' measured". Never invent a citation.',
         '3. CHOOSE, CREATIVELY: pick the instruments (invent new ones when the goal needs a sound that does not exist),'
         ' the parts and their roles (melody, pad, bass, pulse, colour), the groups and their glue, the room, the placement'
@@ -561,10 +573,11 @@ def guide():
         '- group: string, lowercase a-z 0-9 _ (strings, keys, percussion...): parts in one group solo and mute together',
         '- instrument: string, one of',
         '    "inst:<name>"           an instrument of this setup (must exist in instruments)',
-        '    "<gm name>"             a General MIDI instrument: piano, cello, flute, strings, choir_aahs ...',
-        '    "sfz:<library>/<inst>"  a registered SFZ library (unregistered is refused)',
-        '    "hybrid:<name>", "synth:<name>"  a saved preset',
-        '    "@design"               the instrument open in the designer',
+        '    "<gm name>"             a General MIDI instrument: one of the GENERAL MIDI NAMES listed under HYBRID',
+        '    "sfz:<library>/<inst>"  an SFZ library instrument from SFZ LIBRARIES under HYBRID (only one the person has installed)',
+        '    "synth:<name>"          a modelled instrument the app has: one of MODEL NAMES under HYBRID',
+        '    "hybrid:<name>"         a hybrid the app has: ' + (', '.join(_saved_hybrids()) or 'none here'),
+        '    "@design"               the instrument the person has open in the designer (only when they say so)',
         f'- notes: array of [start_beat >= 0, length_beats > 0, midi_note 0..127 integer, velocity 0..1], at most {MAX_NOTES}',
         '- dynamics: array of [beat >= 0, level 0..1.5]. Expression = min(level, 1) x 127; it fades layers and voices in and out',
         '- gain_db: number -40..12 (default 0)',
@@ -588,7 +601,7 @@ def guide():
         + '; '.join(f'{k} = {v["about"]} (send {_fmt(v["send"])})' for k, v in GLUE.items())
         + '. "send" overrides the preset\'s send. Parts with no group, or a group not listed, play with no glue.',
         '',
-        *_hybrid_lines(),
+        *_hybrid_lines(setup=True),
         '',
         *_model_lines(),
         '',
@@ -611,7 +624,7 @@ def guide():
         ' exports (WAV, stems, MIDI, JSON); the timeline below shows each instrument with its parts and its layers or voices'
         ' (M mute, S solo, play alone, dB); click an instrument to edit every option of it below, or a part to edit its'
         ' instrument, group, volume, rack and placement. Save setup (in the ... menu) stores it in presets/testbeds.',
-        'CO-PILOT: studio.testbed.guide, .get, .set {testbed}, .list, .edit {name}, .play {part | group | instrument},'
+        'CO-PILOT (the app\'s built-in assistant only; any other AI ignores this line): studio.testbed.guide, .get, .set {testbed}, .list, .edit {name}, .play {part | group | instrument},'
         ' .solo {part | group, on, clear}, .mute {part | group, on}, .group {part, group}, .glue {group, glue, send}, .room {room},'
         ' .instrument.set {name, preset},'
         ' .instrument.remove {name}, .export {what: mix|dry|stems|midi|json}. A part is named by its name or its index from 0.',
@@ -756,7 +769,8 @@ def single(kind):
         if k == kind and os.path.exists(os.path.join(SINGLE_DIR, fn + '.json')):
             with open(os.path.join(SINGLE_DIR, fn + '.json'), encoding='utf-8') as fh:
                 p = {k2: v for k2, v in json.load(fh).items() if k2 != AI_KEY}
-            return dict(instrument={AI_KEY: single_guide(kind).splitlines(), **p}, label=label + ' (template)', name=p.get('name'))
+            import guides
+            return dict(instrument={AI_KEY: guides.guide(kind, p, p.get('name')), **p}, label=label + ' (template)', name=p.get('name'))
     return None
 
 
