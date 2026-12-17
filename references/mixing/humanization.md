@@ -102,6 +102,11 @@ A `groove` or `texture` piece has no figure, so nothing gets the melody lead; th
 surface. The mix's `level_by_role` and `widen_by_role` follow the same roles, so phrasing and level cannot disagree
 about what a part is.
 
+The role also decides the strum: only `chord`, `pad`, `arp`, `counter` and `texture` roll a chord (`strum_ms`: 10 ms
+natural, 22 ms rubato), and a `pad` gets no per-note vibrato (it would beat) while keeping its slow pitch drift. An
+arrangement part (`testbed/1`) declares its `role` and `humanize` preset, so a chord part is played as a chord and a
+pad as a pad instead of everything being a melody.
+
 ## 1d. The newer parts of the model
 
 The timing, motor, swing, phrase, harmony and mood models, and the coupling's declared limit, are

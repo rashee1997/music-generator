@@ -394,6 +394,10 @@ Full procedure: `references/scoring/cinematic-commercial-grade.md`. Facts and so
 
 ## 4c. MUSICAL STRUCTURE (development, counterpoint, meter, form)
 
+An arrangement part (the instrument designer's `testbed/1`) declares its `role` and `humanize` preset: a chord, pad,
+arp, counter or texture part rolls its chords and a pad keeps its slow pitch life, so do not leave every part a melody
+(`mixer-ui/api/testbed.py`).
+
 A green gate says the render is clean; it does not say the piece argues. These rules make the argument checkable.
 Everything here is tier 3 (advisory): the rows print PASS, WARN or INFO and never FAIL, because none of the numbers
 is calibrated and a form is a decision about the piece.
