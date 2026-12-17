@@ -203,6 +203,10 @@ def apply(x, sr, chain, seed=0, keys=None):
     y = core.stereo(x)
     if not chain or len(y) == 0:
         return y
+    if isinstance(chain, str) or any(isinstance(s, str) or (isinstance(s, dict) and 'chain' in s) for s in chain):
+        chain, found = spec._flatten(chain)          # a chain name (or a recipe) is its effects, written out
+        if found:
+            raise ValueError('fx chain: ' + ' | '.join(found))
     from . import containers, modulators
     for i, raw_step in enumerate(chain):
         if isinstance(raw_step, dict) and str(raw_step.get('type') or '').lower() in ('multiband', 'mid_side', 'layer', 'spectral_split'):
