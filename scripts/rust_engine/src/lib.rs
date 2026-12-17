@@ -30,6 +30,7 @@ pub mod room;
 pub mod svf;
 pub mod swell;
 pub mod procedural;
+pub mod coupled;
 pub mod qa;
 pub mod mixcheck;
 pub mod modulators;
@@ -120,6 +121,7 @@ fn musicgen_dsp_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(voice::voice_late_gain_f64, m)?)?;
     m.add_function(wrap_pyfunction!(vocal::glottal_pulse_f64, m)?)?;
     procedural::register(m)?;
+    coupled::register(m)?;
     spatial::register(m)?;
     m.add_class::<stream::BinauralStream>()?;
     m.add_class::<stream::GainedBinauralStream>()?;

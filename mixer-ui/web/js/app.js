@@ -4,7 +4,7 @@
 
 import { api } from './api.js';
 import { stemColor } from './colors.js';
-import { AudioEngine } from './audio.js';
+import { AudioEngine, printedUrl } from './audio.js';
 import * as rendercache from './rendercache.js';
 import { createClock, pitchName } from './beats.js';
 import { createMixerView, drawMeter, stepMeter } from './mixerview.js';
@@ -101,21 +101,20 @@ audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem
   if (audio.sfzLocal.has(t.name)) throw new Error('the page renders this SFZ part itself');
   const chain = audio._chainOf(t), sent = JSON.stringify(chain);
   const r = await api.livePrint(st.pid, t.name, chain);
-  t.fx_print = Object.assign({}, r.state, { _chain: sent });
-  const adopt = async () => {
-    audio.buffers.delete(t.name);
-    await audio.reloadStems([t.name]);
-    audio.buildTrack(t);
-  };
+  const next = Object.assign({}, r.state, { _chain: sent });
+  // the new print is fetched and decoded before it replaces what plays (audio.reloadStems): no gap, no sketch. The
+  // part's print record changes in the same step, so until then everything still reads the print that is playing.
+  const adopt = () => audio.reloadStems([t.name], null, {
+    rebuild: true, src: (x) => printedUrl({ fx_print: next }) || x.stem.url, onSwap: () => { t.fx_print = next; } });
   // The server prints one part at a time. A caller that queues prints (the first load) does not wait for the page to
   // fetch and decode this one before asking for the next, so the server is never idle behind the page's own work.
-  if (!overlap) return adopt();
+  if (!overlap) { await adopt(); return next; }
   adopt().catch((e) => {
     audio._notice(`${t.name}: its print could not be loaded (${(e && e.message) || e}); the part plays unprinted`);
     t.fx_print = Object.assign({}, t.fx_print, { off: true });
-    audio.buffers.delete(t.name);
-    audio.reloadStems([t.name]).then(() => audio.buildTrack(t)).catch(() => {});
+    audio.reloadStems([t.name], null, { rebuild: true }).catch(() => {});
   });
+  return next;
 };
 audio.componentsMixUrl = api.componentsMixUrl;
 // a part the page rendered itself (an SFZ part) has no stem on the server: its audio goes up and the engine prints the
@@ -1211,9 +1210,7 @@ async function printChain(t, act) {
       t.fx_print = r.state;
       if (act === 'print') toast(`${t.name}: printed ${r.effects} effect(s) in ${r.seconds} s`);
     }
-    audio.buffers.delete(t.name);
-    await audio.reloadStems([t.name]);
-    audio.buildTrack(t);
+    await audio.reloadStems([t.name], null, { rebuild: true });
   } catch (e) { toast(`${t.name}: ${e.message || e}`, true); } finally { setBusy(false); renderPanel(); }
 }
 
