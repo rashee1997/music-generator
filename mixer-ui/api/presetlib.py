@@ -33,7 +33,7 @@ GROUPS = [('Sound', ['instruments', 'hybrids', 'vocals', 'voice', 'sfx', 'calls'
           ('Engine', ['sfzlib', 'film', 'video', 'ear', 'gate', 'chem'])]
 # kind -> how a preview sounds: a phrase on the instrument, one hit, the call, a groove, a phrase in the room
 PREVIEW = {'instruments': 'phrase', 'hybrids': 'phrase', 'vocals': 'phrase', 'sfx': 'hit', 'calls': 'call',
-           'humanize': 'groove', 'spaces': 'room'}
+           'humanize': 'groove', 'spaces': 'room', 'fx': 'chain'}
 DESIGNER = {'spaces': 'room', 'environments': 'ambience', 'hybrids': 'instrument', 'vocals': 'vocal'}
 MAX_S = 12.0
 
@@ -295,6 +295,14 @@ def preview(pid, body):
                         del rn.REPORT[k]
                 y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
                 meta = designer._expressive(y, sr, bpm, {k: dict(v) for k, v in rn.REPORT.items() if k.startswith('audition')})
+            elif how == 'chain':                              # an fx chain heard on a piano phrase (the source is body.source)
+                import fx_engine
+                ns = [dict(t=float(n[0]), d=float(n[1]), p=int(n[2]), v=float(n[3]))
+                      for n in (PHRASES.get(str(body.get('source') or 'melody')) or PHRASES['melody'])]
+                tr = dict(name='preview', instrument='piano', role='melody', notes=ns)
+                y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
+                chain = preset.get('chain') if isinstance(preset.get('chain'), list) else preset
+                y = fx_engine.apply(np.asarray(y, dtype=np.float32), sr, chain, seed=7)
             else:                                             # room: a phrase on the piano heard in this space
                 ns = [dict(t=float(n[0]), d=float(n[1]), p=int(n[2]), v=float(n[3])) for n in notes]
                 tr = dict(name='preview', instrument='piano', role='melody', notes=ns)
