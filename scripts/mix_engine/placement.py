@@ -183,12 +183,7 @@ def default_spec(tr):
              reverb=float(sends.get(role, sends['default'])), widen=_widen_by_role().get(role, 0.0))
     d['inst'] = inst
 
-    passthrough = ('gain_db', 'pan', 'spatial', 'reverb', 'width', 'eq', 'comp', 'hp', 'lp', 'chain',
-                   'saturation', 'mono_below', 'duck_by', 'duck_db', 'widen', 'fade_in_s', 'fade_out_s',
-                   'intro_outro_boost_db', 'target_lufs', 'crossfade_start_s', 'crossfade_end_s',
-                   'outro_start_s', 'outro_end_s', 'spectral_profile', 'preserve_spectrum', 'ref_lufs',
-                   'dynamics', 'sidechain', 'pan_law', 'release_ms', 'attack_ms', 'smooth_s',
-                   'duck_full_band', 'duck_band_hz', 'fx', 'library_profile', 'input_dryness', 'mics', 'mics_reason')
+    passthrough = mix_schema.PASSTHROUGH_KEYS            # one list, owned by mix_schema
     inst_cfg = None
     try:
         if inst.startswith('sfx:'):

@@ -94,6 +94,15 @@ LEGACY_KEYS = {'lead_band_hz', 'carve_db', 'max_boost_db', 'active_db', 'lead_db
                'seating', 'level_by_role', 'widen_by_role', 'saturation', 'spatial', 'env_target_lufs',
                'immersive', 'name', 'character', 'note', '_source', 'role_chains', 'spectral_profiles', 'fx'}
 
+# The keys a track's preset may pass on to the mix stage (mix_engine/placement.py copies exactly these from the
+# instrument/vocal/sfx/environment preset onto the track). One list, owned here so a guide or a check can read it.
+PASSTHROUGH_KEYS = ('gain_db', 'pan', 'spatial', 'reverb', 'width', 'eq', 'comp', 'hp', 'lp', 'chain',
+                    'saturation', 'mono_below', 'duck_by', 'duck_db', 'widen', 'fade_in_s', 'fade_out_s',
+                    'intro_outro_boost_db', 'target_lufs', 'crossfade_start_s', 'crossfade_end_s',
+                    'outro_start_s', 'outro_end_s', 'spectral_profile', 'preserve_spectrum', 'ref_lufs',
+                    'dynamics', 'sidechain', 'pan_law', 'release_ms', 'attack_ms', 'smooth_s',
+                    'duck_full_band', 'duck_band_hz', 'fx', 'library_profile', 'input_dryness', 'mics', 'mics_reason')
+
 # (section, key) -> (kind, low, high) for every number with a meaningful range
 RANGES = {
     ('gain_staging', 'ref_lufs'): ('db', -70.0, -1.0),
