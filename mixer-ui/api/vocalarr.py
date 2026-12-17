@@ -493,27 +493,58 @@ def to_score(pid, body):
     return dict(ok=True, written=written, score=os.path.relpath(score_path, pdir), backup=bdir, note=note)
 
 
+def _lists():
+    """The names an outside AI may use in an arrangement, read from the running app: voices, roles, styles, ornaments,
+    vowels and consonants. A list that cannot be read is empty."""
+    import guides
+
+    def read(f):
+        try:
+            return f()
+        except Exception:
+            return []
+    from vocal_engine import data as vdata
+    d = read(vdata.defaults) or {}
+    return dict(voices=read(lambda: guides._names('vocals')), roles=list(roles.CANONICAL_ROLES),
+                styles=sorted(read(vdata.styles)), ornaments=sorted(read(vdata.ornaments)),
+                vowels=sorted((d.get('tract') or {}).get('vowels') or {}),
+                consonants=sorted(k for k in ((d.get('consonants') or {}).get('inventory') or {}) if not str(k).startswith('_')))
+
+
 def guide():
-    """The for_an_ai lines of an arrangement."""
-    return [
-        f'GOAL: an arrangement of singers ({FORMAT}): each singer one score part, a vocals preset singing its own line and words.',
-        'RESEARCH FIRST: look up the singing style, language and voicing in the references/, and cite only what you read.',
-        'CHOOSE: a voice per singer from the vocals presets (designer catalog, kind vocal): who sings, in which register, and why this '
-        'combination fits the brief (AGENTS.md: never the same aah choir by default).',
+    """The for_an_ai lines of an arrangement: complete for an AI that has no copy of the app."""
+    import guides
+    n = _lists()
+    names = guides.names_line
+    return guides.STANDALONE + [
+        f'GOAL: an arrangement of singers ({FORMAT}): each singer one score part, a voice singing its own line and words.',
+        'RESEARCH FIRST: use what is really known about the singing style, language and voicing (books, recordings, teachers you '
+        'can name). Cite only what you know or read; never invent a source.',
+        'CHOOSE: a voice per singer from VOICES below: who sings, in which register, and why this combination fits the brief. '
+        'Never the same choir "aah" on every part by default.',
         'NAMING: every singer gets a real part name that says who sings what (lead_soprano, alto_answer, low_drone_bass, call_tenor), '
         'never singer1/voice2/my_*; the arrangement name says what it is (dawn_chant_trio).',
-        f'WRITE: {HELP["singers"]}.',
-        f'WRITE: {HELP["notes"]}. syl is [consonant] + vowel [+ vowel] [+ coda] from the engine inventory; lyric is the written word piece.',
+        f'WRITE: top level {{"format": "{FORMAT}", "name", "about" (one line), "bpm" (a number), "key", "singers"}}.',
+        f'WRITE: {HELP["singers"]}. role is one of ROLES; dynamics is [[beat, 0..1.5], ...] (a loudness curve over the part).',
+        f'WRITE: {HELP["notes"]}. Note options are all optional; numbers stay numbers.',
+        'WRITE: syl is [consonant] + vowel [+ vowel] [+ coda] built from VOWELS and CONSONANTS below (la, shai, dom); lyric is the '
+        'written word piece; "vowel" alone sings a vowel or "m" (a hum) with no consonant.',
         'LIVELY: a sung line is not a keyboard line. Write the style\'s own pitch life per note: c for its tuning (a shruti, a '
         'neutral third), gl + gs for a scoop or slide into the note, orn for the style\'s named ornaments (or bend for your '
         'own shape), vib_cents 0 where the style holds notes plain, and keep vibrato where the style has it. A note\'s style '
-        'may name a singing habit (carnatic_vocal, tamil_folk, tamil_oppari, tamil_film, kerala_sopanam, malayalam_folk, '
-        'hindustani_khayal, arabic_maqam, sean_nos, enka, west_african_lead) that sets the slides, vibrato and ornaments; '
-        'tuning stays per note in c. Tamil and Malayalam words: syl is case-sensitive, T D N L are the retroflex sounds, '
-        'Zh the zha, U the short final u (ta, mi, ZhU; maa, La, kaN, NU), one syllable per note. Read the culture file in knowledgebase/cultures/ first.',
+        'names a singing habit from STYLES that sets the slides, vibrato and ornaments; tuning stays per note in c. Tamil and '
+        'Malayalam words: syl is case-sensitive, T D N L are the retroflex sounds, Zh the zha, U the short final u (ta, mi, '
+        'ZhU; maa, La, kaN, NU), one syllable per note.',
         f'WRITE: {HELP["key"]}. Harmony lines move along it (intervals: {", ".join(INTERVALS)}).',
-        'RULES: gain_db and pan are for listening in the arranger only; Send to score writes notes, voices, roles and dynamics, and the mix preset '
-        'places the parts. Lines may cross and answer each other; keep one lead in front (AGENTS.md rule: one hero).',
+        names('VOICES (a singer\'s "voice")', n['voices']),
+        names('ROLES', n['roles']),
+        names('STYLES (a note\'s "style")', n['styles']),
+        names('ORNAMENTS (a note\'s "orn")', n['ornaments']),
+        names('VOWELS', n['vowels']),
+        names('CONSONANTS', n['consonants']),
+        'RULES: gain_db and pan are for listening in the arranger only; Send to score writes notes, voices, roles and dynamics, and '
+        'the mix places the parts. Lines may cross and answer each other; keep one lead in front. An unknown key, voice, role or '
+        'ornament is a problem the app lists.',
     ]
 
 
