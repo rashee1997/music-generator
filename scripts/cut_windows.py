@@ -46,8 +46,7 @@ MAX_WINDOWS = 64
 MAX_REST_S = 10.0         # a declared rest longer than this is a section, not a stinger's silence
 
 
-def _num(v):
-    return preset_schema.num(v)
+_num = preset_schema.num
 
 
 def read_sheet(project_dir):

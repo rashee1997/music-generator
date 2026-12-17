@@ -56,3 +56,27 @@ the engine's own check runs on the result. **Show an example** returns a shipped
 field with its range, this kind's strictness (what is refused, warned or ignored) and what to listen for. One copy
 of the JSON is therefore a whole prompt for an AI. `for_an_ai` is ignored on Apply and dropped on save, never a value
 the engine reads.
+
+Every kind in `presets.KINDS` has a box and a guide: the seven designer kinds read their engine's own field tables,
+every other kind lists its required keys and the keys its shipped presets carry. The box shows the guide folded
+under it with the strictness line, **Load a template…** lists the shipped presets of that kind, and **Copy for an
+AI** copies the guide and the JSON together.
+
+| Kinds | Unknown key | Out of range |
+|---|---|---|
+| instruments, hybrids | error | error |
+| sfx, fx | error | error |
+| vocals | reported and ignored | clamped, with a warning |
+| environments | scene/biome: error; layers ambience: warning (error in a project) | a problem |
+| spaces | ignored at the top level | ignored |
+| mix, voice, outputs, performance, humanize, mics | the kind's own check on save says | the kind's own check on save says |
+| cultures, styles, soul, materials, calls, gate, layouts, sfzlib, video, film, ear, intent, mic_models, mic_rigs, chem | ignored (only the required keys are checked) | not checked: test it and say "starting values, not measured" |
+
+### A project's own fields
+
+A project may document more fields of a kind in `presets/<kind>/_fields.json` (the leading `_` keeps it out of the
+preset list): `{"fields": [{"path": "...", "type": "number", "range": [0, 1], "doc": "..."}]}`. The rows join the
+kind's field list and its guide for that project only. They document keys the engine already reads; they cannot
+make an unread key render, so preflight warns (`preflight.preset_fields`) when one names a key the engine ignores,
+and when the file cannot be read. `preflight.preset_keys` warns when a track's preset carries a top-level key its
+kind ignores.

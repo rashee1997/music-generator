@@ -304,19 +304,17 @@ def preview(pid, body):
                         del rn.REPORT[k]
                 y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
                 meta = designer._expressive(y, sr, bpm, {k: dict(v) for k, v in rn.REPORT.items() if k.startswith('audition')})
-            elif how == 'chain':                              # an fx chain heard on a piano phrase (the source is body.source)
-                import fx_engine
-                ns = [dict(t=float(n[0]), d=float(n[1]), p=int(n[2]), v=float(n[3]))
-                      for n in (PHRASES.get(str(body.get('source') or 'melody')) or PHRASES['melody'])]
-                tr = dict(name='preview', instrument='piano', role='melody', notes=ns)
-                y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
-                chain = preset.get('chain') if isinstance(preset.get('chain'), list) else preset
-                y = fx_engine.apply(np.asarray(y, dtype=np.float32), sr, chain, seed=7)
-            else:                                             # room: a phrase on the piano heard in this space
+            else:                                             # room or chain: a piano phrase in this space, or through this chain
                 ns = [dict(t=float(n[0]), d=float(n[1]), p=int(n[2]), v=float(n[3])) for n in notes]
                 tr = dict(name='preview', instrument='piano', role='melody', notes=ns)
                 y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
-                y = designer._in_room(y, sr, name, pdir, float(body.get('send') if body.get('send') is not None else 0.45))
+                if how == 'chain':
+                    if not isinstance(preset.get('chain'), list):
+                        raise ValueError('this fx preset has no "chain" to hear')
+                    import fx_engine
+                    y = fx_engine.apply(np.asarray(y, dtype=np.float32), sr, preset['chain'], seed=7)
+                else:
+                    y = designer._in_room(y, sr, name, pdir, float(body.get('send') if body.get('send') is not None else 0.45))
             return y, sr, meta
         y, sr, meta = _with(pdir, run, tmp)
     finally:

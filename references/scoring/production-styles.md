@@ -15,7 +15,7 @@ and the cultures support; it does not touch the cultures' scales, tempo bands or
 
 ## Where a style lives
 
-`references/data/styles/<name>.json` (the skill) and `<project>/presets/styles/<name>.json` (a project, which adds to
+`references/data/presets/styles/<name>.json` (the skill) and `<project>/presets/styles/<name>.json` (a project, which adds to
 the skill's). `scripts/fusion.py` reads them through `load_styles()`; adding a style is adding a file, not changing code.
 
 ```json

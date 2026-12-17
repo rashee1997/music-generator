@@ -72,8 +72,7 @@ def register_fields():
     preset_schema.register_fields('fx', rows)
 
 
-def _is_number(v):
-    return preset_schema.num(v)
+_is_number = preset_schema.num
 
 
 def _check_value(label, meta, value):

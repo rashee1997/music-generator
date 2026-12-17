@@ -575,7 +575,7 @@ export function createVocalDesigner(cb) {
     return card('Save', kids);
   }
   function rawJson() {
-    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast: cb.toast, example: () => api.design.example(cb.pid(), 'vocal') });
+    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast: cb.toast, example: () => api.design.example(cb.pid(), 'vocal'), kind: 'vocal', pid: cb.pid });
   }
 
 

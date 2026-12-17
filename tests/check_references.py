@@ -98,11 +98,11 @@ def main():
             warns.append(f'{rel}: {n} lines')
 
     # a style overlay may name what it changes, not where the idea was read
-    styles = os.path.join(REF, 'data', 'styles')
+    styles = os.path.join(REF, 'data', 'presets', 'styles')
     for name in sorted(os.listdir(styles)) if os.path.isdir(styles) else []:
         if not name.endswith('.json'):
             continue
-        rel = f'references/data/styles/{name}'
+        rel = f'references/data/presets/styles/{name}'
         try:
             data = json.load(open(os.path.join(styles, name), encoding='utf-8'))
         except ValueError as exc:

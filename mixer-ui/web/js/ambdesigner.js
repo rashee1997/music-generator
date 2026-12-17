@@ -681,7 +681,7 @@ export function createAmbienceDesigner(cb) {
   }
 
   function rawJson() {
-    return jsonBox({ get: () => P, set: (d) => { P = d; sel_ = 0; chR(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), 'environment') });
+    return jsonBox({ get: () => P, set: (d) => { P = d; sel_ = 0; chR(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), 'environment'), kind: 'environment', pid: cb.pid });
   }
 
 

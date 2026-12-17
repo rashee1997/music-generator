@@ -18,6 +18,15 @@ class GuideTests(unittest.TestCase):
             for section in ('GOAL', 'RESEARCH FIRST', 'CHOOSE', 'WRITE', 'RULES'):
                 self.assertIn(section, text, f'{kind}: no {section}')
 
+    def test_every_preset_kind_has_a_guide_and_a_template(self):
+        import presets
+        for kind in presets.KINDS:
+            text = '\n'.join(guides.guide(kind))
+            for section in ('WRITE', 'RULES'):
+                self.assertIn(section, text, f'{kind}: no {section}')
+            self.assertTrue(presets.load(kind, only=[presets.SKILL_PRESETS]), f'{kind}: no shipped template')
+        self.assertEqual(guides.strictness('hybrids'), guides.STRICTNESS['hybrid'])   # a folder name reads as its kind
+
     def test_an_unknown_kind_is_refused(self):
         with self.assertRaises(ValueError):
             guides.guide('no_such_kind')

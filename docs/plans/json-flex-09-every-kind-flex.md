@@ -1,6 +1,6 @@
 # PR 9: every preset kind declared, guided and project-extensible
 
-Status: plan only. No code changed yet.
+Status: done in PR 152 (9a-9g). The guide sits folded inside the JSON box; the test length range stays 30-180 s.
 Date: 2026-12-17.
 
 ## Goal

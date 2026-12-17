@@ -1,6 +1,7 @@
 // jsonbox.js - paste JSON into a designer: the whole preset, or one part of it (a layer, a voice, a resonator, an
 // effect, a macro...). The page checks nothing itself: after an Apply the designer runs its engine's own check on the
 // whole preset (designer.py / ambience.py / rooms.py / presetlib.py), and a save is refused while it finds a problem.
+import { api } from './api.js';
 import { h } from './strip.js';
 
 const kindOf = (v) => (Array.isArray(v) ? 'array' : v && typeof v === 'object' ? 'object' : 'value');
@@ -23,7 +24,8 @@ const at = (P, path) => path.reduce((o, k) => (o == null ? undefined : o[k]), P)
  *  example() -> a promise of {preset, name}: a shipped preset this designer's own check accepts (designer.py example).
  *  set() may return a string or a promise of one (the JSON went elsewhere, e.g. a setup); setupExample() -> a promise of a
  *  setup JSON; templates() -> a promise of [{name, label}]: shipped presets of this kind to load; extra: an element added
- *  to the buttons. */
+ *  to the buttons. kind + pid(): the box loads the kind's templates and AI guide itself (a folded guide, the strictness
+ *  line, Copy for an AI). */
 export function jsonBox(opts) {
   const P0 = opts.get() || {};
   const list = parts(P0);
@@ -77,6 +79,27 @@ export function jsonBox(opts) {
     } catch (e) { msg.textContent = `No example: ${e.message}`; }
   };
   const copy = async () => { try { await navigator.clipboard.writeText(ta.value); msg.textContent = 'Copied.'; } catch { ta.select(); msg.textContent = 'Selected: press Ctrl+C to copy.'; } };
+  // kind + pid: the shipped presets of the kind and its guide, fetched here so every designer gets the same box
+  let tplPresets = {}, guide = null;
+  if (opts.kind && opts.pid && opts.templates === undefined) {   // templates: null keeps the page's own menu
+    opts.templates = () => api.design.templates(opts.pid(), opts.kind).then((r) => { tplPresets = r.presets || {}; return r.templates; });
+    opts.template = (n) => Promise.resolve({ preset: tplPresets[n], name: n });
+  }
+  const guideBox = h('details', { class: 'ds-guide' }, h('summary', {}, 'Guide for an AI'));
+  const rules = h('div', { class: 'note' });
+  if (opts.kind && opts.pid) {
+    api.design.guide(opts.pid(), opts.kind).then((g) => {
+      guide = g;
+      guideBox.append(h('pre', { class: 'mono' }, g.lines.join('\n')));
+      rules.textContent = `Unknown keys: ${g.unknown}. Out of range: ${g.out_of_range}.`;
+    }, () => {});
+  }
+  const copyForAi = async () => {
+    let d;
+    try { d = JSON.parse(ta.value); } catch { d = opts.get(); }
+    const text = JSON.stringify({ for_an_ai: guide ? guide.lines : [], ...(d && typeof d === 'object' && !Array.isArray(d) ? d : { value: d }) }, null, 2);
+    try { await navigator.clipboard.writeText(text); msg.textContent = 'Copied the guide and the JSON together.'; } catch { ta.value = text; ta.select(); msg.textContent = 'Selected: press Ctrl+C to copy.'; }
+  };
   // a shipped preset of this kind, with its guide: the same thing "Show an example" shows, picked by name
   const tpl = opts.templates ? h('select', { title: 'Load a shipped preset of this kind (with its AI guide)' }, h('option', { value: '' }, 'Load a template…')) : null;
   if (tpl) {
@@ -97,5 +120,6 @@ export function jsonBox(opts) {
     h('div', { class: 'row' }, h('button', { onclick: apply }, 'Apply'), h('button', { onclick: load }, 'Refresh'),
       opts.example ? h('button', { title: 'A shipped preset that passes this designer\'s check, as a schema sample', onclick: example }, 'Show an example') : null,
       opts.setupExample ? h('button', { title: 'A setup with several instruments and an arrangement, as a schema sample', onclick: setupExample }, 'Example with several instruments') : null,
-      h('button', { onclick: copy }, 'Copy'), opts.extra || null), msg);
+      h('button', { onclick: copy }, 'Copy'), opts.kind && opts.pid ? h('button', { title: 'The AI guide and this JSON in one copy', onclick: copyForAi }, 'Copy for an AI') : null,
+      opts.extra || null), msg, opts.kind && opts.pid ? rules : null, opts.kind && opts.pid ? guideBox : null);
 }

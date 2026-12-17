@@ -92,8 +92,11 @@ EXCITE_KINDS = ('poisson', 'granular', 'stress', 'continuous')
 D_DISTS = ('fixed', 'lognormal')
 
 
-def _num(v):
-    return preset_schema.num(v)
+preset_schema.register_fields('environments', [   # once, at import (the guides read it)
+    dict(path=path, type='number', range=[spec[1], spec[2]], default=spec[0], unit=spec[3], doc=spec[4])
+    for path, spec in NUMBERS.items()])
+
+_num = preset_schema.num
 
 
 def _check(path, v, out, where):
@@ -336,9 +339,6 @@ def problems(preset):
     if preset.get('schema') != SCHEMA_ID:
         out.append(f'schema: "{SCHEMA_ID}" expected, got {preset.get("schema")!r}')
     out += [f'unknown top-level key "{k}" (known: {", ".join(TOP_KEYS)})' for k in preset if k not in TOP_KEYS]
-    preset_schema.register_fields('environments', [
-        dict(path=path, type='number', range=[spec[1], spec[2]], default=spec[0], unit=spec[3], doc=spec[4])
-        for path, spec in NUMBERS.items()])
     if preset.get('kind', 'environments') != 'environments':
         out.append(f'kind: a biome is an environments preset, not "{preset["kind"]}"')
     if not preset.get('character') or not str(preset.get('character')).strip():
