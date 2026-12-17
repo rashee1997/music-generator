@@ -79,8 +79,11 @@ still plays the same sample (varied only by detune, attack, stroke and mechanism
 the tilt already following the signal envelope (which tracks velocity through gain), moving its corner note by note
 changed the high-band share of a real violin stem by about 0.5 dB, so it was not worth the code.
 
-## Quality honesty
+## Writing an instrument as JSON
 
+The instrument designer's JSON box takes a whole preset or one part of it, and its **Show an example** carries a guide for an AI (`for_an_ai`, built by `mixer-ui/api/guides.py`). For an `instrument/2` preset the strictness is exact: an unknown key is an error and a number out of range is an error (`instrument_engine/schema.py`), so write only the keys the guide lists. A preset without `sources` is a guess dressed as physics.
+
+## Quality honesty
 Sampled GM with humanization and a proper mix is a large step up from math synthesis. It is still a library sound.
 Never claim it is indistinguishable from a real orchestra. Say what was done (real samples, humanized, mixed) and
 what `listen.py` reported. Offer the upgrade paths: a better SoundFont, the user's own recordings cloned into

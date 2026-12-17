@@ -185,6 +185,10 @@ The mixer UI holds the rest of the loop:
 - **FX lane**: every effect with a `start_s`/`end_s`, the preset's dashed and the mix preset's solid; drag or trim the
   mix preset's spans to retime them from the sheet's sections (the fx plan, step 4.9g).
 
+## Writing a hit as JSON
+
+The SFX designer's JSON box takes a whole preset, and **Show an example** carries a guide for an AI. Strict: an unknown key is an error (`sfx.PRESET_KEYS`), and so is an unknown generator or a parameter the generator does not take. The ways a hit is made (scene, model, spec, generator) are listed in the guide with the mix keys.
+
 ## 3. Pure Procedural DSP & Acoustic Validity
 
 All effects are generated deterministically via procedural synthesis and physical DSP (noise shaping, resonant bandpass filters, envelope modulation, and Pedalboard DSP). No black-box neural or AI generation models are used.

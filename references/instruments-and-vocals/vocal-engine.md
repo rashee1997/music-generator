@@ -25,6 +25,10 @@ default to the same aah choir: the same choir in every cue is a direction
 failure. The gate measures the mechanics of whatever was chosen; it does not
 measure taste.
 
+## Writing a voice as JSON
+
+The Vocal designer's JSON box takes a whole preset, and **Show an example** carries a guide for an AI with every schema key and its range. Vocals are the tolerant kind: an unknown key is reported and ignored, and a number out of range is clamped with a warning (`vocal_engine/config.py`), so a typo does not fail the render but silently does nothing. Check the warnings before saving.
+
 ## 2. Files
 
 | Part | File | Job |

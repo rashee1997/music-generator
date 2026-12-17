@@ -74,6 +74,10 @@ synthetic IR per scene). The WASM engine (ABI 4) hands its summed room send to t
 output (`set_room_external`), so WASM and Web Audio parts sit in one room; `?wasmroom=fdn` keeps the engine's FDN.
 After pulling, rerun `python scripts/setup_skill.py` (the worklet refuses an ABI 3 build).
 
+## Writing a room as JSON
+
+The Room designer's JSON box takes a whole space preset, and **Show an example** carries a guide for an AI. A space is the loosest kind: an unknown top-level key is ignored and an out-of-range number is not refused, so write only the keys the engine reads (`spatial_hrtf/room.py` `SPACE_KEYS`) and check the room's own report (`analyze`) for what was computed.
+
 ## Not modelled
 
 Edge diffraction around obstacles inside a room (the occlusion path in `phys_core/propagate` covers barriers),

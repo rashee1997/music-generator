@@ -47,6 +47,10 @@ unless you pass `--ambience`.
 5. **Run the pipeline.** The project gate checks the environment (project-owned, character, a bed, known primitives and keys, no
    ambience built in `scripts/`), the space (project-owned, character) and prints one `staging` line per track.
 
+## Writing an ambience as JSON
+
+The Ambience designer's JSON box takes a whole preset or one layer, and **Show an example** carries a guide for an AI. Two forms share the file: a `layers` ambience (primitive, its parameters, place, level, space) and a `biome/1` world. Strictness differs: a scene or biome refuses unknown keys, while a layers ambience reports them as a problem (a warning, an error in a project). Write only the keys the guide lists.
+
 ## A place is also stems (parts)
 
 An environment track is one stereo bed in the mix, but it is made of parts: a layer of a `layers` preset, a scene of
