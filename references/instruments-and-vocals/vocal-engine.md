@@ -138,7 +138,12 @@ structure works as designed, not that it sounds like a person humming.
   tamil_folk, tamil_oppari (scoop and the lament droop), tamil_film, kerala_sopanam (plain, step-like notes, no
   vibrato, little overshoot), malayalam_folk, hindustani_khayal, arabic_maqam (cry and qafla), sean_nos (cuts, almost
   no vibrato), enka (kobushi, late wide vibrato), west_african_lead. A note's own `orn`/`bend` wins over the habit.
-  Tuning (shruti, maqam quarter tones) is still written per note with `c`, because it depends on the scale degree. All of these pass through a vocal arrangement (`vocal_arrangement/1`),
+  Tuning (shruti, maqam quarter tones) is still written per note with `c`, because it depends on the scale degree.
+- **Tamil and Malayalam sounds.** `syl` is case-sensitive: `T D N L` are the retroflex stop, nasal and lateral
+  (ட ண ள, ട ണ ള), `Zh` is the zha (ழ, ഴ), all with F3 lowered toward F2 (Narayanan, Byrd & Kaun 1999), and `U` is the
+  unrounded final short u (avanU, paattU). Lower-case `t d n l` stay the alveolar English sounds and `zh` stays the
+  "measure" fricative. One syllable per note: "Zha", "maa", "Lai", "kaN", "NU". Long vowels are long notes (or `aa`).
+  These are starting values from the measurements, not checked by a Tamil or Malayalam singer. All of these pass through a vocal arrangement (`vocal_arrangement/1`),
   Send to score and the designer's audition.
 - A note shorter than a ramp, overlapping notes, and extreme registers (E1 to E7) are handled and tested.
 

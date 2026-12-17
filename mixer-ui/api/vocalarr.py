@@ -509,7 +509,8 @@ def guide():
         'own shape), vib_cents 0 where the style holds notes plain, and keep vibrato where the style has it. A note\'s style '
         'may name a singing habit (carnatic_vocal, tamil_folk, tamil_oppari, tamil_film, kerala_sopanam, malayalam_folk, '
         'hindustani_khayal, arabic_maqam, sean_nos, enka, west_african_lead) that sets the slides, vibrato and ornaments; '
-        'tuning stays per note in c. Read the culture file in knowledgebase/cultures/ first.',
+        'tuning stays per note in c. Tamil and Malayalam words: syl is case-sensitive, T D N L are the retroflex sounds, '
+        'Zh the zha, U the short final u (ta, mi, ZhU; maa, La, kaN, NU), one syllable per note. Read the culture file in knowledgebase/cultures/ first.',
         f'WRITE: {HELP["key"]}. Harmony lines move along it (intervals: {", ".join(INTERVALS)}).',
         'RULES: gain_db and pan are for listening in the arranger only; Send to score writes notes, voices, roles and dynamics, and the mix preset '
         'places the parts. Lines may cross and answer each other; keep one lead in front (AGENTS.md rule: one hero).',
