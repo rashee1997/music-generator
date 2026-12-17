@@ -36,7 +36,7 @@ import functools
 
 import numpy as np
 
-from . import core, genericfx, host, mixfx, modfx, pitchfx, spacefx, spec, timefx
+from . import _fast, core, genericfx, host, mixfx, modfx, pitchfx, spacefx, spec, timefx
 from . import spec as spec_mod
 
 # type -> (function, mode, window). mode "ranged": blended in inside the window from `window(p, n, sr)` (default: start_s..end_s);
@@ -186,7 +186,7 @@ def key_duck_gain(key, sr, depth_db):
     """The wet gain of an effect keyed by `key` (render_plan: any effect that is not a compressor or a gate): a peak
     follower on the key (5 ms up, 150 ms down) maps -40..-10 dBFS onto 0..1 of `depth_db`. The preview runs the same law
     (spatial_core::graph::KeyedDyn::duck)."""
-    mono = np.max(np.abs(key), axis=1).astype(np.float64)
+    mono = _fast.peak_rows(key).astype(np.float64)
     env = mixfx._ctrl_env(mono, sr, 5.0, 150.0)
     lvl = 20.0 * np.log10(np.maximum(env, 1e-9))
     depth = np.clip((lvl + 40.0) / 30.0, 0.0, 1.0)
@@ -238,17 +238,25 @@ def apply(x, sr, chain, seed=0, keys=None):
             out = _automated(fn, y, sr, p, rng)
         else:
             out = fn(y, sr, p, rng)
+        n = len(y)
+        i0, i1 = (window(p, n, sr) if window else core.span(p, n, sr)) if mode == 'ranged' else (0, n)
+        # outside its range a ranged effect leaves the stem as it was (mask 0), so the blends run on the range alone:
+        # the same arithmetic on the samples it changes, and a long stem with a short effect costs the effect's seconds
+        dry, o = y[i0:i1], out[i0:i1]
         if mode == 'ranged':
-            n = len(y)
-            i0, i1 = window(p, n, sr) if window else core.span(p, n, sr)
-            mask = core.range_mask(n, i0, i1, int(round(float(p['edge_ms']) * sr / 1000.0)))
-            out = y + mask[:, None] * (out - y)
+            mask = core.range_mask(i1 - i0, 0, i1 - i0, int(round(float(p['edge_ms']) * sr / 1000.0)))
+            o = dry + mask[:, None] * (o - dry)
         if wet_gain is not None:
-            out = y + wet_gain[:, None] * (out - y)
-        out = y + np.float32(p['mix']) * (out - y)
-        if not np.isfinite(out).all():
+            o = dry + wet_gain[i0:i1, None] * (o - dry)
+        o = dry + np.float32(p['mix']) * (o - dry)
+        if not np.isfinite(o).all():
             raise ValueError(f'fx[{i}] {kind}: produced non-finite samples (check its parameters)')
-        y = np.ascontiguousarray(out, dtype=np.float32)
+        if i0 == 0 and i1 == n:
+            y = np.ascontiguousarray(o, dtype=np.float32)
+        else:
+            nxt = y.copy()
+            nxt[i0:i1] = o
+            y = nxt
     return y
 
 

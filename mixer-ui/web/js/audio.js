@@ -228,7 +228,7 @@ export class AudioEngine {
     this.sfzSourceOf = null;       // () => {preview, sample, score}: the URLs of mixer-ui/api/sfzpreview.py for the project
     this._sfzWorkers = []; this._sfzJobs = new Map(); this._sfzSeq = 0;
     // parts with insert effects play a print of their pre-fader chain in the engine: name -> {key, failed}
-    this.prints = new Map(); this._printTimers = new Map(); this._printQ = Promise.resolve(); 
+    this.prints = new Map(); this._printTimers = new Map(); this._printQs = new Map(); 
     this._bufIds = new WeakMap(); this._bufSeq = 0;
     this._wasmCopying = new Set();   // parts whose stem the worklet is still copying in (they play live meanwhile)
     // what the listener hears lags what is rendered by the output latency (device buffer, Bluetooth, OS mixer):
@@ -662,11 +662,16 @@ export class AudioEngine {
       clearTimeout(this._printTimers.get(t.name));
       this._printTimers.set(t.name, setTimeout(() => {
         this._printTimers.delete(t.name);
-        this._printQ = this._printQ.then(() => this._retryIfGone(() => this.enginePrint(t))).catch((e) => {
-          this._printFellBack(t.name, e);
-          fp.off = true; this._enginePrintBad.add(`${t.name}|${JSON.stringify(this._chainOf(t))}`);
-          this.buffers.delete(t.name); return this.reloadStems([t.name]);
-        });
+        // one queue per part (an edit waits only for its own part's earlier print, not for every other part's), and
+        // at most three prints in flight, the server's worker pool
+        const q = (this._printQs.get(t.name) || Promise.resolve()).then(() => this._withSlot(() => this._retryIfGone(() => this.enginePrint(t))))
+          .catch((e) => {
+            this._printFellBack(t.name, e);
+            fp.off = true; this._enginePrintBad.add(`${t.name}|${JSON.stringify(this._chainOf(t))}`);
+            return this.reloadStems([t.name], null, { rebuild: true });
+          });
+        this._printQs.set(t.name, q);
+        q.finally(() => { if (this._printQs.get(t.name) === q) this._printQs.delete(t.name); });
       }, 400));
       return;
     }
@@ -728,8 +733,8 @@ export class AudioEngine {
     if (this.enginePrint && t.stem && !this._enginePrintBad.has(chainKey)) {
       try {
         const sess = this.session;
-        await this._withSlot(() => this._retryIfGone(() => (this.session === sess ? this.enginePrint(t, true) : null)));   // not into another project
-        if (printedUrl(t)) return;
+        const got = await this._withSlot(() => this._retryIfGone(() => (this.session === sess ? this.enginePrint(t, true) : null)));   // not into another project
+        if (printedUrl(t) || printedUrl({ fx_print: got })) return;     // current (the record switches when its file is in)
         // printed but not current: never loop on it, and do not leave the part dry - the browser prints it below
         this._enginePrintBad.add(chainKey);
         this._notice(`${name}: the engine's print of its effects is out of date; the browser prints them for now`);
@@ -1199,8 +1204,15 @@ export class AudioEngine {
 
   notesOf(t) { return this.noteOverride.get(t.name) || t.notes; }
 
-  // the parts played from their notes: every part with no stem to play, and every part whose notes were edited
-  sketched(t) { return !t.audio && (this.mode !== 'stems' || this._sketch(t.name) || !this.buffers.has(t.name)); }
+  // the parts played from their notes: every part with no stem to play, and every part whose notes were edited.
+  // A part that has audio on its way (a stem being fetched or swapped, an SFZ part the page is rendering) is not one:
+  // a sketch started for it in that moment kept playing on top of the real stem for the rest of the play.
+  sketched(t) {
+    if (t.audio) return false;
+    if (this.mode !== 'stems' || this._sketch(t.name)) return true;
+    if (this.buffers.has(t.name)) return false;
+    return !t.stem && !this.sfzLocal.has(t.name) && !(this._sfzPending && this._sfzPending.has(t.name));
+  }
 
   setOverrides(notes, clips) {
     const was = this.playing, pos = this.position();
@@ -1457,21 +1469,59 @@ export class AudioEngine {
     await Promise.all(Array.from({ length: Math.min(POOL, withStem.length) }, worker));
   }
 
-  async reloadStems(names, onProgress) {
+  // A part's audio changed on the server (a new engine print, a re-rendered stem) or must be rendered again (an SFZ
+  // part): the new file is fetched and decoded FIRST and swapped in when it is ready (_installStem). Until then the part
+  // keeps playing what it had. It used to drop its buffer and clear the engine's copy up front, so for the whole fetch
+  // and decode it played nothing, or, if Play was pressed in that window, the note sketch (oscillators, a noise burst
+  // for an ambience) on top of the real stem for the rest of the play.
+  // `rebuild`: the part's chain changes with its file (a print carries the inserts, so the live chain drops them); the
+  // chain is rebuilt in the same step as the swap, never before (the old file would play dry) or after (twice wet).
+  // `src(t)`: the URL to load in place of the part's own (a new print); `onSwap(t)`: state that changes with the file
+  // (the part's print record), applied in the same step as the swap so nothing reads it while the old file plays.
+  async reloadStems(names, onProgress, { rebuild = false, src = null, onSwap = null } = {}) {
     if (!this.session) return;
     const set = new Set(names || []);
-    for (const name of set) {
-      this.buffers.delete(name);
-      this._stemGen.set(name, (this._stemGen.get(name) || 0) + 1);
-      this.wasmStems.delete(name);
-      const idx = this.wasm && this.wasm.idxByName.get(name);
-      if (idx != null) this.wasm.node.port.postMessage({ type: 'clear', stemIdx: idx });   // never keep the old render
-      this._wasmCopying.delete(name); this.prints.delete(name);
-    }
-    this._refreshOwners();
-    const sfz = this._sfzParts(set);
-    if (sfz.length) await this.loadSfzStems(sfz, onProgress);
-    await this.loadStems(onProgress);
+    const tracks = this.session.tracks.filter((t) => set.has(t.name) && !t.audio);
+    const sfz = this._sfzParts(set), sfzNames = new Set(sfz.map((t) => t.name));
+    let done = 0;
+    const total = tracks.length;
+    const one = async (t) => {
+      const tok = {};
+      this._stemTok.set(t.name, tok);
+      try {
+        const buf = await this._fetchStem(t, src && src(t));
+        if (this._stemTok.get(t.name) !== tok || !this.session) return;   // a newer load of this part wins
+        if (onSwap) onSwap(t);
+        this._installStem(t, buf, rebuild);
+      } catch (e) { console.warn('stem', t.name, e); }
+      onProgress && onProgress(++done, total, t.name);
+    };
+    await Promise.all([
+      sfz.length ? this.loadSfzStems(sfz, onProgress, true) : null,
+      ...tracks.filter((t) => t.stem && !sfzNames.has(t.name)).map((t) => this._withSlot(() => one(t), 4, '_reload')),
+    ]);
+    // a part the page rendered whose browser render failed falls back to its engine stem, as on the first load
+    const failed = sfz.filter((t) => t.stem && !this.sfzLocal.has(t.name));
+    if (failed.length) await Promise.all(failed.map((t) => one(t)));
+  }
+
+  // the part's file as the preview should hear it: its engine print when that is current, else its stem
+  async _fetchStem(t, url = null) {
+    if (!t.stem) throw new Error('no stem');
+    const src = url || printedUrl(t) || t.stem.url;
+    const res = await fetch(src.startsWith('http') ? src : (window.__apiBase || '') + src);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return this.ctx.decodeAudioData(await res.arrayBuffer());
+  }
+
+  // a decoded replacement goes in without a gap: the engine is handed the new copy while the part plays it on its Web
+  // Audio chain (_swapStem), and an older pack still in flight for the part is dropped (_stemGen)
+  _installStem(t, buf, rebuild = false) {
+    this._stemGen.set(t.name, (this._stemGen.get(t.name) || 0) + 1);
+    this.prints.delete(t.name);
+    this.buffers.set(t.name, buf);
+    if (rebuild && this.chains.has(t.name)) this.buildTrack(t);
+    this._swapStem(t, buf);
   }
 
   // where a part's stem starts on the timeline: the engine's stem says so; a part the page rendered starts at 0 s
@@ -1487,7 +1537,7 @@ export class AudioEngine {
     return this.session.tracks.filter((t) => t.sfz && !t.audio && (!names || names.has(t.name)));
   }
 
-  async loadSfzStems(tracks, onProgress) {
+  async loadSfzStems(tracks, onProgress, swap = false) {
     let done = 0, next = 0;
     const one = async (t) => {
       const tok = {};
@@ -1495,9 +1545,10 @@ export class AudioEngine {
       try {
         const buf = await this.renderSfz(t);
         if (this._stemTok.get(t.name) !== tok) return;
+        this.sfzLocal.add(t.name);
+        if (swap) { this._installStem(t, buf); onProgress && onProgress(++done, tracks.length, t.name); return; }   // a re-render: no gap
         this.buffers.set(t.name, buf);
         if (!(this.wasm && this.wasm.idxByName.has(t.name))) this.stemDb.set(t.name, activeDb(buf));   // an engine part is measured in the packing worker
-        this.sfzLocal.add(t.name);
         this._pushWasmStem(t, buf);
       } catch (e) {
         this.sfzLocal.delete(t.name);
@@ -2517,6 +2568,7 @@ export class AudioEngine {
     for (const t of this.session.tracks) {
       const c = this.chains.get(t.name);
       if (!c || !this.noteCursor.has(t.name)) continue;
+      if (!this.sketched(t)) { this.noteCursor.delete(t.name); this._stopSketch(t.name); continue; }   // its audio came in: the sketch stops here
       const ns = this.notesOf(t);
       let i = this.noteCursor.get(t.name) || 0;
       while (i < ns.length && ns[i][0] < horizon) {
@@ -2537,13 +2589,29 @@ export class AudioEngine {
     const ctx = this.ctx, amp = 0.5 * ((vel || 80) / 127) * trim;
     const role = t.role || 'chord';
     const g = ctx.createGain(); g.gain.value = 0; g.connect(dest);
-    if (role === 'drum' || role === 'percussion' || role === 'environment' || role === 'sfx') {
-      const n = Math.floor(ctx.sampleRate * Math.min(dur, role === 'environment' ? dur : 0.4) + 1);
+    if (role === 'environment') {
+      // an ambience is a bed for the whole note: filtered noise held at its level with slow edges. It used to be the
+      // percussion burst (gone in 0.4 s), heard as a tick at the start of play and then nothing.
+      const len = Math.max(0.05, Math.min(dur, 600)), sr = ctx.sampleRate, loop = Math.floor(sr * Math.min(len, 4));
+      const b = ctx.createBuffer(2, loop, sr);
+      for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); for (let i = 0; i < loop; i++) x[i] = Math.random() * 2 - 1; }
+      const src = ctx.createBufferSource(); src.buffer = b; src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000; lp.Q.value = 0.5;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 120; hp.Q.value = 0.5;
+      src.connect(hp); hp.connect(lp); lp.connect(g);
+      const edge = Math.min(1.5, len / 4), lvl = amp * 0.35;
+      g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(lvl, when + edge);
+      g.gain.setValueAtTime(lvl, when + len - edge); g.gain.linearRampToValueAtTime(0, when + len);
+      src.start(when); src.stop(when + len + 0.05); this.sources.push({ node: src, gain: g, sketch: t.name });
+      return;
+    }
+    if (role === 'drum' || role === 'percussion' || role === 'sfx') {
+      const n = Math.floor(ctx.sampleRate * Math.min(dur, 0.4) + 1);
       const b = ctx.createBuffer(1, n, ctx.sampleRate), x = b.getChannelData(0);
       for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
       const src = ctx.createBufferSource(); src.buffer = b;
       const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
-      bp.frequency.value = role === 'environment' ? 3000 : 220 * Math.pow(2, (pitch - 48) / 24); bp.Q.value = 0.8;
+      bp.frequency.value = 220 * Math.pow(2, (pitch - 48) / 24); bp.Q.value = 0.8;
       src.connect(bp); bp.connect(g);
       g.gain.setValueAtTime(amp * 1.6, when); g.gain.exponentialRampToValueAtTime(0.0005, when + Math.min(0.4, dur) + 0.01);
       src.start(when); src.stop(when + n / ctx.sampleRate + 0.02); this.sources.push(src);
@@ -2556,7 +2624,17 @@ export class AudioEngine {
     const atk = role === 'pad' || role === 'drone' ? 0.25 : 0.01;
     g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(amp, when + atk);
     g.gain.setTargetAtTime(0, when + Math.max(atk, dur), 0.08);
-    o.start(when); o.stop(when + dur + 0.6); this.sources.push(o);
+    o.start(when); o.stop(when + dur + 0.6); this.sources.push({ node: o, gain: g, sketch: t.name });
+  }
+
+  // a part's sketch voices, faded out (its real audio is in)
+  _stopSketch(name) {
+    const now = this.ctx ? this.ctx.currentTime : 0;
+    this.sources = this.sources.filter((s) => {
+      if (!s || s.sketch !== name) return true;
+      try { s.gain.gain.cancelScheduledValues(now); s.gain.gain.setValueAtTime(s.gain.gain.value, now); s.gain.gain.linearRampToValueAtTime(0, now + 0.03); s.node.stop(now + 0.04); } catch { /* */ }
+      return false;
+    });
   }
 
   audition(t, pitch, vel = 100) {               // one note through the part's chain, for the note editor

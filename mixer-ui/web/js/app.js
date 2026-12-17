@@ -4,7 +4,7 @@
 
 import { api } from './api.js';
 import { stemColor } from './colors.js';
-import { AudioEngine } from './audio.js';
+import { AudioEngine, printedUrl } from './audio.js';
 import * as rendercache from './rendercache.js';
 import { createClock, pitchName } from './beats.js';
 import { createMixerView, drawMeter, stepMeter } from './mixerview.js';
@@ -20,6 +20,7 @@ import { createPresetsView } from './presetsview.js';
 import { createComposeView } from './composeview.js';
 import { dawImport, openVersionManager } from './wiring/exporter.js';
 import { createVocalDesigner } from './vocaldesigner.js';
+import { createVocalArranger } from './vocalarranger.js';
 import { createSfxDesigner } from './sfxdesigner.js';
 import { installScrollHints } from './scrollhint.js';
 import { createFxPanel } from './fxpanel.js';
@@ -101,21 +102,20 @@ audio.enginePrint = (typeof localStorage !== 'undefined' && localStorage.getItem
   if (audio.sfzLocal.has(t.name)) throw new Error('the page renders this SFZ part itself');
   const chain = audio._chainOf(t), sent = JSON.stringify(chain);
   const r = await api.livePrint(st.pid, t.name, chain);
-  t.fx_print = Object.assign({}, r.state, { _chain: sent });
-  const adopt = async () => {
-    audio.buffers.delete(t.name);
-    await audio.reloadStems([t.name]);
-    audio.buildTrack(t);
-  };
+  const next = Object.assign({}, r.state, { _chain: sent });
+  // the new print is fetched and decoded before it replaces what plays (audio.reloadStems): no gap, no sketch. The
+  // part's print record changes in the same step, so until then everything still reads the print that is playing.
+  const adopt = () => audio.reloadStems([t.name], null, {
+    rebuild: true, src: (x) => printedUrl({ fx_print: next }) || x.stem.url, onSwap: () => { t.fx_print = next; } });
   // The server prints one part at a time. A caller that queues prints (the first load) does not wait for the page to
   // fetch and decode this one before asking for the next, so the server is never idle behind the page's own work.
-  if (!overlap) return adopt();
+  if (!overlap) { await adopt(); return next; }
   adopt().catch((e) => {
     audio._notice(`${t.name}: its print could not be loaded (${(e && e.message) || e}); the part plays unprinted`);
     t.fx_print = Object.assign({}, t.fx_print, { off: true });
-    audio.buffers.delete(t.name);
-    audio.reloadStems([t.name]).then(() => audio.buildTrack(t)).catch(() => {});
+    audio.reloadStems([t.name], null, { rebuild: true }).catch(() => {});
   });
+  return next;
 };
 audio.componentsMixUrl = api.componentsMixUrl;
 // a part the page rendered itself (an SFZ part) has no stem on the server: its audio goes up and the engine prints the
@@ -1211,9 +1211,7 @@ async function printChain(t, act) {
       t.fx_print = r.state;
       if (act === 'print') toast(`${t.name}: printed ${r.effects} effect(s) in ${r.seconds} s`);
     }
-    audio.buffers.delete(t.name);
-    await audio.reloadStems([t.name]);
-    audio.buildTrack(t);
+    await audio.reloadStems([t.name], null, { rebuild: true });
   } catch (e) { toast(`${t.name}: ${e.message || e}`, true); } finally { setBusy(false); renderPanel(); }
 }
 
@@ -2284,6 +2282,9 @@ async function main() {
   const vocalDesigner = createVocalDesigner(Object.assign({}, stCb, {
     onSaved: async (r, body) => { if (body.assign || body.add_track) await openProjectQuiet(body.assign || body.add_track.name); },
   }));
+  const vocalArranger = createVocalArranger(Object.assign({}, stCb, {
+    onSaved: async (r) => { await openProjectQuiet((r.written || [])[0] || st.selected); },
+  }));
   const sfxDesigner = createSfxDesigner(Object.assign({}, stCb, {
     onSaved: async (n) => { if (st.S && st.S.tracks.some((t) => t.instrument === `sfx:${n}`)) await openProjectQuiet(st.selected); },
     placeAt: (n, len) => { studio.close && studio.close(); placeSfx(n, audio.position(), len); },
@@ -2303,7 +2304,26 @@ async function main() {
     session: () => st.S,
     onSaved: async () => { await openProjectQuiet(st.selected); },
   }));
-  studio = createStudio({ presets: presetsView, compose: composeView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, sfx: sfxDesigner, project: projectView }, {
+  // the FX designer: the mixer's FX tab as a full-screen view among the designers (a chain per part, its own name)
+  const fxEl = h('div', { class: 'fxv' });
+  const fxStudio = createFxPanel(fxEl, {
+    pid: () => st.pid, session: () => st.S, library: () => st.lib, selected: () => st.selected, colorOf, toast,
+    select: (t) => select(t), ctx: () => audio.ensure(), stemBuffer: (n) => audio.stemData(n),
+    now: () => audio.position(), loop: () => timeline.getLoop(),
+    stopMain: () => { if (audio.playing) { audio.pause(); $('play').textContent = '▶'; } },
+    applyToPart: (t, chain) => { edit(t, { fx_mix: chain }, { rebuild: true }); commit(); renderPanel(); toast(`${t.name}: the rack is on the part in the mix (Save writes it)`); },
+    onSaved: (name) => openProjectQuiet(name),
+  });
+  const fxView = {
+    el: fxEl, label: 'FX', noun: 'Chain', hint: 'Effect chains: any effect of the engine\'s library on any part, heard through the engine, saved as presets/fx/<name>.json',
+    title: () => fxStudio.title(), dirty: () => fxStudio.dirty(), isNew: () => false,
+    status: () => ({ problems: (fxStudio.problems() || []).length }),
+    design: { get: () => fxStudio.chain(), set: (d) => fxStudio.setChain(d), problems: () => fxStudio.problems() },
+    async show(arg) { if (arg && arg.from) fxStudio.select(arg.from); await fxStudio.show(); },
+    hide() { fxStudio.hide(); }, revert() { fxStudio.revert(); }, reset() { fxStudio.reset(); },
+    save: () => fxStudio.save(),
+  };
+  studio = createStudio({ presets: presetsView, compose: composeView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, singers: vocalArranger, sfx: sfxDesigner, fx: fxView, project: projectView }, {
     onOpen: () => { stCb.stopMain(); if (fxPanel) fxPanel.hide(); shell.closeMenus(); },
     onClose: () => { layout(); },
     // a design saved here changed files the mix's own save checks: take the new disk version, so the next mixer save
@@ -2331,6 +2351,7 @@ async function main() {
       item('Ambience', env ? `the selected part: ${env}` : 'an environment or a biome', () => studio.open('ambience', env ? { from: env } : null)),
       item('Instrument', 'a hybrid or a physical model', () => studio.open('instrument')),
       item('Vocal', selVocal() ? `the selected part: ${selVocal()}` : 'a voice or a choir', () => studio.open('vocal', selVocal() ? { from: selVocal() } : null)),
+      item('Singers', 'several voices on one timeline, with words and harmonies', () => studio.open('singers')),
       item('SFX', selSfx() ? `the selected part: ${selSfx()}` : 'a one-hit effect: a scene, a model, a recipe', () => studio.open('sfx', selSfx() ? { from: selSfx() } : null)),
       h('div', { class: 'lm-head' }, 'The project'),
       item('Compose & arrange', 'palette & meter, motif/idiom generator, notes plan', () => studio.open('compose')),

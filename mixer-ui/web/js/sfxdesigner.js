@@ -18,8 +18,11 @@ import { choose, startPreview, toast } from './ui.js';
 import { downloadWav } from './wavfile.js';
 import { treeForm } from './treeform.js';
 import { eventsEditor, motionEditor } from './mechform.js';
+import { createTimeline, laneColor } from './tlkit.js';
+import { ensureName, isGeneric, suggestName } from './naming.js';
 
-const WAYS = [['recorded', 'Recorded', 'WAV files from a sound library or your own recording: each file is a take'],
+const WAYS = [['layers', 'Layered', 'several sources on one timeline (a sub, a body, a crack, a tail), each placed, pitched, filtered, faded, drawn and varied on its own'],
+  ['recorded', 'Recorded', 'WAV files from a sound library or your own recording: each file is a take'],
   ['trailer', 'Trailer Kit', '4-layer (sub, body, transient, tail) braams, risers, whooshes and hits from CC0/CC-BY recordings'],
   ['scene', 'Scene', 'objects of real materials and what happens to them (phys_core)'],
   ['model', 'Model', 'excitations into resonators, voice by voice (sound_model)'],
@@ -60,7 +63,7 @@ export function createSfxDesigner(cb) {
     if (cat && pid === cb.pid()) return;
     pid = cb.pid(); cat = await api.sfx.catalog(pid);
   }
-  const wayOf = (p) => ['recorded', 'trailer', 'scene', 'model', 'spec', 'generator'].find((k) => p && p[k] != null) || null;
+  const wayOf = (p) => ['layers', 'recorded', 'trailer', 'scene', 'model', 'spec', 'generator'].find((k) => p && p[k] != null) || null;
   const recFiles = () => (P && P.recorded && Array.isArray(P.recorded.files) ? P.recorded.files : null);
   const audible = () => !recFiles() || recFiles().length > 0;      // a recorded effect with no file yet has nothing to play
   const nTakes = () => (recFiles() ? Math.min(12, Math.max(1, recFiles().length)) : 4);
@@ -86,12 +89,14 @@ export function createSfxDesigner(cb) {
     if (!(await leave())) return;
     stop(); buf = null; meta = null; err = '';
     P = JSON.parse(JSON.stringify(cat.starters[way])); saved = JSON.stringify(P); cur = null; fresh = true; problems = [];
-    let n = `my_${way}`, i = 2; while (cat.items.some((x) => x.name === n)) n = `my_${way}_${i++}`;
-    name = n; draw(); cb.update(); if (live) hear();
+    name = suggestName(P, 'sfx', cat.items.map((x) => x.name)); draw(); cb.update(); if (live) hear();
   }
 
   async function save(opts = {}) {
-    if (!P || !name) return false;
+    if (!P) return false;
+    const nm = await ensureName(name, P, 'sfx', cat.items.map((x) => x.name).filter((x) => x !== cur));
+    if (!nm) return false;
+    if (nm !== name) { name = nm; drawMid(); }
     try {
       const r = await api.presets.save(pid, { kind: 'sfx', name, preset: P, from: cur || name, ...opts });
       problems = r.problems || []; toast(`Saved ${r.file}${r.backup ? ` (old file in ${r.backup})` : ''}`);
@@ -128,7 +133,7 @@ export function createSfxDesigner(cb) {
     abort = new AbortController();
     busy = true; err = ''; drawRight();
     try {
-      const wav = await api.sfx.render(pid, { preset: P, name, seed: take }, abort.signal);
+      const wav = await api.sfx.render(pid, { preset: heardPreset(), name, seed: take }, abort.signal);
       meta = wav.meta; lastWav = wav.slice(0); buf = await cb.ctx().decodeAudioData(wav);
       busy = false; drawRight(); play();
     } catch (e) { if (e.name !== 'AbortError') { busy = false; err = e.message; drawRight(); } }
@@ -141,6 +146,9 @@ export function createSfxDesigner(cb) {
     s.onended = () => { if (playing === s) { playing = null; drawPlay(); } };
     startPreview(s);
     playing = s; drawPlay();
+    const t0 = ctx.currentTime;
+    const tick = () => { if (playing !== s) { if (layerTl) layerTl.setPlayhead(null); return; } if (layerTl) layerTl.setPlayhead(ctx.currentTime - t0); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   }
   function stop() { if (playing) { try { playing.stop(); } catch { /* */ } playing = null; } drawPlay(); }
 
@@ -155,6 +163,7 @@ export function createSfxDesigner(cb) {
       const on = cur === it.name, parts = cat.used[it.name] || [];
       return h('button', { class: `rd-item${on ? ' on' : ''}`, title: it.summary || '', onclick: () => pick(it.name) },
         h('b', {}, h('span', { class: `pz-o ${it.origin}` }, it.origin === 'project' ? '●' : '○'), ' ', it.name,
+          it.missing ? h('span', { class: 'sx-miss', title: it.missing }, ' ⚠ files') : '',
           on && view.dirty() ? h('span', { class: 'rd-star' }, ' ●') : '', h('span', { class: 'sub' }, `  ${it.way || ''}`)),
         parts.length ? h('span', { class: 'sub' }, `played by ${parts.join(', ')}`) : it.summary ? h('span', { class: 'sub' }, it.summary) : '');
     });
@@ -214,6 +223,7 @@ export function createSfxDesigner(cb) {
   }
 
   function wayEditor(way) {
+    if (way === 'layers') return layeredEditor();
     if (way === 'generator') {
       return h('div', { class: 'sx-box' }, h('div', { class: 'rd-vt' }, 'Recipe'),
         sel(cat.generators, P.generator, (v) => { P.generator = v; changed(false); }, 'a built-in recipe of sfx.py'),
@@ -225,6 +235,183 @@ export function createSfxDesigner(cb) {
     if (way === 'spec') return layersEditor(P.spec, 'layers', cat.spec_layers);
     if (way === 'model') return layersEditor(P.model, 'voices', null);
     return h('div', { class: 'note' }, 'This preset names no way of making its sound (scene, model, spec or generator): add one in the whole preset below.');
+  }
+
+
+  // ---------------------------------------------------------------------------------------------- layered
+  // the layers on a timeline (drag to place, pull an edge to set the length), the chosen layer's gain drawn over time
+  // under it, and the chosen layer's source, level, pitch, filters, fades, variation and effects in an inspector.
+  // Solo is the page's only (it renders with the other layers muted); mute is saved with the preset.
+  let layerSel = 0, layerTl = null;
+  const solo = new Set();
+  const SRC_WAYS = ['generator', 'preset', 'spec', 'model', 'scene', 'recorded', 'trailer'];
+  function heardPreset() {
+    if (!P || !Array.isArray(P.layers) || !solo.size) return P;
+    return { ...P, layers: P.layers.map((L) => (solo.has(L.name) ? L : { ...L, mute: true })) };
+  }
+  const srcOf = (L) => (L.source || (L.alternatives && L.alternatives[0]) || {});
+  const srcWay = (src) => SRC_WAYS.find((k) => src[k] != null) || 'generator';
+  const srcText = (L) => {
+    const one = (s) => { const w = srcWay(s); return w === 'generator' ? s.generator : w === 'preset' ? `▸ ${s.preset}` : w; };
+    return L.alternatives ? `one of: ${L.alternatives.map(one).join(' / ')}` : one(L.source || {});
+  };
+  function layerLen(L) {
+    const total = Number(P.seconds || 2);
+    return Math.max(0.01, Math.min(total, Number(L.seconds ?? (total - Number(L.at_s || 0)))));
+  }
+  function layeredEditor() {
+    const Ls = P.layers = P.layers || [];
+    if (layerSel >= Ls.length) layerSel = Math.max(0, Ls.length - 1);
+    const total = Number(P.seconds || 2);
+    const box = h('div', { class: 'sx-box' });
+    const lanesNow = () => {
+      const lanes = Ls.map((L, i) => ({
+        id: `L${i}`, label: `${solo.has(L.name) ? '◉ ' : ''}${L.name}`, sub: srcText(L), muted: !!L.mute, color: laneColor(i),
+        blocks: [{ id: 'b', start: Number(L.at_s || 0), len: layerLen(L), label: `${L.gain_db ? `${L.gain_db} dB` : ''}${L.pitch_semitones ? ` ${L.pitch_semitones > 0 ? '+' : ''}${L.pitch_semitones} st` : ''}${L.reverse ? ' ⇤' : ''}`,
+          fadeIn: Number(L.fade_in_s || 0), fadeOut: Number(L.fade_out_s || 0) }],
+      }));
+      const L = Ls[layerSel];
+      if (L) {
+        const at = Number(L.at_s || 0);
+        lanes.push({ id: 'curve', label: `${L.name} gain`, sub: 'dB over time · dbl-click a point removes it', height: 56, color: laneColor(layerSel),
+          curve: { min: -48, max: 12, unit: ' dB', zero: 0, empty: 0, minPoints: 0, points: (L.gain_curve || []).map(([t, v]) => [t + at, v]) } });
+      }
+      return lanes;
+    };
+    layerTl = createTimeline({
+      seconds: total, lanes: lanesNow(), selected: { lane: `L${layerSel}`, block: 'b' }, snap: 0.005,
+      onSelect(lane) { const i = Number(String(lane).slice(1)); if (lane !== 'curve' && Number.isFinite(i) && i !== layerSel) { layerSel = i; layerTl.set(lanesNow()); drawInsp(); } },
+      onBlock(lane, _b, v, moving) {
+        const L = Ls[Number(lane.slice(1))]; if (!L) return;
+        const oldAt = Number(L.at_s || 0);
+        const moved = v.edge === 'move';                            // a move keeps the length; an edge pull sets it
+        L.at_s = v.start;
+        if (!moved || L.seconds != null) L.seconds = Math.min(v.len, Math.max(0.01, total - v.start));
+        if (L.seconds != null && L.seconds >= total - v.start - 0.004) delete L.seconds;   // to the end of the hit
+        if (!L.at_s) delete L.at_s;
+        if (moving) { if (oldAt !== v.start) layerTl.set(lanesNow()); return; }
+        changed(false); layerTl.set(lanesNow()); drawInsp();
+      },
+      onCurve(_lane, pts, moving) {
+        const L = Ls[layerSel]; if (!L) return;
+        const at = Number(L.at_s || 0);
+        const rel = pts.map(([t, v]) => [Math.max(0, Math.round((t - at) * 1000) / 1000), v]);
+        if (rel.length) rel[0][0] = 0;
+        if (rel.length >= 2) L.gain_curve = rel; else delete L.gain_curve;
+        if (!moving) changed(false);
+      },
+      onDelete(lane) { const i = Number(String(lane).slice(1)); if (Number.isFinite(i) && Ls[i]) { Ls.splice(i, 1); layerSel = Math.max(0, i - 1); changed(true); } },
+      onDouble(lane) { const i = Number(String(lane).slice(1)); if (Number.isFinite(i) && Ls[i]) { layerSel = i; Ls[i].mute = !Ls[i].mute; if (!Ls[i].mute) delete Ls[i].mute; changed(true); } },
+    });
+    const newName = (base) => { let n = base, k = 2; while (Ls.some((x) => x.name === n)) n = `${base}${k++}`; return n; };
+    const bar = h('div', { class: 'tlk-bar' },
+      h('button', { class: 'ds-x', title: 'A new layer from a built-in recipe; change its source below', onclick: () => { Ls.push({ name: newName('air_whoosh'), source: { generator: 'whoosh' }, gain_db: -6 }); layerSel = Ls.length - 1; changed(true); } }, '＋ layer'),
+      h('button', { class: 'ds-x', title: 'A layer that plays another effect preset by name (a whole hit inside this one)', onclick: () => { const other = (cat.items.find((it) => it.name !== name) || {}).name; Ls.push({ name: newName(other), source: { preset: other } }); layerSel = Ls.length - 1; changed(true); } }, '＋ from a preset'),
+      h('button', { class: 'ds-x', disabled: Ls.length >= (cat.max_layers || 16) || undefined, title: 'Copy the chosen layer', onclick: () => { const L = Ls[layerSel]; if (!L) return; const c = JSON.parse(JSON.stringify(L)); c.name = newName(`${L.name}_double`); Ls.splice(layerSel + 1, 0, c); layerSel += 1; changed(true); } }, '⧉ copy'),
+      h('span', { class: 'sub' }, `${Ls.length}/${cat.max_layers || 16} layers · drag to place · pull an edge for length · Ctrl+wheel zooms · dbl-click mutes · Del removes`));
+    const insp = h('div', { class: 'tlk-insp' });
+    function drawInsp() { insp.replaceChildren(layerInspector(Ls, insp)); }
+    drawInsp();
+    box.append(h('div', { class: 'rd-vt' }, 'Layers ', h('span', { class: 'sub' }, '(each layer is a whole source: placed, pitched, filtered, faded and varied on its own, then summed)')), bar, layerTl.el, insp);
+    return box;
+  }
+  // an fx_engine chain built from the engine's own library (GET /api/fx-library): any effect, every parameter with its
+  // range and default, in order; the whole chain also as JSON for a paste
+  let fxLib = null;
+  function fxChainEditor(obj, key) {
+    const box = h('div', { class: 'sx-fx' });
+    const draw = () => {
+      const chain = Array.isArray(obj[key]) ? obj[key] : [];
+      if (!fxLib) { box.replaceChildren(h('span', { class: 'sub' }, 'loading the effect library…')); api.fxLibrary().then((l) => { fxLib = l.effects || {}; draw(); }).catch((e) => box.replaceChildren(h('div', { class: 'note bad' }, e.message))); return; }
+      const rows = chain.map((fx, j) => {
+        const spec = (fxLib[fx.type] || {}).params || {};
+        const knobs = Object.entries(spec).map(([pk, ps]) => h('label', { title: ps.text || '' }, `${pk}${ps.unit ? ` ${ps.unit}` : ''} `,
+          num(fx[pk] ?? ps.default, ps.min, ps.max, ps.step || ((ps.max - ps.min) / 200 || 0.01), (v) => { if (v == null) delete fx[pk]; else fx[pk] = v; changed(false); })));
+        return h('div', { class: 'sx-card' },
+          h('div', { class: 'sx-row' }, h('b', { title: (fxLib[fx.type] || {}).character || '' }, `${j + 1}. ${fx.type}`),
+            h('label', { title: 'dry/wet of this effect' }, 'mix ', num(fx.mix ?? 1, 0, 1, 0.01, (v) => { if (v == null || v === 1) delete fx.mix; else fx.mix = v; changed(false); })),
+            h('button', { class: 'ds-x', title: 'Earlier', disabled: !j || undefined, onclick: () => { chain.splice(j - 1, 0, chain.splice(j, 1)[0]); changed(true); } }, '↑'),
+            h('button', { class: 'ds-x', title: 'Remove', onclick: () => { chain.splice(j, 1); if (!chain.length) delete obj[key]; changed(true); } }, '✕')),
+          h('div', { class: 'sub' }, (fxLib[fx.type] || {}).character || (fxLib[fx.type] ? '' : 'not in the engine\'s library: the check will refuse it')),
+          h('div', { class: 'sx-level' }, ...knobs));
+      });
+      const types = Object.keys(fxLib).sort();
+      const add = h('select', { title: 'Add any effect of the engine (fx_engine): its defaults are filled in' }, h('option', { value: '' }, '＋ add an effect…'),
+        ...types.map((t) => h('option', { value: t, title: fxLib[t].character || '' }, t)));
+      add.addEventListener('change', () => {
+        const t = add.value; if (!t) return;
+        const fx = { type: t };
+        for (const [pk, ps] of Object.entries(fxLib[t].params || {})) if (ps.default != null) fx[pk] = ps.default;
+        obj[key] = [...chain, fx]; changed(true);
+      });
+      const raw = h('details', {}, h('summary', {}, 'as JSON'), (() => {
+        const ta = h('textarea', { class: 'sx-json', rows: 4, spellcheck: 'false' }, JSON.stringify(chain, null, 1));
+        ta.addEventListener('keydown', (e) => e.stopPropagation());
+        ta.addEventListener('change', () => { try { const v = JSON.parse(ta.value || '[]'); if (!Array.isArray(v)) throw new Error('a list'); if (v.length) obj[key] = v; else delete obj[key]; changed(true); } catch (e) { toast(`fx: ${e.message}`, true); } });
+        return ta; })());
+      box.replaceChildren(...rows, h('div', { class: 'sx-row' }, add, h('span', { class: 'sub' }, `${types.length} effects in the engine · run on this layer alone, before the layers are summed`)), raw);
+    };
+    draw();
+    return box;
+  }
+  function uniqueLayer(base, self) { const Ls = P.layers || []; let n = base, k = 2; while (Ls.some((x) => x !== self && x.name === n)) n = `${base}_${k++}`; return n; }
+  function layerInspector(Ls) {
+    const L = Ls[layerSel];
+    if (!L) return h('div', { class: 'note' }, 'No layer yet: add one above.');
+    const i = layerSel;
+    const set = (k, v) => { if (v == null || v === '' || v === false) delete L[k]; else L[k] = v; changed(true); };
+    const nm = h('input', { class: 'sx-num', style: 'width:9em', value: L.name, spellcheck: 'false' });
+    nm.addEventListener('keydown', (e) => e.stopPropagation());
+    nm.addEventListener('change', () => { const v = nm.value.trim(); if (v && !Ls.some((x, j) => j !== i && x.name === v)) { if (solo.delete(L.name)) solo.add(v); L.name = v; changed(true); } else nm.value = L.name; });
+    const soloBtn = h('button', { class: `pz-k${solo.has(L.name) ? ' on' : ''}`, title: 'Hear only the soloed layers (not saved)', onclick: () => { if (solo.has(L.name)) solo.delete(L.name); else solo.add(L.name); changed(true); } }, 'S');
+    const muteBtn = h('button', { class: `pz-k${L.mute ? ' on' : ''}`, title: 'Mute this layer (saved with the preset)', onclick: () => set('mute', !L.mute) }, 'M');
+    const move = (d) => { const j = i + d; if (j < 0 || j >= Ls.length) return; [Ls[i], Ls[j]] = [Ls[j], Ls[i]]; layerSel = j; changed(true); };
+    // the source: one way, or several alternatives (one is picked per hit)
+    const alts = Array.isArray(L.alternatives);
+    const srcs = alts ? L.alternatives : [L.source = L.source || { generator: 'whoosh' }];
+    const srcRow = (src, j) => {
+      const w = srcWay(src);
+      const waySel = sel(SRC_WAYS, w, (v) => {
+        for (const k of SRC_WAYS) delete src[k]; delete src.params;
+        if (v === 'generator') src.generator = cat.generators[0];
+        else if (v === 'preset') src.preset = (cat.items.find((it) => it.name !== name) || {}).name;
+        else Object.assign(src, JSON.parse(JSON.stringify((cat.starters[v] || {})[v] != null ? { [v]: cat.starters[v][v] } : { [v]: {} })));
+        changed(true);
+      }, 'how this layer makes its sound');
+      let what = '';
+      if (w === 'generator') what = sel(cat.generators, src.generator, (v) => { const was = src.generator; src.generator = v; delete src.params; if (!alts && (L.name === `air_${was}` || L.name.startsWith(`${was}`) || isGeneric(L.name))) L.name = uniqueLayer(v, L); changed(true); }, 'a built-in recipe');
+      else if (w === 'preset') what = sel(cat.items.filter((it) => it.name !== name).map((it) => it.name), src.preset, (v) => { src.preset = v; changed(true); }, 'another effect preset, played whole');
+      else what = h('details', {}, h('summary', {}, `${w} settings`), treeForm(src[w], { onChange: () => changed(false), openDepth: 1 }));
+      return h('div', { class: 'sx-row' }, alts ? h('span', { class: 'sub' }, `${j + 1}.`) : '', waySel, what,
+        alts ? h('button', { class: 'ds-x', disabled: srcs.length < 3 || undefined, title: 'Remove this alternative', onclick: () => { L.alternatives.splice(j, 1); changed(true); } }, '✕') : '');
+    };
+    const altBtn = h('button', { class: 'ds-x', title: alts ? 'Add another source: each hit picks one of them (no two hits are one sample)' : 'Turn this source into alternatives: each hit picks one',
+      onclick: () => { if (!alts) { L.alternatives = [L.source, JSON.parse(JSON.stringify(L.source))]; delete L.source; } else L.alternatives.push(JSON.parse(JSON.stringify(L.alternatives[0]))); changed(true); } }, alts ? '＋ alternative' : '⇄ alternatives');
+    const oneBtn = alts ? h('button', { class: 'ds-x', title: 'Back to one source (the first)', onclick: () => { L.source = L.alternatives[0]; delete L.alternatives; changed(true); } }, '→ one source') : '';
+    const R = cat.layer_ranges || {};
+    const f = (k, label, step, title) => { const [lo, hi] = R[k] || [-1e9, 1e9]; return h('label', { title: title || '' }, `${label} `, num(L[k], lo, hi, step, (v) => set(k, v))); };
+    const rev = h('input', { type: 'checkbox', checked: !!L.reverse });
+    rev.addEventListener('change', () => set('reverse', rev.checked));
+    L.vary = L.vary || {};
+    const vary = h('div', { class: 'sx-level', title: 'How far each hit wanders from the written value, at random but the same for a seed: the score plays hit i with seed + i' },
+      h('span', { class: 'sub' }, 'vary ±'), ...(cat.layer_vary || ['at_s', 'gain_db', 'pitch_semitones']).map((k) => h('label', {}, `${k} `,
+        num(L.vary[k], 0, k === 'gain_db' ? 24 : k === 'at_s' ? 2 : 12, k === 'at_s' ? 0.005 : 0.1, (v) => { if (v == null || v === 0) delete L.vary[k]; else L.vary[k] = v; changed(false); }))));
+    if (!Object.keys(L.vary).length) delete L.vary;
+    const fxBox = h('details', { open: Array.isArray(L.fx) && L.fx.length ? true : undefined }, h('summary', {}, `Effects on this layer${Array.isArray(L.fx) && L.fx.length ? ` (${L.fx.length})` : ''}`),
+      fxChainEditor(L, 'fx'));
+    return h('div', {},
+      h('div', { class: 'sx-row' }, h('b', { style: `color:${laneColor(i)}` }, '■ '), nm, soloBtn, muteBtn,
+        h('button', { class: 'ds-x', title: 'Move up', onclick: () => move(-1) }, '↑'), h('button', { class: 'ds-x', title: 'Move down', onclick: () => move(1) }, '↓'),
+        h('button', { class: 'ds-x', title: 'Remove this layer', onclick: () => { Ls.splice(i, 1); layerSel = Math.max(0, i - 1); changed(true); } }, '✕')),
+      h('div', { class: 'rd-vt' }, 'Source'), ...srcs.map(srcRow), h('div', { class: 'sx-row' }, altBtn, oneBtn),
+      h('div', { class: 'rd-vt' }, 'Place, level and colour'),
+      h('div', { class: 'sx-level' }, f('at_s', 'at s', 0.005, 'where the layer starts in the hit'), f('seconds', 'length s', 0.01, 'how long it plays (empty: to the end of the hit)'),
+        f('gain_db', 'gain dB', 0.5), f('pitch_semitones', 'pitch st', 0.5, 'played faster or slower: up is shorter and brighter'),
+        f('fade_in_s', 'fade in s', 0.005), f('fade_out_s', 'fade out s', 0.01), f('hp', 'high-pass Hz', 10), f('lp', 'low-pass Hz', 100),
+        h('label', { title: 'played backwards: a swell into the hit' }, rev, ' reverse')),
+      vary, fxBox,
+      h('input', { class: 'sx-num', style: 'width:100%', placeholder: 'note: why this layer is here', value: L.note || '',
+        onkeydown: (e) => e.stopPropagation(), onchange: (e) => set('note', e.target.value.trim()) }));
   }
 
   function trailerEditor(T) {
@@ -408,7 +595,8 @@ export function createSfxDesigner(cb) {
     const kids = [h('div', { class: 'panelhead' }, 'Hear it'),
       h('div', { class: 'pz-ctl' }, playBtn, h('label', { title: 'Every change renders through the engine and plays' }, lv, ' Live'),
         h('button', { class: 'ds-x', onclick: hear, title: 'Render again' }, '↻')),
-      takes, audible() ? '' : h('div', { class: 'note' }, 'Bring in a WAV file to hear it.'), wave(), spectrum(), err ? h('div', { class: 'note bad' }, err) : '',
+      takes, audible() ? '' : h('div', { class: 'note' }, 'Bring in a WAV file to hear it.'),
+      (() => { const it = cat && cat.items.find((x) => x.name === cur); return it && it.missing ? h('div', { class: 'note bad' }, `⚠ This preset cannot play yet: ${it.missing}.`) : ''; })(), wave(), spectrum(), err ? h('div', { class: 'note bad' }, err) : '',
       m ? h('div', { class: 'sx-meters' },
         h('span', {}, `${m.length_s} s`), h('span', {}, `peak ${m.peak_db} dBFS`), h('span', {}, `RMS ${m.rms_db} dBFS`),
         h('span', { title: 'peak / RMS' }, `crest ${m.crest}`), h('span', { title: 'spectral centroid' }, `centre ${m.centroid_hz} Hz`)) : '',

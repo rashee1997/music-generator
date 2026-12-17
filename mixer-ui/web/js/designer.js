@@ -25,6 +25,7 @@ import { $, startPreview } from './ui.js';
 import { stats as audStats, drawAudition } from './analysis.js';
 import { expressiveView, expressiveShort } from './expressive.js';
 import { knob, bound, seg, envEditor, filterEditor, lfoEditor, modMatrix, keymap, macroBar, learn, setLearn } from './synthkit.js';
+import { ensureName, suggestName } from './naming.js';
 
 const ROLES = ['melody', 'lead', 'counter', 'chord', 'pad', 'bass', 'arp', 'texture', 'drone'];
 
@@ -56,7 +57,7 @@ export function createDesigner(el, cb) {
   const inlineCtx = () => (tbEditing && P && P.name === tbEditing && Object.keys(tb.instruments || {}).length > 1 ? { instruments: tb.instruments } : {});
   const inlineModels = () => Object.entries(inlineCtx().instruments || {})
     .filter(([n, q]) => n !== tbEditing && q && (String(q.engine || '').startsWith('instrument/') || q.voices)).map(([n]) => n);
-  let clean = null, fresh = false, cat = null, kind = 'hybrid', P = null, note = '', status = { problems: [], rules: [] }, timer = null, playing = null, busy = false;
+  let clean = null, fresh = false, openedAs = null, cat = null, kind = 'hybrid', P = null, note = '', status = { problems: [], rules: [] }, timer = null, playing = null, busy = false;
   let playingKey = null, pendingKey = null;                     // which preview button is heard now / still rendering: 'main', 'layer2', 'voice0', 'take5'
   const cache = new Map();
   let undo = [], redo = [], snap = null, lastPush = 0;          // edit history: JSON snapshots of P
@@ -88,6 +89,7 @@ export function createDesigner(el, cb) {
       grp('New', [['blank:', 'Blank hybrid (a model + a GM layer)']]);
       for (const o of ['project', 'shipped']) grp(o === 'project' ? "This project's hybrids" : 'Shipped hybrids', cat.hybrids.filter((x) => x.origin === o).map((x) => [`from:${x.name}`, x.name, `${x.character}\n${x.layers.join(' + ')}`]));
     } else {
+      grp('New', [['blank:', 'Blank physical model (one struck voice)']]);
       for (const o of ['project', 'shipped']) grp(o === 'project' ? "This project's models" : 'Shipped models', cat.models.filter((x) => x.origin === o).map((x) => [`from:${x.name}`, x.name, x.summary]));
       grp(`World instruments (${cat.world.filter((w) => w.usable).length} modelled, others approximated)`, cat.world.map((w) => [`world:${w.id}`, `${w.usable ? '' : '≈ '}${w.name}`, `${w.region} · ${w.feasibility}`]));
     }
@@ -114,10 +116,12 @@ export function createDesigner(el, cb) {
     try {
       const r = await api.design.start(cb.pid(), body);
       P = r.preset; note = r.note || '';
-      const taken = new Set([...cat.models, ...cat.hybrids].map((x) => x.name));   // a design is saved under a name of its own
-      let base = (how === 'world' ? what : P.name || 'instrument').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 36), nm = base, i = 2;
-      while (taken.has(nm)) nm = `${base}_${i++}`;
-      P.name = nm;
+      const taken = [...cat.models, ...cat.hybrids].map((x) => x.name);
+      if (how === 'from' && r.origin === 'project') { P.name = what; openedAs = what; }   // the project's own preset: Save replaces it
+      else {                                       // a shipped preset, a world entry or a blank: a design of its own, under a name that says what it is
+        openedAs = null;
+        P.name = how === 'blank' ? '' : how === 'world' ? suggestName({ character: what }, kind, taken) : suggestName({ ...P, character: `${P.name || ''} ${P.character || ''}` }, kind, taken);
+      }
       cache.clear(); drawMid(); drawRight(); recheck(true);
       clean = JSON.stringify(P); fresh = true; resetHistory(); cb.update();      // after the first draw: the form fills its defaults
     } catch (e) { cb.toast(e.message, true); }
@@ -1353,7 +1357,7 @@ export function createDesigner(el, cb) {
       const pl = (exprOf.get(buf) || {}).played;     // what the engine actually rendered: this design's own voices or layers
       info.textContent = `${label}${room ? ` · in ${roomSel.selectedOptions[0].textContent}` : ' · dry'} · ${buf.duration.toFixed(1)} s${live ? ' · played in the browser' : ''}${performance.now() - t0 > 50 ? ` · rendered in ${((performance.now() - t0) / 1000).toFixed(1)} s` : ''}`
         + (exprSel.value ? ` · ${exprSel.selectedOptions[0].textContent.toLowerCase()}` : '') + (pl ? ` · played ${pl.parts.length ? pl.parts.join(', ') : pl.kind} · design #${pl.design} · brightness ${pl.brightness_hz} Hz` : '');
-    } catch (e) { if (mySeq === audSeq) { info.textContent = ''; cb.toast(e.message, true); } }
+    } catch (e) { if (mySeq === audSeq) { info.textContent = `Not played: the engine refused this design. ${e.message}`; cb.toast(e.message, true); } }
     if (mySeq === audSeq) { busy = false; pendingKey = null; syncPv(); }
   }
   // one take: a key of a modelled instrument in the browser (modelvoice.js) where it can, else the engine's audition
@@ -1485,14 +1489,17 @@ export function createDesigner(el, cb) {
   const saveBtn = h('button', { class: 'primary', disabled: true, onclick: () => doSave(false) }, 'Save to this project');
   const libBtn = h('button', { disabled: true, title: 'Save this instrument to your own library (~/.config/music-generator/presets/), read by every project. The score is not changed.', onclick: () => doSave(false, 'library') }, 'Save to my library');
   async function doSave(overwrite, to) {
-    const body = { kind, preset: P, overwrite, to };
+    const nm = await ensureName(P && P.name, P, kind, [...cat.models, ...cat.hybrids].map((x) => x.name));
+    if (!nm) return;
+    if (nm !== P.name) { P.name = nm; drawMid(); }
+    const body = { kind, preset: P, overwrite: overwrite || (!to && openedAs != null && openedAs === P.name), to };
     if (!to && then.value === 'assign') body.assign = partSel.value;
     if (!to && then.value === 'add') body.add_track = { name: newName.value.trim(), role: newRole.value };
     try {
       const r = await api.design.save(cb.pid(), body);
       cb.toast(`Saved ${r.instrument}: ${r.written.join(', ')}${r.note ? ` — ${r.note}` : ''}`);
-      clean = JSON.stringify(P); fresh = false; cb.update();
-      cat = null; await cb.onSaved(r, body); await ensure();
+      clean = JSON.stringify(P); fresh = false; if (!to) openedAs = P.name; cb.update();
+      cat = null; await cb.onSaved(r, body); await ensure(); drawLeft();
       return true;
     } catch (e) {
       if (/exists in (this project|your library)/.test(e.message) && await cb.confirm('Replace the instrument?', `${e.message}. Replace it? The old file is backed up to .ui_backups/.`)) return doSave(true, to);
@@ -1598,7 +1605,7 @@ export function createDesigner(el, cb) {
           const isMo = cat.models.some((x) => x.name === arg.from);
           if (isHy || isMo) {
             kind = isHy ? 'hybrid' : 'model'; drawLeft(); await begin(`from:${arg.from}`);
-            if (arg.keep && P) { P.name = arg.from; fresh = false; drawMid(); clean = JSON.stringify(P); resetHistory(); }   // edit that preset itself: Save writes it back
+            if (arg.keep && P) { P.name = arg.from; openedAs = arg.from; fresh = false; drawMid(); clean = JSON.stringify(P); resetHistory(); }   // edit that preset itself: Save writes it back
             if (arg.goto) setTimeout(() => goTo(arg.goto), 0);
           }
         }

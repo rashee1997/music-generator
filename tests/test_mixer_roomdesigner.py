@@ -146,6 +146,28 @@ class Endpoints(unittest.TestCase):
         with self.assertRaises(ValueError):
             rooms.outdoor(self.pid, dict(cfg=dict(distance_m=1e6)))
 
+    def test_audition_signals_upload_instrument_and_raw_ir(self):
+        """A room is heard with the person's own file, an engine instrument played dry, or its IR alone for a live convolver."""
+        import base64
+        import rooms
+        import soundfile as sf
+        preset = space('chamber')
+        sr = 44100
+        t = np.arange(int(1.0 * sr)) / sr
+        buf = io.BytesIO()
+        sf.write(buf, (0.3 * np.sin(2 * np.pi * 220 * t)).astype(np.float32), sr, format='WAV')
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        y, _ = sf.read(io.BytesIO(rooms.audition(self.pid, dict(preset=preset, signal='upload', audio_b64=b64, send=0.5))))
+        self.assertGreater(len(y), sr, 'the file plus its tail')
+        self.assertGreater(float(np.abs(y[int(1.2 * sr):]).max()), 1e-4, 'the room rings after the file ends')
+        y, _ = sf.read(io.BytesIO(rooms.audition(self.pid, dict(preset=preset, signal='instrument', instrument='theremin'))))
+        self.assertGreater(float(np.abs(y).max()), 0.05, 'the engine instrument plays')
+        info = sf.info(io.BytesIO(rooms.audition(self.pid, dict(preset=preset, signal='ir', ir_only=True))))
+        self.assertEqual((info.subtype, info.channels), ('FLOAT', 2))
+        for bad in (dict(signal='upload'), dict(signal='upload', audio_b64='bm90IGF1ZGlv'), dict(signal='instrument', instrument='no_such_thing')):
+            with self.assertRaises(ValueError):
+                rooms.audition(self.pid, dict(preset=preset, **bad))
+
 
 class PreviewWiring(unittest.TestCase):
     """The live preview and the WASM engine agree on ABI 4: a second worklet output carries the room send."""

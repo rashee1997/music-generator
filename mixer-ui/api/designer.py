@@ -177,9 +177,15 @@ def start(pid, body):
         return dict(preset=dict(name='', character='', invention=True, sustain=True, range=[36, 84], layers=[
             dict(name='model', source='model', instrument='violin', gain_db=-3.0, why=''),
             dict(name='body', source='sf2', instrument='cello', gain_db=-6.0, why='')], sources=[]), note='a blank hybrid')
+    if body.get('blank') and kind == 'model':
+        # the guide's tested skeleton (guides.MODEL_SKELETON: it passes the check and renders), with its words cleared
+        import guides
+        p = json.loads(json.dumps(guides.MODEL_SKELETON))
+        p.update(name='', summary='', character='')
+        return dict(preset=p, note='a blank physical model: one struck modal voice (an exciter into resonators); name it and make it yours')
     name = body.get('from')
     if not name:
-        raise ValueError('start from a preset (from), a world instrument (world), or a blank hybrid')
+        raise ValueError('start from a preset (from), a world instrument (world), or a blank model, hybrid or voice')
 
     def run():
         import presets
@@ -188,7 +194,10 @@ def start(pid, body):
             raise KeyError(f'no {kind} preset "{name}"')
         p = json.loads(json.dumps({k: v for k, v in p.items() if not k.startswith('_')}))
         p['name'] = name
-        return dict(preset=p, note=f'a copy of {name} ({_origin(presets.exact(KINDS[kind], name), pdir)}); save it under a new name')
+        origin = _origin(presets.exact(KINDS[kind], name), pdir)
+        return dict(preset=p, origin=origin,
+                    note=(f'{name} from this project: Save replaces it (the old file is backed up)' if origin == 'project'
+                          else f'a copy of {name} ({origin}); save it under a new name'))
     return _with_project(pdir, run)
 
 

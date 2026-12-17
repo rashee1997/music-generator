@@ -2,7 +2,7 @@
 engine with the checks a hit must pass, and a hit placed in the score.
 
     catalog(pid)                  the sfx presets (project / shipped, and which way each is made), the vocabulary of each
-                                  way (scene: materials, shapes, interactions, action keys, propagation keys; model and
+                                  way (layers: the layer keys, sources and ranges; scene: materials, shapes, interactions, action keys, propagation keys; model and
                                   spec: their layer kinds; generator: the built-in recipes) and a starting preset per way
     render(pid, body)             (wav, meta): one hit of the preset at a seed, as the score's i-th hit plays it (seed+i);
                                   meta: the hit check (sfx.acceptable), peak, RMS, crest, spectral centroid, length
@@ -29,6 +29,16 @@ SOUNDS = os.path.join('sounds', 'sfx')          # <project>/sounds/sfx/<effect>/
 
 # a starting preset per way of making a hit; every number is a starting value to tune by ear and from the research
 STARTERS = {
+    'layers': {'seconds': 2.5, 'character': '', 'layers': [
+        {'name': 'sub_thump', 'source': {'generator': 'boom'}, 'lp': 180, 'gain_db': -2,
+         'note': 'the weight: low-passed so it never fights the body'},
+        {'name': 'impact_body', 'source': {'generator': 'impact'}, 'at_s': 0.0, 'hp': 80, 'vary': {'gain_db': 1.5, 'pitch_semitones': 0.5},
+         'note': 'the hit itself; vary keeps two hits from being one sample'},
+        {'name': 'shard_crack', 'alternatives': [{'generator': 'hit'}, {'generator': 'glass_break'}], 'seconds': 0.4, 'hp': 1500,
+         'gain_db': -6, 'fade_out_s': 0.1, 'note': 'the transient: one of two per hit'},
+        {'name': 'reversed_air_tail', 'source': {'generator': 'whoosh'}, 'at_s': 0.05, 'pitch_semitones': -7, 'reverse': True,
+         'gain_db': -9, 'gain_curve': [[0, -24], [0.3, 0], [2.0, -30]], 'fade_out_s': 0.4,
+         'note': 'a reversed, pitched-down air tail drawn over time'}]},
     'scene': {'seconds': 1.5, 'character': '', 'scene': {
         'seconds': 1.5, 'calibration': {'normalize': 'energy', 'level_db': 0},
         'objects': {'body': {'material': 'oak', 'geometry': {'shape': 'plate', 'width_m': 0.4, 'thickness_m': 0.02}, 'modes': 8}},
@@ -51,9 +61,33 @@ STARTERS = {
 
 def way_of(p):
     """Which way a preset makes its sound: the newest one present wins, as oneshot.make reads it."""
-    for k in ('recorded', 'trailer', 'scene', 'model', 'spec', 'generator'):
+    for k in ('layers', 'recorded', 'trailer', 'scene', 'model', 'spec', 'generator'):
         if p.get(k) is not None:
             return k
+    return None
+
+
+def missing_files(p, pdir):
+    """What a preset needs on disk and does not have, in words with the way to get it, or None when it can play."""
+    try:
+        if isinstance(p.get('trailer'), dict):
+            from sfx_engine import trailer_kit
+            gone = [role for role, ly in (p['trailer'].get('layers') or {}).items()
+                    if isinstance(ly, dict) and not trailer_kit._resolve_layer_file(ly, project_dirs=(pdir,))]
+            if gone:
+                cat_ = p['trailer'].get('category', 'hit')
+                return (f'its {", ".join(gone)} recording(s) are not downloaded: python scripts/trailer_fetch.py --category {cat_} '
+                        f'(CC0/CC-BY files; read their licences first)')
+        if isinstance(p.get('recorded'), dict):
+            import sfx
+            files = p['recorded'].get('files') or []
+            if not files:
+                return 'no WAV file yet: bring one in with its source and licence'
+            gone = [os.path.basename(f) for f in sfx.recorded_paths(p) if not os.path.isfile(f)]
+            if gone:
+                return f'{len(gone)} of its WAV files are not on disk ({", ".join(gone[:3])}): bring them in again'
+    except Exception as e:                             # a preset the check cannot read says so, never silently
+        return f'cannot check its files: {e}'
     return None
 
 
@@ -61,6 +95,7 @@ def catalog(pid):
     import presetlib
     import presets
     import sfx
+    from sfx_engine import layers as sfx_layers
     import phys_core.geometry as geo
     import phys_core.materials as mat
     import phys_core.render as prender
@@ -72,9 +107,9 @@ def catalog(pid):
     def run():
         items = []
         for name, p in sorted(presets.load('sfx').items()):
-            if isinstance(p, dict):
+            if isinstance(p, dict) and way_of(p):         # a data file in the folder (trailer_sources.json) is not an effect
                 items.append(dict(name=name, origin=presetlib._origin(p, pdir), way=way_of(p), seconds=p.get('seconds'),
-                                  summary=presetlib._summary(p)))
+                                  summary=presetlib._summary(p), missing=missing_files(p, pdir)))
         mats = sorted(set(mat.PRESETS) | set((presets.load('materials') or {}).keys()))
         return items, mats
     items, mats = presetlib._with(pdir, run)
@@ -91,7 +126,10 @@ def catalog(pid):
                 mechanisms=mech.catalog(), motion_keys=list(motion.PASS_KEYS),
                 sounds=_sounds(pdir), sounds_dir=SOUNDS.replace(os.sep, '/'), max_upload_mb=MAX_UPLOAD // 2 ** 20,
                 trailer_categories=['braam', 'riser', 'whoosh', 'hit'],
-                trailer_roles=['sub', 'body', 'transient', 'tail'])
+                trailer_roles=['sub', 'body', 'transient', 'tail'],
+                layer_keys=sorted(sfx_layers.LAYER_KEYS), layer_sources=list(sfx_layers.SOURCE_KEYS),
+                layer_vary=sorted(sfx_layers.VARY_KEYS), layer_ranges={k: list(v) for k, v in sfx_layers.RANGES.items()},
+                max_layers=sfx_layers.MAX_LAYERS)
 
 
 def _sounds(pdir):

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """coupled.py - the physics a linear exciter -> resonator chain cannot express: a sound that changes the system it plays in.
 
-Four primitives, each a sample-by-sample recursion (compiled by numba when it is installed, plain Python otherwise):
+Four primitives, each a sample-by-sample recursion (the Rust kernels of rust_engine/src/coupled.rs when the extension is
+built; else compiled by numba when it is installed, plain Python otherwise; MUSICGEN_NO_RUST=1 forces the Python):
 
   contact_string   a waveguide string that grazes a curved bridge or a loose neck: a unilateral contact whose effective
                    string length shortens while the string is displaced into it (the jawari of the sitar and the tanpura,
@@ -26,15 +27,37 @@ Four primitives, each a sample-by-sample recursion (compiled by numba when it is
 Every kernel takes plain arrays and floats and returns one array, so sound_model only has to build the arguments.
 """
 import math
+import os
 
 import numpy as np
 
 from jit_compat import njit
 
+try:                                                 # the same recursions in Rust (rust_engine/src/coupled.rs)
+    if os.environ.get('MUSICGEN_NO_RUST'):
+        raise ImportError('Rust disabled by MUSICGEN_NO_RUST')
+    import musicgen_dsp_rs as _rs
+    if not hasattr(_rs, 'contact_string_f64'):
+        _rs = None
+except ImportError:
+    _rs = None
+
+
+def backend():
+    """'rust' when the compiled kernels run, else 'numba' or 'python' (jit_compat decides)."""
+    if _rs is not None:
+        return 'rust'
+    from jit_compat import HAVE_NUMBA
+    return 'numba' if HAVE_NUMBA else 'python'
+
+
+def _f(a):
+    return np.ascontiguousarray(a, dtype=np.float64)
+
 
 # ------------------------------------------------------------------------------------------------ contact string
 @njit(fastmath=True)
-def contact_string(x, f0, sr, comp, stiffness, brightness, loop_gain, droop_cents, droop_tau, contact, offset, env_s, n_out):
+def _contact_string_py(x, f0, sr, comp, stiffness, brightness, loop_gain, droop_cents, droop_tau, contact, offset, env_s, n_out):
     """The waveguide string of sound_model._waveguide_string_jit with a unilateral bridge contact.
 
     The loop delay each sample is (sr/f - comp) * (1 - contact * c), c = clip(u/e - offset, 0, 1), where u is the sample
@@ -103,7 +126,7 @@ def _read(buf, wp, delay, nbuf):
 
 
 @njit(fastmath=True)
-def reed_bore(p, f, sr, conical, offset, slope, loss, bright, position, comp):
+def _reed_bore_py(p, f, sr, conical, offset, slope, loss, bright, position, comp):
     """Pressure at the bell of a reed driving a bore, one output sample per mouth-pressure sample `p` (f: Hz per sample).
 
     Reed: the reflection coefficient r = clip(offset + slope * dp, -1, 1) of the pressure difference dp across it (the STK
@@ -182,7 +205,7 @@ def reed_bore(p, f, sr, conical, offset, slope, loss, bright, position, comp):
 
 # ------------------------------------------------------------------------------------------------ time-varying resonances
 @njit(fastmath=True)
-def sweep_modes(x, f1, ratios, decay, gains, mult, sr):
+def _sweep_modes_py(x, f1, ratios, decay, gains, mult, sr):
     """Modes at f1 * ratios[k] * mult[n], each a complex one-pole (Im z_n = r^n sin(n th) for an impulse, the same response as
     the fixed bank's two-pole) whose angle follows `mult` sample by sample, so the pitch moves without a click."""
     n = len(x)
@@ -208,7 +231,7 @@ def sweep_modes(x, f1, ratios, decay, gains, mult, sr):
 
 
 @njit(fastmath=True)
-def sweep_formant(x, fc, bw, gain, mult, sr):
+def _sweep_formant_py(x, fc, bw, gain, mult, sr):
     """A two-pole resonance (gain 1 - r, the fixed `formant` stage's) whose centre is fc * mult[n]."""
     n = len(x)
     out = np.zeros(n)
@@ -229,7 +252,7 @@ def sweep_formant(x, fc, bw, gain, mult, sr):
 
 # ------------------------------------------------------------------------------------------------ unilateral barrier
 @njit(fastmath=True)
-def barrier(x, threshold, restitution, env_s, sr):
+def _barrier_py(x, threshold, restitution, env_s, sr):
     """y = x below the barrier; above it the excess comes back reflected: b - restitution * (x - b), b = threshold x running
     peak. Restitution 0 is a hard stop (a clipped half-wave), 1 a full bounce (the strongest buzz)."""
     n = len(x)
@@ -245,6 +268,46 @@ def barrier(x, threshold, restitution, env_s, sr):
             v = b - restitution * (v - b)
         out[i] = v
     return out
+
+
+# ------------------------------------------------------------------------------------------------ the public kernels
+def contact_string(x, f0, sr, comp, stiffness, brightness, loop_gain, droop_cents, droop_tau, contact, offset, env_s, n_out):
+    if _rs is not None:
+        return _rs.contact_string_f64(_f(x), float(f0), float(sr), float(comp), float(stiffness), float(brightness),
+                                      float(loop_gain), float(droop_cents), float(droop_tau), float(contact),
+                                      float(offset), float(env_s), int(n_out))
+    return _contact_string_py(x, f0, sr, comp, stiffness, brightness, loop_gain, droop_cents, droop_tau, contact,
+                              offset, env_s, n_out)
+
+
+def reed_bore(p, f, sr, conical, offset, slope, loss, bright, position, comp):
+    if _rs is not None:
+        return _rs.reed_bore_f64(_f(p), _f(f), float(sr), int(conical), float(offset), float(slope), float(loss),
+                                 float(bright), float(position), float(comp))
+    return _reed_bore_py(p, f, sr, conical, offset, slope, loss, bright, position, comp)
+
+
+def sweep_modes(x, f1, ratios, decay, gains, mult, sr):
+    if _rs is not None:
+        return _rs.sweep_modes_f64(_f(x), float(f1), _f(ratios), _f(decay), _f(gains), _f(mult), float(sr))
+    return _sweep_modes_py(x, f1, ratios, decay, gains, mult, sr)
+
+
+def sweep_formant(x, fc, bw, gain, mult, sr):
+    if _rs is not None:
+        return _rs.sweep_formant_f64(_f(x), float(fc), float(bw), float(gain), _f(mult), float(sr))
+    return _sweep_formant_py(x, fc, bw, gain, mult, sr)
+
+
+def barrier(x, threshold, restitution, env_s, sr):
+    if _rs is not None:
+        return _rs.barrier_f64(_f(x), float(threshold), float(restitution), float(env_s), float(sr))
+    return _barrier_py(x, threshold, restitution, env_s, sr)
+
+
+for _pub, _ref in ((contact_string, _contact_string_py), (reed_bore, _reed_bore_py), (sweep_modes, _sweep_modes_py),
+                   (sweep_formant, _sweep_formant_py), (barrier, _barrier_py)):
+    _pub.__doc__ = _ref.__doc__
 
 
 def curve(points, n, sr, default=1.0):

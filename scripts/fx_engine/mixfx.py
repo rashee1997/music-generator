@@ -26,7 +26,7 @@ import math
 import numpy as np
 from scipy import signal
 
-from . import core
+from . import _fast, core
 
 HOP_MS = 1.0          # control rate of the level followers: a gain curve is computed once a millisecond and interpolated
 
@@ -36,23 +36,12 @@ def _two(x):
 
 
 def _ctrl_env(mono_abs, sr, attack_ms, release_ms):
-    """A peak follower with its own attack and release, computed at 1 kHz and interpolated back to the sample rate (a Python loop over
-    120,000 points for two minutes, not over 5 million samples)."""
+    """A peak follower with its own attack and release, computed at 1 kHz and interpolated back to the sample rate (one pass in Rust,
+    fx_engine/_fast.ctrl_env, else numpy and a loop over the 1 kHz points)."""
     hop = max(1, int(sr * HOP_MS / 1000.0))
-    n = len(mono_abs)
-    m = (n + hop - 1) // hop
-    pad = np.pad(mono_abs, (0, m * hop - n))
-    peaks = pad.reshape(m, hop).max(axis=1)
     ca = math.exp(-HOP_MS / max(0.05, float(attack_ms)))
     cr = math.exp(-HOP_MS / max(0.05, float(release_ms)))
-    env = np.empty(m)
-    e = 0.0
-    for i in range(m):
-        v = peaks[i]
-        c = ca if v > e else cr
-        e = v + c * (e - v)
-        env[i] = e
-    return np.interp(np.arange(n), (np.arange(m) + 0.5) * hop, env)
+    return _fast.ctrl_env(mono_abs, hop, ca, cr)
 
 
 def _gain_follow(curve_db, sr, fall_ms, rise_ms, reduce='min'):
@@ -79,11 +68,11 @@ def _gain_follow(curve_db, sr, fall_ms, rise_ms, reduce='min'):
 
 def _detect(x, sr, hp_hz=0.0):
     """The mono level the dynamics effects follow: the louder channel, optionally high-passed so a bass does not trigger them."""
-    d = np.max(np.abs(x), axis=1) if x.ndim == 2 else np.abs(x)
+    d = _fast.peak_rows(x) if x.ndim == 2 else np.abs(x)
     if hp_hz and hp_hz > 20.0:
         sos = signal.butter(2, min(hp_hz, sr * 0.45) / (sr / 2), 'high', output='sos')
         ch = x if x.ndim == 2 else x[:, None]
-        d = np.max(np.abs(signal.sosfilt(sos, ch, axis=0)), axis=1)
+        d = _fast.peak_rows(signal.sosfilt(sos, ch, axis=0))
     return d
 
 
@@ -146,7 +135,7 @@ def de_esser(x, sr, p, rng):
     y = _two(x)
     ch = y if y.ndim == 2 else y[:, None]
     band = signal.sosfiltfilt(sos, ch, axis=0)
-    det = _ctrl_env(np.max(np.abs(band), axis=1), sr, 1.0, float(p['release_ms']))
+    det = _ctrl_env(_fast.peak_rows(band), sr, 1.0, float(p['release_ms']))
     over = _db(det) - float(p['threshold_db'])
     g_db = -np.clip(over, 0.0, None) * (1.0 - 1.0 / float(p['ratio']))
     g_db = np.maximum(g_db, -float(p['max_cut_db']))
@@ -274,17 +263,14 @@ def ping_delay(x, sr, p, rng):
     n = len(ch)
     d = max(1, int(round(float(p['time_ms']) * sr / 1000.0)))
     fb = float(p['feedback'])
-    wet = np.zeros_like(ch)
-    k, g = 1, fb ** 0.0
+    gains, k = [], 1
     while k * d < n and k <= 48:
         g = fb ** (k - 1)
         if g < 1e-3:
             break
-        tap = ch[: n - k * d]
-        if float(p['spread']) >= 0.5 and k % 2 == 1:
-            tap = tap[:, ::-1]
-        wet[k * d:] += g * tap
+        gains.append(g)
         k += 1
+    wet = _fast.delay_taps(ch, d, gains, float(p['spread']) >= 0.5)      # every tap summed in one pass
     hp, lp = float(p['hp_hz']), float(p['lp_hz'])
     if hp > 20.0:
         wet = signal.sosfilt(signal.butter(2, hp / (sr / 2), 'high', output='sos'), wet, axis=0)
@@ -292,7 +278,7 @@ def ping_delay(x, sr, p, rng):
         wet = signal.sosfilt(signal.butter(2, lp / (sr / 2), 'low', output='sos'), wet, axis=0)
     duck = float(p['duck_db'])
     if duck > 0.1:
-        env = _ctrl_env(np.max(np.abs(ch), axis=1), sr, 8.0, 220.0)
+        env = _ctrl_env(_fast.peak_rows(ch), sr, 8.0, 220.0)
         ref = max(float(np.percentile(env, 90)), 1e-6)
         g_db = -duck * np.clip(env / ref, 0.0, 1.0)
         wet = wet * (10.0 ** (g_db / 20.0))[:, None]

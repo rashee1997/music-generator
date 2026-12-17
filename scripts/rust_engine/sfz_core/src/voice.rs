@@ -208,7 +208,11 @@ fn cubic(src: &[f32], n: usize, ch: usize, pos: f64) -> f32 {
         let j = k.clamp(0, n as i64 - 1) as usize;
         src[j * 2 + ch]
     };
-    let (x0, x1, x2, x3) = (at(i - 1), at(i), at(i + 1), at(i + 2));
+    hermite(at(i - 1), at(i), at(i + 1), at(i + 2), f)
+}
+
+#[inline(always)]
+fn hermite(x0: f32, x1: f32, x2: f32, x3: f32, f: f32) -> f32 {
     let c1 = 0.5f32 * (x2 - x0);
     let c2 = x0 - 2.5f32 * x1 + 2.0f32 * x2 - 0.5f32 * x3;
     let c3 = 0.5f32 * (x3 - x0) + 1.5f32 * (x1 - x2);
@@ -222,14 +226,33 @@ pub fn render_voice(src: &[f32], p: &VoicePlan) -> Vec<f32> {
     let g = gains(p, ran_out);
     let m = pos.len();
     let mut y = vec![0f32; m * 2];
-    for i in 0..m {
-        let gi = g[i] as f32;
-        for c in 0..2 {
-            y[i * 2 + c] = cubic(src, n_src, c, pos[i]) * gi * p.gain;
-        }
-    }
     // `_filter_fft` leaves a voice shorter than eight frames unfiltered; so does this
     let biquads: &[[f64; 5]] = if m < 8 { &[] } else { &p.biquads };
+    // with no filter the pan is folded into the read: the same f32 products in the same order, one pass fewer
+    let fold_pan = biquads.is_empty();
+    let last = n_src as i64 - 1;
+    for (i, fr) in y.chunks_exact_mut(2).enumerate() {
+        let gi = g[i] as f32;
+        let ps = pos[i];
+        // the cubic's index and fraction, once for both channels (see `cubic`)
+        let fl = if ps >= 0.0 { (ps as i64) as f64 } else { ps.floor() };
+        let k = fl as i64;
+        let f = (ps - fl) as f32;
+        let (l, r) = if k >= 1 && k + 2 <= last {
+            let b = (k as usize - 1) * 2;
+            let w = &src[b..b + 8];
+            (hermite(w[0], w[2], w[4], w[6], f), hermite(w[1], w[3], w[5], w[7], f))
+        } else {
+            (cubic(src, n_src, 0, ps), cubic(src, n_src, 1, ps))
+        };
+        if fold_pan {
+            fr[0] = l * gi * p.gain * p.pan[0];
+            fr[1] = r * gi * p.gain * p.pan[1];
+        } else {
+            fr[0] = l * gi * p.gain;
+            fr[1] = r * gi * p.gain;
+        }
+    }
     for bq in biquads {
         let [b0, b1, b2, a1, a2] = *bq;
         let (mut l1, mut l2, mut r1, mut r2) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
@@ -252,9 +275,11 @@ pub fn render_voice(src: &[f32], p: &VoicePlan) -> Vec<f32> {
             fr[1] = or as f32;
         }
     }
-    for i in 0..m {
-        y[i * 2] *= p.pan[0];
-        y[i * 2 + 1] *= p.pan[1];
+    if !fold_pan {
+        for fr in y.chunks_exact_mut(2) {
+            fr[0] *= p.pan[0];
+            fr[1] *= p.pan[1];
+        }
     }
     y
 }

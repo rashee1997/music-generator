@@ -119,6 +119,17 @@ The Design tab (and `/api/project/<p>/design/*`) lets you design an instrument:
 - `audition` renders a short phrase to a WAV you can hear.
 - `save` writes `presets/instruments/<name>.json` or `presets/hybrids/<name>.json`, optionally assigning/adding a track.
 
+## The other designers
+
+The studio's full-screen views (`presets compose room ambience instrument vocal singers sfx fx project`) each check with the engine before a save. Every JSON box has **Copy for an AI**: the kind's guide (`mixer-ui/api/guides.py`) and the JSON in one copy.
+
+- **Naming.** A save is refused under a placeholder name (`my_*`, `new_*`, `untitled`, `*_copy`, `*_2`, ...) and asks for a real one (`naming.js`). Inside a preset, name each element after what it is: `dawn_chorus_robin`, `oak_body_crack`, never `bird2` or `layer2`.
+- **SFX, layered.** **Layered** puts several sources on one timeline (a sub, a body, a transient, a tail), each a scene, a model, a spec, a recording or another sfx preset. Each layer is placed, pitched, filtered, faded, drawn and varied on its own, with its own fx chain (`scripts/sfx_engine/layers.py`). A preset whose recorded files are missing shows "⚠ files".
+- **Ambience timeline.** Under the map, each layer is a lane on the piece's own clock. Drag a layer's block to set when it sounds (`start_s`, `end_s`) and pull its edges for the fade (`fade_s`, 2 s by default). A layer with no window sounds the whole time. A `sfx_hits` layer places one-shot effects at set times (`hits: [{at_s, sfx, seconds, gain_db}]`): thunder at 0:42, a branch crack at 1:10. A preview started mid-piece matches the full render.
+- **Room: hear it.** Besides the IR, a clap and a stem, the room's signal menu adds your own recording (a file you load) and an engine instrument played dry. **● Live** sends the microphone, or the loaded file on a loop, through the engine's IR of this room, and the IR is fetched again after every edit. Use headphones with a microphone.
+- **FX.** The mixer's FX rack is also a studio view: a chain per part under its own name, heard on the part, and put on the part in the mix from there.
+- **Singers.** Several singers on one timeline (`vocal_arrangement/1`, saved in `presets/vocal_arrangements/`). Each singer is a vocals preset singing its own line and words: `lyric` is what is shown, `syl` what the engine sings. Fit words to the notes, add a harmony along the key, and Play all to hear the singers together. Level and pan are heard in the arranger only. **Send to score** writes each unmuted singer's notes, voice, role and dynamics into the score (backed up to `.ui_backups/`), and the mix preset places the parts.
+
 ## AI co-pilot
 
 **Co-pilot** in the top bar (or Alt+I) opens a chat panel on the right. Ask it for a change in plain words ("duck the strings under the vocal in the chorus", "write a cello counter-line for verse 2", "make the hall darker") and it does the work through the page's own commands, the same ones the buttons call (`web/js/copilot.js`).

@@ -85,6 +85,7 @@ Routes
   GET  /api/project/<p>/room/catalog       spaces to start from, the material library, the score's space (rooms.py)
   POST /api/project/<p>/room/start         {from | blank, shape?}: a space preset to edit
   POST /api/project/<p>/room/analyze       {preset, source?}: Eyring per band, modes, image taps, the IR measured back
+  POST /api/project/<p>/vocals/(check|lyrics|harmonize|singer|example|list|load|save|to_score) the vocal arranger (vocalarr.py)
   POST /api/project/<p>/room/audition      {preset, signal: ir|clap|stem, track?, start_s?, send?}: WAV
   POST /api/project/<p>/room/save          {preset, overwrite?, use?}: presets/spaces/<name>.json (+ the score's space)
   POST /api/project/<p>/room/material      {spec}: one material's alpha / scattering / angle curves (physical engine)
@@ -249,7 +250,7 @@ HOSTS = {'127.0.0.1', 'localhost', '[::1]', '::1'}
 # POST actions on /api/project/<p>/... that only read the project (auditions, checks, previews): every other one changes
 # files and runs under the project's write lock (common.project_lock), so two of them never interleave.
 READ_ACTIONS = {'forget', 'start', 'check', 'audition', 'analyze', 'preview', 'mics-preview', 'stage-preview', 'inspect', 'render',
-                'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'fit', 'example'}
+                'telemetry', 'versions', 'suggest', 'idioms', 'dawproject', 'fit', 'example', 'lyrics', 'harmonize', 'singer'}
 
 
 
@@ -784,6 +785,24 @@ class Handler(BaseHTTPRequestHandler):
         return self._file(target)
 
     def _post(self, parts, body):
+        if len(parts) == 5 and parts[:2] == ['api', 'project'] and parts[3] == 'vocals':
+            import vocalarr                    # the vocal arranger (vocal_arrangement/1): several singers on one timeline
+            pid, act = parts[2], parts[4]
+            if act == 'singer':
+                return self._send(200, vocalarr.singer(pid, body), 'audio/wav')
+            if act in ('save', 'to_score'):
+                res = getattr(vocalarr, act)(pid, body)
+                return self._send(200 if res['ok'] else 400, res if res['ok'] else dict(res, error='; '.join(res['problems'])))
+            if act in ('check', 'load'):
+                return self._send(200, getattr(vocalarr, act)(pid, body))
+            if act in ('lyrics', 'harmonize'):
+                return self._send(200, getattr(vocalarr, act)(body))
+            if act == 'list':
+                return self._send(200, vocalarr.list_(pid))
+            if act == 'example':
+                return self._send(200, dict(arrangement=vocalarr.example(pid), keys=dict(
+                    scales=list(vocalarr.SCALES), tonics=list(vocalarr.TONICS), intervals=list(vocalarr.INTERVALS),
+                    note_extra=sorted(vocalarr.NOTE_EXTRA), gain_db=vocalarr.GAIN_DB, pan=vocalarr.PAN, max_singers=vocalarr.MAX_SINGERS)))
         if len(parts) == 6 and parts[:2] == ['api', 'project'] and parts[3:5] == ['design', 'testbed']:
             import testbed                     # the designer's test setup (testbed/1): rack, placement, arrangement
             pid, act = parts[2], parts[5]

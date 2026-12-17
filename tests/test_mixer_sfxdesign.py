@@ -86,7 +86,7 @@ class SfxDesigner(unittest.TestCase):
         import sfxdesign
         cat = sfxdesign.catalog(self.pid)
         self.assertEqual(cat['used'], {'boom': ['booms']})
-        self.assertEqual(set(cat['starters']), {'recorded', 'scene', 'model', 'spec', 'generator'})
+        self.assertEqual(set(cat['starters']), {'layers', 'recorded', 'trailer', 'scene', 'model', 'spec', 'generator'})
         self.assertEqual(cat['sounds_dir'], 'sounds/sfx')
         self.assertIn('impact', cat['interactions'])
         self.assertIn('oak', cat['materials'])

@@ -26,7 +26,7 @@ in references/data/presets/fx/effects.json; nothing here holds a number.
 import numpy as np
 from scipy import signal
 
-from . import core
+from . import _fast, core
 
 BLOCK = 512
 
@@ -247,7 +247,7 @@ def compressor(x, sr, p, rng):
     if len(sub) < 8:
         return y
     det = p['_key'][i0:i1] if p.get('_key') is not None else sub          # a key input (sidechain) replaces the detector
-    mono = np.max(np.abs(det.astype(np.float64)), axis=1)
+    mono = _fast.peak_rows(det.astype(np.float64))
     env = _ctrl_env(mono, sr, float(p['attack_ms']), float(p['release_ms']))
     thr = 10.0 ** (float(p['threshold_db']) / 20.0)
     ratio = max(1.0, float(p['ratio']))

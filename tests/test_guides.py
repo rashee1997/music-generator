@@ -44,6 +44,18 @@ class GuideTests(unittest.TestCase):
         self.assertIn('clamped', '\n'.join(guides.guide('vocal')))
         self.assertIn('unknown key is an error', '\n'.join(guides.guide('sfx')))
 
+    def test_the_environment_guide_has_the_window_and_sfx_hits(self):
+        text = '\n'.join(guides.guide('environment'))
+        for k in ('start_s', 'end_s', 'fade_s', 'sfx_hits', 'at_s', 'gain_db'):
+            self.assertIn(k, text)
+
+    def test_singers_have_a_guide_like_the_other_kinds(self):
+        text = '\n'.join(guides.guide('singers'))
+        for section in ('GOAL', 'RESEARCH FIRST', 'CHOOSE', 'WRITE', 'RULES', 'NAMING'):
+            self.assertIn(section, text)
+        self.assertEqual(guides.guide('vocal_arrangements'), guides.guide('singers'))
+        self.assertIn('error', guides.strictness('singers')[0])
+
     def test_an_example_is_named(self):
         text = '\n'.join(guides.guide('sfx', {'character': 'x'}, 'coin'))
         self.assertIn('"coin"', text)

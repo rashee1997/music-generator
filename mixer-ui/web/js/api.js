@@ -8,7 +8,8 @@ const READ_ACTIONS = new Set(['forget', 'start', 'check', 'audition', 'analyze',
   'history',   // the undo history is the page's own memory: it changes no file a save or the version covers
   'map',       // spatial/map only caches its analysis under analysis/spatial/
   'fit',       // picture/fit answers tempo points; the page stages them and the ordinary save writes them
-  'example']); // design/example only reads a shipped preset
+  'example',   // design/example only reads a shipped preset
+  'lyrics', 'harmonize', 'singer']);   // the vocal arranger's helpers and renders
 function announceWrite(method, path) {
   const m = method === 'POST' && /^\/api\/project\/([^/?]+)\/(.+?)(\?|$)/.exec(path);
   if (!m) return;
@@ -246,6 +247,17 @@ export const api = {
     micSave: (id, body) => call('POST', `/api/project/${id}/fx/mics-save`, body),
     preview: (id, body) => wav(`/api/project/${id}/fx/preview`, body),          // the engine's render of a stem segment
     micPreview: (id, body) => wav(`/api/project/${id}/fx/mics-preview`, body),
+  },
+  vocals: {                                        // the vocal arranger (vocalarr.py): singers on one timeline
+    example: (id) => call('POST', `/api/project/${id}/vocals/example`, {}),
+    check: (id, arrangement) => call('POST', `/api/project/${id}/vocals/check`, { arrangement }),
+    lyrics: (id, text, notes) => call('POST', `/api/project/${id}/vocals/lyrics`, { text, notes }),
+    harmonize: (id, body) => call('POST', `/api/project/${id}/vocals/harmonize`, body),
+    singer: (id, singer, bpm) => wav(`/api/project/${id}/vocals/singer`, { singer, bpm }),
+    list: (id) => call('POST', `/api/project/${id}/vocals/list`, {}),
+    load: (id, name) => call('POST', `/api/project/${id}/vocals/load`, { name }),
+    save: (id, body) => call('POST', `/api/project/${id}/vocals/save`, body),
+    toScore: (id, body) => call('POST', `/api/project/${id}/vocals/to_score`, body),
   },
   room: {
     catalog: (id) => call('GET', `/api/project/${id}/room/catalog`),

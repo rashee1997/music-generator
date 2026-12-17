@@ -28,6 +28,7 @@ from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
 MAX_AUDITION_S = 10.0
+MAX_UPLOAD_B64 = 7_500_000      # under the server's 8 MB body limit; the browser sends the audition window only
 TAIL_S = 8.0
 SURFACES = ('floor', 'ceiling', 'walls')
 _IR_CATALOG_CACHE = None
@@ -434,11 +435,76 @@ def _signal(pdir, body, sr):
         if y.shape[1] == 1:
             y = np.repeat(y, 2, axis=1)
         return y[:, :2]
-    raise ValueError('signal: ir, clap or stem')
+    if kind == 'upload':
+        # the person's own recording (a voice, a guitar, a loop), sent as base64: any format soundfile reads
+        import base64
+        raw = body.get('audio_b64') or ''
+        if not raw:
+            raise ValueError('upload: no audio sent')
+        if len(raw) > MAX_UPLOAD_B64:
+            raise ValueError(f'upload: the file is larger than {MAX_UPLOAD_B64 * 3 // 4 // 1_000_000} MB; trim it first')
+        try:
+            y, fs = sf.read(io.BytesIO(base64.b64decode(raw)), dtype='float32', always_2d=True)
+        except Exception as exc:
+            raise ValueError(f'upload: not an audio file soundfile can read ({exc})')
+        return _fit(y, fs, sr, body)
+    if kind == 'instrument':
+        # an instrument of the engine (a modelled or hybrid preset), played dry by the same render as its designer
+        y, fs = _instrument_phrase(pdir, body)
+        return _fit(y, fs, sr, dict(body, start_s=0.0))
+    raise ValueError('signal: ir, clap, stem, upload or instrument')
+
+
+def _fit(y, fs, sr, body):
+    """A dry signal cut to the audition window, resampled to sr, as a stereo pair."""
+    import numpy as np
+    s0 = max(0.0, float(body.get('start_s') or 0.0))
+    dur = min(MAX_AUDITION_S, max(0.5, float(body.get('length_s') or MAX_AUDITION_S)))
+    a = int(s0 * fs)
+    if a >= len(y):
+        a = 0
+    y = y[a:a + int(dur * fs)]
+    if not len(y):
+        y, fs = np.zeros((int(0.5 * sr), 2), dtype=np.float32), sr
+    if fs != sr:
+        from scipy.signal import resample_poly
+        y = resample_poly(y, sr, fs, axis=0).astype(np.float32)
+    if y.shape[1] == 1:
+        y = np.repeat(y, 2, axis=1)
+    return np.ascontiguousarray(y[:, :2], dtype=np.float32)
+
+
+# the phrase an instrument plays for a room: a rising broken chord and a held note, so attacks and a release are heard
+PHRASE_STEPS = ((0, 0.5, 0, 0.8), (0.5, 0.5, 4, 0.65), (1.0, 0.5, 7, 0.7), (1.5, 0.5, 12, 0.85), (2.5, 2.5, 7, 0.75))
+
+
+def _instrument_phrase(pdir, body):
+    """(audio, sr) of a short dry phrase by the named model or hybrid preset (designer.audition, room none)."""
+    import soundfile as sf
+    import designer
+    name = str(body.get('instrument') or '')
+    if not re.match(r'^[\w\-. ]+$', name):
+        raise ValueError('instrument: a model or hybrid preset name')
+    pid = body['_pid']
+    last = None
+    for kind in ('model', 'hybrid'):
+        try:
+            preset = designer.start(pid, {'kind': kind, 'from': name})['preset']
+        except (KeyError, ValueError) as exc:
+            last = exc
+            continue
+        lo, hi = (preset.get('range') or [48, 84])[:2]
+        root = int(max(lo, min(hi - 12, (lo + hi) // 2 - 6)))
+        notes = [[t, d, min(hi, root + st), v] for t, d, st, v in PHRASE_STEPS]
+        wav = designer.audition(pid, {'kind': kind, 'preset': preset, 'notes': notes, 'bpm': 96, 'room': None})
+        y, fs = sf.read(io.BytesIO(wav), dtype='float32', always_2d=True)
+        return y, fs
+    raise ValueError(f'no model or hybrid preset "{name}" ({last})')
 
 
 def audition(pid, body):
-    """{preset, signal: ir|clap|stem, track?, start_s?, length_s?, send?} -> WAV: the dry sound plus send x (sound * IR)."""
+    """{preset, signal: ir|clap|stem|upload|instrument, track?, audio_b64?, instrument?, start_s?, length_s?, send?, ir_only?}
+    -> WAV: the dry sound plus send x (sound * IR); with ir_only, the IR alone (float)."""
     import numpy as np
     import soundfile as sf
     from scipy.signal import fftconvolve
@@ -457,7 +523,12 @@ def audition(pid, body):
     ir = ir[:n].copy()
     fade = min(n, int(0.4 * sr))
     ir[n - fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)[:, None]
-    y = _signal(pdir, body, sr)
+    if body.get('ir_only'):
+        # the engine's impulse response itself, unscaled (32-bit float), for a live convolver in the browser
+        buf = io.BytesIO()
+        sf.write(buf, ir.astype(np.float32), sr, format='WAV', subtype='FLOAT')
+        return buf.getvalue()
+    y = _signal(pdir, dict(body, _pid=pid), sr)
     send = float(body.get('send') if body.get('send') is not None else 0.5)
     if not 0.0 <= send <= 2.0:
         raise ValueError('send is 0..2')
@@ -531,7 +602,7 @@ def outdoor(pid, body):
     if not body.get('audition'):
         return _with_project(pdir, lambda: rooms_physical.outdoor_response(cfg))
     sr = 44100
-    y = _signal(pdir, dict(body, signal=body.get('audition')), sr)
+    y = _signal(pdir, dict(body, signal=body.get('audition'), _pid=pid), sr)
     return _with_project(pdir, lambda: rooms_physical.outdoor_wav(cfg, y, sr))
 
 

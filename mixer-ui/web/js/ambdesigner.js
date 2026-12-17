@@ -24,6 +24,8 @@ import { eventsEditor, motionEditor } from './mechform.js';
 import { choose, startPreview } from './ui.js';
 import { stemColor } from './colors.js';
 import { downloadWav } from './wavfile.js';
+import { askName, ensureName, suggestName } from './naming.js';
+import { createTimeline } from './tlkit.js';
 
 const RINGS = [1, 3, 10, 30, 100];
 const RMAX = 120;
@@ -82,9 +84,7 @@ export function createAmbienceDesigner(cb) {
     stopAudio(); P = r.preset; note = r.note || ''; R = null; bufs = new Map(); mutes = new Set(); solo = null; sel_ = 0; chk = null;
     const e = cat.environments.find((x) => x.name === body.from);
     if (e && e.origin === 'shipped') {
-      const taken = new Set(cat.environments.map((x) => x.name)); let nm = `${P.name}_mine`, i = 2;
-      while (taken.has(nm)) nm = `${P.name}_mine${i++}`;
-      P.name = nm; openedAs = body.from; isNew = true;
+      P.name = suggestName(P, 'ambience', cat.environments.map((x) => x.name)); openedAs = body.from; isNew = true;
     } else { openedAs = body.from || null; isNew = !!body.blank; }
     saved = JSON.stringify(P);
     const t = cat.tracks.find((x) => x.instrument === `env:${body.from}`);
@@ -94,7 +94,7 @@ export function createAmbienceDesigner(cb) {
 
   // what a change needs: {live} a level heard at once, {redraw} the whole view, else the map and the rows
   function changed(o = {}) {
-    if (o.redraw) drawAll(); else { drawMap(); drawParts(); }
+    if (o.redraw) drawAll(); else { drawMap(); drawParts(); syncTimeline(); }
     cb.update();
     clearTimeout(chkTimer); chkTimer = setTimeout(recheck, 250);
     if (o.live) { applyGains(); return; }
@@ -115,7 +115,7 @@ export function createAmbienceDesigner(cb) {
     const ac = renderAbort = new AbortController();
     rendering = true; drawTransport();
     try {
-      const r = await api.ambience.render(cb.pid(), { preset: P, duration_s: dur, seed, start_s: cb.now() });
+      const r = await api.ambience.render(cb.pid(), { preset: P, duration_s: dur, seed, start_s: fromS() });
       if (ac.signal.aborted) return;
       const ctx = await cb.ctx(), nb = new Map();
       await Promise.all(r.parts.map(async (p, i) => { nb.set(p.name, await ctx.decodeAudioData(await api.ambience.part(cb.pid(), r.id, i))); }));
@@ -140,7 +140,7 @@ export function createAmbienceDesigner(cb) {
     try {
       let b = !stale && bufs.get(n);
       if (!b) {
-        const r = await api.ambience.render(cb.pid(), { preset: P, layer: i, duration_s: dur, seed, start_s: cb.now() });
+        const r = await api.ambience.render(cb.pid(), { preset: P, layer: i, duration_s: dur, seed, start_s: fromS() });
         if (my !== layerSeq) return;
         if (!r.parts.length) return cb.toast(`"${n}" produced no audio`, true);
         const ctx = await cb.ctx();
@@ -231,6 +231,7 @@ export function createAmbienceDesigner(cb) {
     if (!nodes) return;
     const ctx = nodes.mon.context, p = Math.max(0, ctx.currentTime - t0), d = R ? R.duration_s : 1;
     headPos.style.left = `${((loop ? p % d : Math.min(p, d)) / d) * 100}%`;
+    if (tl) tl.setPlayhead(fromS() + (loop ? p % d : Math.min(p, d)));
     requestAnimationFrame(tickHead);
   }
 
@@ -256,6 +257,7 @@ export function createAmbienceDesigner(cb) {
   const transport = h('div', { class: 'ad-transport' });
   const overview = h('div', { class: 'ad-over' }), headPos = h('div', { class: 'ad-head' });
   const statusBox = h('div', { class: 'rd-status' });
+  const timeBox = h('div', { class: 'ad-time' });
   function drawAll() { drawLeft(); drawMid(); drawRight(); }
 
   function drawMid() {
@@ -269,8 +271,9 @@ export function createAmbienceDesigner(cb) {
     mid.replaceChildren(note ? h('div', { class: 'ds-note' }, note) : '', statusBox, transport, h('div', { class: 'ad-overwrap' }, overview, headPos),
       h('div', { class: 'ad-split' },
         h('div', { class: 'ad-mapw' }, h('div', { class: 'rd-vt' }, 'Around the listener', h('span', { class: 'sub' }, ' drag a part · rings at 1, 3, 10, 30, 100 m')), mapCv),
-        h('div', { class: 'ad-partsw' }, h('div', { class: 'rd-vt' }, isBiome() ? 'Sources' : P.scene_layers ? 'Scenes' : 'Layers', h('span', { class: 'grow' }), addPartBtn()), partsBox)));
-    bindMap();
+        h('div', { class: 'ad-partsw' }, h('div', { class: 'rd-vt' }, isBiome() ? 'Sources' : P.scene_layers ? 'Scenes' : 'Layers', h('span', { class: 'grow' }), addPartBtn()), partsBox)),
+      timeBox);
+    bindMap(); drawTimeline();
     drawTransport(); drawStatus(); requestAnimationFrame(() => { drawMap(); drawParts(); });
   }
 
@@ -290,12 +293,19 @@ export function createAmbienceDesigner(cb) {
     const s = h('select', { title: isBiome() ? 'Add a source of this kind' : 'Add a layer made of this primitive' },
       h('option', { value: '' }, '＋ add…'),
       ...(isBiome() ? cat.biome.generator_kinds : Object.keys(cat.primitives)).map((k) => h('option', { value: k }, k)));
-    s.addEventListener('change', () => {
+    s.addEventListener('change', async () => {
       const k = s.value; s.value = ''; if (!k) return;
-      const list = items(), taken = new Set(list.map(nameOf)); let nm = k, i = 2; while (taken.has(nm)) nm = `${k}_${i++}`;
+      const list = items(), taken = new Set(list.map(nameOf));
+      const asked = await askName(`Name the new ${k} ${isBiome() ? 'source' : 'layer'}`, 'Name it after the real thing it is (species, surface, place, machine): "scarlet_macaw_calls", "tin_roof_rain", "far_ridge_cicadas". It becomes the stem\'s name.', k, [...taken]);
+      if (!asked) return;
+      const nm = asked;
       if (isBiome()) list.push(k === 'recorded' ? { name: nm, kind: k, salience: 'bed', files: [], source: '', licence: '', level_db_spl: 50, spatial: { azimuth: 0, distance: 6 } }
         : { name: nm, kind: k, salience: 'bed', gain_db: -20, spatial: { distance: 6 } });
-      else { const ev = cat.primitives[k].event; list.push(Object.assign({ name: nm, primitive: k, kind: ev ? 'spot' : 'bed', gain_db: -24 }, ev ? { spatial: { azimuth: 0, elevation: 0, distance: 8 } } : {})); }
+      else {
+        const ev = cat.primitives[k].event;
+        list.push(Object.assign({ name: nm, primitive: k, kind: ev ? 'spot' : 'bed', gain_db: -24 }, ev ? { spatial: { azimuth: 0, elevation: 0, distance: 8 } } : {},
+          k === 'sfx_hits' ? { gain_db: -6, sfx: (cat.sfx || ['thunder'])[0], hits: [{ at_s: Math.round(fromS() + 2), seconds: 3 }] } : {}));
+      }
       sel_ = list.length - 1; changed({ redraw: true });
     });
     return s;
@@ -348,6 +358,135 @@ export function createAmbienceDesigner(cb) {
       });
     });
   }
+
+
+  // ------------------------------------------------------------------ the timeline
+  // The ambience on its own clock (the clock the score's part starts at 0): each layer's window (start_s, end_s, fade_s)
+  // as a block to drag and pull, a hits layer's hits as blocks (double-click a free spot adds one), the chosen layer's
+  // gain_curve drawn under it, and a biome's controls as curves. A click on the ruler is where the preview starts: the
+  // engine renders from there, so the window, the curves and the hits are heard where they fall.
+  let tl = null, tlLen = 60, from = null;
+  const fromS = () => (from != null ? from : cb.now());
+  const isHits = (it) => (it.primitive || it.type) === 'sfx_hits';
+  function tlSpan() {
+    let m = dur + fromS();
+    for (const it of P ? items() : []) {
+      for (const k of ['start_s', 'end_s']) if (typeof it[k] === 'number') m = Math.max(m, it[k]);
+      for (const p of it.gain_curve || []) m = Math.max(m, p[0]);
+      for (const hh of isHits(it) ? it.hits || [] : []) m = Math.max(m, (hh.at_s || 0) + (hh.seconds || 3));
+    }
+    for (const c of Object.values((P && P.controls) || {})) for (const p of (c && c.curve) || []) m = Math.max(m, p[0]);
+    return Math.max(tlLen, Math.ceil((m + 5) / 10) * 10);
+  }
+  function tlLanes() {
+    if (!P || P.scene_layers || (P.scene && !P.layers)) return [];
+    const len = tlSpan(), lanes = [];
+    items().forEach((it, i) => {
+      const n = nameOf(it, i), col = colorOf(i);
+      const muted = solo ? solo !== n : mutes.has(n);
+      if (isBiome()) { lanes.push({ id: `p${i}`, label: n, sub: it.kind, color: col, muted, readOnly: true, blocks: [{ id: 'w', start: 0, len, locked: true }] }); return; }
+      if (isHits(it)) {
+        lanes.push({ id: `p${i}`, label: n, sub: `hits · ${it.sfx || 'per hit'}`, color: col, muted, fixedLen: false, minLen: 0.05,
+          blocks: (it.hits || []).map((hh, j) => ({ id: j, start: +(hh.at_s || 0), len: +(hh.seconds || 3), label: hh.sfx || it.sfx || '?', sub: hh.gain_db ? `${hh.gain_db} dB` : '' })) });
+      } else {
+        const s0 = typeof it.start_s === 'number' ? it.start_s : 0, s1 = typeof it.end_s === 'number' ? it.end_s : len, f = +(it.fade_s ?? 2);
+        lanes.push({ id: `p${i}`, label: n, sub: `${it.kind || ''} ${it.primitive || it.type || ''}`.trim(), color: col, muted, minLen: 0.5,
+          blocks: [{ id: 'w', start: s0, len: s1 - s0, fadeIn: typeof it.start_s === 'number' ? f : 0, fadeOut: typeof it.end_s === 'number' ? f : 0,
+            label: typeof it.start_s === 'number' || typeof it.end_s === 'number' ? '' : 'the whole time' }] });
+      }
+      if (i === sel_ && !isBiome()) {
+        lanes.push({ id: `g${i}`, label: `${n} level`, sub: 'gain_curve dB · dbl-click removes', height: 52, color: col,
+          curve: { min: -48, max: 12, unit: ' dB', zero: 0, empty: 0, minPoints: 0, points: (it.gain_curve || []).map((p) => [p[0], p[1]]) } });
+      }
+    });
+    for (const [k, c] of Object.entries((P && P.controls) || {})) {
+      if (!c || !Array.isArray(c.curve)) continue;
+      const vs = c.curve.map((p) => p[1]), lo = Math.min(0, ...vs), hi = Math.max(1, ...vs);
+      lanes.push({ id: `c:${k}`, label: k, sub: 'control curve', height: 46, color: '#9aa4b8', curve: { min: lo, max: hi, minPoints: 2, points: c.curve } });
+    }
+    return lanes;
+  }
+  function drawTimeline() {
+    if (!P || P.scene_layers || (P.scene && !P.layers)) { timeBox.replaceChildren(); tl = null; return; }
+    const len = tlSpan();
+    tl = createTimeline({
+      seconds: len, lanes: tlLanes(), selected: { lane: `p${sel_}`, block: null }, snap: 0.1,
+      onSelect(lane, block) {
+        const i = Number(String(lane).slice(1));
+        if (/^p\d+$/.test(lane) && i !== sel_) { sel_ = i; drawParts(); drawMap(); drawRight(); syncTimeline(); }
+        if (block != null && isHits(items()[i] || {})) hitSel = block;
+      },
+      onBlock(lane, b, v, moving) {
+        const it = items()[Number(lane.slice(1))]; if (!it) return;
+        if (isHits(it)) { const hh = it.hits[b]; hh.at_s = v.start; hh.seconds = v.len; }
+        else {
+          const L = tlSpan();
+          if (v.start > 0.05) it.start_s = v.start; else delete it.start_s;
+          if (v.start + v.len < L - 0.05) it.end_s = Math.round((v.start + v.len) * 1000) / 1000; else delete it.end_s;
+          if ((it.start_s != null || it.end_s != null) && it.fade_s == null) it.fade_s = 2;
+          if (it.start_s == null && it.end_s == null) delete it.fade_s;
+        }
+        if (!moving) changed({});
+      },
+      onCurve(lane, pts, moving) {
+        if (lane.startsWith('c:')) { P.controls[lane.slice(2)].curve = pts.map((p) => [p[0], p[1]]); if (!moving) changed({}); return; }
+        const it = items()[Number(lane.slice(1))]; if (!it) return;
+        if (pts.length >= 2) it.gain_curve = pts.map((p) => [p[0], p[1]]); else delete it.gain_curve;
+        if (!moving) changed({});
+      },
+      onDouble(lane, block, t) {
+        const it = items()[Number(String(lane).slice(1))]; if (!it || !isHits(it)) return;
+        if (block == null) { (it.hits = it.hits || []).push({ at_s: Math.round(t * 10) / 10, seconds: 3 }); changed({}); }
+      },
+      onDelete(lane, block) {
+        const it = items()[Number(String(lane).slice(1))]; if (!it) return;
+        if (isHits(it)) { if ((it.hits || []).length > 1) { it.hits.splice(block, 1); changed({}); } else cb.toast('A hits layer keeps at least one hit: remove the layer instead.', true); }
+        else { delete it.start_s; delete it.end_s; delete it.fade_s; changed({}); }
+      },
+      onSeek(t) { from = Math.max(0, Math.round(t * 10) / 10); fromLbl.textContent = fmtT(from); stale = !!R; if (autoRender) scheduleRender(250); },
+    });
+    const lenSel = h('select', { title: 'How much of the ambience\'s clock the timeline shows' }, ...[30, 60, 120, 180, 300, 600].map((d) => h('option', { value: d, selected: d === tlLen || undefined }, fmtT(d))));
+    lenSel.addEventListener('change', () => { tlLen = +lenSel.value; drawTimeline(); });
+    const fromLbl = h('b', { class: 'mono' }, fmtT(fromS()));
+    const it = items()[sel_];
+    const win = it && !isBiome() && !isHits(it) ? h('span', { class: 'sub' }, ' · fade ',
+      nIn(() => it.fade_s ?? 2, (v) => { if (it.start_s == null && it.end_s == null) return; it.fade_s = Math.max(0, +v || 0); changed({}); }, { min: 0, max: 60, step: 0.5, title: 'how long the layer rises at start_s and falls at end_s' }), ' s') : '';
+    const hitsSfx = it && isHits(it) ? hitEditor(it) : '';
+    timeBox.replaceChildren(h('div', { class: 'rd-vt' }, 'Timeline ', h('span', { class: 'sub' }, '(the ambience\'s own clock · drag a layer\'s block to say when it sounds, pull its edges, draw its level under it)')),
+      h('div', { class: 'tlk-bar' }, h('span', { class: 'sub' }, 'preview from'), fromLbl,
+        h('button', { class: 'ds-x', title: 'Preview from where the song\'s playhead is', onclick: () => { from = null; fromLbl.textContent = fmtT(fromS()); scheduleRender(10); } }, '⟲ song playhead'),
+        h('span', { class: 'sub' }, 'show'), lenSel, win,
+        h('span', { class: 'sub' }, '· click the ruler to preview from there · Ctrl+wheel zooms · Del clears a window')),
+      tl.el, hitsSfx);
+  }
+  let hitSel = 0;
+  function hitEditor(it) {
+    const names = cat.sfx || [];
+    const hits = it.hits = it.hits || [];
+    if (hitSel >= hits.length) hitSel = 0;
+    const hh = hits[hitSel] || {};
+    const pick = (v, on) => { const s = h('select', {}, h('option', { value: '' }, '(the layer\'s)'), ...names.map((n) => h('option', { value: n, selected: n === v || undefined }, n))); s.addEventListener('change', () => on(s.value)); return s; };
+    return h('div', { class: 'tlk-insp' },
+      h('div', { class: 'sx-row' }, h('b', {}, 'Hits'), h('span', { class: 'sub' }, ' every hit is a one-shot from the SFX designer, placed on the clock · double-click the lane adds one'),
+        h('span', { class: 'sub' }, ' layer effect '), pick(it.sfx, (v) => { if (v) it.sfx = v; else delete it.sfx; changed({}); })),
+      hits.length ? h('div', { class: 'sx-row' }, h('span', { class: 'sub' }, `hit ${hitSel + 1}/${hits.length}`),
+        ' at ', nIn(() => hh.at_s ?? 0, (v) => { hh.at_s = Math.max(0, +v || 0); changed({}); }, { min: 0, step: 0.1 }), ' s · length ',
+        nIn(() => hh.seconds ?? 3, (v) => { hh.seconds = Math.max(0.05, +v || 3); changed({}); }, { min: 0.05, max: 60, step: 0.1 }), ' s · ',
+        nIn(() => hh.gain_db ?? 0, (v) => { if (+v) hh.gain_db = +v; else delete hh.gain_db; changed({}); }, { min: -48, max: 12, step: 0.5 }), ' dB · effect ',
+        pick(hh.sfx, (v) => { if (v) hh.sfx = v; else delete hh.sfx; changed({}); }),
+        h('button', { class: 'ds-x', title: 'Open this effect in the SFX designer', onclick: () => cb.openDesigner && cb.openDesigner('sfx', hh.sfx || it.sfx) }, '↗ SFX designer')) : '');
+  }
+  function syncTimeline() {
+    if (!tl) return;
+    tl.set(tlLanes(), tlSpan()); tl.select(`p${sel_}`, null);
+  }
+  function nIn(get, set, o = {}) {
+    const i = h('input', { type: 'number', class: 'fk-num', value: get(), min: o.min, max: o.max, step: o.step ?? 'any', title: o.title || '' });
+    i.addEventListener('keydown', (e) => e.stopPropagation());
+    i.addEventListener('change', () => set(i.value));
+    return i;
+  }
+  const fmtT = (t) => { const m = Math.floor(t / 60), s = Math.round((t - m * 60) * 10) / 10; return `${m}:${s < 10 ? '0' : ''}${s}`; };
 
   // ---- the map
   const rad = (d, Rpx) => Rpx * Math.log10(1 + Math.max(0, d)) / Math.log10(1 + RMAX);
@@ -429,7 +568,7 @@ export function createAmbienceDesigner(cb) {
       const wave = h('canvas', { class: 'ad-wave' });
       if (b) requestAnimationFrame(() => drawWave(wave, b, colorOf(i)));
       const kindTxt = isBiome() ? `${it.kind || '?'} · ${it.salience || 'bed'}` : P.scene_layers ? 'scene' : `${canon(it)} · ${it.kind || (cat.primitives[canon(it)] && cat.primitives[canon(it)].event ? 'spot' : 'bed')}`;
-      return h('div', { class: `ad-row${i === sel_ ? ' on' : ''}`, onclick: (e) => { if (e.target.closest('button,input')) return; sel_ = i; drawParts(); drawMap(); drawRight(); } },
+      return h('div', { class: `ad-row${i === sel_ ? ' on' : ''}`, onclick: (e) => { if (e.target.closest('button,input')) return; sel_ = i; drawParts(); drawMap(); drawRight(); syncTimeline(); } },
         h('i', { class: 'ad-sw', style: `background:${colorOf(i)}` }),
         h('div', { class: 'ad-nm' }, h('b', {}, n), h('span', { class: 'sub' }, kindTxt)),
         h('button', { class: 'ad-ms', 'data-layer': n, title: 'Play this single layer alone', onclick: () => playLayer(i, n) }, '▶'),
@@ -439,7 +578,7 @@ export function createAmbienceDesigner(cb) {
         h('span', { class: 'sub mono ad-lv', title: 'As rendered: rms / peak (before the listening gain)' }, rp ? `${rp.rms_db} / ${rp.peak_db}` : stale ? 'changed' : '—'),
         P.scene_layers ? '' : h('span', { class: 'ad-tools' },
           h('button', { class: 'ds-x', title: 'Move up', disabled: !i || undefined, onclick: () => { list.splice(i - 1, 0, list.splice(i, 1)[0]); sel_ = i - 1; changed({ redraw: true }); } }, '↑'),
-          h('button', { class: 'ds-x', title: 'Duplicate', onclick: () => { const c = clone(it); c.name = `${n}_copy`; list.splice(i + 1, 0, c); sel_ = i + 1; changed({ redraw: true }); } }, '⧉'),
+          h('button', { class: 'ds-x', title: 'Duplicate', onclick: () => { const c = clone(it); c.name = `${n}_double`; list.splice(i + 1, 0, c); sel_ = i + 1; changed({ redraw: true }); } }, '⧉'),
           h('button', { class: 'ds-x', title: 'Remove this part', onclick: async () => { const ok = await choose('Remove part', `Remove "${n}" from this ambience?`, [{ label: 'Cancel', value: false }, { label: 'Remove', value: true, danger: true }]); if (ok) { list.splice(i, 1); sel_ = Math.max(0, Math.min(sel_, list.length - 1)); changed({ redraw: true }); } } }, '×')));
     }), list.length ? '' : h('div', { class: 'sub' }, 'No parts yet: add one above.'));
     syncLayerBtns();
@@ -688,6 +827,9 @@ export function createAmbienceDesigner(cb) {
   // ------------------------------------------------------------------ save
   async function save(overwrite, to) {
     if (!P) return false;
+    const nm = await ensureName(P.name, P, 'ambience', cat.environments.map((x) => x.name).filter((x) => x !== openedAs));
+    if (!nm) return false;
+    if (nm !== P.name) { P.name = nm; drawAll(); }
     const own = !to && openedAs && openedAs === P.name && cat.environments.some((e) => e.name === P.name && e.origin === 'project');
     const body = { preset: P, overwrite: overwrite || own, to };
     if (to) { /* a library save writes the preset alone */ } else if (then === 'assign' && assignTo) body.assign = assignTo;
