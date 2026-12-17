@@ -120,7 +120,16 @@ structure works as designed, not that it sounds like a person humming.
   neutral third, a blue note); a fractional midi in a vocal arrangement or a designer audition is the same thing
   (64.3 = E4 + 30 c). `gl` starts the note that many cents off and slides in; `gs` is how long that slide takes in
   seconds (default 0.24, the old fixed speed; a meend wants 0.3 to 0.6). `vib_cents: 0` holds a note
-  plain, as a Sopanam or Bulgarian line does. All of these pass through a vocal arrangement (`vocal_arrangement/1`),
+  plain, as a Sopanam or Bulgarian line does.
+- **Ornaments are written pitch shapes.** `bend: [[ms, cents], ...]` is added to a note's pitch, eased between points
+  and held flat outside them; a negative ms counts back from the note's end (`[[-60, 0], [-1, -35]]` is a droop at the
+  end). `orn` names a shape in `references/data/vocal-engine-data/ornaments.json` (Carnatic kampita, jaru, nokku,
+  sphurita, odukkal; Tamil scoop and oppari sob_droop; Hindustani meend, kan, sparsh, andolan, murki; Arabic cry_break
+  and qafla; sean_nos_cut; enka kobushi), or `{name, cents, ms}` to set its reach and speed. A kampita shakes between
+  the note and the one above with holds at both ends (Viraraghavan et al. 2017), not a wide vibrato; its `cents` is the
+  distance to that upper note, which `raga.py ornament` fills from the raga. An ornament sets how much of the note's
+  vibrato remains (`vibrato` per row). The rows are starting values from the papers and culture files, not tuned by
+  ear. All of these pass through a vocal arrangement (`vocal_arrangement/1`),
   Send to score and the designer's audition.
 - A note shorter than a ramp, overlapping notes, and extreme registers (E1 to E7) are handled and tested.
 

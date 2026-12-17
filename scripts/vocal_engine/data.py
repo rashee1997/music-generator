@@ -35,6 +35,11 @@ def defaults():
     return copy.deepcopy({k: v for k, v in _read('defaults.json').items() if not k.startswith('_') and k != 'sources'})
 
 
+def ornaments():
+    """Named pitch ornaments (ornaments.json): name -> {points, repeat_ms?, start_ms?, vibrato, peak_cents}."""
+    return copy.deepcopy({k: v for k, v in _read('ornaments.json').items() if not k.startswith('_') and k != 'sources'})
+
+
 def styles():
     return copy.deepcopy({k: v for k, v in _read('styles.json').items() if not k.startswith('_')})
 

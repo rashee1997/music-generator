@@ -159,6 +159,8 @@ Wrap lead notes in one of three articulation envelopes instead of holding a cons
 1. **Attack scoop (a slide into the note from below):** start at `f_target * 2^(-45/1200)` (-45 cents) and reach `f_target` at `t = 0.045 s` with `1 - exp(-t / 0.015)`. (Eduppu is a different thing: the point in the tala cycle where a composition's line starts, on the beat or after it.)
 2. **Kampita (a shake on the note):** on the notes the raga ornaments (never Sa or Pa), move between the note and the next note of the raga above it at `5.5-7.0 Hz`.
 3. **Oppari release droop:** over the final `60 ms` of a held note, drop pitch exponentially by `-35 cents`.
+
+For a singer these are note keys: `orn: "tamil_scoop"`, `orn: {"name": "kampita", "cents": <distance to the next raga note>}` and `orn: "sob_droop"` (`references/data/vocal-engine-data/ornaments.json`). Measured Carnatic kampita (Viraraghavan et al. 2017) is slower than 5.5-7 Hz: transients of 100-200 ms with holds of at least 70 ms on each note, about 3 Hz; the vocal row follows the measurement, the instrument vibrato above keeps 6 Hz.
 
 ### 4.3 Kuthu 12-step (6/8 tisra) grid
 

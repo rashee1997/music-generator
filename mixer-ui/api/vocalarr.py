@@ -26,7 +26,7 @@ MAX_SINGERS, MAX_NOTES, MAX_BEATS = 12, 1024, 512
 TOP_KEYS = {'format', 'name', 'about', 'bpm', 'key', 'singers', 'for_an_ai'}
 SINGER_KEYS = {'name', 'voice', 'role', 'why', 'gain_db', 'pan', 'mute', 'notes', 'dynamics'}
 NOTE_EXTRA = {'syl', 'lyric', 'breath', 'vowel', 'consonant', 'style', 'art',
-              'c', 'gl', 'gs', 'vib_cents', 'vib_hz', 'vib_delay', 'attack', 'release'}
+              'c', 'gl', 'gs', 'vib_cents', 'vib_hz', 'vib_delay', 'attack', 'release', 'bend', 'orn'}
 NOTE_NUM = {'breath', 'c', 'gl', 'gs', 'vib_cents', 'vib_hz', 'vib_delay', 'attack', 'release'}   # numbers; the rest are words
 GAIN_DB, PAN = (-24.0, 12.0), (-1.0, 1.0)
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,47}$')
@@ -54,7 +54,9 @@ HELP = {
              'vib_hz, vib_delay, attack, release}], ...]: syl is what the engine sings, lyric what a reader sees. midi may be '
              'fractional (64.3 is E4 30 cents sharp) or keep a whole midi with c (cents off it) for a shruti or a neutral third; '
              'gl starts the note that many cents off and slides in over gs seconds (default 0.24), a scoop or a meend; '
-             'vib_cents 0 holds a note plain',
+             'vib_cents 0 holds a note plain; bend is [[ms, cents], ...] added to the note (negative ms counts from its end), '
+             'orn names an ornament (kampita, jaru_up, nokku, meend, kan, murki, sob_droop, qafla, sean_nos_cut, kobushi, ...) '
+             'or {name, cents, ms} to set its reach and speed',
     'key': '{tonic: C..B with # or b, scale: ' + ', '.join(SCALES) + '}: what harmonize moves along',
 }
 
@@ -273,6 +275,23 @@ def _voices(pid):
     return designer._with_project(project_dir(pid), lambda: {n: p for n, p in presets.load('vocals').items() if isinstance(p, dict)})
 
 
+def shape_problem(k, v):
+    """What is wrong with a note's bend ([[ms, cents], ...]) or orn (a name, or {name, cents?, ms?}), or None."""
+    if k == 'bend':
+        if not (isinstance(v, list) and 1 <= len(v) <= 32 and all(isinstance(q, list) and len(q) == 2 and _num(q[0])
+                                                                  and _num(q[1]) and abs(q[1]) <= 1200 for q in v)):
+            return '[[ms, cents], ...]: 1 to 32 points, cents within ±1200, a negative ms counts from the note end'
+        return None
+    from vocal_engine import data as vdata
+    names = vdata.ornaments()
+    spec = v if isinstance(v, dict) else {'name': v}
+    if spec.get('name') not in names:
+        return f'one of {", ".join(sorted(names))}, or {{name, cents, ms}}'
+    if set(spec) - {'name', 'cents', 'ms'} or not all(_num(spec[q]) for q in ('cents', 'ms') if q in spec):
+        return '{name, cents (its reach), ms (a time scale, 1 = as written)}'
+    return None
+
+
 def problems(arr, pid=None):
     """Every problem of an arrangement, each naming the field; [] when the engine can sing it."""
     out = []
@@ -346,6 +365,11 @@ def problems(arr, pid=None):
                     out.append(f'{nw}: unknown key "{k}" (keys: {", ".join(sorted(NOTE_EXTRA))})')
                 elif k in NOTE_NUM and not _num(x[k]):
                     out.append(f'{nw}.{k}: a number')
+            for k in ('bend', 'orn'):
+                if k in x:
+                    bad = shape_problem(k, x[k])
+                    if bad:
+                        out.append(f'{nw}.{k}: {bad}')
             for k, lo, hi in (('c', -100, 100), ('gl', -1200, 1200), ('gs', 0.01, 4), ('vib_cents', 0, 300), ('vib_hz', 0, 12)):
                 if _num(x.get(k)) and not lo <= x[k] <= hi:
                     out.append(f'{nw}.{k}: {lo:g}..{hi:g}')
@@ -481,8 +505,8 @@ def guide():
         f'WRITE: {HELP["singers"]}.',
         f'WRITE: {HELP["notes"]}. syl is [consonant] + vowel [+ vowel] [+ coda] from the engine inventory; lyric is the written word piece.',
         'LIVELY: a sung line is not a keyboard line. Write the style\'s own pitch life per note: c for its tuning (a shruti, a '
-        'neutral third), gl + gs for a scoop or slide into the note, vib_cents 0 where the style holds notes plain, and keep '
-        'vibrato where the style has it. Read the culture file in knowledgebase/cultures/ first.',
+        'neutral third), gl + gs for a scoop or slide into the note, orn for the style\'s named ornaments (or bend for your '
+        'own shape), vib_cents 0 where the style holds notes plain, and keep vibrato where the style has it. Read the culture file in knowledgebase/cultures/ first.',
         f'WRITE: {HELP["key"]}. Harmony lines move along it (intervals: {", ".join(INTERVALS)}).',
         'RULES: gain_db and pan are for listening in the arranger only; Send to score writes notes, voices, roles and dynamics, and the mix preset '
         'places the parts. Lines may cross and answer each other; keep one lead in front (AGENTS.md rule: one hero).',

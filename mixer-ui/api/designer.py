@@ -358,12 +358,17 @@ def _audition_note(t, d, pitch, v, extra, raw):
             if not isinstance(val, (int, float)) or isinstance(val, bool):
                 raise ValueError(f'audition note key {k!r} must be a number in {raw}')
             val = float(val)
+        elif k in ('bend', 'orn'):
+            import vocalarr
+            bad = vocalarr.shape_problem(k, val)
+            if bad:
+                raise ValueError(f'audition note key {k!r}: {bad} in {raw}')
         elif k in _AUDITION_EXTRA_ANY:
             if not isinstance(val, (list, str)):
                 raise ValueError(f'audition note key {k!r} must be a list or vowel name in {raw}')
         else:
             raise ValueError(f'unknown audition note key {k!r} in {raw}; allowed: '
-                             f'{sorted(_AUDITION_EXTRA_STR + _AUDITION_EXTRA_NUM + _AUDITION_EXTRA_ANY)}')
+                             f'{sorted(_AUDITION_EXTRA_STR + _AUDITION_EXTRA_NUM + _AUDITION_EXTRA_ANY + ("bend", "orn"))}')
         note[k] = note.get(k, 0.0) + val if k == 'c' else val
     return note
 

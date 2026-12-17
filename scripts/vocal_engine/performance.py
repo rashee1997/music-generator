@@ -68,6 +68,49 @@ def step_curve(n, start, steps):
     return out[0] if len(start) == 1 else out
 
 
+def ornament_points(orn, dur_ms, table=None):
+    """A note's `orn` (a name in ornaments.json, or {name, cents, ms}) -> (bend points [[ms, cents]], vibrato factor).
+    Unknown names raise: a misspelt ornament must not sing as a plain note."""
+    if table is None:
+        from . import data
+        table = data.ornaments()
+    spec = orn if isinstance(orn, dict) else {'name': orn}
+    o = table.get(spec.get('name'))
+    if o is None:
+        raise ValueError(f'unknown ornament {spec.get("name")!r} (ornaments: {", ".join(sorted(table))})')
+    k = float(spec['cents']) / max(float(o.get('peak_cents', 100.0)), 1e-6) if 'cents' in spec else 1.0
+    ts = float(spec.get('ms', 1.0))
+    pts = [[float(ms) * ts, float(c) * k] for ms, c in o['points']]
+    start = float(o.get('start_ms', 0.0)) * ts
+    if o.get('repeat_ms'):
+        per, out, at = float(o['repeat_ms']) * ts, [], start
+        while at + per <= dur_ms - 60.0 or not out:
+            out += [[at + ms, c] for ms, c in pts]
+            at += per
+        pts = out
+    elif start:
+        pts = [[ms + start, c] if ms >= 0 else [ms, c] for ms, c in pts]
+    return pts, float(o.get('vibrato', 1.0))
+
+
+def bend_curve(points, L, sr):
+    """[[ms, cents], ...] -> cents over L samples: cosine-eased between points, held flat before the first and after
+    the last. A negative ms counts back from the note's end."""
+    pts = sorted(((L + ms * 1e-3 * sr) if ms < 0 else ms * 1e-3 * sr, float(c)) for ms, c in points)
+    xs = np.clip(np.array([p[0] for p in pts]), 0, max(L - 1, 0))
+    ys = np.array([p[1] for p in pts])
+    out = np.full(L, ys[0])
+    x = np.arange(L)
+    for j in range(len(pts) - 1):
+        a, b = xs[j], xs[j + 1]
+        m = (x >= a) & (x <= b)
+        if b > a:
+            w = 0.5 - 0.5 * np.cos(np.pi * (x[m] - a) / (b - a))
+            out[m] = ys[j] + (ys[j + 1] - ys[j]) * w
+    out[x > xs[-1]] = ys[-1]
+    return out
+
+
 def _bump(n, start, length, peak):
     """Zero before `start`, rises to `peak`*1 at ~length/5 and decays to 0 (overshoot/settle shape)."""
     out = np.zeros(n)
@@ -650,6 +693,16 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
             tau = (max(float(e.get('gs', 0.24)), 0.01) / 3.0) if gl else A['onset_scoop_ms'] * 1e-3
             seg = np.arange(e_[i] - s[i]) / sr
             cents[s[i]:e_[i]] += (gl if gl else -abs(scoop)) * np.exp(-seg / tau)
+    orn_vib = np.ones(k)                                    # written pitch shapes: a bend, or a named ornament
+    for i, e in enumerate(notes):
+        L = e_[i] - s[i]
+        if L <= 0 or not (e.get('bend') or e.get('orn')):
+            continue
+        if e.get('bend'):
+            cents[s[i]:e_[i]] += bend_curve(e['bend'], L, sr)
+        if e.get('orn'):                                     # with a bend too, the ornament rides on it
+            op, orn_vib[i] = ornament_points(e['orn'], 1e3 * L / sr)
+            cents[s[i]:e_[i]] += bend_curve(op, L, sr)
     cents += stab * P['drift_cents'] * smooth_noise(rng, n, sr, max(P['drift_hz'], 0.05))
     cents += stab * P['jitter_cents'] * smooth_noise(rng, n, sr, P['jitter_hz'])
     arch_old = P['arch_cents'] * np.sin(np.pi * pos)
@@ -688,7 +741,7 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
         prev_end = float(seg[-1]) if len(seg) else 0.0
 
     rate_i = np.array([float(e.get('vib_hz', style.get('vib_hz', V['rate_hz']))) for e in notes])
-    depth_i = np.array([float(e.get('vib_cents', style.get('vib_cents', V['depth_cents']))) for e in notes])
+    depth_i = np.array([float(e.get('vib_cents', style.get('vib_cents', V['depth_cents']))) for e in notes]) * orn_vib
     if amt > 0:
         VH = PH.get('vibrato') or {}
         ref_len = max(float(VH.get('length_ref_s', 1.0)), 1e-3)

@@ -186,10 +186,12 @@ def check(score, r, track=None):
 
 
 def ornament(notes, r, tonic_pc):
-    """The raga's gamaka on a tune: a slide into notes marked slide, a shake on long notes marked kampita; Sa, Pa and
-    the plain notes are left alone. Returns new notes."""
+    """The raga's gamaka on a tune: a slide into notes marked slide, a shake on long notes marked kampita (a vibrato for
+    an instrument, and for a singer `orn: kampita` reaching the raga's next note up); Sa, Pa and the plain notes are left
+    alone. Returns new notes."""
     kinds = {swara_pc(x) % 12: k for x, k in (r.get('gamaka') or {}).items()}
     plain = {swara_pc(x) % 12 for x in r.get('plain') or []}
+    scale = {q % 12 for q in pcs(r) | pcs(r, 'avarohanam')}
     out, prev = [], None
     for n in sorted(notes, key=lambda n: n.get('t', 0)):
         n2 = copy.deepcopy(n)
@@ -200,7 +202,9 @@ def ornament(notes, r, tonic_pc):
                 below = prev is None or prev <= n2['p']
                 n2['gl'] = -SLIDE_CENTS if below else SLIDE_CENTS
             elif pc not in plain and kind == 'kampita' and n2.get('d', 0) >= 1 and 'vib_cents' not in n2:
-                n2.update(KAMPITA)
+                n2.update(KAMPITA)                         # an instrument shakes with these; a singer reads orn
+                above = [q for q in sorted(scale) if q > pc] or [min(scale) + 12]
+                n2['orn'] = {'name': 'kampita', 'cents': 100 * (above[0] - pc)}   # to the raga's next note up
             prev = n2['p']
         out.append(n2)
     return out
