@@ -1,0 +1,44 @@
+"""The AI guides ride inside each designer's example JSON (mixer-ui/api/guides.py) and must not promise
+what the engine ignores."""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'scripts'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mixer-ui', 'api'))
+
+import guides
+
+
+class GuideTests(unittest.TestCase):
+    def test_every_kind_has_a_guide_with_every_section(self):
+        for kind in guides.STRICTNESS:
+            lines = guides.guide(kind)
+            text = '\n'.join(lines)
+            for section in ('GOAL', 'RESEARCH FIRST', 'CHOOSE', 'WRITE', 'RULES'):
+                self.assertIn(section, text, f'{kind}: no {section}')
+
+    def test_an_unknown_kind_is_refused(self):
+        with self.assertRaises(ValueError):
+            guides.guide('no_such_kind')
+
+    def test_the_guide_lists_keys_the_engine_accepts(self):
+        from instrument_engine import schema
+        text = '\n'.join(guides.guide('model'))
+        for k in ('range', 'voices', 'sources', 'excite.kind', 'resonators[].kind'):
+            self.assertIn(k, text)
+        for kind in schema.EXCITERS_V2:
+            self.assertIn(kind, text)
+
+    def test_the_strictness_is_the_engines_own(self):
+        # vocals clamp and warn, sfx refuses: the guide says what the validator does
+        self.assertIn('clamped', '\n'.join(guides.guide('vocal')))
+        self.assertIn('unknown key is an error', '\n'.join(guides.guide('sfx')))
+
+    def test_an_example_is_named(self):
+        text = '\n'.join(guides.guide('sfx', {'character': 'x'}, 'coin'))
+        self.assertIn('"coin"', text)
+
+
+if __name__ == '__main__':
+    unittest.main()

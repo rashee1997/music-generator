@@ -287,6 +287,7 @@ def analyze(pid, body):
     import numpy as np
     pdir = project_dir(pid)
     p = _clean(body.get('preset'))
+    p = {k: v for k, v in p.items() if k != 'for_an_ai'}     # the AI guide rides in an example; the engine never reads it
     src = body.get('source') or {}
     az, el, dist = float(src.get('azimuth', 0.0)), float(src.get('elevation', 0.0)), float(src.get('distance', 3.0))
     name = str(p.get('name') or 'room')

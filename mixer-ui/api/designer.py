@@ -627,12 +627,17 @@ def save(pid, body):
 # ---------------------------------------------------------------- examples
 # kind -> the presets folder its examples come from. Every designer page asks here for "a preset the engine accepts".
 EXAMPLE_KINDS = {'hybrid': 'hybrids', 'model': 'instruments', 'vocal': 'vocals', 'sfx': 'sfx', 'environment': 'environments',
-                 'space': 'spaces'}
+                 'space': 'spaces', 'fx': 'fx'}
 _EXAMPLES = {}
 
 
 def _example_problems(pid, kind, name, p):
-    """The same check the designer of `kind` runs before a save (and the project's rules)."""
+    """The same check the designer of `kind` runs before a save (and the project's rules). The AI guide (for_an_ai)
+    rides inside an example but is never a value the engine reads."""
+    p = {k: v for k, v in (p or {}).items() if k != 'for_an_ai'}
+    if kind == 'fx':
+        import presetlib
+        return presetlib.check(pid, dict(kind='fx', name=name, preset=p))['problems']
     if kind in ('hybrid', 'model', 'vocal'):
         r = check(pid, dict(kind=kind, preset=p))
         return r['problems'] + r['rules']
@@ -670,12 +675,16 @@ def example(pid, body):
     if kind in _EXAMPLES:
         return _EXAMPLES[kind]
     pdir = project_dir(pid)
+
+    def guided(p, n):                              # the AI's instructions ride on top: one copy of the JSON is a whole prompt
+        import guides
+        return dict(preset={'for_an_ai': guides.guide(kind, p, n), **p}, name=n)
     if kind in ('hybrid', 'model'):                  # the shipped single-instrument template: fx and the AI's instructions inside
         try:
             import testbed
             t = testbed.single(kind)
             if t and not _example_problems(pid, kind, t['name'], {k: v for k, v in t['instrument'].items() if k not in ('for_an_ai', 'type')}):
-                _EXAMPLES[kind] = dict(preset=t['instrument'], name=t['name'])
+                _EXAMPLES[kind] = guided(t['instrument'], t['name'])
                 return _EXAMPLES[kind]
         except Exception:
             pass                                     # fall back to the smallest shipped preset
@@ -699,7 +708,7 @@ def example(pid, body):
                 q = _with_expr_zones(kind, p)    # the sample also shows expression layers, when they still pass
                 if q is not p and not _example_problems(pid, kind, n, q):
                     p = q
-                _EXAMPLES[kind] = dict(preset=p, name=n)
+                _EXAMPLES[kind] = guided(p, n)
                 return _EXAMPLES[kind]
         except Exception:
             continue
