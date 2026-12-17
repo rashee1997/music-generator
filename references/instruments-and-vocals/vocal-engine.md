@@ -109,6 +109,12 @@ structure works as designed, not that it sounds like a person humming.
 - **Articulation vs dynamics.** The gate (attack, release, dips at joins, phrase-end tail) and the level curve (velocity, arc,
   flutter) are separate. Legacy per-note keys still work: `attack`, `release` (seconds), `vib_*`, `breath`, `gl`, `c`
   (cents; it was divided by 100 twice before, now fixed), `formants`, `vowel`, `style`, `formant_scale`, `voices`.
+- **Microtones and slides are the singer's.** `c` puts a note that many cents off its midi (a Carnatic shruti, a maqam
+  neutral third, a blue note); a fractional midi in a vocal arrangement or a designer audition is the same thing
+  (64.3 = E4 + 30 c). `gl` starts the note that many cents off and slides in; `gs` is how long that slide takes in
+  seconds (default 0.24, the old fixed speed; a meend wants 0.3 to 0.6). `vib_cents: 0` holds a note
+  plain, as a Sopanam or Bulgarian line does. All of these pass through a vocal arrangement (`vocal_arrangement/1`),
+  Send to score and the designer's audition.
 - A note shorter than a ramp, overlapping notes, and extreme registers (E1 to E7) are handled and tested.
 
 ## 5b. Context-aware phrasing (`phrasing.*`)
