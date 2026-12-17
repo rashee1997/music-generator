@@ -29,6 +29,7 @@ is an error. Preset-level `macros` (instrument_engine/shaping.py) are named 0..1
 "layers.body.gain_db" before the preset is read. Every layer plays the same humanized performance (the same seed), so the layers move together like one player.
 """
 import numpy as np
+import preset_schema
 
 import presets
 
@@ -79,7 +80,7 @@ def preset(raw):
 
 
 def _num(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and np.isfinite(v)
+    return preset_schema.num(v)
 
 
 def problems(p):

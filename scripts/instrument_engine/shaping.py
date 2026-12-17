@@ -21,6 +21,7 @@ import copy
 import math
 
 import numpy as np
+import preset_schema
 
 # ------------------------------------------------------------------------------------------------ the parameter table
 # key: (default, low, high, unit, label, help)
@@ -194,7 +195,7 @@ def ui_spec():
 
 # ------------------------------------------------------------------------------------------------ checks
 def _num(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    return preset_schema.num(v)
 
 
 def _bounded(where, obj, table, out):

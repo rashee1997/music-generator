@@ -20,9 +20,9 @@ project may override per value in `<project>/presets/fx/effects.json`. A chain i
 shipped or project chain preset). Every problem in a chain is reported together, with the effect it belongs to; an
 unknown effect, an unknown key and an out-of-range number are errors, never silently corrected.
 """
-import math
 import os
 
+import preset_schema
 import presets
 
 COMMON_KEYS = ('mix', 'start_s', 'end_s', 'edge_ms', 'seed', 'automate', 'steps', 'modulators')
@@ -61,7 +61,7 @@ def effect_names():
 
 
 def _is_number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+    return preset_schema.num(v)
 
 
 def _check_value(label, meta, value):
