@@ -395,10 +395,28 @@
         "overshoot_cents": {
           "type": "number",
           "minimum": 0,
-          "maximum": 60
+          "maximum": 60,
+          "description": "the most a joined note may overshoot its target, in cents (default 40)"
         },
         "overshoot_frac": {
-          "type": "number"
+          "type": "number",
+          "description": "overshoot as a share of the interval (default 0.13: a fifth overshoots by about 40 cents, a step by 13); 0 lands dead on"
+        },
+        "preparation_cents": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "the most the voice dips away from the coming note just before a joined change, in cents (default 20); 0 turns it off"
+        },
+        "preparation_frac": {
+          "type": "number",
+          "description": "that dip as a share of the interval (default 0.04)"
+        },
+        "preparation_ms": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300,
+          "description": "how long before the change the dip starts (default 110 ms, at most half the note)"
         },
         "settle_ms": {
           "type": "number"
@@ -414,7 +432,8 @@
         "jitter_cents": {
           "type": "number",
           "minimum": 0,
-          "maximum": 30
+          "maximum": 30,
+          "description": "fine pitch fluctuation in cents (default 6, above 10 Hz: what keeps a held note alive between vibrato cycles)"
         },
         "jitter_hz": {
           "type": "number"

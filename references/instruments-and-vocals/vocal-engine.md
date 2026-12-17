@@ -102,6 +102,13 @@ structure works as designed, not that it sounds like a person humming.
   (`+ portamento_interval_ms` per semitone beyond 2 st when a preset sets it, §5c), starting
   `anticipation_ms` early, overshooting by a fraction (`overshoot_frac`, up to `overshoot_cents`) and settling over
   `settle_ms`. A note's `art` (`legato` | `non_legato` | `detached`/`staccato`) or `articulation.mode` chooses how.
+- **The moves that make a pitch line sound sung** (Saitou, Unoki & Akagi 2005): before a joined change the voice dips
+  away from the coming note (`preparation_frac` 0.04 of the interval, up to `preparation_cents` 20, over the last
+  `preparation_ms` 110 ms), then overshoots it (`overshoot_frac` 0.13, up to `overshoot_cents` 40: a fourth overshoots
+  by about 35 cents) and settles. Fine fluctuation (`jitter_cents` 6 at `jitter_hz` 11) keeps a held note alive between
+  vibrato cycles. Before Dec 2026 these were 10 c overshoot, no preparation and 3 c jitter at 7 Hz, which listeners hear
+  as a keyboard line; a preset that wants that back writes those values. A plain, steady style (Sopanam, Byzantine
+  ison) lowers them in its own preset.
 - **Vibrato.** One continuous phase per phrase; depth develops after `delay_s` over `onset_s`; rate and depth wander
   (`rate_var`, `depth_var`); a join keeps `carry_floor` of the depth.
 - **Intonation.** Slow drift, micro jitter, a small arch (sharper mid-phrase) and a sag at the phrase end. All scale with
