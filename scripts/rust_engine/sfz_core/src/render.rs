@@ -148,12 +148,28 @@ impl DynCurve {
             return 1.0;
         }
         let x = (t * sr / self.hop as f64).max(0.0);
-        let i = x.floor() as usize;
+        // x is never negative, so truncation is the floor (`f64::floor` is a libm call on baseline x86-64)
+        let i = x as usize;
         if i + 1 >= self.vals.len() {
             return *self.vals.last().unwrap();
         }
         let f = x - i as f64;
         self.vals[i] + (self.vals[i + 1] - self.vals[i]) * f
+    }
+
+    /// The one value `at` returns for every t in [t0, t1] when the curve does not move there, else None.
+    pub fn flat_over(&self, t0: f64, t1: f64, sr: f64) -> Option<f64> {
+        if !self.known() {
+            return Some(1.0);
+        }
+        let ix = |t: f64| ((t * sr / self.hop as f64).max(0.0)) as usize;
+        let last = self.vals.len() - 1;
+        let (a, b) = (ix(t0).min(last), (ix(t1) + 1).min(last));
+        let v = self.vals[a];
+        if !v.is_finite() || self.vals[a..=b].iter().any(|&x| x != v) {
+            return None;
+        }
+        Some(v)
     }
 }
 
@@ -841,13 +857,41 @@ fn render_layer(ctx: &Ctx, l: &Layer) -> Vec<f32> {
         if ctx.dynv.known() {
             let m = y.len() / 2;
             let sr = ctx.p.sr;
-            let rel: Vec<f64> = (0..m).map(|i| (ctx.dynv.at(l.on + i as f64 / sr, sr) / lv0).clamp(0.05, 4.0)).collect();
-            let (mn, mx) = rel.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), &x| (a.min(x), b.max(x)));
-            if m > 0 && (mx - mn > 1e-6 || (rel[0] - 1.0).abs() > 1e-6) {
-                for i in 0..m {
-                    let g = rel[i] as f32;
-                    y[i * 2] *= g;
-                    y[i * 2 + 1] *= g;
+            if m > 0 {
+                if let Some(v) = ctx.dynv.flat_over(l.on, l.on + (m - 1) as f64 / sr, sr) {
+                    // a flat stretch of the curve: `at` returns `v` exactly at every frame (v + 0 * f), so the
+                    // gain is one number and is not evaluated per frame
+                    let g = (v / lv0).clamp(0.05, 4.0);
+                    if (g - 1.0).abs() > 1e-6 {
+                        let g = g as f32;
+                        y.iter_mut().for_each(|s| *s *= g);
+                    }
+                } else {
+                    // the curve's position advances by 1/hop a frame: walked incrementally (no division per frame);
+                    // it differs from `at` by rounding only, far inside the Python parity bound (`_voice_tail`
+                    // calls the track's own dynamics function, which this curve already samples)
+                    let vals = &ctx.dynv.vals;
+                    let last = vals.len() - 1;
+                    let inv_hop = 1.0 / ctx.dynv.hop as f64;
+                    let inv_lv0 = 1.0 / lv0;
+                    let x0 = l.on * sr;
+                    let mut rel = vec![0f32; m];
+                    let (mut mn, mut mx) = (f64::INFINITY, f64::NEG_INFINITY);
+                    for (i, r) in rel.iter_mut().enumerate() {
+                        let x = ((x0 + i as f64) * inv_hop).max(0.0);
+                        let j = x as usize;
+                        let v = if j >= last { vals[last] } else { vals[j] + (vals[j + 1] - vals[j]) * (x - j as f64) };
+                        let g = (v * inv_lv0).clamp(0.05, 4.0);
+                        mn = mn.min(g);
+                        mx = mx.max(g);
+                        *r = g as f32;
+                    }
+                    if mx - mn > 1e-6 || (rel[0] as f64 - 1.0).abs() > 1e-6 {
+                        for (fr, &g) in y.chunks_exact_mut(2).zip(&rel) {
+                            fr[0] *= g;
+                            fr[1] *= g;
+                        }
+                    }
                 }
             }
         }
