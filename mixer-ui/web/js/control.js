@@ -156,11 +156,17 @@ function frameOrigin(o) {
 }
 
 function installFrames() {
-  window.addEventListener('message', async (ev) => {
+  // The listener must stay synchronous: an async listener returns a promise, and the browser then
+  // holds the message channel open waiting for it, warning "a listener indicated an asynchronous
+  // response" when the port closes first. The work is awaited inside instead.
+  window.addEventListener('message', (ev) => {
     const d = ev.data;
     if (!d || d.type !== 'mixer.run' || !ev.source || !frameOrigin(ev.origin)) return;
-    try { ev.source.postMessage({ type: 'mixer.result', id: d.id, ok: true, result: await run(d.name, d.args) }, ev.origin); }
-    catch (e) { ev.source.postMessage({ type: 'mixer.result', id: d.id, ok: false, error: String(e.message || e) }, ev.origin); }
+    const source = ev.source, origin = ev.origin;
+    (async () => {
+      try { source.postMessage({ type: 'mixer.result', id: d.id, ok: true, result: await run(d.name, d.args) }, origin); }
+      catch (e) { source.postMessage({ type: 'mixer.result', id: d.id, ok: false, error: String(e.message || e) }, origin); }
+    })();
   });
 }
 
