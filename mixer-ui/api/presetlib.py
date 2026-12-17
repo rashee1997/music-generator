@@ -19,7 +19,7 @@ import re
 import shutil
 import tempfile
 
-from common import ENGINE_LOCK, _load_json, _show, preset_root, write_all
+from common import ENGINE_LOCK, TEST_SECONDS, _load_json, _show, preset_root, write_all
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{0,47}$')
@@ -35,7 +35,7 @@ GROUPS = [('Sound', ['instruments', 'hybrids', 'vocals', 'voice', 'sfx', 'calls'
 PREVIEW = {'instruments': 'phrase', 'hybrids': 'phrase', 'vocals': 'phrase', 'sfx': 'hit', 'calls': 'call',
            'humanize': 'groove', 'spaces': 'room', 'fx': 'chain'}
 DESIGNER = {'spaces': 'room', 'environments': 'ambience', 'hybrids': 'instrument', 'vocals': 'vocal'}
-MAX_S = 12.0
+MAX_S = TEST_SECONDS[2]
 
 
 def _with(pdir, fn, extra=None):

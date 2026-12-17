@@ -24,12 +24,12 @@ import re
 import threading
 import uuid
 
-from common import _load_json, _show, load_json_strict, preset_root, write_all
+from common import TEST_SECONDS, _load_json, _show, load_json_strict, preset_root, write_all
 from designer import _with_project
 from projects import pick_score, project_dir
 
 NAME = re.compile(r'^[a-z][a-z0-9_]{1,39}$')
-MAX_S = 30.0
+MAX_S = TEST_SECONDS[2]
 SOUNDS = os.path.join('sounds', 'ambience')      # <project>/sounds/ambience/<environment>/: recordings brought in
 MAX_UPLOAD = 512 * 2 ** 20                       # ten minutes of 24-bit 96 kHz stereo is about 350 MB
 RENDERS = collections.OrderedDict()           # render id -> {pid, sr, parts: [(name, bytes)]}
