@@ -718,24 +718,35 @@ def example(pid, body):
 def templates(pid, body):
     """{kind} -> {templates: [{name, label}], presets: {name: preset}}: the shipped presets of that kind, smallest
     first, each carrying its AI guide (the same JSON "Show an example" shows, picked by name)."""
-    kind = body.get('kind')
-    if kind not in EXAMPLE_KINDS:
-        raise ValueError(f'kind must be one of {", ".join(EXAMPLE_KINDS)}')
+    import guides
     import presets
+    kind = body.get('kind')
+    folder = EXAMPLE_KINDS.get(kind) or (kind if kind in presets.KINDS else None)
+    if folder is None:
+        raise ValueError(f'kind must be one of {", ".join(sorted(set(EXAMPLE_KINDS) | set(presets.KINDS)))}')
     rows = []
-    for n, p in presets.load(EXAMPLE_KINDS[kind]).items():
-        if not isinstance(p, dict) or n.startswith('_') or not presets.is_shipped(EXAMPLE_KINDS[kind], n):
+    for n, p in presets.load(folder).items():
+        if not isinstance(p, dict) or n.startswith('_') or not presets.is_shipped(folder, n):
             continue
         if kind == 'model' and not str(p.get('engine') or '').startswith('instrument/'):
             continue
         rows.append((len(json.dumps(p)), n, {k: v for k, v in p.items() if not str(k).startswith('_')}))
     rows.sort(key=lambda x: (x[0], x[1]))
-    sizes = {n: size for size, n, _p in rows}
     out, names = {}, []
-    for n, p in _with_project(project_dir(pid), lambda: [(n, p) for _s, n, p in rows])[:40]:
-        out[n] = p
-        names.append(dict(name=n, label=f'{n} ({sizes.get(n, 0)} B)'))
+    for size, n, p in rows[:40]:
+        out[n] = {'for_an_ai': guides.guide(kind, p, n), **p}
+        names.append(dict(name=n, label=f'{n} ({size} B)'))
     return dict(templates=names, presets=out)
+
+
+def guide(pid, body):
+    """{kind} -> {lines, unknown, out_of_range}: the AI guide of a kind and its strictness in plain words (the JSON box
+    shows them folded, under the box, and copies them with the preset)."""
+    import guides
+    kind = str(body.get('kind') or '')
+    lines = _with_project(project_dir(pid), lambda: guides.guide(kind))   # a project's own _fields.json lines too
+    unknown, rng = guides.strictness(kind)
+    return dict(lines=lines, unknown=unknown, out_of_range=rng)
 
 
 def add_sfz_library(pid, body):

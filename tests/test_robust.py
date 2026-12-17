@@ -69,8 +69,13 @@ class Strict:
 class RegistryTests(unittest.TestCase):
     def test_every_primitive_renders(self):
         for name in env.PRIMITIVES:
-            y = render([{'primitive': name, 'gain_db': -20}])
-            self.assertTrue(np.isfinite(y).all(), name)
+            with self.subTest(primitive=name):
+                if name in ('recorded_bed', 'recorded_events'):    # these play files: without any they refuse, by design
+                    with self.assertRaises(ValueError):
+                        render([{'primitive': name, 'gain_db': -20}])
+                    continue
+                y = render([{'primitive': name, 'gain_db': -20}])
+                self.assertTrue(np.isfinite(y).all(), name)
 
     def test_aliases_resolve(self):
         for a, c in env.ALIASES.items():

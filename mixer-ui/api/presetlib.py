@@ -182,7 +182,7 @@ def check(pid, body):
     try:
         def run():
             p = presets.load(kind).get(name or 'unsaved') or {}
-            return presets.preset_problems(kind, name or 'unsaved', p)
+            return presets.preset_problems(kind, name or 'unsaved', p) + _extension_problems(kind)
         try:
             probs = [x.replace(tmp, '(unsaved)') for x in _with(pdir, run, tmp)]
         except Exception as exc:                        # a preset the loader cannot merge is its own problem
@@ -190,6 +190,15 @@ def check(pid, body):
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return dict(problems=probs)
+
+
+def _extension_problems(kind):
+    """A project's presets/<kind>/_fields.json documents fields; one naming a key the engine does not read is a
+    typo or a wish, so it is reported (the engine's declaration is the truth, the extension only documents it)."""
+    import preset_schema
+    base = {r.get('path') for r in preset_schema.fields(kind)} - {r.get('path') for r in preset_schema.declared(kind)}
+    return [f'presets/{kind}/_fields.json: "{path}" is not a field the engine reads for {kind}; the extension documents '
+            f'the engine, it cannot make a key render' for path in sorted(base) if path]
 
 
 def save(pid, body):
@@ -295,19 +304,17 @@ def preview(pid, body):
                         del rn.REPORT[k]
                 y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
                 meta = designer._expressive(y, sr, bpm, {k: dict(v) for k, v in rn.REPORT.items() if k.startswith('audition')})
-            elif how == 'chain':                              # an fx chain heard on a piano phrase (the source is body.source)
-                import fx_engine
-                ns = [dict(t=float(n[0]), d=float(n[1]), p=int(n[2]), v=float(n[3]))
-                      for n in (PHRASES.get(str(body.get('source') or 'melody')) or PHRASES['melody'])]
-                tr = dict(name='preview', instrument='piano', role='melody', notes=ns)
-                y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
-                chain = preset.get('chain') if isinstance(preset.get('chain'), list) else preset
-                y = fx_engine.apply(np.asarray(y, dtype=np.float32), sr, chain, seed=7)
-            else:                                             # room: a phrase on the piano heard in this space
+            else:                                             # room or chain: a piano phrase in this space, or through this chain
                 ns = [dict(t=float(n[0]), d=float(n[1]), p=int(n[2]), v=float(n[3])) for n in notes]
                 tr = dict(name='preview', instrument='piano', role='melody', notes=ns)
                 y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
-                y = designer._in_room(y, sr, name, pdir, float(body.get('send') if body.get('send') is not None else 0.45))
+                if how == 'chain':
+                    if not isinstance(preset.get('chain'), list):
+                        raise ValueError('this fx preset has no "chain" to hear')
+                    import fx_engine
+                    y = fx_engine.apply(np.asarray(y, dtype=np.float32), sr, preset['chain'], seed=7)
+                else:
+                    y = designer._in_room(y, sr, name, pdir, float(body.get('send') if body.get('send') is not None else 0.45))
             return y, sr, meta
         y, sr, meta = _with(pdir, run, tmp)
     finally:

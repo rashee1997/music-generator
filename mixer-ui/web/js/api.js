@@ -290,6 +290,7 @@ export const api = {
     check: (id, body) => call('POST', `/api/project/${id}/design/check`, body),
     example: (id, kind) => call('POST', `/api/project/${id}/design/example`, { kind }),   // a preset its designer's check accepts
     templates: (id, kind) => call('POST', `/api/project/${id}/design/templates`, { kind }),   // the shipped presets of a kind, smallest first
+    guide: (id, kind) => call('POST', `/api/project/${id}/design/guide`, { kind }),   // a kind's AI guide and its strictness
     save: (id, body) => call('POST', `/api/project/${id}/design/save`, body),
     addSfzLibrary: (id, body) => call('POST', `/api/project/${id}/design/add-sfz-library`, body),
     // the test setup (testbed.py, "testbed/1"): the rack, the placement and an arrangement of parts, as JSON

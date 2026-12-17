@@ -79,8 +79,7 @@ def preset(raw):
     return p
 
 
-def _num(v):
-    return preset_schema.num(v)
+_num = preset_schema.num
 
 
 def problems(p):

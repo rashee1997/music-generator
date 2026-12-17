@@ -10,13 +10,10 @@ guide cannot promise a field the check would refuse.
     CHOOSE         how to be creative within what the engine can really do
     WRITE          every accepted field, one line each
     RULES          this kind's strictness (what is refused, warned or ignored)
-    LISTEN         what to check
     EXAMPLE        where the copy above came from
 
 `guide(kind, preset)` returns the lines for a kind (with the preset it was made from, when one is given).
 """
-import json
-
 import preset_schema
 
 # how each kind treats a key its engine does not know, and a number out of range (the strictness the
@@ -37,19 +34,6 @@ RESEARCH = ['RESEARCH FIRST: look up the instrument, place, room or effect in th
 RULES_TAIL = ['- numbers as numbers, not strings; only the keys listed above',
               '- say "starting values, not measured" for any number you guessed',
               '- never claim a field renders if the engine ignores it']
-
-
-def _line(label, v):
-    return f'- {label}: {v}' if v not in (None, '') else f'- {label}'
-
-
-def _num_table(rows):
-    out = []
-    for p, spec in rows:
-        default, lo, hi, unit, doc = spec
-        d = 'none' if default is None else (f'{default:g}' if isinstance(default, (int, float)) else str(default))
-        out.append(f'- {p}: {doc} [{lo:g}..{hi:g}{" " + unit if unit not in (None, "-", "") else ""}], default {d}')
-    return out
 
 
 def _instrument_fields():
@@ -131,6 +115,7 @@ def _space_fields():
 
 def _fx_fields():
     import fx_engine
+    fx_engine.spec.register_fields()
     lib = fx_engine.spec.library()['effects']
     out = ['- chain: a list of effects, each {"type": <type>, "mix": 0..1, <its parameters>}',
            '- character: one sentence']
@@ -151,20 +136,57 @@ FIELDS = {
 }
 
 
+# a designer kind -> its presets folder; every other presets.KINDS kind is its own name and gets the generic guide
+FOLDER = {'model': 'instruments', 'hybrid': 'hybrids', 'vocal': 'vocals', 'sfx': 'sfx', 'environment': 'environments',
+          'space': 'spaces', 'fx': 'fx'}
+# the kinds whose own validator runs in presets.preset_problems (beyond the required keys)
+CHECKED = ('voice', 'mics', 'mix', 'humanize', 'performance', 'outputs')
+
+
+_DESIGNER = {v: k for k, v in FOLDER.items()}
+
+
+def strictness(kind):
+    """(unknown keys, out of range) in plain words, as the kind's check really treats them."""
+    kind = _DESIGNER.get(kind, kind)
+    if kind in STRICTNESS:
+        return STRICTNESS[kind]
+    if kind in CHECKED:
+        return ('its own check runs on save (the problems it reports say what it refuses)',
+                'its own check runs on save (the problems it reports say what it refuses)')
+    return ('not refused: only the required keys are checked, and a key the engine does not read is ignored',
+            'not checked: test it and say "starting values, not measured"')
+
+
+def _generic_fields(kind):
+    out = []
+    for r in preset_schema.fields(kind):
+        req = ' (required)' if r.get('required') else ''
+        typ = f' {r["type"]}' if r.get('type') and r['type'] != 'any' else ''
+        out.append(f'- {r["path"]}{req}:{typ} {r.get("doc") or ""}'.rstrip())
+    return out or ['- (no shipped preset of this kind to read its fields from)']
+
+
 def guide(kind, preset=None, name=None):
-    """The for_an_ai lines for a preset kind, as a list of strings."""
-    if kind not in STRICTNESS:
-        raise ValueError(f'no guide for kind {kind!r} (have: {", ".join(sorted(STRICTNESS))})')
-    unknown, rng = STRICTNESS[kind]
+    """The for_an_ai lines for a preset kind, as a list of strings: a designer kind (model, vocal, ...) or any
+    presets.KINDS kind (cultures, mix, ...)."""
+    import presets
+    if kind not in STRICTNESS and kind not in presets.KINDS:
+        raise ValueError(f'no guide for kind {kind!r} (have: {", ".join(sorted(set(STRICTNESS) | set(presets.KINDS)))})')
+    kind = _DESIGNER.get(kind, kind)                              # instruments -> model, vocals -> vocal, ...
+    unknown, rng = strictness(kind)
     lines = list(OPEN)
-    lines += ['', 'RESEARCH FIRST: look up the instrument, place, room or effect in the references/, and cite only what you read. Never invent a source.', '',
+    lines += [''] + RESEARCH + ['',
               'CHOOSE, CREATIVELY: combine what the engine really has (layers, effects, parts in a chain); prefer an installed plugin or an existing preset when the effect you want does not exist.',
               '', 'WRITE (every accepted field):']
     try:
-        lines += FIELDS[kind]()
+        lines += FIELDS[kind]() if kind in FIELDS else _generic_fields(kind)
     except Exception as e:                       # the engine could not be read here: say so, never guess
         lines.append(f'- (the field list could not be read from the engine: {e})')
     lines += ['', 'RULES:', f'- unknown keys: {unknown}', f'- out of range: {rng}'] + RULES_TAIL
+    own = preset_schema.project_guide(FOLDER.get(kind, kind))
+    if own:
+        lines += ['', 'THIS PROJECT ADDS:', *own]
     if preset is not None:
         lines += ['', f'EXAMPLE: the JSON above is the shipped preset "{name}" (its own check accepts it). Change it, or apply it as it is.']
     return lines

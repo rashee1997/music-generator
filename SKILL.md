@@ -300,7 +300,7 @@ exists so the agent can decide values, not so it can be quoted.
 ## Key Principles
 
 - **Modular**: Sound/space in `presets/`, notes in `scores/`, intent in `direction/`. No monolithic scripts.
-- **Three preset layers**: shipped, then the user's library (`~/.config/music-generator/presets/`, `MUSICGEN_USER_PRESETS`), then the project. A delivered piece copies the library presets it plays into the project first (`presets.py to-project`), see [`references/workflow/preset-library.md`](references/workflow/preset-library.md).
+- **Three preset layers**: shipped, then the user's library (`~/.config/music-generator/presets/`, `MUSICGEN_USER_PRESETS`), then the project. A delivered piece copies the library presets it plays into the project first (`presets.py to-project`), see [`references/workflow/preset-library.md`](references/workflow/preset-library.md), which also gives every kind's JSON box guide and strictness.
 - **One vocabulary**: a track's `role` is a function from `scripts/roles.py`; synonyms live in its alias table only.
 - **Declare the subject**: `piece_type` and `focus` say what the piece is, and `focus.declared` holds the promise.
 - **Research-driven**: Every custom instrument/vocal/culture needs KB research citations.

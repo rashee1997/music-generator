@@ -694,7 +694,7 @@ export function createRoomDesigner(cb) {
     return c;
   }
   function rawJson() {
-    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast: cb.toast, example: () => api.design.example(cb.pid(), 'space') });
+    return jsonBox({ get: () => P, set: (d) => { P = d; changed(true); }, toast: cb.toast, example: () => api.design.example(cb.pid(), 'space'), kind: 'space', pid: cb.pid });
   }
 
 

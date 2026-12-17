@@ -1717,3 +1717,6 @@ button.link { background: none; border: none; padding: 0; text-decoration: under
 .ds-edhead { padding: 4px 2px; }
 .ds-part textarea { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 11px; }
 .ds-part .ds-row { flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* the JSON box guide for an AI: folded, scrolls inside */
+.ds-guide pre { max-height: 260px; overflow: auto; white-space: pre-wrap; font-size: 11px; margin: 4px 0 0; }

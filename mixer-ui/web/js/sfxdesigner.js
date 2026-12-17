@@ -196,7 +196,7 @@ export function createSfxDesigner(cb) {
   // paste a whole preset: the engine's own check (presets.py validate) runs on it, and a save is refused while it finds a problem
   function rawJson() {
     return h('details', { class: 'sx-all' }, h('summary', {}, 'The preset as JSON (whole, or one layer or part)'),
-      jsonBox({ get: () => P, set: (d) => { if (typeof d.name === 'string' && !name) name = d.name; P = d; changed(true); }, toast, example: () => api.design.example(cb.pid(), 'sfx') }));
+      jsonBox({ get: () => P, set: (d) => { if (typeof d.name === 'string' && !name) name = d.name; P = d; changed(true); }, toast, example: () => api.design.example(cb.pid(), 'sfx'), kind: 'sfx', pid: cb.pid }));
   }
 
 

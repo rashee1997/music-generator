@@ -602,6 +602,7 @@ export function createDesigner(el, cb) {
     return h('details', { class: 'ds-card ds-jsonbox', open: open || jsonOpen || undefined, ontoggle: (e) => { if (!open) jsonOpen = e.target.open; } },
       h('summary', {}, 'Paste JSON and Apply: one instrument, or an arrangement with several instruments and parts'),
       jsonBox({ get: () => P || {}, set: (d) => { if (isTestbed(d)) return toSetup(d); adopt(d); drawMid(); changed(); }, toast: cb.toast, example: () => api.design.example(cb.pid(), kind),
+        kind: kind === 'model' || kind === 'hybrid' ? kind : null, pid: cb.pid, templates: null,
         setupExample: async () => { const r = await api.design.testbed.example(cb.pid()); tbSchema = r.schema; return r.testbed; }, extra: tbLoad }));
   }
 

@@ -810,6 +810,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, designer.example(pid, body))
             if act == 'templates':
                 return self._send(200, designer.templates(pid, body))
+            if act == 'guide':
+                return self._send(200, designer.guide(pid, body))
             if act == 'audition':
                 wav, meta = designer.audition(pid, body, want_meta=True)
                 return self._send(200, wav, 'audio/wav', {'X-Expressive': json.dumps(meta, separators=(',', ':'))})

@@ -297,4 +297,4 @@ download; a custom model is verified with `model_check.py`; a hybrid is declared
 is `references/workflow/creative-agency.md`. A section part (violins, horns, celli) renders as several players: the
 track's `ensemble`, else its instrument preset's, else the family default in
 `references/data/presets/sections/sections.json` for a section on a one-player sample (`scripts/section_feel.py`
-shows which and why; `"ensemble": false` keeps one player). A preset validator uses `scripts/preset_schema.py`, and a designer's JSON example carries its AI guide (`for_an_ai`, ignored on Apply).
+shows which and why; `"ensemble": false` keeps one player). Author any preset kind in its JSON box: its folded guide (`for_an_ai`, ignored on Apply) lists the fields and the kind's strictness (`references/workflow/preset-library.md`).

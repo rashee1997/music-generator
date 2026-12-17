@@ -160,7 +160,7 @@ class Defaults(unittest.TestCase):
     def test_every_effect_runs_on_its_defaults_and_keeps_shape_and_type(self):
         x = noise(3.0)
         for kind in fx_engine.effect_names():
-            if kind in ('external',):
+            if kind in ('external', 'vst3', 'clap'):      # these host a plugin file a test machine does not have
                 continue
             item = {'type': kind}
             if kind == 'pedalboard':
