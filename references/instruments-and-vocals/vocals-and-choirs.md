@@ -20,9 +20,12 @@ own `vocal` block (any key or section of the vocal config). Notes take `c` (cent
 
 ## Choosing the choir for this piece (read before rendering)
 
-The engine ships 8 styles (tuvan_kargyraa, tuvan_sygyt, bulgarian_chant,
+The engine ships 19 styles (tuvan_kargyraa, tuvan_sygyt, bulgarian_chant,
 nordic_kulning, qawwali_devotional, gregorian_monastic, african_polyphony,
-classical_choir), 10 expression profiles (cinematic, devotional, ethereal,
+classical_choir, and the singing-habit rows carnatic_vocal, tamil_folk, tamil_oppari,
+tamil_film, kerala_sopanam, malayalam_folk, hindustani_khayal, arabic_maqam, sean_nos,
+enka, west_african_lead: these keep the vowels and set vibrato, slides, overshoot and
+the style's own ornaments; vocal-engine.md §5), 10 expression profiles (cinematic, devotional, ethereal,
 gentle, hopeful, intimate, melancholic, mysterious, powerful, reflective),
 and 6 roles (melody, counter, chord, pad, arp, bass). Every vocal part in a
 score names a style + expression + role (+ voices, formant_scale) and says

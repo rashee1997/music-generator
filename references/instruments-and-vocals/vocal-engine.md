@@ -129,7 +129,16 @@ structure works as designed, not that it sounds like a person humming.
   the note and the one above with holds at both ends (Viraraghavan et al. 2017), not a wide vibrato; its `cents` is the
   distance to that upper note, which `raga.py ornament` fills from the raga. An ornament sets how much of the note's
   vibrato remains (`vibrato` per row). The rows are starting values from the papers and culture files, not tuned by
-  ear. All of these pass through a vocal arrangement (`vocal_arrangement/1`),
+  ear.
+- **World singing styles are habits, not timbres.** A note's or a track's `style` may name a habit row in `styles.json`
+  that keeps the vowels and sets how the singer moves: `pitch` (performance overrides: portamento, overshoot,
+  preparation, jitter), `technique` (bulgarian_chant tunes F1 to the 2nd harmonic: `technique.tuning_harmonic` 2,
+  Henrich, Kiek, Smith & Wolfe 2007), `orn_long` (a named ornament on every note at least `min_s` long) and `orn_last`
+  (one on a phrase's last note). Rows: carnatic_vocal (little vibrato; write the raga's kampita per note),
+  tamil_folk, tamil_oppari (scoop and the lament droop), tamil_film, kerala_sopanam (plain, step-like notes, no
+  vibrato, little overshoot), malayalam_folk, hindustani_khayal, arabic_maqam (cry and qafla), sean_nos (cuts, almost
+  no vibrato), enka (kobushi, late wide vibrato), west_african_lead. A note's own `orn`/`bend` wins over the habit.
+  Tuning (shruti, maqam quarter tones) is still written per note with `c`, because it depends on the scale degree. All of these pass through a vocal arrangement (`vocal_arrangement/1`),
   Send to score and the designer's audition.
 - A note shorter than a ramp, overlapping notes, and extreme registers (E1 to E7) are handled and tested.
 
