@@ -19,6 +19,8 @@
           v                                       v
 +-----------------------------------------------------------------------------------+
 | Audio Engine & Quality Pipeline (scripts/)                                        |
+|  Preset validation: presets.py -> preset_schema.py (num/unknown/check_value)       |
+|              -> each engine's own schema (biome, instrument, sfx, environment...)  |
 |  Stage 1-3: pipeline.py -> project_gate.py -> preflight_lint.py -> humanize_engine|
 |  Stage 4-4b: render_natural.py (sfizz_render/sfz_py/SF2/synth) -> stem_cache.py   |
 |              -> stem_gate.py (.cache/stems/<hash>.wav, .cache/gate/stem_qa.json)  |

@@ -21,7 +21,7 @@ means the preset can be rendered. Every number that is not from a source carries
 
 A number that may follow a slow curve is written {"control": "<name>"} and the name must exist in the preset's `controls`.
 """
-import math
+import preset_schema
 
 from biome import SCHEMA_ID, context
 from phys_core import geometry, materials as mat_mod, medium as medium_mod
@@ -93,7 +93,7 @@ D_DISTS = ('fixed', 'lognormal')
 
 
 def _num(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+    return preset_schema.num(v)
 
 
 def _check(path, v, out, where):
@@ -336,6 +336,9 @@ def problems(preset):
     if preset.get('schema') != SCHEMA_ID:
         out.append(f'schema: "{SCHEMA_ID}" expected, got {preset.get("schema")!r}')
     out += [f'unknown top-level key "{k}" (known: {", ".join(TOP_KEYS)})' for k in preset if k not in TOP_KEYS]
+    preset_schema.register_fields('environments', [
+        dict(path=path, type='number', range=[spec[1], spec[2]], default=spec[0], unit=spec[3], doc=spec[4])
+        for path, spec in NUMBERS.items()])
     if preset.get('kind', 'environments') != 'environments':
         out.append(f'kind: a biome is an environments preset, not "{preset["kind"]}"')
     if not preset.get('character') or not str(preset.get('character')).strip():

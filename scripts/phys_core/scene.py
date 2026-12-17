@@ -52,6 +52,7 @@ if _SCRIPTS not in sys.path:
     sys.path.insert(0, _SCRIPTS)
 
 import sound_model
+import preset_schema
 
 from . import calibrate, controls, geometry, materials, mechanisms, motion, propagate, render
 
@@ -105,9 +106,7 @@ def _action_problems(act, where):
     out = []
     if not isinstance(act, dict):
         return [f'{where}: a timeline entry is an object (interaction, target, at)']
-    for k in act:
-        if k not in ACTION_KEYS:
-            out.append(f'{where}: unknown key "{k}" (known: {", ".join(sorted(ACTION_KEYS))})')
+    preset_schema.unknown(where, act, ACTION_KEYS, out)
     kind = act.get('interaction', 'impact')
     if kind not in render.INTERACTIONS:
         out.append(f'{where}.interaction "{kind}": use one of {", ".join(render.INTERACTIONS)}')
@@ -127,9 +126,7 @@ def problems(scene):
     if not isinstance(scene, dict):
         return ['a scene is an object {"seconds": ..., "objects": {...}, "timeline": [...]} (see phys_core/scene.py)']
     out = []
-    for k in scene:
-        if k not in LIVE:
-            out.append(f'scene: unknown key "{k}" (known: {", ".join(sorted(LIVE))})')
+    preset_schema.unknown('scene', scene, LIVE, out)
     sec = scene.get('seconds', 1.0)
     if isinstance(sec, bool) or not isinstance(sec, (int, float)) or not 0.02 <= sec <= 3600:
         out.append(f'scene.seconds={sec!r}: use a number from 0.02 to 3600')
