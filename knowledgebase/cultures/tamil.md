@@ -162,6 +162,14 @@ Wrap lead notes in one of three articulation envelopes instead of holding a cons
 
 For a singer these are note keys: `orn: "tamil_scoop"`, `orn: {"name": "kampita", "cents": <distance to the next raga note>}` and `orn: "sob_droop"` (`references/data/vocal-engine-data/ornaments.json`). Measured Carnatic kampita (Viraraghavan et al. 2017) is slower than 5.5-7 Hz: transients of 100-200 ms with holds of at least 70 ms on each note, about 3 Hz; the vocal row follows the measurement, the instrument vibrato above keeps 6 Hz.
 
+### 4.2b Singing Tamil words
+
+A sung Tamil line uses the engine's Tamil sounds in each note's `syl` (one syllable per note, case-sensitive): `T D N L` for
+ட ண ள and the other retroflex sounds, `Zh` for ழ, `U` for the short final u, lower-case `t d n l r` for the dental and
+alveolar ones. "tamizh" is two notes, `ta` and `miZh`, or three, `ta`, `mi`, `ZhU`, when it is sung with the u ending.
+Tamil stops are unaspirated: the `T`/`D` rows have short voice-onset times. Pick a habit with the note's or track's
+`style`: `tamil_folk`, `tamil_oppari`, `tamil_film` or `carnatic_vocal` (vocal-engine.md §5).
+
 ### 4.3 Kuthu 12-step (6/8 tisra) grid
 
 Velocity per subdivision, twelve subdivisions a bar (two groups of six), with the micro-shift in milliseconds:
