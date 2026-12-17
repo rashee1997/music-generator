@@ -35,8 +35,9 @@ carries them keeps its own.
     score["declared_rests"]           [[start_s, end_s], ...]   a hit's `silence_after_s`: what the master dips (mastering.rest_dip)
 """
 import json
-import math
 import os
+
+import preset_schema
 
 HALF_S = 0.150           # the window either side of a hard hit: the gate's drop measure is ~20 ms frames, a cut is on the frame
 RAMP_MS = 15.0            # the renderer's micro-ramp: slower than a click, faster than any audible decay
@@ -46,7 +47,7 @@ MAX_REST_S = 10.0         # a declared rest longer than this is a section, not a
 
 
 def _num(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v))
+    return preset_schema.num(v)
 
 
 def read_sheet(project_dir):
