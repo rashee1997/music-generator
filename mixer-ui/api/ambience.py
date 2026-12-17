@@ -183,6 +183,7 @@ def _rules(p):
 def check(pid, body):
     pdir = project_dir(pid)
     p = _clean(body.get('preset'))
+    p = {k: v for k, v in p.items() if k != 'for_an_ai'}     # the AI guide rides in an example; the engine never reads it
 
     def run():
         import environment as E

@@ -458,7 +458,7 @@ export function createAmbienceDesigner(cb) {
   function drawRight() {
     if (!P) { right.replaceChildren(); return; }
     const it = items()[sel_];
-    right.replaceChildren(...[it ? partCard(it) : '', placeCard(), ...worldCards(), saveCard(), card('Raw JSON', [rawJson()], { closed: true })].filter(Boolean));
+    right.replaceChildren(...[card('Raw JSON', [rawJson()], { closed: true }), it ? partCard(it) : '', placeCard(), ...worldCards(), saveCard()].filter(Boolean));
   }
   const ch = () => changed(), chR = () => changed({ redraw: true });
 

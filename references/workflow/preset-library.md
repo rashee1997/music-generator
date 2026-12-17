@@ -47,3 +47,12 @@ The preset, sfx, instrument, voice, room, ambience and FX-chain panels each have
 project save. It writes the preset alone (the score is not changed), refuses a shipped name, and backs up a file it
 replaces to the open project's `.ui_backups/`. The preset browser marks library presets with ◆; saving a library
 preset there without "to my library" makes a project copy. Over the API, every save takes `"to": "library"`.
+
+### The JSON box and its AI guide
+
+Every designer's JSON box takes a whole preset or one part of it (a layer, a voice, a resonator, an effect), and
+the engine's own check runs on the result. **Show an example** returns a shipped preset that passes that check with
+`for_an_ai` lines on top (`mixer-ui/api/guides.py`): the goal, what to research, how to be creative, every accepted
+field with its range, this kind's strictness (what is refused, warned or ignored) and what to listen for. One copy
+of the JSON is therefore a whole prompt for an AI. `for_an_ai` is ignored on Apply and dropped on save, never a value
+the engine reads.

@@ -189,9 +189,8 @@ export function createSfxDesigner(cb) {
       h('button', { class: 'ds-x', title: 'Save this effect to your own library (~/.config/music-generator/presets/sfx/), read by every project', onclick: () => save({ to: 'library' }) }, 'Save to my library'));
     const level = h('div', { class: 'sx-level' }, ...LEVEL.map(([k, l, lo, hi, st]) => h('label', {}, l, ' ',
       num(P[k], lo, hi, st, (v) => { if (v == null) delete P[k]; else P[k] = v; changed(false); }))));
-    mid.replaceChildren(head, level, wayEditor(way), spaceEditor(),
-      h('details', { class: 'sx-all' }, h('summary', {}, 'The whole preset'), treeForm(P, { onChange: () => changed(false), openDepth: 1 })),
-      rawJson());
+    mid.replaceChildren(rawJson(), head, level, wayEditor(way), spaceEditor(),
+      h('details', { class: 'sx-all' }, h('summary', {}, 'The whole preset'), treeForm(P, { onChange: () => changed(false), openDepth: 1 })));
   }
 
   // paste a whole preset: the engine's own check (presets.py validate) runs on it, and a save is refused while it finds a problem

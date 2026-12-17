@@ -554,6 +554,7 @@ export function createVocalDesigner(cb) {
     const roles = ['melody', 'lead', 'vocal', 'counter', 'pad', 'chord', 'texture', 'drone'];
     const card = (title, kids, closed) => { const d = h('details', { class: 'fk-card', open: closed ? undefined : true }); d.append(h('summary', {}, title), ...kids.filter(Boolean)); return d; };
     right.replaceChildren(
+      card('Raw JSON', [rawJson()], true),
       card('Identity', [
         text('Name', () => P.name, (v) => { P.name = v.trim(); changed(); }, { placeholder: 'lowercase_name', title: 'presets/vocals/<name>.json; a part sings it as instrument "<name>"' }),
         text('Character', () => P.character, (v) => { P.character = v; changed(); }, { rows: 3, placeholder: 'One sentence: who sings, how, and why this voice for this piece' }),
@@ -563,8 +564,7 @@ export function createVocalDesigner(cb) {
         text('Range low', () => (P.register_range || [])[0], (v) => { P.register_range = [v, (P.register_range || [])[1] || 'C5']; changed(true); }, { placeholder: 'A3' }),
         text('Range high', () => (P.register_range || [])[1], (v) => { P.register_range = [(P.register_range || [])[0] || 'C3', v]; changed(true); }, { placeholder: 'E5' }),
         text('Sources', () => P.sources, (v) => { P.sources = v; changed(); }, { rows: 2, lines: true, placeholder: 'Knowledge-base ids or research notes it rests on' })]),
-      saveCard(card),
-      card('Raw JSON', [rawJson()], true));
+      saveCard(card));
   }
   function saveCard(card) {
     const opts = [['none', 'Only save the preset'], ...(cat.tracks.length ? [['assign', 'Sing a part of the score with it']] : []), ['add', 'Add a new part on it']];
