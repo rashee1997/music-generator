@@ -7,6 +7,7 @@
 
 pub mod blend;
 pub mod dsp;
+pub mod json;
 pub mod parse;
 pub mod render;
 pub mod spec;

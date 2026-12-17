@@ -169,25 +169,9 @@ pub fn xfade_loop(data: &[f32], ls: usize, le: usize, xf: usize) -> Vec<f32> {
     out
 }
 
-/// `np.interp` over breakpoints sorted by x (held flat past both ends).
+/// `np.interp` over breakpoints sorted by x (held flat past both ends). One implementation: `json::interp`.
 pub fn interp_points(x: f64, pts: &[(f64, f64)]) -> f64 {
-    if pts.is_empty() {
-        return 0.0;
-    }
-    if x <= pts[0].0 {
-        return pts[0].1;
-    }
-    let last = pts[pts.len() - 1];
-    if x >= last.0 {
-        return last.1;
-    }
-    let j = pts.partition_point(|p| p.0 <= x) - 1;
-    let (x0, y0) = pts[j];
-    let (x1, y1) = pts[j + 1];
-    if x1 <= x0 {
-        return y1;
-    }
-    y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    crate::json::interp(pts, x)
 }
 
 #[cfg(test)]
