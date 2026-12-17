@@ -105,15 +105,61 @@ def _extension_rows(kind, root):
     return rows
 
 
+_SHIPPED = {}             # kind -> rows read from its shipped presets (they do not change while the process runs)
+_JSON_TYPES = ((bool, 'boolean'), ((int, float), 'number'), (str, 'string'), (list, 'array'), (dict, 'object'))
+
+
+def _json_type(v):
+    for t, name in _JSON_TYPES:
+        if isinstance(v, t):
+            return name
+    return 'any'
+
+
+def _shipped_rows(kind):
+    """For a kind no engine has declared yet: its required keys (presets.KINDS), then every top-level key its shipped
+    presets carry, each with the JSON type it holds. A list of what the shipped data really uses, never a promise of
+    more; an engine's own register_fields replaces it."""
+    if kind in _SHIPPED:
+        return _SHIPPED[kind]
+    rows = []
+    try:
+        import presets
+        spec = presets.KINDS.get(kind)
+        if spec is not None:
+            required = list(spec.get('required') or [])
+            seen = {}
+            for preset in presets.load(kind, only=[presets.SKILL_PRESETS]).values():
+                for k, v in (preset or {}).items():
+                    if not str(k).startswith('_'):
+                        seen.setdefault(k, set()).add(_json_type(v))
+            for k in required + sorted(k for k in seen if k not in required):
+                types = sorted(seen.get(k) or ())
+                rows.append(dict(path=k, type=types[0] if len(types) == 1 else 'any', required=k in required,
+                                 doc='required' if k in required else 'carried by a shipped preset',
+                                 source='shipped presets'))
+    except Exception:
+        rows = []
+    _SHIPPED[kind] = rows
+    return rows
+
+
+def _engine_rows(kind):
+    rows = _FIELDS.get(kind)
+    return list(rows) if rows else list(_shipped_rows(kind))
+
+
 def declared(kind):
-    """The engine's own declaration for a kind (without any project extension), for a check that compares them."""
-    return list(_FIELDS.get(kind, ()))
+    """The engine's own declaration for a kind (without any project extension), for a check that compares them.
+    A kind no engine has declared answers with the keys its shipped presets carry."""
+    return _engine_rows(kind)
 
 
 def fields(kind):
-    """The declared fields of a kind, as dictionaries: the engine's rows, then each project root's extension
-    (presets/<kind>/_fields.json, later roots winning a path). Empty when nothing is declared."""
-    rows = {r.get('path'): r for r in _FIELDS.get(kind, ()) if isinstance(r, dict) and r.get('path')}
+    """The declared fields of a kind, as dictionaries: the engine's rows (or, until an engine declares them, the keys
+    its shipped presets carry), then each project root's extension (presets/<kind>/_fields.json, later roots winning
+    a path). Empty when nothing is declared and nothing is shipped."""
+    rows = {r.get('path'): r for r in _engine_rows(kind) if isinstance(r, dict) and r.get('path')}
     for root in _project_roots():
         for r in _extension_rows(kind, root):
             rows[r['path']] = r

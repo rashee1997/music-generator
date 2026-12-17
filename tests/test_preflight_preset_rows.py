@@ -33,6 +33,14 @@ class PresetRowsTests(unittest.TestCase):
         self.assertEqual(rows[0][0], 'WARN')
         self.assertIn('bogus_field', rows[0][2])
 
+    def test_a_broken_extension_is_a_warning_not_a_crash(self):
+        with open(os.path.join(self.proj, 'presets', 'vocals', '_fields.json'), 'w', encoding='utf-8') as fh:
+            fh.write('{"fields": [')
+        rows = [r for r in pl.preset_rows(self._score(), self.proj, lambda k, n: {}) if r[1] == 'preflight.preset_fields']
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0][0], 'WARN')
+        self.assertIn('could not be read', rows[0][2])
+
     def test_an_ignored_preset_key_is_a_warning_once(self):
         rows = [r for r in pl.preset_rows(self._score(), self.proj, lambda k, n: {'nonsense_key': 1, 'source': {}})
                 if r[1] == 'preflight.preset_keys']

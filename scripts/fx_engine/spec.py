@@ -327,6 +327,8 @@ def library_problems(registered=()):
     lib = library()
     out = []
     for key in COMMON_KEYS:
+        if key == 'modulators':                  # read off the step itself (fx_engine.render), never a library parameter
+            continue
         if key not in (lib.get('common') or {}):
             out.append(f'common: missing "{key}"')
     groups = [('common', lib.get('common') or {})] + [(f'{n}', e.get('params') or {}) for n, e in lib['effects'].items()]

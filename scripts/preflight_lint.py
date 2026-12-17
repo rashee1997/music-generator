@@ -43,15 +43,15 @@ import numpy as np
 
 AZ_MIN_DEG, EL_MIN_DEG = 25.0, 15.0      # the gate's own z-separation limits (quality gate row spatial.z_separation)
 
-# preflight.preset_fields: the kinds a project may document with presets/<kind>/_fields.json (the ones whose
-# fields preset_schema can answer). preflight.preset_keys: a kind whose engine ignores an unknown top-level key
-# (its read keys come from vocal_engine/config.read_keys and spatial_hrtf/room.SPACE_KEYS).
-PRESET_PROJECT_FIELDS = ('instruments', 'hybrids', 'vocals', 'sfx', 'environments', 'spaces', 'fx', 'voice')
-
-
 # ------------------------------------------------------------------ helpers
 import gate_constants
+import presets
 import roles
+
+# preflight.preset_fields: the kinds a project may document with presets/<kind>/_fields.json (every kind in
+# presets.KINDS). preflight.preset_keys: a kind whose engine ignores an unknown top-level key
+# (its read keys come from vocal_engine/config.read_keys and spatial_hrtf/room.SPACE_KEYS).
+PRESET_PROJECT_FIELDS = tuple(presets.KINDS)   # every preset kind can be documented by a project
 
 
 def k_SFX_MIN_FRACTION():
@@ -295,10 +295,19 @@ def preset_rows(score, project_dir, lookup):
         if not os.path.isfile(p):
             continue
         declared = {r.get('path') for r in preset_schema.declared(kind)}
-        with open(p, encoding='utf-8') as fh:
-            data = json.load(fh)
+        try:
+            with open(p, encoding='utf-8') as fh:
+                data = json.load(fh)
+        except (OSError, ValueError) as exc:         # a broken file is reported, never a crash of the whole preflight
+            out.append(('WARN', 'preflight.preset_fields',
+                        f'presets/{kind}/{preset_schema.EXTENSION_FILE}: could not be read ({exc}); its fields are ignored'))
+            continue
         rows = data.get('fields') if isinstance(data, dict) else data
-        for r in rows or []:
+        if not isinstance(rows, list):
+            out.append(('WARN', 'preflight.preset_fields',
+                        f'presets/{kind}/{preset_schema.EXTENSION_FILE}: needs a list of fields (or {{"fields": [...]}}); its fields are ignored'))
+            continue
+        for r in rows:
             path = r.get('path') if isinstance(r, dict) else None
             if path and path not in declared:
                 extensions.setdefault(kind, []).append(path)

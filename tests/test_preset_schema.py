@@ -96,5 +96,16 @@ class ProjectExtensionTests(unittest.TestCase):
         self.assertIn('"project_only"', probs[0])
 
 
+class EveryKindTests(unittest.TestCase):
+    def test_every_preset_kind_has_a_field_list_with_its_required_keys(self):
+        import presets
+        for kind, spec in presets.KINDS.items():
+            with self.subTest(kind=kind):
+                paths = [r['path'] for r in ps.fields(kind)]
+                self.assertTrue(paths, kind)
+                for key in spec.get('required') or []:
+                    self.assertIn(key, paths)
+
+
 if __name__ == '__main__':
     unittest.main()

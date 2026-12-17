@@ -387,11 +387,11 @@ def m_compressed_crest(score):
     """Less than 8 dB of crest on the master. Crest is a master property, so from the score alone it can only
     be proxied: a mix whose mastering sheet asks for heavy limiting (a low true-peak ceiling with a
     compressor ratio above 4, or a loudness target above -14 LUFS) is the compressed master the register
-    row forbids. Without a mix the score cannot produce it, so it reports clear with the reason named."""
+    row forbids. Without a mastering sheet the score says nothing about crest, so it is unmeasured (None), not clear."""
     mix = score.get('mix') or {}
     mastering = mix.get('mastering') or {}
     if not mastering:
-        return False, 'no mastering sheet in the score: crest is set at mix time, not written here'
+        return None, 'no mastering sheet in the score: crest is set at mix time, not written here'
     ratio = mastering.get('ratio') or mastering.get('compressor') or {}
     r = float(ratio.get('ratio', 1.0)) if isinstance(ratio, dict) else float(ratio or 1.0)
     target = float(mastering.get('target_lufs') or mastering.get('lufs') or -99.0)
@@ -429,6 +429,9 @@ def gesture_hits(score, avoid):
             got, detail = fn(score)
         except Exception as exc:                      # a measurement that cannot run is not a pass
             unmeasured.append(f'{g} (measurement failed: {exc})')
+            continue
+        if got is None:                               # the score holds nothing to measure: reported, never passed
+            unmeasured.append(g)
             continue
         if got:
             hits.append((g, detail))
