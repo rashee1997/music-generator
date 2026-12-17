@@ -838,6 +838,11 @@ export function createDesigner(el, cb) {
     const opts = [...insts.map((n) => `inst:${n}`), ...(cur && !insts.map((n) => `inst:${n}`).includes(cur) ? [cur] : [])];
     const set = (k, v) => { if (v === '' || v == null) delete pt[k]; else pt[k] = v; drawArr(); };
     const inst = h('select', { onchange: (e) => { set('instrument', e.target.value); drawInsts(); } }, ...opts.map((o) => h('option', { value: o, selected: o === cur }, o.startsWith('inst:') ? `${o.slice(5)} (${instKind(tb.instruments[o.slice(5)])})` : o)));
+    const ROLE_OPTS = ['melody', 'chord', 'pad', 'bass', 'arp', 'counter', 'texture'], HZ_OPTS = ['tight', 'natural', 'loose', 'rubato', 'punchy', 'bouncy'];
+    const roleSel = h('select', { title: 'What this part is: a chord, pad, arp, counter or texture part rolls its chords; a pad keeps its slow pitch life', onchange: (e) => set('role', e.target.value === 'melody' ? null : e.target.value) },
+      ...ROLE_OPTS.map((o) => h('option', { value: o, selected: (pt.role || 'melody') === o }, o)));
+    const hzSel = h('select', { title: 'How much timing, velocity and strum variation the player brings', onchange: (e) => set('humanize', e.target.value === 'natural' ? null : e.target.value) },
+      ...HZ_OPTS.map((o) => h('option', { value: o, selected: (pt.humanize || 'natural') === o }, o)));
     const rp = h('textarea', { rows: 4, spellcheck: false, placeholder: '{"rack": {...}, "place": {...}}' }, JSON.stringify({ ...(pt.rack ? { rack: pt.rack } : {}), ...(pt.place ? { place: pt.place } : {}) }, null, 1));
     const msg = h('span', { class: 'sub' });
     return h('div', { class: 'ds-card ds-part' },
@@ -849,6 +854,8 @@ export function createDesigner(el, cb) {
         h('label', {}, 'instrument ', inst),
         insts.includes(cur.slice(5)) && cur.startsWith('inst:') ? h('button', { onclick: () => openInst(cur.slice(5)) }, 'Edit this instrument') : null,
         h('label', {}, 'group ', h('input', { value: pt.group || '', size: 10, placeholder: 'none', onchange: (e) => set('group', e.target.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_')) })),
+        h('label', {}, 'role ', roleSel),
+        h('label', {}, 'humanize ', hzSel),
         h('label', {}, 'volume ', h('input', { type: 'number', step: 0.5, min: -40, max: 12, value: +pt.gain_db || 0, style: 'width:4.5em', onchange: (e) => set('gain_db', Math.max(-40, Math.min(12, +e.target.value || 0)) || null) }), ' dB'),
         h('label', {}, h('input', { type: 'checkbox', checked: !!pt.mute, onchange: (e) => set('mute', e.target.checked || null) }), ' mute')),
       h('div', { class: 'sub' }, 'Rack (EQ, effects, room) and placement of this part, as JSON:'), rp,
@@ -1015,7 +1022,7 @@ export function createDesigner(el, cb) {
       ((q && q.layers) || []).forEach((ly) => { if (ly && ly.source === 'model' && own[ly.instrument]) used.add(ly.instrument); });
       deps = [...used].sort().map((m) => [m, instSound(own[m])]);
     }
-    return JSON.stringify(canon([pt.instrument, pt.sfz ?? null, pt.notes, pt.dynamics ?? null, +tb.bpm || 96, deps]));
+    return JSON.stringify(canon([pt.instrument, pt.sfz ?? null, pt.notes, pt.dynamics ?? null, pt.role ?? null, pt.humanize ?? null, +tb.bpm || 96, deps]));
   }
   const partBufs = new Map();                        // a rendered part is kept until its notes, its own instrument or the tempo change
   async function renderParts(parts, my) {            // each part rendered dry: "@design" by the designer, the rest by the engine

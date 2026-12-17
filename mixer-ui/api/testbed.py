@@ -18,6 +18,7 @@ import tempfile
 
 from common import ROOT, _load_json
 from projects import project_dir
+import roles
 
 FORMAT = 'testbed/1'
 FOLDER = os.path.join('presets', 'testbeds')
@@ -41,7 +42,7 @@ GLUE = {
 }
 GROUP_KEYS = {'glue', 'send', 'gain_db'}
 AI_KEY = 'for_an_ai'     # the guide carried inside an example, so one copy of the JSON is a whole prompt; ignored on Apply, dropped on save
-PART_KEYS = {'name', 'group', 'instrument', 'sfz', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute'}
+PART_KEYS = {'name', 'group', 'instrument', 'sfz', 'notes', 'dynamics', 'rack', 'place', 'gain_db', 'mute', 'role', 'humanize'}
 # the effects the browser test rack plays live (fx.js SUPPORT live/approx, reverb aside: the rack's room is the reverb);
 # every effect of the library can go in an instrument's saved fx chain, which the engine renders (fx_engine)
 RACK_FX = ('delay', 'tremolo', 'autopan', 'ring_mod', 'compressor', 'stereo_width', 'chorus', 'flanger', 'phaser',
@@ -56,7 +57,9 @@ HELP = {
     'place': 'azimuth -180..180 degrees (0 ahead, 90 right, -90 left), elevation -90..90, distance 0.3..50 m (mostly more room; level 0 dB to 2 m, -3 at 5 m, -8 at 12 m), width 0..1 (0 mono)',
     'parts': f'up to {MAX_PARTS} score tracks played together: {{name, instrument ("@design" = the preset being edited, '
              'inst:<name>, sfz:<library>/<instrument>, synth:<model>, hybrid:<name>, a GM name), notes [[beat, beats, midi, vel 0..1], ...], dynamics [[beat, 0..1.5], ...], '
-             'gain_db -40..12, mute, group, rack, place}',
+             'gain_db -40..12, mute, group, rack, place, role (melody | chord | pad | bass | arp | counter | texture, '
+             'default melody: a chord part rolls its chords, a pad keeps its slow pitch life), '
+             'humanize (tight | natural | loose | rubato | punchy | bouncy, default natural)}',
     'group': 'a part\'s group name (lowercase a-z 0-9 _, e.g. strings, percussion): parts in one group play, solo and mute together',
 }
 
@@ -357,6 +360,17 @@ def problems(tb, pid=None):
                 out.append(f'{w}.gain_db needs a number from -40 to 12')
             if 'mute' in p and not isinstance(p['mute'], bool):
                 out.append(f'{w}.mute must be true or false')
+            if 'role' in p:
+                try:
+                    roles.canonical(p['role'], strict=True)
+                except roles.UnknownRole as e:
+                    out.append(f'{w}.role: {e}')
+            if 'humanize' in p:
+                try:
+                    from humanize_engine import config as hz_config
+                    hz_config.resolve(p['humanize'])
+                except (ValueError, TypeError) as e:
+                    out.append(f'{w}.humanize: {e}')
             if 'rack' in p:
                 _rack_problems(f'{w}.rack', p['rack'], out, fx_types)
             if 'place' in p:
@@ -554,6 +568,11 @@ def guide():
         '- dynamics: array of [beat >= 0, level 0..1.5]. Expression = min(level, 1) x 127; it fades layers and voices in and out',
         '- gain_db: number -40..12 (default 0)',
         '- mute: true | false',
+        '- role: melody (default) | chord | pad | bass | arp | counter | texture: what the part is in the arrangement.'
+        ' A chord, pad, arp, counter or texture part rolls its chords (strum) and a pad gets no per-note vibrato (so it does'
+        ' not beat) but keeps its slow pitch drift; choose the role the music actually has, not melody for everything',
+        '- humanize: tight | natural | loose | rubato | punchy | bouncy (default natural): how much timing, velocity and'
+        ' strum variation the player brings; rubato is the loosest roll, tight the most precise',
         '- rack: RACK, place: PLACE (optional, per part)',
         f'The whole arrangement lasts at most {MAX_SECONDS:g} seconds.',
         '',
@@ -806,12 +825,14 @@ def part(pid, body):
         from humanize_engine.timemap import tempo_map_for
         tm = tempo_map_for({'bpm': bpm, 'ts': [4, 4]})
         inst, blk = resolved(p, insts)
-        tr = dict(name=p.get('name') or 'part', instrument=inst, role='melody', notes=notes)
+        role = roles.canonical(p.get('role') or 'melody')
+        hz = p.get('humanize') or 'natural'
+        tr = dict(name=p.get('name') or 'part', instrument=inst, role=role, notes=notes)
         if blk:
             tr['sfz'] = blk
         if p.get('dynamics'):
             tr['dynamics'] = sorted(p['dynamics'])
-        y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, 'natural', 1, [4, 4], 0.5)
+        y = rn.render_track(tr, tm, soundbank.ensure_soundfont(), None, hz, 1, [4, 4], 0.5)
         own = (insts.get(p['instrument'][5:]) or {}).get('fx') if p['instrument'].startswith('inst:') else None
         if own:                                          # the instrument's own insert chain, as the mixer and the designer's Hear run it
             import fx_engine
