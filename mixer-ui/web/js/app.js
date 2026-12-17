@@ -20,6 +20,7 @@ import { createPresetsView } from './presetsview.js';
 import { createComposeView } from './composeview.js';
 import { dawImport, openVersionManager } from './wiring/exporter.js';
 import { createVocalDesigner } from './vocaldesigner.js';
+import { createVocalArranger } from './vocalarranger.js';
 import { createSfxDesigner } from './sfxdesigner.js';
 import { installScrollHints } from './scrollhint.js';
 import { createFxPanel } from './fxpanel.js';
@@ -2281,6 +2282,9 @@ async function main() {
   const vocalDesigner = createVocalDesigner(Object.assign({}, stCb, {
     onSaved: async (r, body) => { if (body.assign || body.add_track) await openProjectQuiet(body.assign || body.add_track.name); },
   }));
+  const vocalArranger = createVocalArranger(Object.assign({}, stCb, {
+    onSaved: async (r) => { await openProjectQuiet((r.written || [])[0] || st.selected); },
+  }));
   const sfxDesigner = createSfxDesigner(Object.assign({}, stCb, {
     onSaved: async (n) => { if (st.S && st.S.tracks.some((t) => t.instrument === `sfx:${n}`)) await openProjectQuiet(st.selected); },
     placeAt: (n, len) => { studio.close && studio.close(); placeSfx(n, audio.position(), len); },
@@ -2319,7 +2323,7 @@ async function main() {
     hide() { fxStudio.hide(); }, revert() { fxStudio.revert(); }, reset() { fxStudio.reset(); },
     save: () => fxStudio.save(),
   };
-  studio = createStudio({ presets: presetsView, compose: composeView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, sfx: sfxDesigner, fx: fxView, project: projectView }, {
+  studio = createStudio({ presets: presetsView, compose: composeView, room: roomDesigner, ambience: ambDesigner, instrument: designer, vocal: vocalDesigner, singers: vocalArranger, sfx: sfxDesigner, fx: fxView, project: projectView }, {
     onOpen: () => { stCb.stopMain(); if (fxPanel) fxPanel.hide(); shell.closeMenus(); },
     onClose: () => { layout(); },
     // a design saved here changed files the mix's own save checks: take the new disk version, so the next mixer save
@@ -2347,6 +2351,7 @@ async function main() {
       item('Ambience', env ? `the selected part: ${env}` : 'an environment or a biome', () => studio.open('ambience', env ? { from: env } : null)),
       item('Instrument', 'a hybrid or a physical model', () => studio.open('instrument')),
       item('Vocal', selVocal() ? `the selected part: ${selVocal()}` : 'a voice or a choir', () => studio.open('vocal', selVocal() ? { from: selVocal() } : null)),
+      item('Singers', 'several voices on one timeline, with words and harmonies', () => studio.open('singers')),
       item('SFX', selSfx() ? `the selected part: ${selSfx()}` : 'a one-hit effect: a scene, a model, a recipe', () => studio.open('sfx', selSfx() ? { from: selSfx() } : null)),
       h('div', { class: 'lm-head' }, 'The project'),
       item('Compose & arrange', 'palette & meter, motif/idiom generator, notes plan', () => studio.open('compose')),

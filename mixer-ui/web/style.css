@@ -1731,3 +1731,11 @@ button.link { background: none; border: none; padding: 0; text-decoration: under
 
 /* the JSON box guide for an AI: folded, scrolls inside */
 .ds-guide pre { max-height: 260px; overflow: auto; white-space: pre-wrap; font-size: 11px; margin: 4px 0 0; }
+
+/* the vocal arranger (vocalarranger.js) */
+.va .va-tl { margin: 8px 0; }
+.va .va-rollwrap { width: 100%; overflow: hidden; border: 1px solid var(--line, #2a2f38); border-radius: 6px; }
+.va .va-roll { display: block; cursor: ns-resize; outline: none; }
+.va .va-prob { margin-top: 8px; }
+.va .rd-item { display: flex; flex-direction: column; align-items: flex-start; width: 100%; text-align: left; margin: 2px 0; }
+.va .rd-item.on { outline: 1px solid var(--accent, #6cb6ff); }
