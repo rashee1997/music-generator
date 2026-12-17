@@ -117,6 +117,10 @@ The generic processors (`reverb`, `delay`, `chorus`, `flanger`, `phaser`, `autop
 require a Pedalboard plugin. All of them take `mix`/`start_s`/`end_s`/`edge_ms` like every other effect, and the LFO
 ones (`chorus`, `flanger`, `phaser`, `autopan`, `exciter`, `custom`) take `automate`.
 
+## Writing a chain as JSON
+
+The fx kind's JSON box (the Presets page) takes `{"chain": [...], "character": "..."}` or a bare list of effects, and **Show an example** carries a guide for an AI. Strict: an unknown effect or parameter is an error, and so is a value out of range (`fx_engine/spec.py`). Every parameter you leave out takes the library default. The chain can be heard there now (a piano phrase through it), not only on a part.
+
 ## The effects
 
 | Effect | What it does | Main parameters |
