@@ -54,16 +54,16 @@ FX = {
         ],
         "intent": ["the endless rise in the horde, then the backwards suck in the silence"]},
     "lc_impact_bloom": {
-        "character": "The impacts: a sharpened front and a long dark tail so each hit lands hard and then fills the stage for about two seconds, dying before the next phrase.",
+        "character": "The impacts: a slightly sharpened front (+1.5 dB; +4 dB clicked through the master limiter at 38.7 s and 63.4 s) and a long dark tail so each hit lands hard and then fills the stage for about two seconds, dying before the next phrase.",
         "chain": [
-            {"type": "transient", "attack_db": 4.0, "sustain_db": -2.0},
+            {"type": "transient", "attack_db": 1.5, "sustain_db": -2.0},
             {"type": "reverb", "decay_s": 2.2, "predelay_ms": 12.0, "damp_hz": 3000.0, "wet_db": -12.0},
         ],
         "intent": ["the four turning points: hard front, dark bloom"]},
     "lc_braam_grit": {
-        "character": "The BRAAM: real brass with no drive at all. A sharpened front makes the blast speak at once, and a low-pass that opens over each blast lets the brass bloom out of the dark room, so it sounds like brass played into a resonating room (the Inception account) but stays organic and never bright.",
+        "character": "The BRAAM: real brass with no drive at all. A little more body (+1.5 dB sustain, no attack boost: the recorded marcato front is already sharp) lets the blast swell, and a low-pass that opens over each blast lets the brass bloom out of the dark room, so it sounds like brass played into a resonating room (the Inception account) but stays organic and never bright.",
         "chain": [
-            {"type": "transient", "attack_db": 3.0, "sustain_db": 0.0},
+            {"type": "transient", "attack_db": 0.0, "sustain_db": 1.5},
             {"type": "filter_sweep", "kind": "lowpass", "f_start_hz": 700.0, "f_end_hz": 3500.0, "start_s": 12.35, "end_s": 14.0, "curve": "exp"},
             {"type": "filter_sweep", "kind": "lowpass", "f_start_hz": 700.0, "f_end_hz": 4500.0, "start_s": 63.31, "end_s": 65.5, "curve": "exp"},
         ],
@@ -185,7 +185,7 @@ for src, nm, ch, spat in [
          sp(-25.0, 5.0, 6.0, True, "the first violins seat, front left of the stage; head-filtered with the orchestra")),
         ("hollywood_brass", "lc_brass",
          "The horns (recorded VSCO 2 CE horns with a trumpet-model flare on loud notes): the survivors' call in the fight, the G#m polychord and the low harmony at the last stand.",
-         sp(12.0, 3.0, 8.0, True, "the horn row, right of centre behind the strings; head-filtered with the orchestra"))]:
+         sp(22.0, 3.0, 8.0, True, "the horn row, right of centre behind the strings; head-filtered with the orchestra"))]:
     with open(os.path.join(ROOT, 'references', 'data', 'presets', 'hybrids', src + '.json')) as fh:
         h = json.load(fh)
     h.update(name=nm, character=ch, spatial=spat)
@@ -204,7 +204,7 @@ def inst(name, character, family, role, spatial, extra, sources):
 
 VS = "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges from the patch regions."
 inst("lc_celli_engine", "Celli playing the engine: spiccato on 2+2+3 in the fight, 3+3+2 accents in the last stand, sixteenths in the horde.",
-     "bowed", "ostinato", sp(-35.0, 0.0, 5.0, True, "a seated section on the stage, placed left; head-filtered with the orchestra"),
+     "bowed", "ostinato", sp(50.0, 0.0, 5.0, True, "the celli seat, front right of the stage (opposite the violins); head-filtered with the orchestra"),
      {"sfz": {"library": "vsco2_ce", "instrument": "celli", "tail_s": 1.2, "articulation_default": "spiccato"},
       "humanize": {"preset": "natural", "timing_ms": 4.0, "vel_sigma": 4.0}}, [VS, RES, KB])
 inst("lc_sub", "The one owner of everything under 80 Hz, played by real players: a recorded contrabass section holding the roots, the D pedal in the calm and the horde (no synth).",
@@ -212,10 +212,10 @@ inst("lc_sub", "The one owner of everything under 80 Hz, played by real players:
      {"sfz": {"library": "vsco2_ce", "instrument": "contrabass", "tail_s": 1.5, "articulation_default": "sustain"}},
      [VS, RES, KB])
 inst("lc_trombones", "Trombones: stabs at the turning points and long roots under the last stand.",
-     "blown_brass", "bass", sp(20.0, 0.0, 8.0, True, "brass row of the stage, right of centre"),
+     "blown_brass", "bass", sp(-38.0, 0.0, 8.0, True, "brass row of the stage, left of centre, away from the choir"),
      {"sfz": {"library": "vsco2_ce", "instrument": "trombone", "tail_s": 1.5, "articulation_default": "marcato"}}, [VS, RES, KB])
 inst("lc_tuba", "Tuba: the floor of the last stand and the four hits, never under 80 Hz for long (the sub owns it).",
-     "blown_brass", "bass", sp(28.0, 0.0, 8.5, True, "brass row, beside the trombones"),
+     "blown_brass", "bass", sp(-46.0, 0.0, 8.5, True, "brass row, beside the trombones"),
      {"sfz": {"library": "vsco2_ce", "instrument": "tuba", "tail_s": 1.5, "articulation_default": "sustain"}}, [VS, RES, KB])
 inst("lc_timpani", "Modelled timpani: rolls into the hits and D/G# strokes marking the fight's two-bar phrases.",
      "struck_membrane", "drum", sp(-10.0, 0.0, 9.0, False, "timpani keep their punch outside the head filter", kind="bed"),
@@ -234,16 +234,16 @@ w('vocals', 'lc_choir', {
          "overrides": {"source": {"register": "modal"}, "tract": {"formant_scale": 1.05}, "vibrato": {"depth_cents": 20.0, "delay_s": 0.4}}},
         {"name": "men", "voices": 8, "select": "highest", "shift": -12, "vowel": "a", "vel": [60, 127], "level_db": -2.0, "pan_width": 0.75, "distance_m": 9.5,
          "overrides": {"source": {"register": "chest"}, "tract": {"formant_scale": 0.92}, "vibrato": {"depth_cents": 16.0}}}]},
-    "spatial": sp(0.0, 12.0, 10.0, True, "the choir is above and around at the last stand"),
+    "spatial": sp(0.0, 18.0, 10.0, True, "the choir is above and behind the orchestra at the last stand"),
     "sources": VSRC})
 solo = {"category": "solo", "synthesis": "formant", "style": "bulgarian_chant", "expression": "cinematic", "vowel": "a",
         "voices": 1, "formant_scale": 1.08, "sources": VSRC}
 w('vocals', 'lc_solo_voice', dict(solo, name="lc_solo_voice", role="melody", phrasing={"role": "melody"}, register_range=["D4", "Eb5"],
       character="One open-throat voice (bulgarian_chant style, cinematic expression) crying the survivors' call in the horde: forward, bright, cutting over drums; the Rahman voice-led hook in a western Balkan colour.",
-      spatial=sp(0.0, 8.0, 2.5, True, "the cry is close and in front, inside the carriage")))
+      spatial=sp(-12.0, 8.0, 2.5, True, "the cry is close and in front, a little left, inside the carriage")))
 w('vocals', 'lc_solo_descant', dict(solo, name="lc_solo_descant", role="counter", phrasing={"role": "counter"}, register_range=["D5", "C6"],
       character="The same singer soaring above the choir at the last stand, peaking once on C6.",
-      spatial=sp(6.0, 15.0, 3.4, True, "above the choir, in front, a little right of the first cry")))
+      spatial=sp(35.0, 28.0, 3.4, True, "high and to the right of the choir, so the descant has its own place above the stage")))
 
 # ------------------------------------------------------------------ performance: nothing asked of a bank that it cannot deliver
 w('performance', 'performance', {

@@ -23,12 +23,12 @@
   ],
   "character": "One open-throat voice (bulgarian_chant style, cinematic expression) crying the survivors' call in the horde: forward, bright, cutting over drums; the Rahman voice-led hook in a western Balkan colour.",
   "spatial": {
-    "azimuth": 0.0,
+    "azimuth": -12.0,
     "elevation": 8.0,
     "distance": 2.5,
     "space": "last_carriage_room",
     "kind": "spot",
     "binaural": true,
-    "binaural_why": "the cry is close and in front, inside the carriage"
+    "binaural_why": "the cry is close and in front, a little left, inside the carriage"
   }
 }

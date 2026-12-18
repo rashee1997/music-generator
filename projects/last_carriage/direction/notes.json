@@ -99,7 +99,7 @@
   },
   "master": {
    "lufs": -14.0,
-   "true_peak": -1.0,
+   "true_peak": -1.5,
    "tone": "theatrical"
   },
   "output_targets": [
@@ -1557,40 +1557,40 @@
    "phrases": [
     {
      "bar": 1,
-     "notes": "D1:27.75:70",
+     "notes": "D1:27.75:50",
      "why": "one owner under 80 Hz: pedal D in the calm, chord roots in the fight, D pedal in the horde"
     },
     {
      "bar": 8,
-     "notes": "D1:13.75:78"
+     "notes": "D1:13.75:68"
     },
     {
      "bar": 12,
-     "notes": "Bb1:6.75:80"
+     "notes": "Bb1:6.75:72"
     },
     {
      "bar": 14,
-     "notes": "G1:6.75:81"
+     "notes": "G1:6.75:75"
     },
     {
      "bar": 16,
-     "notes": "Eb1:3.25:82"
+     "notes": "Eb1:3.25:77"
     },
     {
      "bar": 17,
-     "notes": "G1:3.25:76"
+     "notes": "G1:3.25:64"
     },
     {
      "bar": 18,
-     "notes": "A1:6.75:83"
+     "notes": "A1:6.75:79"
     },
     {
      "bar": 20,
-     "notes": "D1:6.75:84"
+     "notes": "D1:6.75:81"
     },
     {
      "bar": 22,
-     "notes": "Bb1:6.75:85"
+     "notes": "Bb1:6.75:83"
     },
     {
      "bar": 24,
@@ -1598,43 +1598,43 @@
     },
     {
      "bar": 27,
-     "notes": "D1:27.75:81"
+     "notes": "D1:27.75:75"
     },
     {
      "bar": 35,
-     "notes": "A1:13.75:85"
+     "notes": "A1:13.75:83"
     },
     {
      "bar": 40,
-     "notes": "D1:7.75:89"
-    },
-    {
-     "bar": 42,
-     "notes": "Bb1:7.75:90"
-    },
-    {
-     "bar": 44,
-     "notes": "G1:7.75:91"
-    },
-    {
-     "bar": 46,
-     "notes": "Eb1:7.75:92"
-    },
-    {
-     "bar": 48,
-     "notes": "A1:7.75:93"
-    },
-    {
-     "bar": 50,
      "notes": "D1:7.75:92"
     },
     {
+     "bar": 42,
+     "notes": "Bb1:7.75:94"
+    },
+    {
+     "bar": 44,
+     "notes": "G1:7.75:97"
+    },
+    {
+     "bar": 46,
+     "notes": "Eb1:7.75:99"
+    },
+    {
+     "bar": 48,
+     "notes": "A1:7.75:101"
+    },
+    {
+     "bar": 50,
+     "notes": "D1:7.75:99"
+    },
+    {
      "bar": 52,
-     "notes": "D1:7.5:96"
+     "notes": "D1:7.5:108"
     },
     {
      "bar": 54,
-     "notes": "D1:5:112"
+     "notes": "D1:5:127"
     }
    ]
   },
@@ -1939,112 +1939,112 @@
    "phrases": [
     {
      "bar": 10,
-     "notes": "D4:1:84 A4:1:92 Bb4:1.5:104",
+     "notes": "D4:1:68 A4:1:86 Bb4:1.5:112",
      "why": "the call: rising fifth then the semitone lean, short-short-long on 2+2+3"
     },
     {
      "bar": 11,
-     "notes": "A4:1:92 G4:0.5:84 F4:0.5:80 E4:1.5:88",
+     "notes": "A4:1:86 G4:0.5:68 F4:0.5:59 E4:1.5:77",
      "why": "the answer lands open on the ninth"
     },
     {
      "bar": 12,
-     "notes": "D4:1:88 A4:1:96 Bb4:1.5:106",
+     "notes": "D4:1:77 A4:1:95 Bb4:1.5:117",
      "why": "the call again, now over Bb, where it is at home"
     },
     {
      "bar": 13,
-     "notes": "C5:1:98 Bb4:0.5:90 A4:0.5:86 F4:1.5:92",
+     "notes": "C5:1:99 Bb4:0.5:81 A4:0.5:73 F4:1.5:86",
      "why": "a new answer that lands on a chord tone"
     },
     {
      "bar": 14,
-     "notes": "G4:1:96 D5:1:104 Eb5:1.5:112",
+     "notes": "G4:1:95 D5:1:112 Eb5:1.5:127",
      "why": "sequenced up a fourth over Gm: the lean is now a minor sixth"
     },
     {
      "bar": 15,
-     "notes": "D5:1:104 C5:0.5:96 Bb4:0.5:92 A4:1.5:98",
+     "notes": "D5:1:112 C5:0.5:95 Bb4:0.5:86 A4:1.5:99",
      "why": "falls back"
     },
     {
      "bar": 16,
-     "notes": "G4:1:100 D5:1:108 Eb5:1.5:116",
+     "notes": "G4:1:103 D5:1:121 Eb5:1.5:127",
      "why": "the same notes over Eb: they resolve, a false hope"
     },
     {
      "bar": 17,
-     "notes": "r:2 D5:0.5:96 C5:0.5:92 Bb4:0.5:90",
+     "notes": "r:2 D5:0.5:95 C5:0.5:86 Bb4:0.5:81",
      "why": "a fragment, out of breath"
     },
     {
      "bar": 18,
-     "notes": "A3:1:96 E4:1:104 F4:1.5:112",
+     "notes": "A3:1:95 E4:1:112 F4:1.5:127",
      "why": "the twist: the call on A, its lean now the flat sixth over the flat ninth"
     },
     {
      "bar": 19,
-     "notes": "E4:1:100 D4:0.5:94 C#4:0.5:96 A3:1.5:102",
+     "notes": "E4:1:103 D4:0.5:90 C#4:0.5:95 A3:1.5:108",
      "why": "the leading note, refused"
     },
     {
      "bar": 22,
-     "notes": "D4:1:96 A4:1:104 Bb4:1.5:114",
+     "notes": "D4:1:95 A4:1:112 Bb4:1.5:127",
      "why": "the call once more, louder, over Bb"
     },
     {
      "bar": 23,
-     "notes": "Bb4:1:110 A4:2.5:104",
+     "notes": "Bb4:1:125 A4:2.5:112",
      "why": "and stuck on the lean"
     },
     {
      "bar": 40,
-     "notes": "G#4+B4+D#5:4:96",
+     "notes": "G#4+B4+D#5:4:95",
      "why": "the polychord: G# minor over the D, a tritone away"
     },
     {
      "bar": 41,
-     "notes": "G#4+B4+D#5:3.75:104",
+     "notes": "G#4+B4+D#5:3.75:112",
      "why": "held against the choir's Bb: the clash is the point"
     },
     {
      "bar": 42,
-     "notes": "D3+F3:4:84",
+     "notes": "D3+F3:4:68",
      "why": "then low, under the choir: Bb"
     },
     {
      "bar": 43,
-     "notes": "D3+F3:3.75:80",
+     "notes": "D3+F3:3.75:59",
      "why": "held"
     },
     {
      "bar": 44,
-     "notes": "D3+G3:4:88",
+     "notes": "D3+G3:4:77",
      "why": "Gm"
     },
     {
      "bar": 45,
-     "notes": "D3+Bb3:3.75:92",
+     "notes": "D3+Bb3:3.75:86",
      "why": "the third moves up"
     },
     {
      "bar": 46,
-     "notes": "Eb3+G3:4:96",
+     "notes": "Eb3+G3:4:95",
      "why": "Eb"
     },
     {
      "bar": 47,
-     "notes": "Eb3+Bb3:3.75:102",
+     "notes": "Eb3+Bb3:3.75:108",
      "why": "under the peak"
     },
     {
      "bar": 48,
-     "notes": "E3+G3:4:100",
+     "notes": "E3+G3:4:103",
      "why": "A with its flat ninth above"
     },
     {
      "bar": 49,
-     "notes": "E3+G3+C#4:3.75:106",
+     "notes": "E3+G3+C#4:3.75:117",
      "why": "the leading note in the brass too"
     }
    ]
@@ -2057,57 +2057,57 @@
    "phrases": [
     {
      "bar": 28,
-     "notes": "D4:1:78 A4:1:88 Bb4:1.5:100",
+     "notes": "D4:1:62 A4:1:81 Bb4:1.5:103",
      "why": "the first cry of the call"
     },
     {
      "bar": 29,
-     "notes": "A4:1:90 G4:0.5:82 F4:0.5:80 D4:1.5:86",
+     "notes": "A4:1:84 G4:0.5:69 F4:0.5:65 D4:1.5:77",
      "why": "it lands home in the voice, not open"
     },
     {
      "bar": 30,
-     "notes": "r:2 A4:0.5:80 C5:0.5:86 D5:0.5:92",
+     "notes": "r:2 A4:0.5:65 C5:0.5:77 D5:0.5:88",
      "why": "a pickup that reaches up"
     },
     {
      "bar": 31,
-     "notes": "E4:1:88 B4:1:98 C5:1.5:108",
+     "notes": "E4:1:81 B4:1:100 C5:1.5:119",
      "why": "sequence one step up, over C"
     },
     {
      "bar": 32,
-     "notes": "B4:1:96 A4:0.5:90 G4:0.5:86 E4:1.5:92",
+     "notes": "B4:1:96 A4:0.5:84 G4:0.5:77 E4:1.5:88",
      "why": "falls"
     },
     {
      "bar": 33,
-     "notes": "G4:1:96 D5:1:106 Eb5:1.5:116",
+     "notes": "G4:1:96 D5:1:115 Eb5:1.5:127",
      "why": "and up a fourth, over Eb: the climb D, E, G"
     },
     {
      "bar": 34,
-     "notes": "D5:1:108 C5:0.5:100 Bb4:0.5:96 G4:1.5:102",
+     "notes": "D5:1:119 C5:0.5:103 Bb4:0.5:96 G4:1.5:107",
      "why": "falls"
     },
     {
      "bar": 35,
-     "notes": "A4:2:104 Bb4:1.5:114",
+     "notes": "A4:2:111 Bb4:1.5:127",
      "why": "the lean held over the flat ninth"
     },
     {
      "bar": 36,
-     "notes": "A4:3.5:110",
+     "notes": "A4:3.5:122",
      "why": "a cry"
     },
     {
      "bar": 37,
-     "notes": "Bb4:3.5:118",
+     "notes": "Bb4:3.5:127",
      "why": "the semitone again, higher in pressure"
     },
     {
      "bar": 38,
-     "notes": "A4:3:100 r:0.5",
+     "notes": "A4:3:103 r:0.5",
      "why": "and breath before the cut"
     }
    ]
@@ -2120,52 +2120,52 @@
    "phrases": [
     {
      "bar": 40,
-     "notes": "D4:2:96 A4:2:102",
+     "notes": "D4:2:82 A4:2:96",
      "why": "the call at half speed, square at last"
     },
     {
      "bar": 41,
-     "notes": "Bb4:4:110",
+     "notes": "Bb4:4:114",
      "why": "the lean, held: no longer afraid of it"
     },
     {
      "bar": 42,
-     "notes": "A4:2:100 G4:1:96 F4:1:94",
+     "notes": "A4:2:91 G4:1:82 F4:1:78",
      "why": "the answer"
     },
     {
      "bar": 43,
-     "notes": "D4:4:98",
+     "notes": "D4:4:87",
      "why": "home, briefly"
     },
     {
      "bar": 44,
-     "notes": "G4:2:104 D5:2:110",
+     "notes": "G4:2:101 D5:2:114",
      "why": "up a fourth"
     },
     {
      "bar": 45,
-     "notes": "Eb5:4:116",
+     "notes": "Eb5:4:127",
      "why": "the lean over Gm"
     },
     {
      "bar": 46,
-     "notes": "Eb5:2:112 F5:2:118",
+     "notes": "Eb5:2:119 F5:2:127",
      "why": "climbs on"
     },
     {
      "bar": 47,
-     "notes": "G5:4:124",
+     "notes": "G5:4:127",
      "why": "the peak of the choir, over Eb"
     },
     {
      "bar": 48,
-     "notes": "F5:2:116 E5:2:110",
+     "notes": "F5:2:127 E5:2:114",
      "why": "falls over the A with flat ninth"
     },
     {
      "bar": 49,
-     "notes": "C#5:2:106 A4:2:100",
+     "notes": "C#5:2:105 A4:2:91",
      "why": "the leading note again, unanswered"
     }
    ]
@@ -2178,53 +2178,53 @@
    "phrases": [
     {
      "bar": 40,
-     "notes": "A5:4:96",
+     "notes": "A5:4:92",
      "why": "the solo voice over the choir, a held cry"
     },
     {
      "bar": 41,
-     "notes": "Bb5:2:104 A5:2:98",
+     "notes": "Bb5:2:105 A5:2:95",
      "why": "the lean, up top"
     },
     {
      "bar": 42,
-     "notes": "F5:4:94",
+     "notes": "F5:4:89",
      "why": "below the peak"
     },
     {
      "bar": 43,
-     "notes": "D5:2:92 F5:2:98",
-     "why": "gathers"
+     "notes": "D5:1:73 E5:1:82 F5:2:98",
+     "why": "gathers, with a pickup"
     },
     {
      "bar": 44,
-     "notes": "G5:4:104",
+     "notes": "G5:4:105",
      "why": "climbs"
     },
     {
      "bar": 45,
-     "notes": "A5:2:108 Bb5:2:112",
+     "notes": "A5:2:111 Bb5:2:118",
      "why": "and leans"
     },
     {
      "bar": 46,
-     "notes": "Bb5:4:114",
+     "notes": "Bb5:4:121",
      "why": "held"
     },
     {
      "bar": 47,
-     "notes": "C6:2:122 Bb5:2:116",
-     "why": "the peak of the cue: C6, once"
+     "notes": "C6:3:127 Bb5:1:111",
+     "why": "the peak of the cue: C6, once, held"
     },
     {
      "bar": 48,
-     "notes": "A5:4:110",
+     "notes": "A5:4:114",
      "why": "falls over A"
     },
     {
      "bar": 49,
-     "notes": "Bb5:2:112 A5:2:104",
-     "why": "the flat ninth cry, last time"
+     "notes": "Bb5:1.5:121 A5:0.5:92 A5:1.75:82",
+     "why": "the flat ninth cry, last time, falling away"
     }
    ]
   },

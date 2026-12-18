@@ -23,12 +23,12 @@
   ],
   "character": "The same singer soaring above the choir at the last stand, peaking once on C6.",
   "spatial": {
-    "azimuth": 6.0,
-    "elevation": 15.0,
+    "azimuth": 35.0,
+    "elevation": 28.0,
     "distance": 3.4,
     "space": "last_carriage_room",
     "kind": "spot",
     "binaural": true,
-    "binaural_why": "above the choir, in front, a little right of the first cry"
+    "binaural_why": "high and to the right of the choir, so the descant has its own place above the stage"
   }
 }

@@ -5,13 +5,13 @@
   "family": "bowed",
   "role": "ostinato",
   "spatial": {
-    "azimuth": -35.0,
+    "azimuth": 50.0,
     "elevation": 0.0,
     "distance": 5.0,
     "space": "last_carriage_room",
     "kind": "spot",
     "binaural": true,
-    "binaural_why": "a seated section on the stage, placed left; head-filtered with the orchestra"
+    "binaural_why": "the celli seat, front right of the stage (opposite the violins); head-filtered with the orchestra"
   },
   "sfz": {
     "library": "vsco2_ce",

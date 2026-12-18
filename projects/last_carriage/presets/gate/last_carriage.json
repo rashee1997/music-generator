@@ -1,5 +1,12 @@
 {
  "name": "last_carriage",
  "character": "ONE SENTENCE: why this piece is judged by these rows and where it departs from `cinematic` (fill before the first render; the project gate blocks a placeholder)",
- "extends": "cinematic"
+ "extends": "cinematic",
+ "rows": {
+  "tempo.audio": {
+   "mode": "relax",
+   "reason": "The beat tracker reads 136.0 BPM, the declared tempo; only the onset-envelope autocorrelation reads 68.0 (exactly half). The rail clock alternates A5 and G#5 on every beat, so its envelope repeats every two beats, and the 7/8 bars of 2+2+3 eighths put the strong accents on a two-beat grid too. The tempo is right and the autocorrelation locked onto a two-beat subdivision: a measurement mismatch, so an octave reading is accepted; any other tempo error still fails. Measured in the last render: master 68 BPM.",
+   "octave_ok": 1.0
+  }
+ }
 }

@@ -1,10 +1,10 @@
 {
   "name": "lc_impact_bloom",
-  "character": "The impacts: a sharpened front and a long dark tail so each hit lands hard and then fills the stage for about two seconds, dying before the next phrase.",
+  "character": "The impacts: a slightly sharpened front (+1.5 dB; +4 dB clicked through the master limiter at 38.7 s and 63.4 s) and a long dark tail so each hit lands hard and then fills the stage for about two seconds, dying before the next phrase.",
   "chain": [
     {
       "type": "transient",
-      "attack_db": 4.0,
+      "attack_db": 1.5,
       "sustain_db": -2.0
     },
     {

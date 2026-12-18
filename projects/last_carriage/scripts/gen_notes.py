@@ -283,10 +283,10 @@ parts.append({"name": "choir", "role": "vocal", "instrument": "lc_choir",
 
 descant = [
     (40, "A5:4:96", "the solo voice over the choir, a held cry"), (41, "Bb5:2:104 A5:2:98", "the lean, up top"),
-    (42, "F5:4:94", "below the peak"), (43, "D5:2:92 F5:2:98", "gathers"),
+    (42, "F5:4:94", "below the peak"), (43, "D5:1:84 E5:1:90 F5:2:100", "gathers, with a pickup"),
     (44, "G5:4:104", "climbs"), (45, "A5:2:108 Bb5:2:112", "and leans"),
-    (46, "Bb5:4:114", "held"), (47, "C6:2:122 Bb5:2:116", "the peak of the cue: C6, once"),
-    (48, "A5:4:110", "falls over A"), (49, "Bb5:2:112 A5:2:104", "the flat ninth cry, last time"),
+    (46, "Bb5:4:114", "held"), (47, "C6:3:124 Bb5:1:108", "the peak of the cue: C6, once, held"),
+    (48, "A5:4:110", "falls over A"), (49, "Bb5:1.5:114 A5:0.5:96 A5:1.75:90", "the flat ninth cry, last time, falling away"),
 ]
 parts.append({"name": "voice_descant", "role": "counter", "instrument": "lc_solo_descant",
               "why": "the solo voice answers above the choir, never in its register", "phrases": [{"bar": b_, "notes": n_, "why": w_} for b_, n_, w_ in descant]})
@@ -427,6 +427,23 @@ parts.append({"name": "breath", "role": "texture", "instrument": "hybrid:lc_brea
               "phrases": [{"bar": 25, "device": "semitone_cluster", "root": "D4", "beats": 9.5, "v": 50, "cresc": [34, 66], "art": "sustain_nv",
                            "stagger": 1.5, "why": "lights out: the cluster enters one voice at a time"}]})
 
+# ---------------------------------------------------------------- dynamics: widen the written shapes of the lines and the bass
+# (the gate measured them nearly flat: sd 8-11 on means of 86-107). Each velocity moves away from its part's mean by
+# the factor, so every accent and every soft ending the phrases already have is kept and made larger.
+import re as _re
+def widen(part_name, k, lo=36, hi=127):
+    part = next(p for p in parts if p['name'] == part_name)
+    vs = [int(m) for ph in part['phrases'] for m in _re.findall(r':[^: ]+:(\d+)', ph.get('notes', ''))]
+    mean = sum(vs) / len(vs)
+    f = lambda v: max(lo, min(hi, int(round(mean + (v - mean) * k))))
+    for ph in part['phrases']:
+        if 'notes' in ph:
+            ph['notes'] = _re.sub(r'(:[^: ]+:)(\d+)', lambda m: m.group(1) + str(f(int(m.group(2)))), ph['notes'])
+        if 'cresc' in ph:
+            ph['cresc'] = [f(v) for v in ph['cresc']]
+for nm, k in (('tune_horns', 2.2), ('tune_voice', 1.9), ('choir', 2.3), ('sub_bass', 2.2), ('voice_descant', 1.6)):
+    widen(nm, k)
+
 doc = {
     "_what": "Last Carriage: the notes of every instrument (sketch parts first: tune, bass, chords, clock, heartbeat). Written by the composer; sound lives in presets.",
     "score": {"title": "Last Carriage", "bpm": 136, "ts": [4, 4], "meter_plan": meter_plan, "key": "D", "mode": "minor",
@@ -437,7 +454,7 @@ doc = {
                          "must_hear": ["the rail clock from the first second", "the horn call by 0:16", "the voice's cry at 0:44",
                                        "the choir's call at 1:03", "the glass note as the last sound"]},
               "mics": {"rig": "decca_tree_scoring", "why": "the orchestra and choir sit on a film scoring stage under a Decca tree with outriggers and section spots, as the plan says; the hybrids get their own spots, the electronic parts none"},
-              "master": {"lufs": -14.0, "true_peak": -1.0, "tone": "theatrical"},
+              "master": {"lufs": -14.0, "true_peak": -1.5, "tone": "theatrical"},
               "output_targets": ["stereo", "binaural"],
               "sections_omitted": {"woodwinds": "no woodwind section: the only wind is the breath in the dark (a flute model on a recorded flute); the brief is metal, strings, brass and voices, and woodwind lines would sit in the register the solo voice needs"},
               "plan": {"sections": [{"name": n_, "start_s": a_, "end_s": b_} for n_, a_, b_ in [

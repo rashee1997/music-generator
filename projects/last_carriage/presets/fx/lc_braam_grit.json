@@ -1,11 +1,11 @@
 {
   "name": "lc_braam_grit",
-  "character": "The BRAAM: real brass with no drive at all. A sharpened front makes the blast speak at once, and a low-pass that opens over each blast lets the brass bloom out of the dark room, so it sounds like brass played into a resonating room (the Inception account) but stays organic and never bright.",
+  "character": "The BRAAM: real brass with no drive at all. A little more body (+1.5 dB sustain, no attack boost: the recorded marcato front is already sharp) lets the blast swell, and a low-pass that opens over each blast lets the brass bloom out of the dark room, so it sounds like brass played into a resonating room (the Inception account) but stays organic and never bright.",
   "chain": [
     {
       "type": "transient",
-      "attack_db": 3.0,
-      "sustain_db": 0.0
+      "attack_db": 0.0,
+      "sustain_db": 1.5
     },
     {
       "type": "filter_sweep",

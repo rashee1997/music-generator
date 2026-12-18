@@ -216,7 +216,7 @@
     ]
   },
   "loudness_lufs": -14.0,
-  "true_peak_max": -1.0,
+  "true_peak_max": -1.5,
   "delivery": {
     "format": "wav",
     "sample_rate": 48000,
@@ -247,7 +247,7 @@
       "space": "last_carriage_room"
     },
     "string_engine": {
-      "azimuth": -35.0,
+      "azimuth": 50.0,
       "elevation": 0.0,
       "distance": 5.0,
       "space": "last_carriage_room"
@@ -255,43 +255,97 @@
     "sub_bass": {
       "azimuth": 0.0,
       "elevation": 0.0,
-      "distance": 3.0,
+      "distance": 1.8,
       "space": "last_carriage_room"
     },
     "high_strings": {
-      "azimuth": -50.0,
-      "elevation": 10.0,
+      "azimuth": -25.0,
+      "elevation": 5.0,
       "distance": 6.0,
       "space": "last_carriage_room"
     },
     "tune_horns": {
-      "azimuth": 25.0,
-      "elevation": 5.0,
-      "distance": 7.0,
+      "azimuth": 22.0,
+      "elevation": 3.0,
+      "distance": 8.0,
       "space": "last_carriage_room"
     },
     "tune_voice": {
-      "azimuth": 0.0,
+      "azimuth": -12.0,
       "elevation": 8.0,
       "distance": 2.5,
       "space": "last_carriage_room"
     },
-    "voice_descant": {
-      "azimuth": 0.0,
-      "elevation": 15.0,
-      "distance": 3.0,
-      "space": "last_carriage_room"
-    },
     "choir": {
       "azimuth": 0.0,
-      "elevation": 12.0,
+      "elevation": 18.0,
       "distance": 10.0,
+      "space": "last_carriage_room"
+    },
+    "voice_descant": {
+      "azimuth": 35.0,
+      "elevation": 28.0,
+      "distance": 3.4,
       "space": "last_carriage_room"
     },
     "glass_cello": {
       "azimuth": 180.0,
       "elevation": 0.0,
       "distance": 3.0,
+      "space": "last_carriage_room"
+    },
+    "trombones": {
+      "azimuth": -38.0,
+      "elevation": 0.0,
+      "distance": 8.0,
+      "space": "last_carriage_room"
+    },
+    "tuba": {
+      "azimuth": -46.0,
+      "elevation": 0.0,
+      "distance": 8.5,
+      "space": "last_carriage_room"
+    },
+    "braam": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 8.0,
+      "space": "last_carriage_room"
+    },
+    "impacts": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 6.0,
+      "space": "last_carriage_room"
+    },
+    "riser": {
+      "azimuth": -50.0,
+      "elevation": 20.0,
+      "distance": 6.0,
+      "space": "last_carriage_room"
+    },
+    "drums": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 6.5,
+      "space": "last_carriage_room"
+    },
+    "timpani": {
+      "azimuth": -10.0,
+      "elevation": 0.0,
+      "distance": 9.0,
+      "space": "last_carriage_room"
+    },
+    "low_piano": {
+      "azimuth": -15.0,
+      "elevation": 0.0,
+      "distance": 4.0,
+      "space": "last_carriage_room"
+    },
+    "breath": {
+      "azimuth": -30.0,
+      "elevation": 10.0,
+      "distance": 1.5,
       "space": "last_carriage_room"
     }
   },
