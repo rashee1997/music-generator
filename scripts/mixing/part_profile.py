@@ -151,6 +151,8 @@ def _explicit(tr, inst_cfg, cfg):
             d = src.get('input_dryness')
             return w, (float(cfg['input_dryness']) if w == MODE_WET and d is None else
                        (0.0 if w == MODE_DRY and d is None else float(d))), 'explicit:library_profile'
+        if src.get('input_dryness') == 'measure':
+            return MODE_WET, None, 'explicit:measure'
         if src.get('input_dryness') is not None:
             d = float(src['input_dryness'])
             return (MODE_WET if d > 0.0 else MODE_DRY), d, 'explicit:input_dryness'
@@ -196,7 +198,18 @@ def resolve(tr=None, inst_cfg=None, cfg=None):
             reasons.append('no recorded-library evidence: single-layer/dry bank')
 
     if dryness is None:
-        dryness = float(cfg['input_dryness']) if mode == MODE_WET else 0.0
+        if mode == MODE_WET and blk is not None and ('measure' in str(source or '') or source in (None, 'sfz-backend', 'library-name')):
+            try:
+                import sample_room
+                m = sample_room.cached_measure(blk.get('library'), blk.get('patch'), None)
+                if m is not None:
+                    dryness = float(m)
+                    source = (source or 'sfz') + '+measured'
+                    reasons.append(f'measured dryness {dryness:.2f}')
+            except Exception:
+                pass
+        if dryness is None:
+            dryness = float(cfg['input_dryness']) if mode == MODE_WET else 0.0
     dryness = float(min(max(dryness, 0.0), 1.0))
     if mode == MODE_DRY:
         dryness = 0.0                      # a dry part is never compensated, whatever a stray number says

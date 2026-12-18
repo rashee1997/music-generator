@@ -95,3 +95,16 @@ class ProjectMode(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class MeasuredDryness(unittest.TestCase):
+    def test_explicit_input_dryness_wins(self):
+        p = part_profile.for_track({'instrument': 'violin', 'sfz': {'library': 'vsco2_ce', 'patch': 'v'}, 'input_dryness': 0.4}, {})
+        self.assertEqual(p['mode'], part_profile.MODE_WET)
+        self.assertAlmostEqual(p['input_dryness'], 0.4, places=2)
+        self.assertIn('explicit', p['source'])
+
+    def test_measure_value_is_accepted(self):
+        p = part_profile.for_track({'instrument': 'violin', 'sfz': {'library': 'vsco2_ce', 'patch': 'v'}, 'input_dryness': 'measure'}, {})
+        self.assertEqual(p['mode'], part_profile.MODE_WET)
+        self.assertGreaterEqual(p['input_dryness'], 0.0)
