@@ -95,6 +95,83 @@ pub struct Region {
     pub release: Time,
     pub vel2attack: f64,
     pub vel2release: f64,
+    /// A3 amp envelope: start in percent (the level at note-on through the delay), the three segment shapes
+    /// (0 is linear, positive is a slow start, negative a fast start), velocity on delay/hold/decay/sustain
+    /// (seconds or percent added at velocity 127), `dynamic` re-reads the CC terms while the note plays, and
+    /// the per-controller stage maps (seconds or percent at CC 127, added)
+    pub ampeg_start: f64,
+    pub ampeg_dynamic: bool,
+    pub ampeg_attack_shape: f64,
+    pub ampeg_decay_shape: f64,
+    pub ampeg_release_shape: f64,
+    pub ampeg_vel2delay: f64,
+    pub ampeg_vel2hold: f64,
+    pub ampeg_vel2decay: f64,
+    pub ampeg_vel2sustain: f64,
+    pub ampeg_delay_oncc: BTreeMap<u32, f64>,
+    pub ampeg_attack_oncc: BTreeMap<u32, f64>,
+    pub ampeg_hold_oncc: BTreeMap<u32, f64>,
+    pub ampeg_decay_oncc: BTreeMap<u32, f64>,
+    pub ampeg_sustain_oncc: BTreeMap<u32, f64>,
+    pub ampeg_release_oncc: BTreeMap<u32, f64>,
+    pub ampeg_start_oncc: BTreeMap<u32, f64>,
+    /// A3 filter envelope: the same stages acting on the A1 cutoff, depth in cents (plus `vel2depth` cents at
+    /// velocity 127 and `depth_oncc` cents at CC 127). Sustain is in percent.
+    pub fileg_delay: Time,
+    pub fileg_start: f64,
+    pub fileg_attack: Time,
+    pub fileg_hold: Time,
+    pub fileg_decay: Time,
+    pub fileg_sustain: f64,
+    pub fileg_release: Time,
+    pub fileg_depth: f64,
+    pub fileg_dynamic: bool,
+    pub fileg_attack_shape: f64,
+    pub fileg_decay_shape: f64,
+    pub fileg_release_shape: f64,
+    pub fileg_vel2delay: f64,
+    pub fileg_vel2attack: f64,
+    pub fileg_vel2hold: f64,
+    pub fileg_vel2decay: f64,
+    pub fileg_vel2sustain: f64,
+    pub fileg_vel2release: f64,
+    pub fileg_vel2depth: f64,
+    pub fileg_delay_oncc: BTreeMap<u32, f64>,
+    pub fileg_attack_oncc: BTreeMap<u32, f64>,
+    pub fileg_hold_oncc: BTreeMap<u32, f64>,
+    pub fileg_decay_oncc: BTreeMap<u32, f64>,
+    pub fileg_sustain_oncc: BTreeMap<u32, f64>,
+    pub fileg_release_oncc: BTreeMap<u32, f64>,
+    pub fileg_start_oncc: BTreeMap<u32, f64>,
+    pub fileg_depth_oncc: BTreeMap<u32, f64>,
+    /// A3 pitch envelope: the same stages acting on the read rate, depth in cents.
+    pub pitcheg_delay: Time,
+    pub pitcheg_start: f64,
+    pub pitcheg_attack: Time,
+    pub pitcheg_hold: Time,
+    pub pitcheg_decay: Time,
+    pub pitcheg_sustain: f64,
+    pub pitcheg_release: Time,
+    pub pitcheg_depth: f64,
+    pub pitcheg_dynamic: bool,
+    pub pitcheg_attack_shape: f64,
+    pub pitcheg_decay_shape: f64,
+    pub pitcheg_release_shape: f64,
+    pub pitcheg_vel2delay: f64,
+    pub pitcheg_vel2attack: f64,
+    pub pitcheg_vel2hold: f64,
+    pub pitcheg_vel2decay: f64,
+    pub pitcheg_vel2sustain: f64,
+    pub pitcheg_vel2release: f64,
+    pub pitcheg_vel2depth: f64,
+    pub pitcheg_delay_oncc: BTreeMap<u32, f64>,
+    pub pitcheg_attack_oncc: BTreeMap<u32, f64>,
+    pub pitcheg_hold_oncc: BTreeMap<u32, f64>,
+    pub pitcheg_decay_oncc: BTreeMap<u32, f64>,
+    pub pitcheg_sustain_oncc: BTreeMap<u32, f64>,
+    pub pitcheg_release_oncc: BTreeMap<u32, f64>,
+    pub pitcheg_start_oncc: BTreeMap<u32, f64>,
+    pub pitcheg_depth_oncc: BTreeMap<u32, f64>,
     pub fil_type: String,
     pub cutoff: f64,
     pub resonance: f64,
@@ -186,6 +263,23 @@ pub const READ_OPCODES: &[&str] = &[
     "amp_keytrack", "amp_keycenter", "amp_velcurve", "amp_random", "pan_random", "pan_veltrack", "pan_keytrack",
     "pan_keycenter", "position", "width", "gain_oncc", "gain_cc", "volume_oncc", "amplitude_oncc", "amplitude_cc",
     "pan_oncc", "position_oncc", "width_oncc",
+    // A3 envelopes: amp (start, dynamic, shapes, vel2 on delay/hold/decay/sustain, per-CC stages), filter and pitch
+    "ampeg_start", "ampeg_dynamic", "ampeg_attack_shape", "ampeg_decay_shape", "ampeg_release_shape",
+    "ampeg_vel2delay", "ampeg_vel2hold", "ampeg_vel2decay", "ampeg_vel2sustain",
+    "ampeg_delay_oncc", "ampeg_attack_oncc", "ampeg_hold_oncc", "ampeg_decay_oncc", "ampeg_sustain_oncc",
+    "ampeg_release_oncc", "ampeg_start_oncc",
+    "fileg_delay", "fileg_start", "fileg_attack", "fileg_hold", "fileg_decay", "fileg_sustain", "fileg_release",
+    "fileg_depth", "fileg_dynamic", "fileg_attack_shape", "fileg_decay_shape", "fileg_release_shape",
+    "fileg_vel2delay", "fileg_vel2attack", "fileg_vel2hold", "fileg_vel2decay", "fileg_vel2sustain",
+    "fileg_vel2release", "fileg_vel2depth",
+    "fileg_delay_oncc", "fileg_attack_oncc", "fileg_hold_oncc", "fileg_decay_oncc", "fileg_sustain_oncc",
+    "fileg_release_oncc", "fileg_start_oncc", "fileg_depth_oncc",
+    "pitcheg_delay", "pitcheg_start", "pitcheg_attack", "pitcheg_hold", "pitcheg_decay", "pitcheg_sustain",
+    "pitcheg_release", "pitcheg_depth", "pitcheg_dynamic", "pitcheg_attack_shape", "pitcheg_decay_shape",
+    "pitcheg_release_shape", "pitcheg_vel2delay", "pitcheg_vel2attack", "pitcheg_vel2hold", "pitcheg_vel2decay",
+    "pitcheg_vel2sustain", "pitcheg_vel2release", "pitcheg_vel2depth",
+    "pitcheg_delay_oncc", "pitcheg_attack_oncc", "pitcheg_hold_oncc", "pitcheg_decay_oncc", "pitcheg_sustain_oncc",
+    "pitcheg_release_oncc", "pitcheg_start_oncc", "pitcheg_depth_oncc",
 ];
 
 /// The opcode name a raw key carries (per-controller names keep their number): mirrors `_unread_opcode`.
@@ -199,6 +293,11 @@ pub fn unread_opcode(raw: &str) -> &str {
         "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc", "cutoff2_oncc", "cutoff2_cc",
         "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc", "gain_oncc", "gain_cc", "volume_oncc",
         "amplitude_oncc", "amplitude_cc", "pan_oncc", "position_oncc", "width_oncc",
+        "ampeg_delay_oncc", "ampeg_attack_oncc", "ampeg_hold_oncc", "ampeg_decay_oncc", "ampeg_sustain_oncc",
+        "ampeg_release_oncc", "ampeg_start_oncc", "fileg_delay_oncc", "fileg_attack_oncc", "fileg_hold_oncc",
+        "fileg_decay_oncc", "fileg_sustain_oncc", "fileg_release_oncc", "fileg_start_oncc", "fileg_depth_oncc",
+        "pitcheg_delay_oncc", "pitcheg_attack_oncc", "pitcheg_hold_oncc", "pitcheg_decay_oncc", "pitcheg_sustain_oncc",
+        "pitcheg_release_oncc", "pitcheg_start_oncc", "pitcheg_depth_oncc",
     ] {
         if raw.starts_with(kind) && raw[kind.len()..].chars().all(|c| c.is_ascii_digit()) {
             return kind;
@@ -609,10 +708,15 @@ fn sample_path(value: Option<&String>, base: &str) -> Option<String> {
 }
 
 fn cc_ops(raw: &HashMap<String, String>) -> HashMap<&'static str, BTreeMap<u32, f64>> {
-    const KINDS: [&str; 20] = [
+    const KINDS: [&str; 43] = [
         "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc", "cutoff2_oncc", "cutoff2_cc",
         "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc", "gain_oncc", "gain_cc", "volume_oncc",
         "amplitude_oncc", "amplitude_cc", "pan_oncc", "position_oncc", "width_oncc",
+        "ampeg_delay_oncc", "ampeg_attack_oncc", "ampeg_hold_oncc", "ampeg_decay_oncc", "ampeg_sustain_oncc",
+        "ampeg_release_oncc", "ampeg_start_oncc", "fileg_delay_oncc", "fileg_attack_oncc", "fileg_hold_oncc",
+        "fileg_decay_oncc", "fileg_sustain_oncc", "fileg_release_oncc", "fileg_start_oncc", "fileg_depth_oncc",
+        "pitcheg_delay_oncc", "pitcheg_attack_oncc", "pitcheg_hold_oncc", "pitcheg_decay_oncc", "pitcheg_sustain_oncc",
+        "pitcheg_release_oncc", "pitcheg_start_oncc", "pitcheg_depth_oncc",
     ];
     let mut out: HashMap<&'static str, BTreeMap<u32, f64>> = HashMap::new();
     for (k, v) in raw {
@@ -725,6 +829,76 @@ pub fn region(raw: &HashMap<String, String>, base: &str) -> Region {
         release: time(raw, "ampeg_release", 0.0),
         vel2attack: num(raw, "ampeg_vel2attack", 0.0),
         vel2release: num(raw, "ampeg_vel2release", 0.0),
+        ampeg_start: num(raw, "ampeg_start", 0.0),
+        ampeg_dynamic: num(raw, "ampeg_dynamic", 0.0) != 0.0,
+        ampeg_attack_shape: num(raw, "ampeg_attack_shape", 0.0),
+        ampeg_decay_shape: num(raw, "ampeg_decay_shape", 0.0),
+        ampeg_release_shape: num(raw, "ampeg_release_shape", 0.0),
+        ampeg_vel2delay: num(raw, "ampeg_vel2delay", 0.0),
+        ampeg_vel2hold: num(raw, "ampeg_vel2hold", 0.0),
+        ampeg_vel2decay: num(raw, "ampeg_vel2decay", 0.0),
+        ampeg_vel2sustain: num(raw, "ampeg_vel2sustain", 0.0),
+        ampeg_delay_oncc: take("ampeg_delay_oncc"),
+        ampeg_attack_oncc: take("ampeg_attack_oncc"),
+        ampeg_hold_oncc: take("ampeg_hold_oncc"),
+        ampeg_decay_oncc: take("ampeg_decay_oncc"),
+        ampeg_sustain_oncc: take("ampeg_sustain_oncc"),
+        ampeg_release_oncc: take("ampeg_release_oncc"),
+        ampeg_start_oncc: take("ampeg_start_oncc"),
+        fileg_delay: time(raw, "fileg_delay", 0.0),
+        fileg_start: num(raw, "fileg_start", 0.0),
+        fileg_attack: time(raw, "fileg_attack", 0.0),
+        fileg_hold: time(raw, "fileg_hold", 0.0),
+        fileg_decay: time(raw, "fileg_decay", 0.0),
+        fileg_sustain: num(raw, "fileg_sustain", 0.0),
+        fileg_release: time(raw, "fileg_release", 0.0),
+        fileg_depth: num(raw, "fileg_depth", 0.0),
+        fileg_dynamic: num(raw, "fileg_dynamic", 0.0) != 0.0,
+        fileg_attack_shape: num(raw, "fileg_attack_shape", 0.0),
+        fileg_decay_shape: num(raw, "fileg_decay_shape", 0.0),
+        fileg_release_shape: num(raw, "fileg_release_shape", 0.0),
+        fileg_vel2delay: num(raw, "fileg_vel2delay", 0.0),
+        fileg_vel2attack: num(raw, "fileg_vel2attack", 0.0),
+        fileg_vel2hold: num(raw, "fileg_vel2hold", 0.0),
+        fileg_vel2decay: num(raw, "fileg_vel2decay", 0.0),
+        fileg_vel2sustain: num(raw, "fileg_vel2sustain", 0.0),
+        fileg_vel2release: num(raw, "fileg_vel2release", 0.0),
+        fileg_vel2depth: num(raw, "fileg_vel2depth", 0.0),
+        fileg_delay_oncc: take("fileg_delay_oncc"),
+        fileg_attack_oncc: take("fileg_attack_oncc"),
+        fileg_hold_oncc: take("fileg_hold_oncc"),
+        fileg_decay_oncc: take("fileg_decay_oncc"),
+        fileg_sustain_oncc: take("fileg_sustain_oncc"),
+        fileg_release_oncc: take("fileg_release_oncc"),
+        fileg_start_oncc: take("fileg_start_oncc"),
+        fileg_depth_oncc: take("fileg_depth_oncc"),
+        pitcheg_delay: time(raw, "pitcheg_delay", 0.0),
+        pitcheg_start: num(raw, "pitcheg_start", 0.0),
+        pitcheg_attack: time(raw, "pitcheg_attack", 0.0),
+        pitcheg_hold: time(raw, "pitcheg_hold", 0.0),
+        pitcheg_decay: time(raw, "pitcheg_decay", 0.0),
+        pitcheg_sustain: num(raw, "pitcheg_sustain", 0.0),
+        pitcheg_release: time(raw, "pitcheg_release", 0.0),
+        pitcheg_depth: num(raw, "pitcheg_depth", 0.0),
+        pitcheg_dynamic: num(raw, "pitcheg_dynamic", 0.0) != 0.0,
+        pitcheg_attack_shape: num(raw, "pitcheg_attack_shape", 0.0),
+        pitcheg_decay_shape: num(raw, "pitcheg_decay_shape", 0.0),
+        pitcheg_release_shape: num(raw, "pitcheg_release_shape", 0.0),
+        pitcheg_vel2delay: num(raw, "pitcheg_vel2delay", 0.0),
+        pitcheg_vel2attack: num(raw, "pitcheg_vel2attack", 0.0),
+        pitcheg_vel2hold: num(raw, "pitcheg_vel2hold", 0.0),
+        pitcheg_vel2decay: num(raw, "pitcheg_vel2decay", 0.0),
+        pitcheg_vel2sustain: num(raw, "pitcheg_vel2sustain", 0.0),
+        pitcheg_vel2release: num(raw, "pitcheg_vel2release", 0.0),
+        pitcheg_vel2depth: num(raw, "pitcheg_vel2depth", 0.0),
+        pitcheg_delay_oncc: take("pitcheg_delay_oncc"),
+        pitcheg_attack_oncc: take("pitcheg_attack_oncc"),
+        pitcheg_hold_oncc: take("pitcheg_hold_oncc"),
+        pitcheg_decay_oncc: take("pitcheg_decay_oncc"),
+        pitcheg_sustain_oncc: take("pitcheg_sustain_oncc"),
+        pitcheg_release_oncc: take("pitcheg_release_oncc"),
+        pitcheg_start_oncc: take("pitcheg_start_oncc"),
+        pitcheg_depth_oncc: take("pitcheg_depth_oncc"),
         fil_type: lower("fil_type", "lpf_2p"),
         cutoff: num(raw, "cutoff", 0.0),
         resonance: num(raw, "resonance", 0.0),
@@ -840,7 +1014,13 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
     let sw_default = regions.iter().find_map(|r| r.sw_default);
     let mut cc_used = HashSet::new();
     for r in &regions {
-        for m in [&r.locc, &r.hicc, &r.xfin_locc, &r.xfin_hicc, &r.xfout_locc, &r.xfout_hicc] {
+        for m in [&r.locc, &r.hicc, &r.xfin_locc, &r.xfin_hicc, &r.xfout_locc, &r.xfout_hicc,
+                  &r.ampeg_delay_oncc, &r.ampeg_attack_oncc, &r.ampeg_hold_oncc, &r.ampeg_decay_oncc,
+                  &r.ampeg_sustain_oncc, &r.ampeg_release_oncc, &r.ampeg_start_oncc,
+                  &r.fileg_delay_oncc, &r.fileg_attack_oncc, &r.fileg_hold_oncc, &r.fileg_decay_oncc,
+                  &r.fileg_sustain_oncc, &r.fileg_release_oncc, &r.fileg_start_oncc, &r.fileg_depth_oncc,
+                  &r.pitcheg_delay_oncc, &r.pitcheg_attack_oncc, &r.pitcheg_hold_oncc, &r.pitcheg_decay_oncc,
+                  &r.pitcheg_sustain_oncc, &r.pitcheg_release_oncc, &r.pitcheg_start_oncc, &r.pitcheg_depth_oncc] {
             cc_used.extend(m.keys().copied());
         }
     }
@@ -900,7 +1080,7 @@ mod tests {
         let mut m = HashMap::new();
         m.insert(
             "/lib/p.sfz".to_string(),
-            "<group> fil_veltrack=4800 ampeg_vel2decay=0.5\n<region> sample=a.wav key=60\n<region> sample=b.wav key=61 fil_veltrack=6000 xfin_locc1=0"
+            "<group> fil_veltrack=4800 eg01_time1=1\n<region> sample=a.wav key=60\n<region> sample=b.wav key=61 fil_veltrack=6000 xfin_locc1=0"
                 .to_string(),
         );
         let p = parse(&mut Mem(m), "/lib/p.sfz", None).unwrap();
@@ -908,7 +1088,7 @@ mod tests {
         assert!(!p.unread.contains_key("fil_veltrack"));
         assert_eq!(p.regions[0].fil_veltrack, 4800.0);
         assert_eq!(p.regions[1].fil_veltrack, 6000.0);
-        assert_eq!(p.unread.get("ampeg_vel2decay"), Some(&2)); // group value inherited by both regions (matches sfz_py)
+        assert_eq!(p.unread.get("eg01_time1"), Some(&2)); // flex EG still unplayed; group value inherited by both regions (matches sfz_py)
         assert!(!p.unread.contains_key("xfin_locc"));
     }
 }

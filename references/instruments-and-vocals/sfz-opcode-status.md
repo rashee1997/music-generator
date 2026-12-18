@@ -36,12 +36,12 @@ Played = the Rust sampler and `sfz_py` both apply it. "Unplayed" rows name the T
 | global_volume/master_volume/group_volume | played | volume hierarchy, dB added |
 | global_amplitude/master_amplitude/group_amplitude | played | amplitude hierarchy, percent multiplied |
 | MIDI CC7/CC10 default volume and pan | not played (PR later) | not applied by default: CC7/CC10 only move a patch that maps them (locc/hicc, crossfade, gain_ccN); not yet checked against sfizz |
-| ampeg_start/ampeg_vel2delay/ampeg_vel2hold/ampeg_vel2decay/ampeg_vel2sustain | not played (PR A3) | envelope stages by velocity (SSO ampeg_vel2decay: 98 lines) |
-| ampeg_*_onccN | not played (PR A3) | envelope stages by CC |
-| ampeg_dynamic | not played (PR A3) | re-read CC stage values live (VSCO: 1 opcode) |
-| ampeg_attack_shape/ampeg_decay_shape/ampeg_release_shape | not played (PR A3) | envelope shapes |
-| fileg_* | not played (PR A3) | filter envelope, depth in cents |
-| pitcheg_* | not played (PR A3) | pitch envelope, depth in cents |
+| ampeg_start/ampeg_vel2delay/ampeg_vel2hold/ampeg_vel2decay/ampeg_vel2sustain | played | envelope stages by velocity (SSO ampeg_vel2decay: 98 lines; vel2 is the sfzformat formula vel2*vel/127, verified against sfizz) |
+| ampeg_*_onccN | played | envelope stages by CC (seconds or percent at CC 127, added; frozen at note-on unless dynamic) |
+| ampeg_dynamic | played | re-read CC stage values live every 32 samples (VSCO: 1 opcode) |
+| ampeg_attack_shape/ampeg_decay_shape/ampeg_release_shape | played | envelope shapes (0 linear, positive slow start, negative fast start: fraction u^k, k=2^(shape/4); default stays linear) |
+| fileg_* | played | filter envelope on the A1 cutoff, depth and vel2depth in cents, per 32-sample blocks |
+| pitcheg_* | played | pitch envelope on the read rate, depth in cents, per 32-sample blocks |
 | amplfo_*/fillfo_*/pitchlfo_* | not played (PR A4) | SFZ v1 LFOs (SSO amplfo_*: 120 groups) |
 | lfoN_* | not played (PR A4) | SFZ v2 LFOs, incl. the CC21 vibrato in includes/vibrato.sfz |
 | eq1_*/eq2_*/eq3_* | not played (PR A4) | per-region three-band EQ |

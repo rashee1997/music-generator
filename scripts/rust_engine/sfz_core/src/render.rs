@@ -21,7 +21,7 @@ use std::sync::Arc;
 use crate::blend::phase_align_blend;
 use crate::dsp::{biquad, biquads_stereo, butter8_lowpass, filter_sections, interp_points, is_filter_type, pan_gains, sosfilt_stereo, xf_gain, xfade_loop, BUTTER4_Q};
 use crate::parse::{py_round, Patch, Region};
-use crate::voice::{linspace_at, render_voice, DynFilter, FilterStage, VoicePlan};
+use crate::voice::{env_bend, env_value, linspace_at, render_voice, DynFilter, FilegEnv, FilterStage, VoicePlan};
 use crate::wav::Sample;
 
 /// Where sample frames come from (the disk natively, memory the page filled in the browser).
@@ -496,12 +496,42 @@ fn dyn_section_count(kind: &str) -> usize {
     }
 }
 
+/// A3: the `_onccN` terms of one stage at time `t`: the opcode value (seconds or percent at CC 127) times CC/127,
+/// added to the stage. `sfz_py._cc_stage` is the same sum.
+fn cc_sum(map: &BTreeMap<u32, f64>, ctx: &Ctx, note: usize, t: f64) -> f64 {
+    map.iter().map(|(&n, &v)| v * ctx.cc_at(n, t, note) / 127.0).sum()
+}
+
+/// A3: one traditional envelope resolved for a note at one controller moment, in the `VoicePlan.env` layout:
+/// [delay, hold, attack, decay (seconds), sustain (%), start (%), attack_shape, decay_shape, release_shape].
+/// Stage times start from their resolved seconds, add the `vel2` term (`vel2 * vel/127`, the sfzformat formula:
+/// also what sfizz does) and the `_onccN` terms at `t`. Times clamp at 0, levels at 0..100.
+#[allow(clippy::too_many_arguments)]
+fn eg9(delay: f64, hold: f64, attack: f64, decay: f64, sustain: f64, start: f64,
+      vdelay: f64, vattack: f64, vhold: f64, vdecay: f64, vsustain: f64,
+      d_cc: &BTreeMap<u32, f64>, a_cc: &BTreeMap<u32, f64>, h_cc: &BTreeMap<u32, f64>,
+      dec_cc: &BTreeMap<u32, f64>, sus_cc: &BTreeMap<u32, f64>, start_cc: &BTreeMap<u32, f64>,
+      ashape: f64, dshape: f64, ctx: &Ctx, note: usize, t: f64, vel: f64) -> [f64; 9] {
+    let vt = vel / 127.0;
+    [
+        (delay + vdelay * vt + cc_sum(d_cc, ctx, note, t)).max(0.0),
+        (hold + vhold * vt + cc_sum(h_cc, ctx, note, t)).max(0.0),
+        (attack + vattack * vt + cc_sum(a_cc, ctx, note, t)).max(0.0),
+        (decay + vdecay * vt + cc_sum(dec_cc, ctx, note, t)).max(0.0),
+        (sustain + vsustain * vt + cc_sum(sus_cc, ctx, note, t)).clamp(0.0, 100.0),
+        (start + cc_sum(start_cc, ctx, note, t)).clamp(0.0, 100.0),
+        ashape, dshape, 0.0,
+    ]
+}
+
 /// `sfz_py._render_voice` up to the audio: the read plan, the source (anti-aliased, auto-looped) and the gains.
 fn make_layer(
     r: &Region,
     a: &VoiceArgs,
     note_lv0: f64,
     p: &Params,
+    ctx: &Ctx,
+    note: usize,
     cache: &mut Cache,
     src: &mut dyn SampleSource,
     stats: &mut BTreeMap<String, u64>,
@@ -526,8 +556,12 @@ fn make_layer(
     } else {
         let dur = (a.off - a.on).max(0.02);
         let n_hold = (py_round(dur * sr) as i64).max(1) as usize;
-        let mut rel_s = r.release.seconds(sample_s) + r.vel2release.max(0.0) * ((127.0 - vel) / 127.0).max(0.0);
-        rel_s = rel_s.max(p.min_release_s);
+        // A3: the sfzformat velocity term (`vel2 * vel / 127`, verified against sfizz) plus the CC term; this
+        // replaces the old `(127 - vel) / 127` sign, so a patch with `vel2release` rings longer/shorter the other
+        // way than before (the same fix applies to `vel2attack` below)
+        let mut rel_s = r.release.seconds(sample_s) + r.vel2release * (vel / 127.0)
+            + cc_sum(&r.ampeg_release_oncc, ctx, note, a.on);
+        rel_s = rel_s.max(0.0).max(p.min_release_s);
         let n_rel = if rel_s * sr > 8.0 { py_round(rel_s * sr) as usize } else { 0 };
         (n_hold, n_rel)
     };
@@ -592,8 +626,71 @@ fn make_layer(
         }
     };
 
-    let attack = r.attack.seconds(sample_s) + r.vel2attack.max(0.0) * ((127.0 - vel) / 127.0).max(0.0);
-    let env = [r.delay.seconds(sample_s), r.hold.seconds(sample_s), attack, r.decay.seconds(sample_s), r.sustain];
+    // A3 ampeg: start, velocity and CC on every stage, segment shapes, and `ampeg_dynamic=1` re-reading the
+    // CC terms per 32-sample block (otherwise frozen at the note-on)
+    let amp_env9 = |t: f64| -> [f64; 9] {
+        let mut e = eg9(r.delay.seconds(sample_s), r.hold.seconds(sample_s), r.attack.seconds(sample_s),
+                        r.decay.seconds(sample_s), r.sustain, r.ampeg_start,
+                        r.ampeg_vel2delay, r.vel2attack, r.ampeg_vel2hold, r.ampeg_vel2decay, r.ampeg_vel2sustain,
+                        &r.ampeg_delay_oncc, &r.ampeg_attack_oncc, &r.ampeg_hold_oncc, &r.ampeg_decay_oncc,
+                        &r.ampeg_sustain_oncc, &r.ampeg_start_oncc,
+                        r.ampeg_attack_shape, r.ampeg_decay_shape, ctx, note, t, vel);
+        e[8] = r.ampeg_release_shape;
+        e
+    };
+    let env = amp_env9(a.on);
+    let amp_live = r.ampeg_dynamic
+        && !(r.ampeg_delay_oncc.is_empty() && r.ampeg_attack_oncc.is_empty() && r.ampeg_hold_oncc.is_empty()
+            && r.ampeg_decay_oncc.is_empty() && r.ampeg_sustain_oncc.is_empty() && r.ampeg_start_oncc.is_empty()
+            && r.ampeg_release_oncc.is_empty());
+    let n_blocks = (n_hold + n_rel + 31) / 32;
+    let dyn_env: Vec<[f64; 9]> = if amp_live {
+        (0..n_blocks).map(|b| amp_env9(a.on + (b * 32) as f64 / sr)).collect()
+    } else {
+        Vec::new()
+    };
+    // A3 pitcheg: one read-rate multiplier per 32-sample block, from the pitch envelope's level at the block
+    // (release follows the note's release, from the level at the note-off)
+    let pit_live = r.pitcheg_dynamic || !(r.pitcheg_delay_oncc.is_empty() && r.pitcheg_attack_oncc.is_empty()
+        && r.pitcheg_hold_oncc.is_empty() && r.pitcheg_decay_oncc.is_empty() && r.pitcheg_sustain_oncc.is_empty()
+        && r.pitcheg_start_oncc.is_empty() && r.pitcheg_depth_oncc.is_empty());
+    let pit_active = (r.pitcheg_depth + r.pitcheg_vel2depth * (vel / 127.0)).abs() > 1e-12
+        || !r.pitcheg_depth_oncc.is_empty();
+    let pitcheg: Vec<f64> = if pit_active {
+        let pit9 = |t: f64| -> [f64; 9] {
+            let mut e = eg9(r.pitcheg_delay.seconds(sample_s), r.pitcheg_hold.seconds(sample_s),
+                            r.pitcheg_attack.seconds(sample_s), r.pitcheg_decay.seconds(sample_s),
+                            r.pitcheg_sustain, r.pitcheg_start,
+                            r.pitcheg_vel2delay, r.pitcheg_vel2attack, r.pitcheg_vel2hold, r.pitcheg_vel2decay,
+                            r.pitcheg_vel2sustain,
+                            &r.pitcheg_delay_oncc, &r.pitcheg_attack_oncc, &r.pitcheg_hold_oncc,
+                            &r.pitcheg_decay_oncc, &r.pitcheg_sustain_oncc, &r.pitcheg_start_oncc,
+                            r.pitcheg_attack_shape, r.pitcheg_decay_shape, ctx, note, t, vel);
+            e[8] = r.pitcheg_release_shape;
+            e
+        };
+        let rel_s_pit = (r.pitcheg_release.seconds(sample_s) + r.pitcheg_vel2release * (vel / 127.0)
+            + cc_sum(&r.pitcheg_release_oncc, ctx, note, a.on)).max(0.0);
+        let t_off = n_hold as f64 / sr;
+        (0..n_blocks).map(|b| {
+            let i0 = b * 32;
+            let t_since = i0 as f64 / sr;
+            let e = pit9(if pit_live { a.on + t_since } else { a.on });
+            let val = if i0 < n_hold {
+                env_value(&e, t_since)
+            } else {
+                let g0 = env_value(&pit9(if pit_live { a.on + t_off } else { a.on }), t_off);
+                let u = if rel_s_pit > 0.0 { ((t_since - t_off) / rel_s_pit).clamp(0.0, 1.0) } else { 1.0 };
+                g0 * (1.0 - env_bend(u, e[8]))
+            };
+            let depth = r.pitcheg_depth + r.pitcheg_vel2depth * (vel / 127.0)
+                + if pit_live { cc_sum(&r.pitcheg_depth_oncc, ctx, note, a.on + t_since) }
+                  else { cc_sum(&r.pitcheg_depth_oncc, ctx, note, a.on) };
+            2f64.powf(val * depth / 1200.0)
+        }).collect()
+    } else {
+        Vec::new()
+    };
     let gain = static_gain(r, a.pitch, vel) as f32;
     let base_pan = static_pan(r, a.pitch, vel);
     let w0 = r.width.clamp(-100.0, 100.0);
@@ -638,7 +735,13 @@ fn make_layer(
                  r.fil2_random, r.fil2_gain, &r.cutoff2_cc, &r.resonance2_cc)
     };
     let has_cc = !r.cutoff_cc.is_empty() || !r.resonance_cc.is_empty() || !r.cutoff2_cc.is_empty() || !r.resonance2_cc.is_empty();
-    let dynamic = has_cc && (s1.is_some() || s2.is_some());
+    // A3 fileg: the filter envelope, when the patch carries any of it (the depth alone is enough to move the cutoff)
+    let fileg_active = (r.fileg_depth + r.fileg_vel2depth * (vel / 127.0)).abs() > 1e-12
+        || !r.fileg_depth_oncc.is_empty() || r.fileg_start != 0.0 || r.fileg_sustain != 0.0
+        || r.fileg_attack.seconds(sample_s) > 0.0 || r.fileg_decay.seconds(sample_s) > 0.0
+        || r.fileg_hold.seconds(sample_s) > 0.0 || r.fileg_delay.seconds(sample_s) > 0.0
+        || !r.fileg_attack_oncc.is_empty() || !r.fileg_decay_oncc.is_empty() || !r.fileg_delay_oncc.is_empty();
+    let dynamic = (has_cc || fileg_active) && (s1.is_some() || s2.is_some());
     let mut bqs = Vec::new();
     let mut stages: Vec<FilterStage> = Vec::new();
     for s in [s1, s2].into_iter().flatten() {
@@ -665,7 +768,31 @@ fn make_layer(
             *stats.entry("sub_hp".into()).or_default() += 1;
         }
     }
-    let dyn_filter = if dynamic { Some(Box::new(DynFilter { stages, post })) } else { None };
+    let fileg = if dynamic && fileg_active {
+        let mut base = eg9(r.fileg_delay.seconds(sample_s), r.fileg_hold.seconds(sample_s),
+                           r.fileg_attack.seconds(sample_s), r.fileg_decay.seconds(sample_s),
+                           r.fileg_sustain, r.fileg_start,
+                           r.fileg_vel2delay, r.fileg_vel2attack, r.fileg_vel2hold, r.fileg_vel2decay,
+                           r.fileg_vel2sustain,
+                           &BTreeMap::new(), &BTreeMap::new(), &BTreeMap::new(), &BTreeMap::new(), &BTreeMap::new(),
+                           &BTreeMap::new(),
+                           r.fileg_attack_shape, r.fileg_decay_shape, ctx, note, a.on, vel);
+        base[8] = r.fileg_release_shape;
+        let v = |m: &BTreeMap<u32, f64>| m.iter().map(|(&n, &x)| (n, x)).collect::<Vec<_>>();
+        Some(Box::new(FilegEnv {
+            base,
+            delay_cc: v(&r.fileg_delay_oncc), attack_cc: v(&r.fileg_attack_oncc), hold_cc: v(&r.fileg_hold_oncc),
+            decay_cc: v(&r.fileg_decay_oncc), sustain_cc: v(&r.fileg_sustain_oncc),
+            start_cc: v(&r.fileg_start_oncc), depth_cc: v(&r.fileg_depth_oncc),
+            live: r.fileg_dynamic, depth: r.fileg_depth + r.fileg_vel2depth * (vel / 127.0),
+            rel_s: (r.fileg_release.seconds(sample_s) + r.fileg_vel2release * (vel / 127.0)
+                + cc_sum(&r.fileg_release_oncc, ctx, note, a.on)).max(0.0),
+            n_hold, n_rel,
+        }))
+    } else {
+        None
+    };
+    let dyn_filter = if dynamic { Some(Box::new(DynFilter { stages, post, fileg })) } else { None };
     let plan = VoicePlan {
         start,
         stop,
@@ -679,6 +806,8 @@ fn make_layer(
         n_glide,
         glide_cents: a.glide_cents,
         env,
+        dyn_env,
+        pitcheg,
         sr,
         end_fade: (p.sample_end_fade_s * sr) as usize,
         gain,
@@ -897,7 +1026,7 @@ pub fn plan_track(
         if phase_align_on {
             let mut rendered: Vec<(usize, Layer)> = Vec::new();
             for &ri in &chosen {
-                let l = make_layer(&patch.regions[ri], &args, lv0, p, cache, src, &mut stats)?;
+                let l = make_layer(&patch.regions[ri], &args, lv0, p, &ctx, i, cache, src, &mut stats)?;
                 if xf_audible(&ctx, &l, i) {
                     rendered.push((ri, l));
                 }
@@ -922,7 +1051,7 @@ pub fn plan_track(
         }
         for &ri in &chosen {
             let r = &patch.regions[ri];
-            let mut l = make_layer(r, &args, lv0, p, cache, src, &mut stats)?;
+            let mut l = make_layer(r, &args, lv0, p, &ctx, i, cache, src, &mut stats)?;
             if !(cc_driven || r.vel_xf() || r.cc_xf()) {
                 l.xf = None;
             }
@@ -964,7 +1093,7 @@ pub fn plan_track(
             }
             let ring = release_ring(r);
             let ra = VoiceArgs { pitch: pi, vel, on: off, off: off + ring, level: false, glide_cents: 0.0, glide_s: 0.0, bend: 0.0 };
-            let mut l = make_layer(r, &ra, f64::NAN, p, cache, src, &mut stats)?;
+            let mut l = make_layer(r, &ra, f64::NAN, p, &ctx, i, cache, src, &mut stats)?;
             l.xf = None;
             if r.rt_decay != 0.0 {
                 l.post_gain = 10f64.powf(-r.rt_decay * (off - on) / 20.0) as f32;
@@ -980,7 +1109,9 @@ pub fn plan_track(
 /// A1: a controller-driven filter. The coefficients are rebuilt every 32 samples from the cutoff smoothed with a
 /// 5 ms one-pole (`sfz_py._apply_filter_dyn` is the same arithmetic) and run with a stateful biquad, so a CC1 swell
 /// does not zipper. `y` is pre-pan stereo interleaved.
-fn apply_dyn_filter(y: &mut [f32], stages: &[FilterStage], post: &[[f64; 5]], ctx: &Ctx, note: usize, on: f64) {
+fn apply_dyn_filter(y: &mut [f32], df: &DynFilter, ctx: &Ctx, note: usize, on: f64) {
+    let stages = &df.stages;
+    let post = &df.post;
     let sr = ctx.p.sr;
     let m = y.len() / 2;
     if m < 8 || stages.is_empty() {
@@ -996,9 +1127,36 @@ fn apply_dyn_filter(y: &mut [f32], stages: &[FilterStage], post: &[[f64; 5]], ct
         let i0 = b * HOP;
         let i1 = ((b + 1) * HOP).min(m);
         let t = on + (i0 as f64) / sr;
+        // A3 fileg: the filter envelope's cents at this block, added to every stage's cutoff
+        let fileg_cents = match &df.fileg {
+            None => 0.0,
+            Some(fg) => {
+                let t_use = if fg.live { t } else { on };
+                let ccv = |m: &Vec<(u32, f64)>| -> f64 { m.iter().map(|&(n, v)| v * ctx.cc_at(n, t_use, note) / 127.0).sum() };
+                let e: [f64; 9] = [
+                    (fg.base[0] + ccv(&fg.delay_cc)).max(0.0),
+                    (fg.base[1] + ccv(&fg.hold_cc)).max(0.0),
+                    (fg.base[2] + ccv(&fg.attack_cc)).max(0.0),
+                    (fg.base[3] + ccv(&fg.decay_cc)).max(0.0),
+                    (fg.base[4] + ccv(&fg.sustain_cc)).clamp(0.0, 100.0),
+                    (fg.base[5] + ccv(&fg.start_cc)).clamp(0.0, 100.0),
+                    fg.base[6], fg.base[7], fg.base[8],
+                ];
+                let t_since = i0 as f64 / sr;
+                let t_off = fg.n_hold as f64 / sr;
+                let val = if i0 < fg.n_hold {
+                    env_value(&e, t_since)
+                } else {
+                    let g0 = env_value(&e, t_off);
+                    let u = if fg.rel_s > 0.0 { ((t_since - t_off) / fg.rel_s).clamp(0.0, 1.0) } else { 1.0 };
+                    g0 * (1.0 - env_bend(u, e[8]))
+                };
+                val * (fg.depth + ccv(&fg.depth_cc))
+            }
+        };
         let mut secs: Vec<[f64; 5]> = Vec::with_capacity(total);
         for (si, s) in stages.iter().enumerate() {
-            let mut cents = 0.0;
+            let mut cents = fileg_cents;
             for &(n, c) in &s.cents_cc {
                 cents += c * ctx.cc_at(n, t, note) / 127.0;
             }
@@ -1122,7 +1280,7 @@ fn apply_amp_pan(y: &mut [f32], s: &AmpPanStage, ctx: &Ctx, note: usize, on: f64
 fn render_layer(ctx: &Ctx, l: &Layer, note: usize) -> Vec<f32> {
     let mut y = render_voice(&l.src, &l.plan);
     if let Some(df) = &l.plan.dyn_filter {
-        apply_dyn_filter(&mut y, &df.stages, &df.post, ctx, note, l.on);
+        apply_dyn_filter(&mut y, df, ctx, note, l.on);
         let (pl, pr) = (l.plan.pan[0], l.plan.pan[1]);
         for fr in y.chunks_exact_mut(2) {
             fr[0] *= pl;

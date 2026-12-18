@@ -20,8 +20,14 @@ pub struct VoicePlan {
     pub reverse: bool,
     pub n_glide: usize,
     pub glide_cents: f64,
-    /// delay, hold, attack, decay (seconds), sustain (0..100)
-    pub env: [f64; 5],
+    /// A3 amp envelope params: [delay, hold, attack, decay (seconds), sustain (0..100), start (0..100),
+    /// attack_shape, decay_shape, release_shape] (0 shape is linear, positive slow start, negative fast start)
+    pub env: [f64; 9],
+    /// A3 `ampeg_dynamic=1`: one `env` per 32-sample block (the CC terms re-read as the note plays);
+    /// empty when the envelope is static (the note-on values in `env`)
+    pub dyn_env: Vec<[f64; 9]>,
+    /// A3 `pitcheg`: one read-rate multiplier per 32-sample block (2^(cents/1200)); empty when none
+    pub pitcheg: Vec<f64>,
     pub sr: f64,
     pub end_fade: usize,
     pub gain: f32,
@@ -50,6 +56,32 @@ pub struct FilterStage {
 pub struct DynFilter {
     pub stages: Vec<FilterStage>,
     pub post: Vec<[f64; 5]>,
+    /// A3: the filter envelope on the cutoff (None when the region has no `fileg` opcodes)
+    pub fileg: Option<Box<FilegEnv>>,
+}
+
+/// A3: the filter envelope (`render.rs::apply_dyn_filter` evaluates `env_value` per 32-sample block and adds
+/// `value * depth` cents to every stage's cutoff; the release follows the note's own release).
+#[derive(Clone, Debug, Default)]
+pub struct FilegEnv {
+    /// envelope params `[delay, hold, attack, decay, sustain, start, attack_shape, decay_shape, release_shape]`
+    /// with the velocity terms resolved, before the `_onccN` terms
+    pub base: [f64; 9],
+    pub delay_cc: Vec<(u32, f64)>,
+    pub attack_cc: Vec<(u32, f64)>,
+    pub hold_cc: Vec<(u32, f64)>,
+    pub decay_cc: Vec<(u32, f64)>,
+    pub sustain_cc: Vec<(u32, f64)>,
+    pub start_cc: Vec<(u32, f64)>,
+    pub depth_cc: Vec<(u32, f64)>,
+    /// `fileg_dynamic=1`: the CC terms are re-read per block; otherwise they are frozen at note-on
+    pub live: bool,
+    /// static depth: `fileg_depth + fileg_vel2depth * vel / 127`
+    pub depth: f64,
+    /// the filter envelope's own release time (seconds), resolved with its velocity and CC terms
+    pub rel_s: f64,
+    pub n_hold: usize,
+    pub n_rel: usize,
 }
 
 #[cfg(test)]
@@ -110,6 +142,9 @@ pub fn read_positions(p: &VoicePlan) -> (Vec<f64>, Option<usize>) {
     let stop1 = (p.stop - 1) as f64;
     let (ls, le) = (p.ls as f64, p.le as f64);
     let span = (p.le.saturating_sub(p.ls) + 1) as f64;
+    let mult = |i: usize| -> f64 {
+        if p.pitcheg.is_empty() { 1.0 } else { p.pitcheg[(i / 32).min(p.pitcheg.len() - 1)] }
+    };
     let mut idx: Vec<f64> = Vec::with_capacity(p.n_hold + p.n_rel);
     if p.n_glide > 0 {
         // a per-sample rate ramped from glide_cents off pitch to on pitch, then the constant rate; idx is its running sum
@@ -122,11 +157,18 @@ pub fn read_positions(p: &VoicePlan) -> (Vec<f64>, Option<usize>) {
             } else {
                 p.step
             };
-            acc += s;
+            acc += s * mult(i);
         }
-    } else {
+    } else if p.pitcheg.is_empty() {
         for i in 0..p.n_hold {
             idx.push(start + p.step * (i as f64));
+        }
+    } else {
+        // A3 pitcheg: the read rate moves per 32-sample block, so the position is a running sum
+        let mut acc = 0.0f64;
+        for i in 0..p.n_hold {
+            idx.push(start + acc);
+            acc += p.step * mult(i);
         }
     }
     if p.reverse {
@@ -153,19 +195,31 @@ pub fn read_positions(p: &VoicePlan) -> (Vec<f64>, Option<usize>) {
     }
     if p.n_rel > 0 {
         let last = *idx.last().unwrap();
+        // A3 pitcheg: the release read advances with the pitcheg multipliers of its blocks (running sum)
+        let rel_step: Vec<f64> = if p.pitcheg.is_empty() {
+            Vec::new()
+        } else {
+            (0..p.n_rel).map(|k| {
+                let j = p.n_hold + k;
+                (k as f64 + 1.0) * p.step * mult(j)
+            }).collect()
+        };
         if p.looping {
             for k in 1..=p.n_rel {
                 // np.mod is non-negative for a positive divisor: a note released before it reached the loop start
                 // wraps into the loop, as the Python voice does (Rust's `%` would keep the sign)
-                idx.push(ls + ((last - ls) + p.step * (k as f64)).rem_euclid(span));
+                let adv = if rel_step.is_empty() { p.step * (k as f64) } else { rel_step[k - 1] };
+                idx.push(ls + ((last - ls) + adv).rem_euclid(span));
             }
         } else if p.reverse {
             for k in 1..=p.n_rel {
-                idx.push((last - p.step * (k as f64)).max(start));
+                let adv = if rel_step.is_empty() { p.step * (k as f64) } else { rel_step[k - 1] };
+                idx.push((last - adv).max(start));
             }
         } else {
             for k in 1..=p.n_rel {
-                let v = last + p.step * (k as f64);
+                let adv = if rel_step.is_empty() { p.step * (k as f64) } else { rel_step[k - 1] };
+                let v = last + adv;
                 if ran_out.is_none() && v > stop1 {
                     ran_out = Some(p.n_hold + k - 1);
                 }
@@ -176,32 +230,58 @@ pub fn read_positions(p: &VoicePlan) -> (Vec<f64>, Option<usize>) {
     (idx, ran_out)
 }
 
-pub fn gains(p: &VoicePlan, ran_out: Option<usize>) -> Vec<f64> {
-    let [delay, hold, attack, decay, sustain] = p.env;
+/// A3 segment bend: shape 0 is linear (`u`), positive is a slow start (`u^k`, `k = 2^(shape/4)`), negative a fast
+/// start. `sfz_py._env_value` is the same formula.
+pub fn env_bend(u: f64, shape: f64) -> f64 {
+    if shape == 0.0 { u } else { u.powf(2f64.powf(shape / 4.0)) }
+}
+
+/// One envelope's level at `t` seconds from the note-on (0..1). `env` is the VoicePlan layout:
+/// [delay, hold, attack, decay (seconds), sustain (%), start (%), attack_shape, decay_shape, release_shape].
+/// The delay stage holds `start`; attack rises `start`->1; hold holds 1; decay falls 1->sustain.
+pub fn env_value(env: &[f64; 9], t: f64) -> f64 {
+    let [delay, hold, attack, decay, sustain, start, ashape, dshape, _] = *env;
     let d = delay.max(0.0);
     let h = hold.max(0.0);
     let a = attack.max(1e-6);
     let dec = decay.max(0.0);
     let sus = sustain.clamp(0.0, 100.0) / 100.0;
-    let xp = [0.0, d, d + a, d + a + h, d + a + h + dec, 1e9];
-    let yp = [0.0, 0.0, 1.0, 1.0, sus, sus];
+    let st = start.clamp(0.0, 100.0) / 100.0;
+    if t < d {
+        st
+    } else if t < d + a {
+        st + (1.0 - st) * env_bend((t - d) / a, ashape)
+    } else if t < d + a + h {
+        1.0
+    } else if dec > 0.0 && t < d + a + h + dec {
+        1.0 + (sus - 1.0) * env_bend((t - d - a - h) / dec, dshape)
+    } else {
+        sus
+    }
+}
+
+pub fn gains(p: &VoicePlan, ran_out: Option<usize>) -> Vec<f64> {
     let mut g: Vec<f64> = Vec::with_capacity(p.n_hold + p.n_rel);
-    // numpy precomputes the same per-segment slopes when x is longer than xp
-    let slopes: Vec<f64> = (0..xp.len() - 1)
-        .map(|k| if xp[k + 1] > xp[k] { (yp[k + 1] - yp[k]) / (xp[k + 1] - xp[k]) } else { 0.0 })
-        .collect();
-    let mut j = 0usize; // last breakpoint with xp[j] <= t; t only grows, so it only moves forward
+    let env_at = |i: usize| -> &[f64; 9] {
+        if p.dyn_env.is_empty() {
+            &p.env
+        } else {
+            &p.dyn_env[(i / 32).min(p.dyn_env.len() - 1)]
+        }
+    };
     for i in 0..p.n_hold {
         let t = (i as f64) / p.sr;
-        while j + 1 < xp.len() && xp[j + 1] <= t {
-            j += 1;
-        }
-        g.push(if j + 1 >= xp.len() || t == xp[j] { yp[j] } else { slopes[j] * (t - xp[j]) + yp[j] });
+        g.push(env_value(env_at(i), t));
     }
     if p.n_rel > 0 {
         let g0 = g[p.n_hold - 1];
+        let rshape = env_at(p.n_hold - 1)[8];
         for i in 0..p.n_rel {
-            g.push(linspace_at(g0, 0.0, p.n_rel, i));
+            g.push(if rshape == 0.0 {
+                linspace_at(g0, 0.0, p.n_rel, i)
+            } else {
+                g0 * (1.0 - env_bend(if p.n_rel > 1 { i as f64 / (p.n_rel - 1) as f64 } else { 1.0 }, rshape))
+            });
         }
     }
     if let Some(r) = ran_out {
@@ -314,7 +394,7 @@ mod tests {
     fn plan(n_hold: usize, n_rel: usize) -> VoicePlan {
         VoicePlan {
             start: 0, stop: 100, step: 1.0, n_hold, n_rel, looping: false, ls: 0, le: 99, reverse: false, n_glide: 0,
-            glide_cents: 0.0, env: [0.0, 0.0, 0.0, 0.0, 100.0], sr: 100.0, end_fade: 2, gain: 1.0, biquads: vec![],
+            glide_cents: 0.0, env: [0.0, 0.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0], dyn_env: vec![], pitcheg: vec![], sr: 100.0, end_fade: 2, gain: 1.0, biquads: vec![],
             dyn_filter: None,
             pan: [1.0, 1.0],
         }
