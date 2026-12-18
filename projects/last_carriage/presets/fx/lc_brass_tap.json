@@ -1,0 +1,16 @@
+{
+  "name": "lc_brass_tap",
+  "character": "The low brass stabs: a firmer front only (+2 dB attack), so the 0:28 and 1:03 hits attack like blown air and not a key press. No air, no chorus, no drive: the stem stays dry and hard.",
+  "chain": [
+    {
+      "type": "transient",
+      "attack_db": 2.0,
+      "sustain_db": 0.5
+    }
+  ],
+  "intent": [
+    "blown attack for the 0:28 and 1:03 low-brass stabs without changing the stem tail"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

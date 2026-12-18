@@ -13,19 +13,21 @@
     "lessons E07, E20, E26 (choir layers, wide velocity steps, ragged entries)"
   ],
   "vibrato": {
-    "rate_var": 0.18,
-    "rate_cycle_var": 0.03,
-    "depth_var": 0.4,
-    "phase_walk": 0.08,
-    "amplitude_db": 2.8,
-    "formant_pct": 0.05,
-    "delay_s": 0.5
+    "rate_var": 0.26,
+    "rate_cycle_var": 0.05,
+    "depth_var": 0.6,
+    "phase_walk": 0.12,
+    "amplitude_db": 3.4,
+    "formant_pct": 0.07,
+    "delay_s": 0.4
   },
   "performance": {
-    "portamento_ms": 110.0,
-    "portamento_interval_ms": 32.0,
-    "drift_cents": 9.0,
-    "jitter_cents": 8.0
+    "portamento_ms": 170.0,
+    "portamento_interval_ms": 30.0,
+    "connect_gap_s": 0.2,
+    "overshoot_cents": 50.0,
+    "drift_cents": 13.0,
+    "jitter_cents": 10.0
   },
   "name": "lc_solo_descant",
   "role": "counter",
@@ -38,12 +40,12 @@
   ],
   "character": "The same singer soaring above the choir at the last stand, peaking once on C6.",
   "spatial": {
-    "azimuth": 35.0,
-    "elevation": 28.0,
-    "distance": 3.4,
+    "azimuth": 25.0,
+    "elevation": 25.0,
+    "distance": 2.2,
     "space": "last_carriage_room",
     "kind": "spot",
     "binaural": true,
-    "binaural_why": "high and to the right of the choir, so the descant has its own place above the stage"
+    "binaural_why": "the descant soars above the choir, closer and in front at the 1:14 peak; head-filtered"
   }
 }

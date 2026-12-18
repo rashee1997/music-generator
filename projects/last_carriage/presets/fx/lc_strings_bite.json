@@ -1,0 +1,22 @@
+{
+  "name": "lc_strings_bite",
+  "character": "The high strings: a firmer front and a faint air exciter so chords have bow bite and rosin air instead of a flat pad. No drive.",
+  "chain": [
+    {
+      "type": "transient",
+      "attack_db": 1.5,
+      "sustain_db": 0.5
+    },
+    {
+      "type": "air",
+      "corner_hz": 6000.0,
+      "drive": 2.0,
+      "amount_db": -28.0
+    }
+  ],
+  "intent": [
+    "bow bite and air for the held chords and the 1:14 line"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

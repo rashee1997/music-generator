@@ -1,6 +1,6 @@
 {
   "name": "lc_breath_dark",
-  "character": "The breathing choir in the dark: almost dry (a short 0.9 s damped reverb at -20 dB), right at the ear, so the breath seems to be inside the black carriage, plus a slow tremolo (one cycle a bar of 5/4) so the cluster breathes in and out.",
+  "character": "The breathing choir in the dark: almost dry (a short 0.9 s damped reverb at -20 dB), right at the ear, plus a slow tremolo (one cycle a bar of 5/4) so the cluster breathes, and a faint ring modulation so the friction reads as string and air, not a synth pad.",
   "chain": [
     {
       "type": "reverb",
@@ -13,10 +13,21 @@
       "type": "tremolo",
       "rate_hz": 0.453,
       "depth": 0.35
+    },
+    {
+      "type": "ring_mod",
+      "freq_hz": 213.0
+    },
+    {
+      "type": "tape_wobble",
+      "wow_hz": 0.3,
+      "wow_cents": 12.0,
+      "flutter_hz": 6.0,
+      "flutter_cents": 4.0
     }
   ],
   "intent": [
-    "breath inside the dark carriage"
+    "breath inside the dark carriage; raw friction, not uniform tremolo pad"
   ],
   "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
   "relative": true

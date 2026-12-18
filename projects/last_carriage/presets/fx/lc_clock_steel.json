@@ -1,6 +1,6 @@
 {
   "name": "lc_clock_steel",
-  "character": "The wheel clock: a short metallic slap echo timed to a sixteenth at 136 BPM (110 ms) so each tick throws the second axle hit back off the tunnel wall, brighter in the fight, dry and close in the dark.",
+  "character": "The wheel clock: a short metallic slap echo timed to a sixteenth at 136 BPM (110 ms) so each tick throws the second axle hit back off the tunnel wall, brighter in the fight, dry and close in the dark. A faint ring modulation and a slow tape drift keep each tick from repeating the same sample, so the clock sounds like iron on a joint and not a woodblock.",
   "chain": [
     {
       "type": "delay",
@@ -26,10 +26,21 @@
       "wet_db": -12.0,
       "start_s": 43.01,
       "edge_ms": 60
+    },
+    {
+      "type": "ring_mod",
+      "freq_hz": 1240.0
+    },
+    {
+      "type": "tape_wobble",
+      "wow_hz": 0.4,
+      "wow_cents": 6.0,
+      "flutter_hz": 7.0,
+      "flutter_cents": 2.0
     }
   ],
   "intent": [
-    "the second hit of each tick answered off the tunnel wall; tighter in the dark so the room seems to close in"
+    "the second hit of each tick answered off the tunnel wall; tighter in the dark so the room seems to close in; no two ticks ring the same"
   ],
   "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
   "relative": true

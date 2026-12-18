@@ -1,0 +1,16 @@
+{
+  "name": "lc_sub_weight",
+  "character": "The sub: one clean low end. A gentle tilt (-3 dB highs against lows, pivot 200 Hz) puts the contrabass weight under 80 Hz in the chest without muddying the 200-350 Hz the mix cleaned up. No second room, no drive, no air.",
+  "chain": [
+    {
+      "type": "tilt_eq",
+      "tilt_db": -3.0,
+      "pivot_hz": 200.0
+    }
+  ],
+  "intent": [
+    "deep clean weight under the heartbeat, the 0:28 turn and the 1:03 entrance"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

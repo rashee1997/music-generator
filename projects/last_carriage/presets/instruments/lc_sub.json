@@ -1,6 +1,6 @@
 {
   "name": "lc_sub",
-  "character": "The one owner of everything under 80 Hz, played by real players: a recorded contrabass section holding the roots, the D pedal in the calm and the horde (no synth).",
+  "character": "The one owner of everything under 80 Hz, played by real players: a recorded contrabass section holding the D pedal in the calm and the horde, with a gentle tilt for clean weight. No synth, no drive.",
   "description": "The one owner of everything under 80 Hz, played by real players: a recorded contrabass section holding the roots, the D pedal in the calm and the horde (no synth).",
   "family": "bowed",
   "role": "bass",
@@ -14,7 +14,7 @@
     "binaural_why": "head-filtered like the rest; the master's bass_head crossover (LR4 at 120 Hz) already keeps its bottom octave out of the head filter and centred"
   },
   "sfz": {
-    "library": "vsco2_ce",
+    "library": "sso",
     "instrument": "contrabass",
     "tail_s": 1.5,
     "articulation_default": "sustain"
@@ -22,6 +22,8 @@
   "sources": [
     "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges from the patch regions.",
     "reports/research_hybrid_action_train_fight.md",
-    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
-  ]
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)",
+    "Sonatina Symphonic Orchestra v4.0 (CC Sampling Plus 1.0): project sfzlib map, Basses Sustain/Staccato/Tremolo."
+  ],
+  "fx": "lc_sub_weight"
 }

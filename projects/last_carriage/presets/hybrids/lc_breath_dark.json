@@ -1,6 +1,6 @@
 {
   "name": "lc_breath_dark",
-  "character": "INVENTED: breathing in the dark. A modelled flute's air jet carries the creeping cluster, over a recorded flute played without vibrato, so the breath has a real wooden-room body (both organic, no GM).",
+  "character": "INVENTED: breathing in the dark. A modelled violin bow carries the creeping cluster's friction over a recorded flute played without vibrato, so the breath has string scrape and a real wooden-room body (both organic, no GM).",
   "invention": true,
   "sustain": true,
   "range": [
@@ -13,9 +13,9 @@
     {
       "name": "jet",
       "source": "model",
-      "instrument": "flute",
-      "gain_db": 0.5,
-      "why": "air jet and breath noise"
+      "instrument": "violin",
+      "gain_db": -2.0,
+      "why": "bow friction on the cluster: raw string scrape under the flute breath"
     },
     {
       "name": "body",
@@ -28,13 +28,13 @@
     }
   ],
   "spatial": {
-    "azimuth": -30.0,
+    "azimuth": -60.0,
     "elevation": 10.0,
-    "distance": 0.9,
+    "distance": 1.2,
     "space": "last_carriage_room",
     "kind": "spot",
     "binaural": true,
-    "binaural_why": "breath right at the ear in the black carriage"
+    "binaural_why": "the creeping cluster far left in the dark, close to the ear; head-filtered"
   },
   "fx": "lc_breath_dark",
   "sources": [

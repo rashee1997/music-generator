@@ -1,17 +1,23 @@
 {
   "name": "lc_braam_grit",
-  "character": "The BRAAM: real brass with no drive at all. A little more body (+1.5 dB sustain, no attack boost: the recorded marcato front is already sharp) lets the blast swell, and a low-pass that opens over each blast lets the brass bloom out of the dark room, so it sounds like brass played into a resonating room (the Inception account) but stays organic and never bright.",
+  "character": "The BRAAM and the low brass: real brass with no drive. A little more body (+1.5 dB sustain) and a firmer front (+1.5 dB attack) let the blast attack and swell, a low-pass that opens over each blast (to 5.5 kHz at the breach, 6 kHz at the last stand, 5 kHz at the final hit) lets the brass bloom out of the dark, and a faint air exciter gives it rasp. No drive, never bright for its own sake.",
   "chain": [
     {
       "type": "transient",
-      "attack_db": 0.0,
+      "attack_db": 1.5,
       "sustain_db": 1.5
+    },
+    {
+      "type": "air",
+      "corner_hz": 5000.0,
+      "drive": 3.0,
+      "amount_db": -24.0
     },
     {
       "type": "filter_sweep",
       "kind": "lowpass",
       "f_start_hz": 700.0,
-      "f_end_hz": 3500.0,
+      "f_end_hz": 5500.0,
       "start_s": 12.35,
       "end_s": 14.0,
       "curve": "exp"
@@ -20,14 +26,23 @@
       "type": "filter_sweep",
       "kind": "lowpass",
       "f_start_hz": 700.0,
-      "f_end_hz": 4500.0,
+      "f_end_hz": 6000.0,
       "start_s": 63.31,
       "end_s": 65.5,
+      "curve": "exp"
+    },
+    {
+      "type": "filter_sweep",
+      "kind": "lowpass",
+      "f_start_hz": 800.0,
+      "f_end_hz": 5000.0,
+      "start_s": 87.79,
+      "end_s": 89.2,
       "curve": "exp"
     }
   ],
   "intent": [
-    "brass in a resonant room with electronics on top, opening as it speaks"
+    "brass in a resonant room, attacking then opening as it speaks; rasp without drive"
   ],
   "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
   "relative": true

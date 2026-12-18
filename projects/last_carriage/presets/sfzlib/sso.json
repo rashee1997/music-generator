@@ -1,0 +1,70 @@
+{
+  "name": "sso",
+  "character": "Sonatina Symphonic Orchestra v4.0 (peastman/sso, CC Sampling Plus 1.0): looped sustains and per-articulation patches for the Last Carriage brass and strings try.",
+  "instruments": {
+    "trombone": {
+      "family": "brass",
+      "range": [
+        34,
+        70
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "Brass - Notation/Trombones Sustain (looped)",
+        "marcato": "Brass - Notation/Trombones Marcato (looped)",
+        "staccato": "Brass - Notation/Trombones Staccato",
+        "legato": "Brass - Notation/Trombones Legato"
+      }
+    },
+    "tuba": {
+      "family": "brass",
+      "range": [
+        29,
+        62
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "Brass - Notation/Tuba Sustain (looped)",
+        "marcato": "Brass - Notation/Tuba Marcato (looped)",
+        "staccato": "Brass - Notation/Tuba Staccato",
+        "legato": "Brass - Notation/Tuba Legato"
+      }
+    },
+    "violins": {
+      "family": "strings",
+      "range": [
+        55,
+        96
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "Strings - Notation/1st Violins Sustain",
+        "legato": "Strings - Notation/1st Violins Legato",
+        "marcato": "Strings - Notation/1st Violins Marcato",
+        "staccato": "Strings - Notation/1st Violins Staccato",
+        "spiccato": "Strings - Notation/1st Violins Staccato",
+        "tremolo": "Strings - Notation/1st Violins Tremolo",
+        "pizz": "Strings - Notation/1st Violins Pizzicato",
+        "pizzicato": "Strings - Notation/1st Violins Pizzicato"
+      }
+    },
+    "contrabass": {
+      "family": "strings",
+      "range": [
+        24,
+        60
+      ],
+      "default": "sustain",
+      "articulations": {
+        "sustain": "Strings - Notation/Basses Sustain",
+        "legato": "Strings - Notation/Basses Legato",
+        "marcato": "Strings - Notation/Basses Marcato",
+        "staccato": "Strings - Notation/Basses Staccato",
+        "spiccato": "Strings - Notation/Basses Staccato",
+        "tremolo": "Strings - Notation/Basses Tremolo",
+        "pizz": "Strings - Notation/Basses Pizzicato",
+        "pizzicato": "Strings - Notation/Basses Pizzicato"
+      }
+    }
+  }
+}

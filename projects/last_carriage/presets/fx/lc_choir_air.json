@@ -1,0 +1,17 @@
+{
+  "name": "lc_choir_air",
+  "character": "The choir: a faint air exciter for vocal air so the 16 voices breathe instead of snapping in as one block. No drive.",
+  "chain": [
+    {
+      "type": "air",
+      "corner_hz": 4500.0,
+      "drive": 2.0,
+      "amount_db": -28.0
+    }
+  ],
+  "intent": [
+    "staggered entrances and vocal air at the last stand"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

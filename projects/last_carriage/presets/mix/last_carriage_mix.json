@@ -123,6 +123,7 @@
   },
   "fx": {
     "lc_solo_voice": "lc_voice_cry",
-    "lc_solo_descant": "lc_voice_cry"
+    "lc_solo_descant": "lc_voice_cry",
+    "lc_choir": "lc_choir_air"
   }
 }
