@@ -126,6 +126,29 @@ import from the package, each with a removal note, following `scripts-modulariza
 and removal condition stated). `fx_engine/host.py` `vst3()`, `clap()`, `external()` become one-line calls into the
 package. `render_natural.py:1113-1123` calls `plugin_engine.instrument`.
 
+## Testing order (VST3 first)
+
+DawDreamer hosts VST3, so every test uses the VST3 build of a plugin.
+
+1. Free open plugins already in `references/plugins/open-source-plugins.json`, fetched with `scripts/plugin_fetch.py`:
+   **Surge XT** (instrument) and **Dragonfly Reverb** (effect). They prove scan, knobs, an effect chain and a MIDI
+   render before any paid or closed plugin.
+2. **BBC Symphony Orchestra Discover** (free from Spitfire, a small download, about 200 MB), then optionally
+   **Spitfire LABS**. Both run in Spitfire's own player and are installed by him through the Spitfire app. We never
+   bundle, fetch or redistribute them; the engine only finds them in the VST3 folders.
+
+## Hybrid orchestra: BBC parts with our SFZ parts
+
+One arrangement can mix BBC Discover parts (their hall sound) with our SFZ parts (legato and vibrato control).
+
+- BBC samples already carry their hall (Maida Vale Studio 1). Adding our room on top gives two halls and a muddy
+  sound. So a BBC part gets **no room or only a light one**: PR 3 marks `vst3:` parts whose map says
+  `"recorded_room": true` as `recorded_wet` in `scripts/mixing/part_profile.py`, with `input_dryness` from the map
+  (1.0 = no send, about 0.7 = light), and keeps the plugin's own reverb knob (Discover's CC19) at 0 unless he asks.
+- Our SFZ parts get the shared room, chosen to **match the BBC hall** (a large studio hall, similar decay), so both
+  sit in one space.
+- `bbc-so-discover.json` (PR 3) carries `"recorded_room": true`.
+
 ## The PRs (one at a time, each merged on his word)
 
 ### PR 1: gather into `scripts/plugin_engine/`, plus the MGP template (M, no sound change)
@@ -217,7 +240,7 @@ package. `render_natural.py:1113-1123` calls `plugin_engine.instrument`.
 
 ### PR 6: AI guide and gate (S, after A8 is merged)
 - `mixer-ui/api/guides.py` and the co-pilot: how to read the knob JSON and the map, set knobs by name or text, pick
-  techniques by articulation name, send dynamics, and make a new MGP plugin from the PR 1 skeleton. The preflight gate: plugin installed, map present for an
+  techniques by articulation name, send dynamics, make a new MGP plugin from the PR 1 skeleton, and follow the plugin-part rules under Agent instructions (VST3 first, no Spitfire downloads, no double hall). The preflight gate: plugin installed, map present for an
   instrument plugin, no `null` key switch that the score uses, `external` warned in a new project.
 - Touches `guides.py`, which A7 and A8 also change, so it waits for A8.
 
@@ -243,6 +266,13 @@ name, never guess an index; for an instrument plugin, read its map, choose techn
 dynamics with the part's dynamics curve (it becomes the map's `dynamics_cc`); keep the state blob and change only named
 knobs; never write a key-switch note number that the map doesn't give. To make a new effect of our own, copy
 `templates/mgp/processor/` and follow `plugins/drive/README.md`.
+
+Rules for plugin parts:
+- Use the VST3 build. Test new setups with Surge XT and Dragonfly Reverb first, then BBC Discover.
+- Never download, bundle or copy Spitfire plugins or samples; he installs them through the Spitfire app.
+- A plugin part whose map says `recorded_room: true` (BBC Discover) gets no room or a light one, and its own reverb
+  knob stays at 0. Never put a second hall on it.
+- In a hybrid piece, give the SFZ parts the shared room matched to the BBC hall, so all parts sound like one space.
 
 ## References updated with the code
 
