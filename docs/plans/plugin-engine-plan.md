@@ -136,21 +136,16 @@ package. `render_natural.py:1113-1123` calls `plugin_engine.instrument`.
 - **A new-plugin template and one worked example for our own MGP format** (asked for on 2026-12-18: "a template and
   example make it useful for an AI that has to create a new plugin"). Today `docs/PLUGINS.md` "Writing one" only says
   to copy `plugins/tilt/` or `plugins/meter/` and edit it.
-  - `templates/mgp/processor/` and `templates/mgp/analyzer/`: a `plugin.json` with every manifest field filled with a
-    placeholder and a one-line comment field saying what it is for, a `plugin.py` skeleton with the entry points
-    `docs/PLUGINS.md` names (process, the automated variant, analyze) and `TODO` marks only where the DSP goes, and an
-    optional `rust/` folder (`Cargo.toml`, `src/lib.rs` on the WASM ABI v1) for a processor the page should play live.
-    They sit outside `plugins/`, so plugin discovery never loads a half-written template.
-  - `python -m plugin_engine new <id> --kind processor|analyzer [--wasm]` copies a template to `plugins/<id>/`, fills
-    the id and name, and runs `check` on it, so a new plugin starts valid.
-  - One complete worked example, `plugins/drive/`: a one-knob soft-clip drive (tanh with level match), with the
-    Python twin, the Rust/WASM build and a test that the two agree to 1e-4 like `tests/test_plugin_host.py`. Its
-    `README.md` walks through it from empty folder to `{"type": "plugin:drive"}` in a chain, written for an outside
-    AI to copy step by step.
-  - `docs/PLUGINS.md` "Writing one" points to the template command and the example instead of "copy tilt".
+  - One skeleton, `templates/mgp/processor/`: `plugin.json` with every field filled by a placeholder, and a
+    `plugin.py` with `TODO` only where the DSP goes. It sits outside `plugins/`, so discovery never loads it.
+  - One worked example, `plugins/drive/`: a one-knob soft-clip drive with a Python twin and a short `README.md`
+    that walks from an empty folder to `{"type": "plugin:drive"}` in a chain. No Rust/WASM build: `tilt` already
+    shows that.
+  - No new command and no analyzer template: copy the skeleton folder, then `check` as today.
+  - `docs/PLUGINS.md` "Writing one" points to the skeleton and the example.
 - Tests: existing `test_plugin_fetch.py`, `test_live_fx.py`, `test_fx_engine.py` pass unchanged; a test that every
-  old import name still works; a render of a chain with a `vst3` entry is skipped when DawDreamer is missing; `new`
-  makes a plugin that passes `check`; the `drive` example's Python and WASM outputs agree.
+  old import name still works; a render of a chain with a `vst3` entry is skipped when DawDreamer is missing; `drive`
+  passes `check` and runs in a chain.
 
 ### PR 2: scan, knob JSON, and the probe on his PC (M, no sound change)
 - `python -m plugin_engine scan`: walks the folders, reads `Contents/Resources/moduleinfo.json` for name, vendor,
@@ -222,7 +217,7 @@ package. `render_natural.py:1113-1123` calls `plugin_engine.instrument`.
 
 ### PR 6: AI guide and gate (S, after A8 is merged)
 - `mixer-ui/api/guides.py` and the co-pilot: how to read the knob JSON and the map, set knobs by name or text, pick
-  techniques by articulation name, send dynamics, and make a new MGP plugin from the PR 1 template. The preflight gate: plugin installed, map present for an
+  techniques by articulation name, send dynamics, and make a new MGP plugin from the PR 1 skeleton. The preflight gate: plugin installed, map present for an
   instrument plugin, no `null` key switch that the score uses, `external` warned in a new project.
 - Touches `guides.py`, which A7 and A8 also change, so it waits for A8.
 
@@ -246,9 +241,8 @@ package. `render_natural.py:1113-1123` calls `plugin_engine.instrument`.
 Read `plugins/index.json` to see what is installed; read `<slug>.params.json` before setting any knob; set knobs by
 name, never guess an index; for an instrument plugin, read its map, choose techniques by articulation name, and shape
 dynamics with the part's dynamics curve (it becomes the map's `dynamics_cc`); keep the state blob and change only named
-knobs; never write a key-switch note number that the map doesn't give. To make a new effect of our own, run
-`python -m plugin_engine new <id>`, follow `plugins/drive/README.md`, and keep the Python twin and the WASM build in
-agreement.
+knobs; never write a key-switch note number that the map doesn't give. To make a new effect of our own, copy
+`templates/mgp/processor/` and follow `plugins/drive/README.md`.
 
 ## References updated with the code
 
