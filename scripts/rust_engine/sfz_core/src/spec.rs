@@ -88,6 +88,7 @@ pub fn read_spec(text: &str) -> Result<(Params, Vec<Event>), String> {
             Json::Str(s) => s.to_lowercase(),
             _ => String::new(),
         },
+        legato_overlap_s: f(&j, "legato_overlap_s", d.legato_overlap_s),
         slur_overlap_s: sv(0, d.slur_overlap_s),
         slur_glide_cents: sv(1, d.slur_glide_cents),
         slur_glide_s: sv(2, d.slur_glide_s),

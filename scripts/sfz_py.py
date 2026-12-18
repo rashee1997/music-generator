@@ -302,12 +302,18 @@ READ_OPCODES = frozenset((
     'lfoN_cutoff2_oncc', 'lfoN_resonance_oncc', 'lfoN_resonance2_oncc', 'lfoN_eq1gain_oncc', 'lfoN_eq1freq_oncc',
     'lfoN_eq1bw_oncc', 'lfoN_eq2gain_oncc', 'lfoN_eq2freq_oncc', 'lfoN_eq2bw_oncc', 'lfoN_eq3gain_oncc',
     'lfoN_eq3freq_oncc', 'lfoN_eq3bw_oncc',
+    # A5 voice management and triggers
+    'off_by', 'off_mode', 'off_shape', 'delay', 'delay_random', 'offset_random', 'loop_crossfade',
+    'polyphony', 'note_selfmask', 'sustain_cc', 'sustain_sw', 'sustain_lo', 'count',
+    'sw_up', 'sw_down', 'sw_previous', 'sw_vel', 'sw_lolast', 'sw_hilast',
+    'lobend', 'hibend', 'lochan', 'hichan', 'lobpm', 'hibpm', 'loprog', 'hiprog',
+    'delay_oncc', 'offset_oncc', 'on_locc', 'on_hicc', 'lohdcc', 'hihdcc',
 ))
 
 
 # The per-controller opcodes: the SFZ xfin/xfout/locc/hicc set, the A1 cutoff/resonance CC set and the A2
 # gain/amplitude/pan/width set.
-_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc|gain_oncc|gain_cc|volume_oncc|amplitude_oncc|amplitude_cc|pan_oncc|position_oncc|width_oncc|ampeg_delay_oncc|ampeg_attack_oncc|ampeg_hold_oncc|ampeg_decay_oncc|ampeg_sustain_oncc|ampeg_release_oncc|ampeg_start_oncc|fileg_delay_oncc|fileg_attack_oncc|fileg_hold_oncc|fileg_decay_oncc|fileg_sustain_oncc|fileg_release_oncc|fileg_start_oncc|fileg_depth_oncc|pitcheg_delay_oncc|pitcheg_attack_oncc|pitcheg_hold_oncc|pitcheg_decay_oncc|pitcheg_sustain_oncc|pitcheg_release_oncc|pitcheg_start_oncc|pitcheg_depth_oncc|amplfo_freqcc|amplfo_depthcc|amplfo_freq_oncc|amplfo_depth_oncc|fillfo_freqcc|fillfo_depthcc|fillfo_freq_oncc|fillfo_depth_oncc|pitchlfo_freqcc|pitchlfo_depthcc|pitchlfo_freq_oncc|pitchlfo_depth_oncc|eq1_freqcc|eq1_freq_oncc|eq1_gaincc|eq1_gain_oncc|eq1_bwcc|eq1_bw_oncc|eq2_freqcc|eq2_freq_oncc|eq2_gaincc|eq2_gain_oncc|eq2_bwcc|eq2_bw_oncc|eq3_freqcc|eq3_freq_oncc|eq3_gaincc|eq3_gain_oncc|eq3_bwcc|eq3_bw_oncc)(\d+)$')
+_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc|gain_oncc|gain_cc|volume_oncc|amplitude_oncc|amplitude_cc|pan_oncc|position_oncc|width_oncc|ampeg_delay_oncc|ampeg_attack_oncc|ampeg_hold_oncc|ampeg_decay_oncc|ampeg_sustain_oncc|ampeg_release_oncc|ampeg_start_oncc|fileg_delay_oncc|fileg_attack_oncc|fileg_hold_oncc|fileg_decay_oncc|fileg_sustain_oncc|fileg_release_oncc|fileg_start_oncc|fileg_depth_oncc|pitcheg_delay_oncc|pitcheg_attack_oncc|pitcheg_hold_oncc|pitcheg_decay_oncc|pitcheg_sustain_oncc|pitcheg_release_oncc|pitcheg_start_oncc|pitcheg_depth_oncc|amplfo_freqcc|amplfo_depthcc|amplfo_freq_oncc|amplfo_depth_oncc|fillfo_freqcc|fillfo_depthcc|fillfo_freq_oncc|fillfo_depth_oncc|pitchlfo_freqcc|pitchlfo_depthcc|pitchlfo_freq_oncc|pitchlfo_depth_oncc|eq1_freqcc|eq1_freq_oncc|eq1_gaincc|eq1_gain_oncc|eq1_bwcc|eq1_bw_oncc|eq2_freqcc|eq2_freq_oncc|eq2_gaincc|eq2_gain_oncc|eq2_bwcc|eq2_bw_oncc|eq3_freqcc|eq3_freq_oncc|eq3_gaincc|eq3_gain_oncc|eq3_bwcc|eq3_bw_oncc|delay_oncc|offset_oncc|on_locc|on_hicc|lohdcc|hihdcc)(\d+)$')
 
 
 def _unread_opcode(raw):
@@ -466,6 +472,11 @@ def _region(raw, base):
     fillfo, fillfo_depth, fillfo_depth_cc = _lfo_v1(raw, cc, 'fillfo')
     pitchlfo, pitchlfo_depth, pitchlfo_depth_cc = _lfo_v1(raw, cc, 'pitchlfo')
     lfos, lfo_targets = _parse_lfos(raw)
+    # A5: `sw_up`/`sw_down` default to -1 (unassigned), which is kept as None
+    sw_up = _pitch(g('sw_up'), None)
+    sw_down = _pitch(g('sw_down'), None)
+    sw_up = sw_up if sw_up is not None and sw_up >= 0 else None
+    sw_down = sw_down if sw_down is not None and sw_down >= 0 else None
     return {
         'lorand': _num(raw, 'lorand', 0.0), 'hirand': _num(raw, 'hirand', 1.0),
         'locc': cc.get('locc', {}), 'hicc': cc.get('hicc', {}),
@@ -476,7 +487,6 @@ def _region(raw, base):
         'xf_velcurve': str(g('xf_velcurve', 'power')).strip().lower(),
         'xf_cccurve': str(g('xf_cccurve', 'power')).strip().lower(),
         'sw_default': _pitch(g('sw_default'), None),
-        'note_polyphony': int(_num(raw, 'note_polyphony', 0)) or None,
         'release_set': 'ampeg_release' in raw,
         'sample': _sample_path(g('sample'), base),
         'lokey': min(lokey, hikey), 'hikey': max(lokey, hikey),
@@ -634,6 +644,41 @@ def _region(raw, base):
         'trigger': str(g('trigger', 'attack')).strip().lower(),
         'rt_decay': _num(raw, 'rt_decay', 0.0),
         'reverse': str(g('direction', '')).strip().lower() == 'reverse',
+        # A5 voice management and triggers (same names as sfz_core::parse::Region)
+        'off_by': (int(_num(raw, 'off_by', 0)) or None) or (int(_num(raw, 'off_group', 0)) or None),
+        'off_group_alias': 'off_group' in raw and 'off_by' not in raw,
+        'off_mode': str(g('off_mode', 'fast')).strip().lower(),
+        'off_shape': _num(raw, 'off_shape', 0.0),
+        'sw_up': sw_up, 'sw_down': sw_down,
+        'sw_previous': _pitch(g('sw_previous'), None),
+        'sw_vel': str(g('sw_vel', 'current')).strip().lower(),
+        'sw_lolast': _pitch(g('sw_lolast'), None),
+        'sw_hilast': _pitch(g('sw_hilast'), None),
+        'count': int(_num(raw, 'count', 0)),
+        'region_delay': _num(raw, 'delay', 0.0),
+        'delay_random': _num(raw, 'delay_random', 0.0),
+        'delay_cc': cc.get('delay_oncc', {}),
+        'offset_random': int(_num(raw, 'offset_random', 0)),
+        'offset_cc': cc.get('offset_oncc', {}),
+        'loop_crossfade': _num(raw, 'loop_crossfade', 0.0),
+        'region_polyphony': int(_num(raw, 'polyphony', 0)),
+        'note_polyphony': int(_num(raw, 'note_polyphony', 0)),
+        'selfmask': str(g('note_selfmask', 'on')).strip().lower() != 'off',
+        'sustain_cc': int(_num(raw, 'sustain_cc', 64)),
+        'sustain_sw': str(g('sustain_sw', 'on')).strip().lower() != 'off',
+        'sustain_lo': _num(raw, 'sustain_lo', 0.5),
+        'on_locc': cc.get('on_locc', {}),
+        'on_hicc': cc.get('on_hicc', {}),
+        'lohdcc': cc.get('lohdcc', {}),
+        'hihdcc': cc.get('hihdcc', {}),
+        'lobend': _num(raw, 'lobend', -8192.0),
+        'hibend': _num(raw, 'hibend', 8192.0),
+        'lochan': int(_num(raw, 'lochan', 1)),
+        'hichan': int(_num(raw, 'hichan', 16)),
+        'lobpm': _num(raw, 'lobpm', 0.0),
+        'hibpm': _num(raw, 'hibpm', 500.0),
+        'loprog': int(_num(raw, 'loprog', 0)),
+        'hiprog': int(_num(raw, 'hiprog', 127)),
     }
 
 
@@ -700,7 +745,8 @@ def parse_patch(path):
                   'fileg_delay_oncc', 'fileg_attack_oncc', 'fileg_hold_oncc', 'fileg_decay_oncc',
                   'fileg_sustain_oncc', 'fileg_release_oncc', 'fileg_start_oncc', 'fileg_depth_oncc',
                   'pitcheg_delay_oncc', 'pitcheg_attack_oncc', 'pitcheg_hold_oncc', 'pitcheg_decay_oncc',
-                  'pitcheg_sustain_oncc', 'pitcheg_release_oncc', 'pitcheg_start_oncc', 'pitcheg_depth_oncc'):
+                  'pitcheg_sustain_oncc', 'pitcheg_release_oncc', 'pitcheg_start_oncc', 'pitcheg_depth_oncc',
+                  'delay_cc', 'offset_cc', 'on_locc', 'on_hicc', 'lohdcc', 'hihdcc'):
             patch.cc_used.update(r[k])
         # A4: v1 LFO depth/freq controllers, lfoN target and shape controllers, EQ controllers
         for spec, dk in ((r['amplfo'], 'amplfo_depth_cc'), (r['fillfo'], 'fillfo_depth_cc'),
@@ -1581,7 +1627,7 @@ _PIT_KEYS = ('pitcheg_delay', 'pitcheg_attack', 'pitcheg_hold', 'pitcheg_decay',
 
 
 # ------------------------------------------------------------------ one voice
-def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True, glide_cents=0.0, glide_s=0.0, bend_cents=0.0, cc_fn=None):
+def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True, glide_cents=0.0, glide_s=0.0, bend_cents=0.0, cc_fn=None, offset_add=0):
     """(audio [n,2] float32, onset seconds) for one region playing one note.
 
     `opts` are the playback options (`play_options`); `level_curve` False skips the relative dynamics curve, for a patch
@@ -1593,7 +1639,7 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     """
     data, fs, axis = _load_sample(reg['sample'])
     n_src = len(data)
-    start = int(np.clip(reg['offset'], 0, n_src - 1))
+    start = int(np.clip(reg['offset'] + int(offset_add or 0), 0, n_src - 1))
     stop = int(np.clip(reg['end'] or n_src, start + 1, n_src))
     sample_s = (stop - start) / fs
 
@@ -1645,6 +1691,9 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
             _count('auto_looped')
     elif needed and not looping and not one_shot:
         _count('sample_ran_out')
+    # A5 `loop_crossfade` (seconds): the loop seam equal-power crossfaded once (the same xfade the auto-loop uses)
+    if looping and reg.get('loop_crossfade', 0.0) > 0 and le > ls:
+        data = _xfade_loop(reg['sample'], data, ls, le, int(reg['loop_crossfade'] * fs))
     span = float(le - ls + 1)
 
     n_glide = int(round(glide_s * sr)) if (glide_cents and glide_s > 0 and not reg['reverse'] and not one_shot) else 0
@@ -1904,13 +1953,16 @@ def _arch_gain(y, sr, cfg):
 
 # ------------------------------------------------------------------ region selection
 def _sw_range(patch):
+    """The patch's keyswitch range: A5 `sw_lolast`/`sw_hilast` widen it where a region names them."""
     los, his = [], []
     for r in patch.regions:
         if r['sw_last'] is not None:
-            if r['sw_lokey'] is not None:
-                los.append(r['sw_lokey'])
-            if r['sw_hikey'] is not None:
-                his.append(r['sw_hikey'])
+            lo = r.get('sw_lolast') if r.get('sw_lolast') is not None else r['sw_lokey']
+            hi = r.get('sw_hilast') if r.get('sw_hilast') is not None else r['sw_hikey']
+            if lo is not None:
+                los.append(lo)
+            if hi is not None:
+                his.append(hi)
     if not his:
         return None
     return (min(los) if los else 0, max(his))
@@ -2061,6 +2113,20 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
     seed = zlib.crc32(f'{Path(patch_path).name}|{blk.get("seed", 0)}|{blk.get("rr_seed", 0)}'.encode())
     rng = np.random.default_rng(seed)
     uses_rand = any(r.get('lorand', 0.0) > 0.0 or r.get('hirand', 1.0) < 1.0 for r in patch.regions)
+    # A5: one extra draw per note for `delay_random` and one for `offset_random` (render.rs draws this order)
+    uses_delay_rand = any(r.get('sample') is not None and r.get('delay_random', 0.0) > 0.0 for r in patch.regions)
+    uses_offset_rand = any(r.get('sample') is not None and r.get('offset_random', 0) > 0 for r in patch.regions)
+    # A5: the legacy `off_group` alias plays as `off_by` and is reported once in the render stats
+    n_alias = sum(1 for r in patch.regions if r.get('off_group_alias'))
+    if n_alias:
+        _count('off_group_alias', n_alias)
+    # A5: this engine plays channel 1, program 0 and a nominal 120 bpm; such region ranges are reported once
+    for key, cond in (('voice_range_channel', lambda r: r['lochan'] > 1 or r['hichan'] < 1),
+                      ('voice_range_program', lambda r: r['loprog'] > 0 or r['hiprog'] < 0),
+                      ('voice_range_bpm', lambda r: not (r['lobpm'] <= 120.0 <= r['hibpm']))):
+        m = sum(1 for r in patch.regions if r.get('sample') is not None and cond(r))
+        if m:
+            _count(key, m)
     ks = {str(k): int(_pitch(v, v)) for k, v in (blk.get('keyswitches') or {}).items()}
 
     order = sorted(range(len(ev)), key=lambda i: float(ev[i]['t']))
@@ -2073,15 +2139,20 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
     # note's tail is made to ring into the new one, the new note's bite is softened, and it starts a little off
     # pitch and glides in, so two overlapping full-velocity attacks at a fixed pitch do not read as a hard cut.
     pname = str(blk.get('patch', '')).lower()
-    slur_ok = not any(w in pname for w in ('staccato', 'marcato', 'pizz', 'tremolo', 'spiccato', 'col_legno',
-                                           'col legno', 'harmonics'))
+    # A5: a patch with its own `trigger=first`/`legato` regions decides its joins (SSO Legato); the slur stays out
+    own_legato = any(r.get('sample') is not None and r['trigger'] in ('first', 'legato') for r in patch.regions)
+    slur_ok = not own_legato and not any(w in pname for w in ('staccato', 'marcato', 'pizz', 'tremolo', 'spiccato',
+                                                              'col_legno', 'col legno', 'harmonics'))
     slur_ov = float(blk.get('slur_overlap_s', 0.025))
     glide_cents = float(blk.get('slur_glide_cents', -20.0))
     glide_s = float(blk.get('slur_glide_s', 0.04))
     soft_v = float(blk.get('slur_vel_scale', 0.88))
-    offs = list(offs)
+    written = [float(o) for o in offs]
+    offs = list(written)
     # Sustain pedal (CC64): hold each note until the next pedal-up. Pedal-up is the next phrase gap
     # (> pedal_gap_s) or the track end, so a piano chord rings through the next notes like a real damper.
+    # A5: `pedal_up` is chosen per region by `sustain_sw`/`sustain_cc`/`sustain_lo`; `offs` keeps the written offs.
+    pedal_up = list(written)
     if opts.get('pedal'):
         gap = float(blk.get('pedal_gap_s', 0.25))
         starts_sorted = [float(ev[k]['t']) for k in order]
@@ -2092,7 +2163,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                     up = m
                     break
             if up is not None:
-                offs[k] = max(float(offs[k]), up - 0.02)
+                pedal_up[k] = max(pedal_up[k], up - 0.02)
     slurred_in = set()
     if slur_ok:
         for a_i, b_i in zip(order, order[1:]):
@@ -2100,6 +2171,24 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                     and ev[b_i]['t'] > ev[a_i]['t'] + 0.01 and ev[b_i]['t'] - float(offs[a_i]) < 0.15:
                 slurred_in.add(b_i)
                 offs[a_i] = ev[b_i]['t'] + slur_ov
+    # A5: a patch with its own first/legato trigger regions whose name names Legato overlaps its notes by
+    # `legato_overlap_s` (the rule `sfz_render.midi_for` applies), so the patch's legato region follows each
+    # note; a repeated same key is trimmed to just before it.
+    legato_ov = float(blk.get('legato_overlap_s', 0.04))
+    if own_legato and 'legato' in pname and legato_ov > 0:
+        starts_all = sorted(float(ev[k]['t']) for k in order)
+        for k in order:
+            t = float(ev[k]['t'])
+            nxt = next((s for s in starts_all if s > t + 0.01), None)
+            if nxt is not None and nxt - float(offs[k]) < 0.15:
+                offs[k] = nxt + legato_ov
+        for k in order:
+            t = float(ev[k]['t'])
+            pi = int(ev[k]['p'])
+            nxt = min((float(ev[j]['t']) for j in order if int(ev[j]['p']) == pi and float(ev[j]['t']) > t + 0.01),
+                      default=None)
+            if nxt is not None and float(offs[k]) > nxt - 0.01:
+                offs[k] = nxt - 0.01
 
     def place(voice):
         i0 = int(round((voice['at'] - t0) * sr))
@@ -2119,16 +2208,77 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 keep.append(v)
         active[:] = keep
 
-    def choke(v, at, fade_s):
-        """End a sounding voice at `at` with a fade of `fade_s` (it stays in the mix up to there)."""
+    def choke(v, at, fade_s, shape=0.0):
+        """End a sounding voice at `at` with a fade of `fade_s` (it stays in the mix up to there). A5: `shape`
+        bends the fade as `1 - u^k`, k = 2^(shape/4) (0 = linear, the same curve `render.rs` uses)."""
         cut = int(max(0, (at - v['at']) * sr))
         if cut >= len(v['y']):
             return False
         k = min(len(v['y']) - cut, max(2, int(fade_s * sr)))
         v['y'] = v['y'][:cut + k].copy()
-        v['y'][cut:] *= np.linspace(1.0, 0.0, k, dtype=np.float32)[:, None]
+        if shape == 0.0:
+            g = np.linspace(1.0, 0.0, k, dtype=np.float32)
+        else:
+            u = np.clip(np.linspace(0.0, 1.0, k), 0.0, 1.0)
+            g = (1.0 - np.power(u, 2.0 ** (shape / 4.0))).astype(np.float32)
+        v['y'][cut:] *= g[:, None]
         v['end'] = min(v['end'], at + fade_s)
         return True
+
+    def pedal_down(r, it, on_t):
+        """A5: is the pedal down for a region at this note-on? A controller value in the track's controls or
+        cc_curves for the region's `sustain_cc` decides against `sustain_lo`; without one play.pedal holds it down."""
+        n = int(min(max(r.get('sustain_cc', 64), 0), 127))
+        if n in track_cc or n in controls:
+            return float(cc_value(n, on_t, ev[it] if it is not None else None)) >= float(r.get('sustain_lo', 0.5))
+        return True
+
+    def mm_sample_s(r, off_add):
+        """A5: the sample's length in seconds under a region (for a `%` release time in `off_mode=normal`)."""
+        data, fs, _axis = _load_sample(r['sample'])
+        n_src = len(data)
+        start = int(np.clip(r['offset'] + int(off_add or 0), 0, n_src - 1))
+        stop = int(np.clip(r['end'] or n_src, start + 1, n_src))
+        return (stop - start) / float(fs)
+
+    def voice_off_fade(r, vel_v, at, e, sample_s):
+        """A5: the fade a voice takes when another voice chokes it: fast = 6 ms, time = `off_time`,
+        normal = the region's own release (its release time, vel2release and CC term, at least min_release_s)."""
+        mode = r.get('off_mode', 'fast')
+        if mode == 'normal':
+            cc_fn = (lambda num, t: cc_value(num, t, e)) if e is not None else (lambda num, t: cc_value(num, t, None))
+            rel = _seconds(r['release'], sample_s) + r.get('vel2release', 0.0) * (vel_v / 127.0) \
+                + _cc_stage(r.get('ampeg_release_oncc', {}), cc_fn, at)
+            return max(0.0, rel, float(opts.get('min_release_s') or 0.0))
+        if mode == 'time':
+            return max(0.0, float(r.get('off_time', 0.006)))
+        return 0.006
+
+    def choke_by(group, at):
+        """A5: every sounding voice whose region has `off_by` equal to `group` (the new voice's group) ends from
+        `at` with its own fade (`off_mode`, `off_time`, `off_shape`), the same rule as `render.rs::choke_by`."""
+        for v in active:
+            if v['reg'].get('off_by') == group and v['end'] > at:
+                if choke(v, at, v['off_fade'], v['off_shape']):
+                    _count('choked')
+
+    pressed = []                                    # A5: notes still held (written offs, pedal ignored)
+    last_key, prev_vel = None, None                 # A5: the previous note-on's pitch and velocity (`sw_previous`)
+    played = {}                                     # A5: `count` per region (by index in patch.regions)
+
+    def region_voice(ri, r, it, e, on, vel, bend_c, pvel, delay_u, offset_u, slurred):
+        """A5: the voice arguments of one region for this note: its velocity (`sw_vel=previous`), its start
+        delay (`delay`, `delay_random`, `delay_onccN`), its sample offset (`offset_random`, `offset_onccN`) and
+        its note-off (the written off, the pedal hold or the slur join)."""
+        d = max(0.0, float(r.get('region_delay', 0.0)) + float(r.get('delay_random', 0.0)) * (delay_u or 0.0)
+                + _cc_stage(r.get('delay_cc', {}), lambda n, t: cc_value(n, t, e), on))
+        off_add = int(round(float(r.get('offset_random', 0)) * (offset_u or 0.0)
+                            + _cc_stage(r.get('offset_cc', {}), lambda n, t: cc_value(n, t, e), on)))
+        vv = (pvel if pvel is not None else vel) if r['sw_vel'] == 'previous' else vel
+        ped = bool(opts.get('pedal')) and r.get('sustain_sw', True) and pedal_down(r, it, on)
+        off_r = offs[it] if slurred else (pedal_up[it] if ped else written[it])
+        at = on + d
+        return dict(vel=vv, on=at, off=max(off_r, at + 0.02), off_add=off_add)
 
     for i in order:
         e = ev[i]
@@ -2137,9 +2287,16 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         raw_v = float(e['v']) * (soft_v if slurred else 1.0)
         vel = int(np.clip(round(raw_v), 1, 127))
         vel = remap_velocity(vel, opts.get('vel_curve'))
-        bend_c = float(np.clip(float(e.get('c', 0.0) or 0.0), -float(opts.get('bend_range_cents', 200.0)), float(opts.get('bend_range_cents', 200.0))))
-        off = max(float(offs[i]), on + 0.02)
+        brc = float(opts.get('bend_range_cents', 200.0))
+        bend_c = float(np.clip(float(e.get('c', 0.0) or 0.0), -brc, brc))
+        bend_units = bend_c / brc * 8192.0 if brc > 0 else 0.0
         flush(on)
+        # A5: what is held at this note-on (written offs, pedal ignored), then this note becomes held
+        pressed = [pp for pp in pressed if pp[1] > on + 1e-9]
+        any_held = bool(pressed)
+        prev_key, pvel = last_key, prev_vel
+        last_key, prev_vel = p, vel
+        pressed.append((p, written[i]))
         if sw and sw[0] <= p <= sw[1]:
             last_sw = p
             continue                                   # a keyswitch note selects; it does not sound
@@ -2147,17 +2304,53 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         if art is not None and str(art) in ks:
             last_sw = ks[str(art)]
         rand = float(rng.random()) if uses_rand else None
-        cands = _candidates(patch, p, vel, last_sw, rand=rand, cc_now=lambda num: float(cc_value(num, on, e)))
+        delay_u = float(rng.random()) if uses_delay_rand else None
+        offset_u = float(rng.random()) if uses_offset_rand else None
+        cc_now = lambda num: float(cc_value(num, on, e))
+        cands = []
+        for ri, r in enumerate(patch.regions):
+            if r['sample'] is None:
+                continue
+            trig = r['trigger']
+            trig_ok = trig == 'attack' or (trig == 'first' and not any_held) or (trig == 'legato' and any_held)
+            if not trig_ok or r['on_locc'] or r['on_hicc']:
+                continue
+            if r['count'] > 0 and played.get(ri, 0) >= r['count']:
+                continue
+            if r['lochan'] > 1 or r['hichan'] < 1 or r['loprog'] > 0 or r['hiprog'] < 0 \
+                    or not (r['lobpm'] <= 120.0 <= r['hibpm']):
+                continue                               # A5: channel 1, program 0, nominal 120 bpm (reported above)
+            if bend_units < r['lobend'] or bend_units > r['hibend'] \
+                    or any(cc_now(n) / 127.0 < lo for n, lo in r['lohdcc'].items()) \
+                    or any(cc_now(n) / 127.0 > hi for n, hi in r['hihdcc'].items()):
+                continue
+            vv = (pvel if pvel is not None else vel) if r['sw_vel'] == 'previous' else vel
+            if not (r['lokey'] <= p <= r['hikey'] and r['lovel'] <= vv <= r['hivel']):
+                continue
+            if r['sw_last'] is not None and last_sw != r['sw_last']:
+                continue
+            if r['sw_previous'] is not None and prev_key != r['sw_previous']:
+                continue
+            if r['sw_down'] is not None and not any(pp == r['sw_down'] and o > on + 1e-9 for pp, o in pressed):
+                continue
+            if r['sw_up'] is not None and any(pp == r['sw_up'] and o > on + 1e-9 for pp, o in pressed):
+                continue
+            if rand is not None and not (r.get('lorand', 0.0) <= rand < r.get('hirand', 1.0)
+                                         or (rand >= 1.0 and r.get('hirand', 1.0) >= 1.0)):
+                continue
+            if not _cc_ok(r, cc_now):
+                continue
+            cands.append((ri, r))
         if uses_rand and cands:
             _count('rand_selected')
         by_seq = {}
-        for r in cands:
-            by_seq.setdefault(r['seq_length'], []).append(r)
+        for ri, r in cands:
+            by_seq.setdefault(r['seq_length'], []).append((ri, r))
         chosen = []
         for seq_len, rs in by_seq.items():
             if seq_len:
                 c = counters.get(seq_len, 0)
-                hit = [r for r in rs if r['seq_position'] == (c % seq_len) + 1]
+                hit = [rr for rr in rs if rr[1]['seq_position'] == (c % seq_len) + 1]
                 counters[seq_len] = c + 1
                 chosen += hit or rs[:1]
             else:
@@ -2167,28 +2360,34 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 if v.get('p') == p and v['reg']['trigger'] == 'attack' and v['at'] < on:
                     if choke(v, on, float(opts['same_key_release_s'])):
                         _count('same_key_released')
+        for ri, _r in chosen:
+            played[ri] = played.get(ri, 0) + 1
+        started = []                                 # A5: (region index, velocity) of the voices started here
         phase_align_on = (
             bool(blk.get('phase_align', True))
             and len(chosen) > 1
-            and (cc_driven or any(_has_xf(r) for r in chosen))
+            and (cc_driven or any(_has_xf(r) for _ri, r in chosen))
             and _RS is not None and hasattr(_RS, 'phase_align_blend_f32')
         )
         if phase_align_on:
             rendered = []
-            for r in chosen:
-                y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven,
+            for ri, r in chosen:
+                va = region_voice(ri, r, i, e, on, vel, bend_c, pvel, delay_u, offset_u, slurred)
+                y, at = _render_voice(r, p, va['vel'], va['on'], va['off'], sr, dyn_level, opts=opts,
+                                      level_curve=not cc_driven,
                                       glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0,
-                                      bend_cents=bend_c, cc_fn=lambda num, t: cc_value(num, t, e))
-                t_axis = on + np.arange(len(y), dtype=np.float64) / sr
-                g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis, e))
+                                      bend_cents=bend_c, cc_fn=lambda num, t: cc_value(num, t, e),
+                                      offset_add=va['off_add'])
+                t_axis = va['on'] + np.arange(len(y), dtype=np.float64) / sr
+                g = _xfade_curve(r, va['vel'], lambda num: cc_value(num, t_axis, e))
                 g_arr = np.asarray(g, dtype=np.float64) if np.ndim(g) else np.full(len(y), float(g), dtype=np.float64)
                 if np.any(g_arr > 0):
-                    rendered.append((r, y, g_arr, at))
+                    rendered.append((ri, r, y, g_arr, at, va))
             if len(rendered) > 1:
-                max_len = max(len(item[1]) for item in rendered)
+                max_len = max(len(item[2]) for item in rendered)
                 layer_bufs = []
                 weight_rows = []
-                for _r, ry, rg, _at in rendered:
+                for _ri, _r, ry, rg, _at, _va in rendered:
                     if len(ry) < max_len:
                         ry = np.pad(ry, ((0, max_len - len(ry)), (0, 0)))
                         rg = np.pad(rg, (0, max_len - len(rg)))
@@ -2198,35 +2397,41 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 f0_hz = 440.0 * (2.0 ** ((float(p) + bend_c / 100.0 - 69.0) / 12.0))
                 blended = _RS.phase_align_blend_f32(layer_bufs, w_mat, f0_hz, float(sr), True, True)
                 blended = _arch_gain(blended, sr, arch)
-                r0 = rendered[0][0]
+                _ri0, r0, _y0, _g0, at0, va0 = rendered[0]
                 if r0['group']:
-                    for v in list(active):
-                        if v['reg']['off_group'] == r0['group'] and v['end'] > on:
-                            cut = int(max(0, (on - v['at']) * sr))
-                            if cut < len(v['y']):
-                                k = min(len(v['y']) - cut, max(2, int(0.006 * sr)))
-                                v['y'] = v['y'][:cut + k].copy()
-                                v['y'][cut:] *= np.linspace(1.0, 0.0, k, dtype=np.float32)[:, None]
-                                v['end'] = on
-                                place(v)
-                            active.remove(v)
-                active.append({'y': blended, 'at': rendered[0][3], 'reg': r0, 'end': off + tail, 'p': p})
+                    choke_by(r0['group'], at0)
+                ssecs = mm_sample_s(r0, va0['off_add']) if r0.get('off_mode') == 'normal' else 0.0
+                ofade = voice_off_fade(r0, va0['vel'], at0, e, ssecs)
+                active.append({'y': blended, 'at': at0, 'reg': r0, 'end': va0['off'] + tail, 'p': p,
+                               'vel': va0['vel'], 'group': r0['group'], 'off_fade': ofade,
+                               'off_shape': r0.get('off_shape', 0.0)})
+                started.append((_ri0, va0['vel']))
                 chosen = []
             elif len(rendered) == 1:
-                r0, y0, g0, at0 = rendered[0]
+                ri0, r0, y0, g0, at0, va0 = rendered[0]
                 y0 = y0 * g0.astype(np.float32)[:, None]
                 y0 = _arch_gain(y0, sr, arch)
-                active.append({'y': y0, 'at': at0, 'reg': r0, 'end': off + tail, 'p': p})
+                if r0['group']:
+                    choke_by(r0['group'], at0)
+                ssecs = mm_sample_s(r0, va0['off_add']) if r0.get('off_mode') == 'normal' else 0.0
+                ofade = voice_off_fade(r0, va0['vel'], at0, e, ssecs)
+                active.append({'y': y0, 'at': at0, 'reg': r0, 'end': va0['off'] + tail, 'p': p,
+                               'vel': va0['vel'], 'group': r0['group'], 'off_fade': ofade,
+                               'off_shape': r0.get('off_shape', 0.0)})
+                started.append((ri0, va0['vel']))
                 chosen = []
             else:
                 chosen = []
-        for r in chosen:
-            y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven,
-                                  glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0, bend_cents=bend_c,
-                                  cc_fn=lambda num, t: cc_value(num, t, e))
+        for ri, r in chosen:
+            va = region_voice(ri, r, i, e, on, vel, bend_c, pvel, delay_u, offset_u, slurred)
+            y, at = _render_voice(r, p, va['vel'], va['on'], va['off'], sr, dyn_level, opts=opts,
+                                  level_curve=not cc_driven,
+                                  glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0,
+                                  bend_cents=bend_c, cc_fn=lambda num, t: cc_value(num, t, e),
+                                  offset_add=va['off_add'])
             if cc_driven or _has_xf(r):
-                t_axis = on + np.arange(len(y), dtype=np.float64) / sr
-                g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis, e))
+                t_axis = va['on'] + np.arange(len(y), dtype=np.float64) / sr
+                g = _xfade_curve(r, va['vel'], lambda num: cc_value(num, t_axis, e))
                 if np.ndim(g):
                     y *= np.asarray(g, dtype=np.float32)[:, None]
                 elif g != 1.0:
@@ -2234,32 +2439,123 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 if not np.any(y):
                     continue
             y = _arch_gain(y, sr, arch)
-            if r['group']:                             # this group chokes every sounding off_group of the same number
-                for v in list(active):
-                    if v['reg']['off_group'] == r['group'] and v['end'] > on:
-                        cut = int(max(0, (on - v['at']) * sr))
-                        if cut < len(v['y']):
-                            k = min(len(v['y']) - cut, max(2, int(0.006 * sr)))
-                            v['y'] = v['y'][:cut + k].copy()
-                            v['y'][cut:] *= np.linspace(1.0, 0.0, k, dtype=np.float32)[:, None]
-                            v['end'] = on
-                            place(v)
+            if r['group']:
+                choke_by(r['group'], at)
+            ssecs = mm_sample_s(r, va['off_add']) if r.get('off_mode') == 'normal' else 0.0
+            ofade = voice_off_fade(r, va['vel'], at, e, ssecs)
+            active.append({'y': y, 'at': at, 'reg': r, 'end': va['off'] + tail, 'p': p,
+                           'vel': va['vel'], 'group': r['group'], 'off_fade': ofade,
+                           'off_shape': r.get('off_shape', 0.0)})
+            started.append((ri, va['vel']))
+        # A5 `polyphony` (voices of a polyphony group, None = 0) and `note_polyphony` (same key in the group,
+        # `note_selfmask` on: only voices of velocity <= the new one are stolen): oldest stolen, 6 ms fade
+        for ri, vnew in started:
+            r = patch.regions[ri]
+            grp = r['group'] or 0
+            if r.get('region_polyphony', 0) > 0:
+                limit = max(1, int(r['region_polyphony']))
+                while True:
+                    same = [v for v in active if (v['group'] or 0) == grp and v['at'] + len(v['y']) / sr > on
+                            and not v.get('stolen')]
+                    if len(same) <= limit:
+                        break
+                    old = [v for v in same if v['at'] < on - 1e-9]     # a voice started by this note is never stolen
+                    if not old:
+                        break
+                    v = min(old, key=lambda v: v['at'])
+                    v['stolen'] = True
+                    if not choke(v, on, 0.006):
                         active.remove(v)
-            active.append({'y': y, 'at': at, 'reg': r, 'end': off + tail, 'p': p})
+                        break
+                    _count('voices_stolen')
+            if r.get('note_polyphony', 0) > 0:
+                limit = max(1, int(r['note_polyphony']))
+                while True:
+                    same = [v for v in active if (v['group'] or 0) == grp and v.get('p') == p
+                            and v['at'] + len(v['y']) / sr > on and not v.get('stolen')]
+                    if len(same) <= limit:
+                        break
+                    hit = [v for v in same if v['at'] < on - 1e-9
+                           and (not r.get('selfmask', True) or v.get('vel', 0) <= vnew)]
+                    if not hit:
+                        break
+                    v = min(hit, key=lambda v: v['at'])
+                    v['stolen'] = True
+                    if not choke(v, on, 0.006):
+                        active.remove(v)
+                        break
+                    _count('voices_stolen')
         # polyphony: past the limit the oldest sounding voice is stolen with a short fade (a sampler's voice steal)
         sounding = [v for v in active if v['at'] + len(v['y']) / sr > on and v['at'] <= on + 1e-9]
         if len(sounding) > poly:
             for v in sorted(sounding, key=lambda v: v['at'])[:len(sounding) - poly]:
                 if choke(v, on, 0.01):
                     _count('voices_stolen')
-        # release-trigger regions play from the note-off, with the note-on's velocity
-        for r in _release_candidates(patch, p, vel, rand=rand):
+        # release-trigger regions play from the note-off (the pedal-up when the pedal holds the key), with the
+        # note-on's velocity
+        for r in patch.regions:
+            if r['trigger'] not in ('release', 'release_key') or r['sample'] is None:
+                continue
+            vv = (pvel if pvel is not None else vel) if r['sw_vel'] == 'previous' else vel
+            if not (r['lokey'] <= p <= r['hikey'] and r['lovel'] <= vv <= r['hivel']):
+                continue
+            if r['sw_last'] is not None and last_sw != r['sw_last']:
+                continue
+            if rand is not None and not (r.get('lorand', 0.0) <= rand < r.get('hirand', 1.0)):
+                continue
+            ped = bool(opts.get('pedal')) and r.get('sustain_sw', True) and pedal_down(r, i, on)
+            off_r = offs[i] if slurred else (pedal_up[i] if ped else written[i])
+            off_r = max(off_r, on + 0.02)
             ring = _release_ring(r)
-            y, at = _render_voice(r, p, vel, off, off + ring, sr, lambda t: 1.0, opts=opts,
+            y, at = _render_voice(r, p, vv, off_r, off_r + ring, sr, lambda t: 1.0, opts=opts,
                                   cc_fn=lambda num, t: cc_value(num, t, e))
             if r['rt_decay']:
-                y *= np.float32(10.0 ** (-r['rt_decay'] * (off - on) / 20.0))
-            active.append({'y': y, 'at': at, 'reg': r, 'end': off + ring + 1.0, 'p': None})
+                y *= np.float32(10.0 ** (-r['rt_decay'] * (off_r - on) / 20.0))
+            ofade = voice_off_fade(r, vv, off_r, e, 0.0)
+            active.append({'y': y, 'at': at, 'reg': r, 'end': off_r + ring + 1.0, 'p': None, 'vel': vv,
+                           'group': r['group'], 'off_fade': ofade, 'off_shape': r.get('off_shape', 0.0)})
+    # A5: CC-triggered regions (`on_loccN`/`on_hiccN`): the region plays when its controller curve enters the
+    # range (a curve point inside the range that follows one outside) and ends when the curve leaves it again
+    # (or at the last note-off). No key is involved: pitch_keycenter (C4 when key=-1), velocity 127, track curves.
+    cc_regions = [ri for ri, r in enumerate(patch.regions)
+                  if r['sample'] is not None and (r['on_locc'] or r['on_hicc'])
+                  and r['lochan'] <= 1 <= r['hichan'] and r['loprog'] <= 0 <= r['hiprog']
+                  and r['lobpm'] <= 120.0 <= r['hibpm']]
+    if cc_regions:
+        times = sorted({float(t) for ri in cc_regions for n in list(patch.regions[ri]['on_locc']) + list(patch.regions[ri]['on_hicc'])
+                        for t, _v in (track_cc.get(n) and zip(track_cc[n][0], track_cc[n][1]) or [])})
+
+        def cc_val(n, t):
+            xs, ys = track_cc[n]
+            return float(np.clip(np.interp(t, xs, ys), 0.0, 127.0))
+
+        def inside(r, t):
+            return all((cc_val(n, t) if n in track_cc else controls.get(n, CC_INITIAL.get(n, 0.0))) >= lo
+                       for n, lo in r['on_locc'].items()) \
+                and all((cc_val(n, t) if n in track_cc else controls.get(n, CC_INITIAL.get(n, 0.0))) <= hi
+                        for n, hi in r['on_hicc'].items())
+
+        hold_end = max(written) if written else 0.0
+        for ri in cc_regions:
+            r = patch.regions[ri]
+            starts, ends, prev_in = [], [], False
+            for t in times:
+                now = inside(r, t)
+                if now and not prev_in:
+                    starts.append(t)
+                elif not now and prev_in:
+                    ends.append(t)
+                prev_in = now
+            for st in starts:
+                en = next((x for x in ends if x > st), max(hold_end, st + 0.05))
+                pitch = 60 if (r['lokey'] == -1 and r['hikey'] == -1) else r['pitch_keycenter']
+                cc_fn = lambda num, t: cc_value(num, t, None)
+                y, at = _render_voice(r, pitch, 127, st, en, sr, lambda t: 1.0, opts=opts, level_curve=False,
+                                      cc_fn=cc_fn)
+                ofade = voice_off_fade(r, 127, st, None, 0.0)
+                active.append({'y': y, 'at': at, 'reg': r, 'end': en, 'p': None, 'vel': 127,
+                               'group': r['group'], 'off_fade': ofade, 'off_shape': r.get('off_shape', 0.0)})
+                _count('cc_triggered')
     flush(1e18)
 
     hp = float(blk.get('dc_hp_hz', 0.0) or 0.0)

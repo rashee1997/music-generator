@@ -147,6 +147,7 @@ def build_spec(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, polyphon
         'controls': {str(int(k)): float(v) for k, v in (blk.get('controls') or {}).items()},
         'cc_curves': _curves(blk.get('cc_curves')),
         'patch_name': str(blk.get('patch', '')),
+        'legato_overlap_s': float(blk.get('legato_overlap_s', 0.04)),
         'slur': [float(blk.get('slur_overlap_s', 0.025)), float(blk.get('slur_glide_cents', -20.0)),
                  float(blk.get('slur_glide_s', 0.04)), float(blk.get('slur_vel_scale', 0.88))],
         'phase_align': bool(blk.get('phase_align', True)),
@@ -158,7 +159,8 @@ def build_spec(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, polyphon
     t_end = (max(float(o) for o in offs) + tail) if len(offs) else tail
     n = max(1, int(math.ceil(max(0.0, t_end) * sr)) + 1)
     seed = zlib.crc32(f'{Path(patch_path).name}|{blk.get("seed", 0)}|{blk.get("rr_seed", 0)}'.encode())
-    rand = np.random.default_rng(seed).random(len(ev))        # the same draws, in the same order, as sfz_py
+    # the same draws, in the same order, as sfz_py: one round-robin draw, one delay_random, one offset_random
+    rand = np.random.default_rng(seed).random(len(ev) * 3)
     text = json.dumps(spec, allow_nan=True)
     return {'patch_path': str(patch_path), 'spec': text, 'dyn_hop': int(hop),
             'dyn_vals': _dyn_grid(dyn_level, n, sr, hop), 'rand': rand}

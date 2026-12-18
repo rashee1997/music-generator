@@ -45,14 +45,15 @@ Played = the Rust sampler and `sfz_py` both apply it. "Unplayed" rows name the T
 | amplfo_*/fillfo_*/pitchlfo_* | played | SFZ v1 LFOs (SSO amplfo_*: 120 groups) |
 | lfoN_* | played | SFZ v2 LFOs, incl. the CC21 vibrato in includes/vibrato.sfz |
 | eq1_*/eq2_*/eq3_* | played | per-region three-band EQ |
-| trigger=first/trigger=legato | not played (PR A5) | legato triggers (SSO: 93 of each) |
-| off_by/off_mode | not played (PR A5) | standard choke (SSO: 188/186 lines) |
-| delay/delay_random/delay_onccN | not played (PR A5) | note start delay (SSO staccato: delay=0.04) |
-| offset_random/offset_onccN | not played (PR A5) | sample start offset (SSO: 72 groups) |
-| polyphony/note_polyphony/note_selfmask | not played (PR A5) | voice stealing |
-| sustain_cc/sustain_sw/sustain_lo | not played (PR A5) | pedal rules |
-| count/on_loccN/on_hiccN/lohdccN/hihdccN/lobend/hibend/lochan/hichan/lobpm/hibpm | not played (PR A5) | CC, bend, channel and tempo triggered regions |
-| sw_up/sw_down/sw_previous/sw_vel/sw_lolast/sw_hilast | not played (PR A5) | keyswitch variants |
+| trigger=first/trigger=legato | played | legato triggers (SSO: 93 of each); a patch with its own legato triggers skips the slur join |
+| off_by/off_mode/off_time/off_shape/off_group | played | standard choke (SSO: 188/186 lines); off_group is the legacy alias of off_by, reported once |
+| delay/delay_random/delay_onccN | played | note start delay (SSO staccato: delay=0.04) |
+| offset_random/offset_onccN | played | sample start offset (SSO: 72 groups) |
+| polyphony/note_polyphony/note_selfmask | played | voice stealing (numeric polyphony; the text forms legato_high/low/last are not played) |
+| sustain_cc/sustain_sw/sustain_lo | played | pedal rules |
+| count/on_loccN/on_hiccN/lohdccN/hihdccN/lobend/hibend/lochan/hichan/lobpm/hibpm | played | CC, bend, channel and tempo triggered regions (channel 1, program 0, nominal 120 bpm; on_loccN/on_hiccN play at keycenter, vel 127) |
+| sw_up/sw_down/sw_previous/sw_vel/sw_lolast/sw_hilast | played | keyswitch variants |
+| loop_crossfade | played | equal-power crossfade of the loop seam (seconds) |
 | <curve> headers, curveccN | not played (PR A6) | built-in and patch curves |
 | set_ccN/set_hdccN | not played (PR A6) | controller power-on defaults (SSO set_cc1: 212 lines) |
 | smoothccN/stepccN | not played (PR A6) | controller smoothing and quantising |

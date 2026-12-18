@@ -222,6 +222,47 @@ pub struct Region {
     pub sw_hikey: Option<i32>,
     pub trigger: String,
     pub rt_decay: f64,
+    // A5: standard choke (`off_by`), its legacy alias report, and how a choked voice fades
+    pub off_by: Option<i64>,
+    pub off_group_alias: bool,
+    pub off_mode: String,
+    pub off_shape: f64,
+    // A5: keyswitch variants and trigger count
+    pub sw_up: Option<i32>,
+    pub sw_down: Option<i32>,
+    pub sw_previous: Option<i32>,
+    pub sw_vel: String,
+    pub sw_lolast: Option<i32>,
+    pub sw_hilast: Option<i32>,
+    pub count: i64,
+    // A5: region start delay and offsets (seconds / samples), their CC terms and random amounts
+    pub region_delay: f64,
+    pub delay_random: f64,
+    pub delay_cc: BTreeMap<u32, f64>,
+    pub offset_random: i64,
+    pub offset_cc: BTreeMap<u32, f64>,
+    pub loop_crossfade: f64,
+    // A5: polyphony limits (region/group and same-key)
+    pub region_polyphony: i64,
+    pub note_polyphony: i64,
+    pub note_selfmask: bool,
+    // A5: pedal rules
+    pub sustain_cc: i64,
+    pub sustain_sw: bool,
+    pub sustain_lo: f64,
+    // A5: controller-crossing triggers and the MIDI range gates
+    pub on_locc: BTreeMap<u32, f64>,
+    pub on_hicc: BTreeMap<u32, f64>,
+    pub lohdcc: BTreeMap<u32, f64>,
+    pub hihdcc: BTreeMap<u32, f64>,
+    pub lobend: f64,
+    pub hibend: f64,
+    pub lochan: i64,
+    pub hichan: i64,
+    pub lobpm: f64,
+    pub hibpm: f64,
+    pub loprog: i64,
+    pub hiprog: i64,
     pub reverse: bool,
     /// A2: volume and amplitude hierarchy (named per header level), key tracking, velocity curve, random and
     /// tracked gain/pan, and the controller-driven gain/amplitude/pan/width maps
@@ -371,7 +412,13 @@ pub const READ_OPCODES: &[&str] = &[
     "eq3_freq", "eq3_gain", "eq3_bw", "eq3_type", "eq3_vel2freq", "eq3_vel2gain",
     "eq3_freqcc", "eq3_freq_oncc", "eq3_gaincc", "eq3_gain_oncc", "eq3_bwcc", "eq3_bw_oncc",
     // A4 SFZ v2 LFO families (report names normalised to lfoN_*, see unread_opcode)
-    "lfoN_freq", "lfoN_delay", "lfoN_fade", "lfoN_phase", "lfoN_count", "lfoN_wave", "lfoN_offset",
+    "lfoN_freq",     // A5 voice management and triggers
+    "off_by", "off_mode", "off_shape", "delay", "delay_random", "offset_random", "loop_crossfade",
+    "polyphony", "note_selfmask", "sustain_cc", "sustain_sw", "sustain_lo", "count",
+    "sw_up", "sw_down", "sw_previous", "sw_vel", "sw_lolast", "sw_hilast",
+    "lobend", "hibend", "lochan", "hichan", "lobpm", "hibpm", "loprog", "hiprog",
+    "on_locc", "on_hicc", "lohdcc", "hihdcc",
+    "lfoN_delay", "lfoN_fade", "lfoN_phase", "lfoN_count", "lfoN_wave", "lfoN_offset",
     "lfoN_ratio", "lfoN_scale", "lfoN_wave2", "lfoN_ratio2", "lfoN_scale2", "lfoN_offset2",
     "lfoN_pitch", "lfoN_volume", "lfoN_amplitude", "lfoN_pan", "lfoN_width", "lfoN_cutoff", "lfoN_cutoff2",
     "lfoN_resonance", "lfoN_resonance2", "lfoN_eq1gain", "lfoN_eq1freq", "lfoN_eq1bw",
@@ -399,6 +446,7 @@ pub fn unread_opcode(raw: &str) -> String {
         "fileg_decay_oncc", "fileg_sustain_oncc", "fileg_release_oncc", "fileg_start_oncc", "fileg_depth_oncc",
         "pitcheg_delay_oncc", "pitcheg_attack_oncc", "pitcheg_hold_oncc", "pitcheg_decay_oncc", "pitcheg_sustain_oncc",
         "pitcheg_release_oncc", "pitcheg_start_oncc", "pitcheg_depth_oncc",
+        "delay_oncc", "offset_oncc", "on_locc", "on_hicc", "lohdcc", "hihdcc",
     ]
     {
         if raw.starts_with(kind) && raw[kind.len()..].chars().all(|c| c.is_ascii_digit()) {
@@ -837,7 +885,7 @@ fn sample_path(value: Option<&String>, base: &str) -> Option<String> {
 }
 
 fn cc_ops(raw: &HashMap<String, String>) -> HashMap<String, BTreeMap<u32, f64>> {
-    const KINDS: [&str; 73] = [
+    const KINDS: [&str; 79] = [
         "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc", "cutoff2_oncc", "cutoff2_cc",
         "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc", "gain_oncc", "gain_cc", "volume_oncc",
         "amplitude_oncc", "amplitude_cc", "pan_oncc", "position_oncc", "width_oncc",
@@ -853,6 +901,8 @@ fn cc_ops(raw: &HashMap<String, String>) -> HashMap<String, BTreeMap<u32, f64>> 
         "eq1_freqcc", "eq1_freq_oncc", "eq1_gaincc", "eq1_gain_oncc", "eq1_bwcc", "eq1_bw_oncc",
         "eq2_freqcc", "eq2_freq_oncc", "eq2_gaincc", "eq2_gain_oncc", "eq2_bwcc", "eq2_bw_oncc",
         "eq3_freqcc", "eq3_freq_oncc", "eq3_gaincc", "eq3_gain_oncc", "eq3_bwcc", "eq3_bw_oncc",
+        // A5: region delay/offset CC terms and CC-trigger / high-definition ranges
+        "delay_oncc", "offset_oncc", "on_locc", "on_hicc", "lohdcc", "hihdcc",
     ];
     let mut out: HashMap<String, BTreeMap<u32, f64>> = HashMap::new();
     for (k, v) in raw {
@@ -981,6 +1031,13 @@ pub fn region(raw: &HashMap<String, String>, base: &str) -> Region {
             bw_cc: bcc,
         };
     }
+    // A5: per-controller delay/offset terms, CC-trigger ranges and high-definition ranges
+    let delay_cc = take("delay_oncc");
+    let offset_cc = take("offset_oncc");
+    let on_locc = take("on_locc");
+    let on_hicc = take("on_hicc");
+    let lohdcc = take("lohdcc");
+    let hihdcc = take("hihdcc");
     let lower = |k: &str, d: &str| g(k).unwrap_or(d).trim().to_ascii_lowercase();
     Region {
         lorand: num(raw, "lorand", 0.0),
@@ -1187,6 +1244,41 @@ pub fn region(raw: &HashMap<String, String>, base: &str) -> Region {
         trigger: lower("trigger", "attack"),
         rt_decay: num(raw, "rt_decay", 0.0),
         reverse: lower("direction", "") == "reverse",
+        off_by: nonzero(int_num(raw, "off_by", 0.0)).or_else(|| nonzero(int_num(raw, "off_group", 0.0))),
+        off_group_alias: raw.contains_key("off_group") && !raw.contains_key("off_by"),
+        off_mode: lower("off_mode", "fast"),
+        off_shape: num(raw, "off_shape", 0.0),
+        sw_up: pitch(g("sw_up"), None).filter(|&k| k >= 0),
+        sw_down: pitch(g("sw_down"), None).filter(|&k| k >= 0),
+        sw_previous: pitch(g("sw_previous"), None),
+        sw_vel: lower("sw_vel", "current"),
+        sw_lolast: pitch(g("sw_lolast"), None),
+        sw_hilast: pitch(g("sw_hilast"), None),
+        count: int_num(raw, "count", 0.0),
+        region_delay: num(raw, "delay", 0.0),
+        delay_random: num(raw, "delay_random", 0.0),
+        delay_cc,
+        offset_random: int_num(raw, "offset_random", 0.0),
+        offset_cc,
+        loop_crossfade: num(raw, "loop_crossfade", 0.0),
+        region_polyphony: int_num(raw, "polyphony", 0.0),
+        note_polyphony: int_num(raw, "note_polyphony", 0.0),
+        note_selfmask: lower("note_selfmask", "on") != "off",
+        sustain_cc: int_num(raw, "sustain_cc", 64.0),
+        sustain_sw: lower("sustain_sw", "on") != "off",
+        sustain_lo: num(raw, "sustain_lo", 0.5),
+        on_locc,
+        on_hicc,
+        lohdcc,
+        hihdcc,
+        lobend: num(raw, "lobend", -8192.0),
+        hibend: num(raw, "hibend", 8192.0),
+        lochan: int_num(raw, "lochan", 1.0),
+        hichan: int_num(raw, "hichan", 16.0),
+        lobpm: num(raw, "lobpm", 0.0),
+        hibpm: num(raw, "hibpm", 500.0),
+        loprog: int_num(raw, "loprog", 0.0),
+        hiprog: int_num(raw, "hiprog", 127.0),
     }
 }
 
@@ -1270,7 +1362,8 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
                   &r.fileg_delay_oncc, &r.fileg_attack_oncc, &r.fileg_hold_oncc, &r.fileg_decay_oncc,
                   &r.fileg_sustain_oncc, &r.fileg_release_oncc, &r.fileg_start_oncc, &r.fileg_depth_oncc,
                   &r.pitcheg_delay_oncc, &r.pitcheg_attack_oncc, &r.pitcheg_hold_oncc, &r.pitcheg_decay_oncc,
-                  &r.pitcheg_sustain_oncc, &r.pitcheg_release_oncc, &r.pitcheg_start_oncc, &r.pitcheg_depth_oncc] {
+                  &r.pitcheg_sustain_oncc, &r.pitcheg_release_oncc, &r.pitcheg_start_oncc, &r.pitcheg_depth_oncc,
+                  &r.delay_cc, &r.offset_cc, &r.on_locc, &r.on_hicc, &r.lohdcc, &r.hihdcc] {
             cc_used.extend(m.keys().copied());
         }
         // A4: v1 LFO depth/freq controllers, lfoN target and shape controllers, EQ controllers

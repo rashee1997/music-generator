@@ -48,6 +48,31 @@ class SlurAndEnvironment(unittest.TestCase):
         pm, ins = _notes(['legato', 'staccato'], '1st Violins Legato.sfz')
         assert pm._slur_onsets == []
 
+    def test_patch_with_its_own_legato_triggers_skips_the_slur_join(self):
+        # A5: a patch with trigger=first/legato regions (SSO Legato) picks its own transitions: no slur join,
+        # no glide bend, and the patch's legato overlap (legato_overlap_s, 0.04 s) hands it the held note.
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            own = Path(td) / 'Strings - 1st Violins Legato.sfz'
+            own.write_text('<group> lokey=0 hikey=127\n'
+                           '<region> sample=a.wav trigger=first\n'
+                           '<region> sample=a.wav trigger=legato\n')
+            plain = Path(td) / '1st Violins Legato.sfz'
+            plain.write_text('<group> lokey=0 hikey=127\n<region> sample=a.wav\n')
+            ev = [dict(t=1.0 + 0.5 * i, p=62 + i, v=90, art='legato') for i in range(3)]
+            offs = [e['t'] + 0.49 for e in ev]
+            pm = R.midi_for(ev, offs, BLK, lambda t: .8, '1st Violins Legato', patch_path=str(own))
+            ins = pm.instruments[0]
+            n = ins.notes
+            assert pm._slur_onsets == [] and not ins.pitch_bends
+            assert abs(n[0].end - (n[1].start + 0.04)) < 1e-6
+            assert n[1].velocity == 90
+            pm2 = R.midi_for(ev, offs, BLK, lambda t: .8, '1st Violins Legato', patch_path=str(plain))
+            ins2 = pm2.instruments[0]
+            assert pm2._slur_onsets == [1.5, 2.0] and ins2.pitch_bends[0].pitch < 0
+            assert abs(ins2.notes[0].end - (ins2.notes[1].start + 0.025)) < 1e-6
+
     def test_environment_note_is_not_harmony(self):
         notes = lambda p: [dict(t=i * 4.0, d=3.5, p=p, v=90) for i in range(8)]
         sc = dict(ts=[4, 4], key='D', mode='phrygian', tracks=[
