@@ -156,6 +156,8 @@ def build_spec(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, polyphon
         'player': blk.get('player'),
         'spectral': blk.get('spectral'),
         'vel_xfade': blk.get('vel_xfade'),
+        'formant_fix': bool(blk.get('formant_fix', False)),
+        'release_ring': bool(blk.get('release_ring', False)),
         'trim_db': float(blk.get('trim_db', entry.get('trim_db', 0.0))),
         'events': events,
         'note_cc': note_cc,

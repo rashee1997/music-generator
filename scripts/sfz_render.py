@@ -181,6 +181,9 @@ BLOCK_KEYS = {
     'spectral': ('object', None, None, None, '', 'Spectral dynamics: {on, tilt_db, brass_drive} (B4)'),
     'vel_xfade': ('int', 0, 20, 0, 'vel steps', 'Velocity-layer seam smoothing band (B5); 0 off'),
     'blend': ('object', None, None, None, '', 'Second library/patch blended under the main one (B6): {library, patch, mix, trim_db}'),
+    'formant_fix': ('bool', None, None, False, '', 'Formant-keeping pitch correction on transposed samples (B9)'),
+    'release_ring': ('bool', None, None, False, '', 'Release ring (modal) after note-off (B10)'),
+    'player_noise_db': ('float', -90.0, 0.0, None, 'dB', 'Player noise bed level (B10); null off'),
 }
 
 
