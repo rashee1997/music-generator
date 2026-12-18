@@ -1,0 +1,29 @@
+{
+  "$schema": "https://github.com/rashee1997/music-generator/references/schemas/project.mgproj.schema.json",
+  "format": "music-generator.project",
+  "format_version": 1,
+  "id": "e6686a90-c3c8-4831-bfe5-a32ad2b3048e",
+  "kind": "piece",
+  "title": "Last Carriage",
+  "description": "",
+  "created_at": "2026-12-18T04:48:59+00:00",
+  "updated_at": "2026-12-18T04:48:59+00:00",
+  "engine": {
+    "name": "music-generator",
+    "version": "1.0+db3e9c3"
+  },
+  "metadata": {
+    "derive_from_score": {
+      "title": true,
+      "genre": true,
+      "comment": true,
+      "year": true
+    }
+  },
+  "output": {
+    "license": null,
+    "chosen": null,
+    "rights_holder": "",
+    "credits": []
+  }
+}

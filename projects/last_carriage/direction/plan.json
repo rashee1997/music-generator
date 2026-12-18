@@ -1,0 +1,153 @@
+{
+  "_what": "The plan the person agrees to before any note is written (scripts/plan_gate.py, references/workflow/intake.md). Every sentence in `plan` is in everyday words: the person cannot check a mode name or a chord chart. Questions the person did not answer are marked from: assumed, with the guess, so they can see and correct it. approved and skip_plan are written only by plan_gate.py approve | skip, with the person's own words.",
+  "plan_version": 1,
+  "request": "read the skill and agentmd follow the instruction , create a indian action film score train scene , its complyely otherworld , Fight between zompies and survivors in the train under the tunnel last cahnce to survive with hi tense fight twists turns, resarch deeply using tiny fish only crate 90 sec action cue with the using the pattern of nolan and zimmer and ARR rahman but dont use indian instruemnts full western , full immersive binural steroe resarch first then plan use 15 types of hybrid , invented and natural instruemnts if need downlaod extra sfz library to patch missing instruemnts , but instruemnet should not be clashed also use vocals . chose steady beats or 4/4 meter its hi tesne scene",
+  "questions": [
+    {
+      "q": "How long?",
+      "answer": "90 seconds",
+      "from": "user"
+    },
+    {
+      "q": "What kind of beat?",
+      "answer": "a steady four-count beat, because the scene is very tense",
+      "from": "user"
+    },
+    {
+      "q": "Which instruments?",
+      "answer": "western only, no Indian instruments; about 15 kinds mixing real, blended and invented instruments that do not get in each other's way",
+      "from": "user"
+    },
+    {
+      "q": "Singing?",
+      "answer": "yes, use voices",
+      "from": "user"
+    },
+    {
+      "q": "How will people hear it?",
+      "answer": "fully surround on headphones, plus a normal stereo copy",
+      "from": "user"
+    },
+    {
+      "q": "How does it end?",
+      "answer": "on a cliffhanger: the train bursts out of the tunnel, one last huge hit, and it is not over",
+      "from": "assumed"
+    },
+    {
+      "q": "Where does it play?",
+      "answer": "under the film scene, loud and up front like an action trailer, with room left for screams and crashes",
+      "from": "assumed"
+    },
+    {
+      "q": "What do the voices sing?",
+      "answer": "no words: a choir and one soaring solo voice singing open vowels (the engine cannot sing real words)",
+      "from": "assumed"
+    },
+    {
+      "q": "Where are the twists?",
+      "answer": "0:40 the lights die and the music almost stops; 1:02 the carriage is cut loose and everything slams back",
+      "from": "assumed"
+    },
+    {
+      "q": "How adventurous?",
+      "answer": "bold",
+      "from": "assumed"
+    }
+  ],
+  "references": [
+    {
+      "track": "Dunkirk (Hans Zimmer, for Christopher Nolan)",
+      "borrow": "a ticking clock under everything, and a sound that seems to climb for ever so the tension never lets go",
+      "not_copy": "its tunes, its exact ticking sound"
+    },
+    {
+      "track": "Inception / The Dark Knight (Hans Zimmer)",
+      "borrow": "huge low brass blasts at the turning points, a fast two-note string engine, the bad guys as one scraped note instead of a tune",
+      "not_copy": "the famous horn note pair, the Batman or Joker themes"
+    },
+    {
+      "track": "A. R. Rahman's big action and choir scores",
+      "borrow": "a tune you could sing carried by a voice over electronic drums and a full orchestra, and a choir that lifts the hero moment",
+      "not_copy": "any of his tunes, and none of the Indian instruments or vocal styles (you asked for western only)"
+    },
+    {
+      "track": "Train to Busan (zombies on a train)",
+      "borrow": "hits that land because the music goes quiet just before them",
+      "not_copy": "its music"
+    }
+  ],
+  "taste_read": "no saved taste for this person yet",
+  "directions_offered": [
+    {
+      "name": "A. Countdown on rails (my pick)",
+      "in_plain_words": "a clock made of train wheels ticks under the whole fight, the strings never stop running, huge brass blasts at each twist, and the choir and a soaring solo voice are saved for the last stand"
+    },
+    {
+      "name": "B. Hero chorus",
+      "in_plain_words": "the singing tune comes in early and leads the whole fight over big electronic drums, more of a heroic anthem than a countdown"
+    },
+    {
+      "name": "C. Machine and flesh",
+      "in_plain_words": "almost no tune: grinding metal, sounds played backwards and breathing voices, colder and stranger, the survivors barely hold on"
+    }
+  ],
+  "plan": {
+    "in_one_sentence": "A 90-second, very tense action cue for a fight between survivors and zombies on a train deep in a tunnel in another world: a clock made of train wheels never stops ticking, the music twists twice, and a choir and one soaring voice carry the survivors' last stand before the train bursts out into the dark.",
+    "where_it_plays": "under the film scene, loud and up front like an action trailer, leaving room for screams and crashes",
+    "length_s": 90,
+    "feel_start": "dread: something is already on the train with us, and the clock is running",
+    "feel_end": "desperate courage, then shock: they made it out, but it is not over",
+    "what_happens": [
+      {
+        "at": "0:00",
+        "what": "only the ticking of the wheels, a low heartbeat pulse, and one scraped glassy note sliding up: the dead are in the next carriage"
+      },
+      {
+        "at": "0:12",
+        "what": "a huge brass blast as the door gives way; the strings start running and do not stop"
+      },
+      {
+        "at": "0:22",
+        "what": "full fight: big drums on a steady beat, brass jabs, the survivors' short three-note call on the horns"
+      },
+      {
+        "at": "0:40",
+        "what": "twist one: the lights die; almost everything stops except the ticking and a breathing choir, about four seconds of near silence"
+      },
+      {
+        "at": "0:45",
+        "what": "the horde floods in: drums double up, the strings climb and climb, and a solo voice cries out the survivors' tune for the first time"
+      },
+      {
+        "at": "1:02",
+        "what": "twist two: they cut the carriage loose; a cut to silence, a sound sucked backwards, then the biggest hit of the cue"
+      },
+      {
+        "at": "1:04",
+        "what": "the last stand: the whole choir and the brass sing the survivors' tune huge, the solo voice soars above it"
+      },
+      {
+        "at": "1:22",
+        "what": "the train bursts out of the tunnel: everything falls away to the ticking, one last enormous hit, and the glassy note slides up again: not over"
+      }
+    ],
+    "tune_carried_by": "the horns first (as a short call), then a solo voice, then the full choir and brass at the last stand",
+    "sound_like": "a dark, modern film action score: orchestra with blended and invented instruments, heavy drums, deep brass blasts, metallic train-wheel ticking, and voices; huge but clear, each instrument in its own space",
+    "avoid": "Indian instruments and Indian singing styles; a gentle or happy ending; a mushy wall of sound where instruments fight each other",
+    "singing": "vowels",
+    "voice": "none",
+    "mics": "the orchestra and choir sound as if recorded on a big film scoring stage with a classic three-microphone tree in front, wide microphones at the sides and close microphones on each section; the blended and invented instruments each get their own close microphone; electronic sounds get none",
+    "experiment": "bold",
+    "returns": "a little different each time",
+    "swell_style": "",
+    "trailer_sfx": "",
+    "modular_grid": "",
+    "launcher_mode": "",
+    "note_fx": "",
+    "delivery_spec": "stereo master for speakers, plus a headphone (binaural, full 3D) copy",
+    "output_license": ""
+  },
+  "approved": null,
+  "skip_plan": null,
+  "sketch": []
+}
