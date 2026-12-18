@@ -2,11 +2,13 @@
 
 <!-- Written by scripts/plan_gate.py from direction/plan.json. Edit plan.json, not this file. -->
 
-**Status:** Waiting for the person's yes: nothing is composed or rendered until they approve it or ask to skip it.
+**Status:** Approved by the person.
 
 **What the person asked for:** "read the skill and agentmd follow the instruction , create a indian action film score train scene , its complyely otherworld , Fight between zompies and survivors in the train under the tunnel last cahnce to survive with hi tense fight twists turns, resarch deeply using tiny fish only crate 90 sec action cue with the using the pattern of nolan and zimmer and ARR rahman but dont use indian instruemnts full western , full immersive binural steroe resarch first then plan use 15 types of hybrid , invented and natural instruemnts if need downlaod extra sfz library to patch missing instruemnts , but instruemnet should not be clashed also use vocals . chose steady beats or 4/4 meter its hi tesne scene"
 
-Plan digest: `684754b97d4a`
+**Approved by the person** (2026-12-18T04:52:10+00:00): "Yes, approve it (picked: direction A, cliffhanger, keep both twists, all rights reserved)"
+
+Plan digest: `970cbf4cb073`
 
 ## The plan, in everyday words
 
@@ -32,14 +34,12 @@ A recorded voice: none
 How adventurous: bold
 When the tune comes back: a little different each time
 Microphones: the orchestra and choir sound as if recorded on a big film scoring stage with a classic three-microphone tree in front, wide microphones at the sides and close microphones on each section; the blended and invented instruments each get their own close microphone; electronic sounds get none
+Output licence: All rights reserved: You keep every right. Nobody may copy, share or reuse the audio without asking you.
 Delivery format: stereo master for speakers, plus a headphone (binaural, full 3D) copy
 
 I guessed these (say if any is wrong):
-  - How does it end?: on a cliffhanger: the train bursts out of the tunnel, one last huge hit, and it is not over
   - Where does it play?: under the film scene, loud and up front like an action trailer, with room left for screams and crashes
   - What do the voices sing?: no words: a choir and one soaring solo voice singing open vowels (the engine cannot sing real words)
-  - Where are the twists?: 0:40 the lights die and the music almost stops; 1:02 the carriage is cut loose and everything slams back
-  - How adventurous?: bold
 From "Dunkirk (Hans Zimmer, for Christopher Nolan)": take a ticking clock under everything, and a sound that seems to climb for ever so the tension never lets go; not its tunes, its exact ticking sound
 From "Inception / The Dark Knight (Hans Zimmer)": take huge low brass blasts at the turning points, a fast two-note string engine, the bad guys as one scraped note instead of a tune; not the famous horn note pair, the Batman or Joker themes
 From "A. R. Rahman's big action and choir scores": take a tune you could sing carried by a voice over electronic drums and a full orchestra, and a choir that lifts the hero moment; not any of his tunes, and none of the Indian instruments or vocal styles (you asked for western only)
@@ -48,4 +48,4 @@ From "Train to Busan (zombies on a train)": take hits that land because the musi
 
 ## Still to fix before it can be approved
 
-- **FAIL** plan.output_license: ask the person under what terms the finished audio goes out, with every choice in plain words (output_license.py list), and write their pick: one of ['all_rights_reserved', 'cc_by_4', 'cc_by_sa_4', 'cc_by_nc_4', 'cc_by_nc_sa_4', 'cc_by_nd_4', 'cc_by_nc_nd_4', 'cc0_1']
+- **WARN** questions: 10 asked; more than 5 wears a person out, so guess the rest and mark them assumed

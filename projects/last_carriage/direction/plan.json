@@ -31,7 +31,7 @@
     {
       "q": "How does it end?",
       "answer": "on a cliffhanger: the train bursts out of the tunnel, one last huge hit, and it is not over",
-      "from": "assumed"
+      "from": "user"
     },
     {
       "q": "Where does it play?",
@@ -46,12 +46,22 @@
     {
       "q": "Where are the twists?",
       "answer": "0:40 the lights die and the music almost stops; 1:02 the carriage is cut loose and everything slams back",
-      "from": "assumed"
+      "from": "user"
     },
     {
       "q": "How adventurous?",
       "answer": "bold",
-      "from": "assumed"
+      "from": "user"
+    },
+    {
+      "q": "Which direction?",
+      "answer": "A. Countdown on rails",
+      "from": "user"
+    },
+    {
+      "q": "Under what licence does the audio go out?",
+      "answer": "All rights reserved",
+      "from": "user"
     }
   ],
   "references": [
@@ -145,9 +155,14 @@
     "launcher_mode": "",
     "note_fx": "",
     "delivery_spec": "stereo master for speakers, plus a headphone (binaural, full 3D) copy",
-    "output_license": ""
+    "output_license": "all_rights_reserved"
   },
-  "approved": null,
+  "approved": {
+    "by_user": true,
+    "at": "2026-12-18T04:52:10+00:00",
+    "words": "Yes, approve it (picked: direction A, cliffhanger, keep both twists, all rights reserved)",
+    "sha256": "970cbf4cb073dee6ee4235645128e836635cb1d76ce40ca9135fa1d83158b0fe"
+  },
   "skip_plan": null,
   "sketch": []
 }

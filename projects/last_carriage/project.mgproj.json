@@ -7,10 +7,10 @@
   "title": "Last Carriage",
   "description": "",
   "created_at": "2026-12-18T04:48:59+00:00",
-  "updated_at": "2026-12-18T04:48:59+00:00",
+  "updated_at": "2026-12-18T04:52:10+00:00",
   "engine": {
     "name": "music-generator",
-    "version": "1.0+db3e9c3"
+    "version": "1.0+b86395b"
   },
   "metadata": {
     "derive_from_score": {
@@ -21,8 +21,12 @@
     }
   },
   "output": {
-    "license": null,
-    "chosen": null,
+    "license": "all_rights_reserved",
+    "chosen": {
+      "at": "2026-12-18T04:52:10+00:00",
+      "via": "plan",
+      "words": "Yes, approve it (picked: direction A, cliffhanger, keep both twists, all rights reserved)"
+    },
     "rights_holder": "",
     "credits": []
   }
