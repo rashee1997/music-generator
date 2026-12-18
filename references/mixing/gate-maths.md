@@ -10,7 +10,8 @@ load_when:
 # Gate maths: what each row measures, and whether its number is calibrated
 
 Companion to `quality-gate.md`. Every row below is implemented once in `scripts/gate_checks.py` and returns
-`value`, `threshold`, `margin`, `unit`, `times`, `detail`. `scripts/stem_gate.py` runs the `stem.*` rows on each stem
+`value`, `threshold`, `margin`, `unit`, `times`, `detail`. `scripts/quality/stem_gate.py` (legacy import
+`scripts/stem_gate.py`) runs the `stem.*` rows on each stem
 before the mix; `scripts/quality_gate.run_gate` runs the same detectors on the master under the unsuffixed ids.
 
 **Status key**

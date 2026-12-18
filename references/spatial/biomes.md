@@ -73,7 +73,7 @@ the section names of the score's plan and the direction sheet resolve.
 
 ## Rows
 
-All come from `scripts/env_rows.py` and run in the gate after the ear rows; `python scripts/gate_profiles.py rows` lists
+All come from `scripts/quality/env_rows.py` (legacy import `scripts/env_rows.py`) and run in the gate after the ear rows; `python scripts/gate_profiles.py rows` lists
 their numbers. Only the declaration rows are FAIL by nature; the measured rows are INFO or WARN until a threshold has been
 checked against recordings.
 

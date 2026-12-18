@@ -117,7 +117,7 @@ def write_reports(wav_path, score, out_dir, stem_meta=None, mix_meta=None, image
     fails = sorted({(row, level) for _t, row, _stem, level in flags if level == 'FAIL'})
     if fails:
         try:
-            import gate_feedback
+            from quality import gate_feedback
             ask = gate_feedback.text([(lvl, row, '') for row, lvl in fails])
         except Exception as exc:                                 # a missing table must not cost the figures
             ask = f'  no feedback table available ({type(exc).__name__}: {exc})'

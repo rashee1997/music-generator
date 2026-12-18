@@ -46,11 +46,11 @@ migration, so current callers can move separately without duplicate implementati
 | Package | Responsibility |
 |---|---|
 | `scripts/music_analysis/` | `affect`, `auditory`, `expectation`, `realism_cinema` |
-| `scripts/composition/` | `mpe`, `patterns` |
+| `scripts/composition/` | `mpe`, `patterns`, `theory`, `roles`, `world`, `arrange`, `candidates`, `composer_brief`, `counterpoint`, `form`, `harmony_fit`, `idioms`, `motivic`, `music_critique`, `phrase`, `raga`, `section_feel`, `sketch`, `theory_tables`, `variation` |
 | `scripts/media/` | `film_layout`, `film_sections` |
-| `scripts/mixing/` | `dsp`, `family_dsp`, `live_fx`, `loudness`, `mix_context`, `part_profile`, `deep_merge`, `jit_compat`, `grid_engine` |
-| `scripts/quality/` | `features_report`, `channel_qa`, `chem_rows`, `cut_windows`, `ear_rows`, gate checks/reports, `stem_cache`, `preset_schema`, `preset_probe`, `voice_gate`, `preflight_levels` |
-| `scripts/rendering/` | `articulation_map`, `bank_performance`, `env_parts`, `sf2_read`, `hybrid` |
+| `scripts/mixing/` | `dsp`, `family_dsp`, `live_fx`, `loudness`, `mix_context`, `part_profile`, `deep_merge`, `jit_compat`, `grid_engine`, `mix_diagnostics` |
+| `scripts/quality/` | `features_report`, `humanize_report`, `channel_qa`, `chem_rows`, `cut_windows`, `ear_rows`, gate checks/reports/feedback/guard, `stem_cache`, `preset_schema`, `preset_probe`, `voice_gate`, `preflight_levels`, `ambience_reference`, `low_end_check`, `env_rows`, `gate_constants`, `gate_profiles`, `gate_tiers`, `scene_gate`, `scene_timeline`, `stem_gate` |
+| `scripts/rendering/` | `articulation_map`, `bank_performance`, `env_parts`, `sf2_read`, `hybrid`, `clone_instrument` |
 | `scripts/sounddesign/` | `airabs`, `mechanics`, `note_fx`, `texture`, `strike_response` |
 | `scripts/timeline/` | `audio_clip`, `automation`, `clip_layers`, `comping`, `daw_automation`, `daw_session`, `daw_export`, `daw_import`, `freeze`, `modifiers`, `warp` |
 | `scripts/workflow/` | `bwf`, `session_launcher`, `cli_util`, `resources` |

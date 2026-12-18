@@ -1,7 +1,7 @@
 # Plan: modularize the shared `scripts/` package
 
-Status: staged implementation in progress. Four low-risk migration slices are complete; remaining command, path-sensitive,
-and SFZ-owned modules require separate slices under the boundaries below.
+Status: implementation in progress. Nine bounded migration slices are complete; remaining command, path-sensitive,
+orchestrator, and SFZ-owned modules require separate assessment under the boundaries below.
 Updated: 2026-12-18, after SFZ parity A5 merged (`5c8f2b23`, PR #171).
 Scope: shared top-level `scripts/`; this plan does not move or rename project-local scripts.
 
@@ -19,7 +19,8 @@ change explicitly approves a behavior change.
 
 ## Current shape (verified)
 
-- The shared `scripts/` tree has 198 Python modules directly at its root, alongside Rust, data, and package files.
+- The shared `scripts/` tree still has 198 Python files at its root, including compatibility adapters for moved
+  implementations; 87 implementations are now package-owned, alongside Rust, data, and package files.
 - It already has domain packages such as `mix_engine/`, `humanize_engine/`, `instrument_engine/`, `biome/`,
   `spatial_engine/`, `sfx_engine/`, and `rust_engine/`. Prefer extending these boundaries over wrapping them in
   another abstraction layer.
@@ -94,13 +95,36 @@ when tests identify the stable command/facade and the actual reusable implementa
   now point to package locations while preserving legacy import guidance. `preflight_levels` and `grid_engine`
   are also package-owned under `quality/` and `mixing/`. This raises the verified implementation inventory to 55
   package-owned modules, with compatibility coverage for every moved root alias.
+- **Slice 5 — composition and focused utilities:** `theory`, `roles`, `world`, and `arrange` now live in
+  `composition/`; `clone_instrument` in `rendering/`; `mix_diagnostics` in `mixing/`; and `ambience_reference` and
+  `low_end_check` in `quality/`. Their former root paths remain identity-preserving import aliases and use
+  `runpy` for direct CLI execution. None of these moved modules relies on a `__file__`-relative runtime data path.
+  The package-owned implementation inventory after this slice was 63 modules.
+- **Slice 6 — composition internals:** Moved candidate generation, composer briefs, counterpoint, form, harmony
+  fitting, idioms, motivic development, critique, phrase generation, raga tools, section feel, sketching, theory
+  tables, and variation into `composition/`. Root adapters preserve imports and executable commands. Runtime
+  script/data roots are anchored to the `scripts/` and repository roots, including the shipped idiom/raga and
+  theory/counterpoint/motivic data paths. The implementation inventory is now 77 modules.
+- **Slice 7 — quality gate libraries:** Moved environment rows, gate constants, scene-gate rules and timeline,
+  and stem-gate execution into `quality/`. Preset/score roots are anchored at the repository root, and the stem
+  cache fingerprint now includes the package-owned implementation paths so code changes invalidate stale cache
+  entries. Root import aliases remain identity-preserving. The implementation inventory is now 82 modules.
+- **Slice 8 — gate profile authority:** Moved `gate_profiles` and `gate_tiers` into `quality/`. Their former root
+  paths remain import-identity and CLI-compatible adapters; profile/tier dependencies now resolve within the
+  package, and preset/data paths remain rooted at the repository.
+- **Slice 9 — quality feedback and reports:** Moved `gate_feedback`, `gate_guard`, and `humanize_report` into
+  `quality/`, retaining root import and command paths. Gate-report internals now use the package-owned feedback
+  module. The package-owned implementation inventory is now 87 modules.
 - **Checks:** installed the repository's `requirements.txt` in the local `.venv/`. The focused report/palette
   tests pass (26 tests); analysis regressions pass (95 tests); module compatibility and film-section regressions
   pass (11 tests); the combined DAW export/import, module compatibility, and film-section regressions pass (35
   tests). The DAW session/export `--help` commands work; the importer retains its existing usage behavior (no args
   prints its usage and exits 2).
   A combined focused run of compatibility, analysis, report, film, and preflight tests ran 128 tests with 1
-  environment error: a preflight test requires a SoundFont that is not installed. Syntax compilation, legacy
+  environment error: a preflight test requires a SoundFont that is not installed. Gate profile/tier/feedback/guard
+  plus compatibility tests pass (90 tests); gate CLI and import-identity smoke checks pass. A broader 150-test run
+  had one failure in `test_gate_no_loosening`: the existing `tests/fixtures/gate/thresholds.json` snapshot omits
+  seven rows already present in gate data, and the failure is unrelated to these path-only moves. Syntax compilation, legacy
   import/CLI smoke checks, and whitespace checks pass. An earlier full discovery run completed with 4,159
   tests, 51 failures, 34 errors, and 188 skips. Two import errors were caused by naming the new package `analysis`,
   which collided with `video-mixer/analysis`; renaming it to `music_analysis` fixed that collision. A new full-suite
