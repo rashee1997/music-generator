@@ -374,7 +374,7 @@ dr = []
 for bi_ in range(8, 25):
     hits = []
     if bi_ == 8:
-        hits = [(f"{K}+{CR}", 1, 120), (K, 1, 92), (S, 1.5, 100)]
+        hits = [(K, 1, 120), (K, 1, 92), (S, 1.5, 100)]           # the impact hybrid carries the crash (a stacked crash clicks, M01)
     elif bi_ in (18, 19):
         hits = [(K, 1, 112), (RL, 1, 70 + (bi_ - 18) * 20), (f"{S}+{BR}", 1.5, 116)]
     elif bi_ == 24:
@@ -394,19 +394,19 @@ for bi_ in range(27, 39):
     dr.append(dbar(bi_, [(str(p), d, v_) for p, d, v_ in hits]))
 for bi_ in range(40, 50):
     v = 110 + wiggle(bi_, 9, 5)
-    first = f"{K}+{CR}" if bi_ in (40, 44, 48) else str(K)
+    first = f"{K}+{CR}" if bi_ in (44, 48) else str(K)        # bar 40: the impact's crash only
     if bi_ == 49:
         hits = [(first, 1, v), (S, 1, 108), (RL, 2, 118)]
     else:
         hits = [(first, 1.5, v), (K, 1.5, v - 8), (S, 0.5, 116), (T, 0.5, 62 + wiggle(bi_, 10, 8))]
     dr.append(dbar(bi_, [(str(p), d, v_) for p, d, v_ in hits]))
-dr.append(dbar(50, [(f"{K}+{CR}", 2, 122)]))
+dr.append(dbar(50, [(str(K), 2, 122)]))
 dr.append(dbar(51, [("34", 2, 80), ("34", 2, 86)]))
 dr.append(dbar(52, [("34", 2, 90), ("34", 2, 96)]))
 dr[-2]['why'] = 'the bass drum rubbed under the heartbeat: the train still rumbling as the music falls away, growing into the last hit'
 dr.append(dbar(53, [("39+50", 3.25, 110)]))
 dr[-1]['why'] = 'a suspended-cymbal swell into the last hit'
-dr.append(dbar(54, [(f"{K}+{CR}+{GO}", 3, 127)]))
+dr.append(dbar(54, [(str(K), 3, 118)]))                    # no crash (the impact has one) and no gong: its beating tail left a 30 ms hole in the fade
 dr[0]['why'] = 'the fight: bass drum on the 2+2 group starts, snare on the 3, brake-drum metal every third bar; rolls at the twist'
 parts.append({"name": "drums", "role": "drum", "instrument": "hybrid:lc_drums", "unpitched": True,
               "why": "recorded orchestral percussion on its drum-map keys", "phrases": dr})

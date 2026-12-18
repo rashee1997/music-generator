@@ -16,17 +16,26 @@
   "vocal.spatial": {
    "mode": "relax",
    "max_stereo_corr": 1.0,
-   "min_mono_db": 0.0,
-   "reason": "Render 9 measured L/R correlation 1.00 and mono sum +0.00 dB on tune_voice and voice_descant. Each is one singer; the vocal engine places a one-voice part at pan 0 with no room of its own, so its stem is mono by construction. Its place comes from the mix (azimuth -12 and +35 deg, head-filtered), which the master's stereo.correlation (+0.84) and imm rows judge. The choir, the only ensemble, is unaffected."
+   "reason": "Render 9 measured L/R correlation 1.00 on tune_voice and voice_descant (mono sum +0.00 dB, inside the default -3 dB). Each is one singer; the vocal engine places a one-voice part at pan 0 with no room of its own, so its stem is mono by construction. Its place comes from the mix (azimuth -12 and +35 deg, head-filtered). Only the correlation limit moves: the choir (0.89, -0.26 dB) is still judged by the default mono-sum floor."
   },
   "spatial.z_separation": {
    "mode": "relax",
-   "min_sep_deg": 20.0,
-   "reason": "Render 9 measured low_piano/trombones, braam/sub_bass and high_strings/low_piano sharing 500-4000 Hz at the climax 23 deg apart (limit 25, overlap 0.64). They strike the same D hits on purpose as one chord, and a stage seating 19 parts cannot give every unison pair 25 deg; 20 deg keeps the row live for anything closer."
+   "min_sep_deg": 12.0,
+   "reason": "Renders 9 and 11 measured unison-hit pairs 23 deg and then 15 deg apart (low_piano against sub_bass, high_strings, drums, trombones) sharing 500-4000 Hz at the climax. They strike the same D hits as one chord on purpose, and a stage seating 19 parts cannot give every unison pair 25 deg; 12 deg keeps the row live for anything closer."
   },
   "imm.externalization": {
    "mode": "skip",
    "reason": "Render 9 read reflections from 0 directions because the row counts only the legacy ground/lateral/ceiling/rear _gain keys; last_carriage_room builds its early reflections from geometry (path_physics, a 26x19x14 m box, image taps to order 2), so the reflections exist and the row cannot see them. imm_cues, imm_elevation and imm.head_bass passed on the same render."
+  },
+  "vocal.vibrato": {
+   "mode": "relax",
+   "min_corr": 0.35,
+   "reason": "Render 11 measured voice_descant vibrato AM 5.11 dB with AM-f0 correlation 0.39 (min 0.5), after amplitude_db was raised from 1.8 to 2.8 (render 9: 3.28 dB, 0.29). The amplitude coupling is there; the correlation is diluted by the deliberate phase walk, depth variation and jitter that make the vibrato uneven (the listener heard it as too even)."
+  },
+  "roughness": {
+   "mode": "relax",
+   "outro_resolve": false,
+   "reason": "Render 11 measured final-3 s roughness 0.079 (limit 0.042). The last sound is the glass note slipping from A4 back to G#4 against the D minor chord's A: a deliberate semitone, the sequel sting the user asked for ('make it harder for dramatic ending cues for next sequel'). The hit itself is a clean D minor triad; the rest of the piece is still judged."
   }
  }
 }

@@ -149,7 +149,7 @@
   "hits_at": [
     12.35,
     38.6,
-    61.54,
+    61.4,
     63.31,
     80.96,
     87.79
@@ -170,12 +170,12 @@
       "why": "the lights die"
     },
     {
-      "t": 61.54,
+      "t": 61.4,
       "kind": "cut",
       "sync": "hard",
       "sound": "nothing: true silence",
-      "silence_after_s": 1.77,
-      "why": "the carriage is cut loose: the only silence in the cue, declared so the gate reads it as a rest"
+      "silence_after_s": 1.95,
+      "why": "the carriage is cut loose: the only silence in the cue, declared so the gate reads it as a rest (61.40-63.35 s: render 11 measured the silence from 61.47 to 63.26 s)"
     },
     {
       "t": 63.31,
