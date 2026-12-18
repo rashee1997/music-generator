@@ -72,8 +72,25 @@ A0-A6 make the sampler play every opcode SSO and VSCO use the way sfizz plays th
 notes through both engines (the app can already render a part through `sfizz_render` with `"engine": "sfizz"`).
 A7 goes past sfizz: it adds what a player does, with one owner per movement so nothing doubles the humaniser or
 render_natural (its owner table lists who does what today). A8 is separate: each project keeps a JSON fix preset (mandatory: a `review` line per library, or a reason to turn it off, checked by `preflight.sfz_fixes`) and gets its own fixed copies of patches
-(layer crossfades, VSCO delayed-vibrato pairs, tuning, levels, loops, defaults) for anything that never changes per
+(selector overrides, layer crossfades, VSCO delayed-vibrato pairs, tuning, levels, loop and tail repair, defaults) for anything that never changes per
 render; it can follow A0 at any point.
+
+Rasheedh's opcode list (2026-12-18), checked against `scripts/rust_engine/sfz_core/src/parse.rs` and the plans:
+
+| Opcodes | Where |
+|---|---|
+| `#define`, `#include` (with `\` to `/`), `<global>` > `<master>` > `<group>` > `<region>` inheritance, `default_path` | done in `sfz_core` (`parse.rs:323-371`, `:545`, `:675-690`) |
+| `xfin_loccN` / `xfout_hiccN`, `xf_cccurve=gain\|power`, `xf_velcurve` | done (`parse.rs:586-595`, `render.rs:348`) |
+| `<curve>` tables, `smoothccN`, `pitch_onccN` | A6 |
+| `group` / `off_by` / `off_mode=normal\|fast\|time`, `trigger=release\|first\|legato`, `sw_previous`, `loop_crossfade` | A5 |
+| `cutoff_onccN` | A1 |
+| `amplitude_onccN` (and volume / pan on CC) | A2 |
+| `ampeg_attack_onccN` (and every envelope stage on CC) | A3 |
+| SFZ v2 `lfoN_*` (SFZ has no `<lfo>` header; v2 LFOs are `lfoN_` opcodes), v1 `pitchlfo_depth` | A4 |
+
+His patch-system design (selectors by key range, group and sample name; overrides before the region table; loop and
+tail repair computed once and stored in the project) is in A8. Divisi from region copies is owned by B7, stage
+position by the track's placement keys and radiation by B3 (A8 item 6).
 
 ### Track B: room, stage and section realism
 

@@ -30,6 +30,8 @@ Status: plan only. No code changed.
   report line, so no existing patch breaks.
 - Note start: `delay` (s), `delay_random` (uniform 0..value), `delay_onccN`; `offset_random` (samples, uniform
   0..value), `offset_onccN`. Random draws use the existing per-track seeded stream (`render.rs:7`) so a render repeats.
+- Loops: `loop_crossfade` (s, equal-power across the loop seam, using the existing `dsp.rs` `xfade_loop`), which A8's
+  `loop_auto` writes; today only the auto-loop path crossfades.
 - Polyphony: `polyphony` (per region/group, oldest voice stolen with a 6 ms fade), `note_polyphony` with
   `note_selfmask` (on = a new same-key note steals only quieter or equal voices). Keep the track-level
   `polyphony=256` cap (`render.rs:83`).

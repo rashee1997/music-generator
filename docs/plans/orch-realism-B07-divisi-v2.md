@@ -14,6 +14,11 @@ Status: plan only. No code changed.
   `offset_random`-style start offset into the sample (A5), its own slow intonation drift (1/f, `humanize.rs:33`,
   ±3-6 cents), its own timing offset drawn per note (SD 10-25 ms for sections, scaled by tempo so fast passages stay
   together), its own seat on the stage (spread across the section's width in `mic_rig.seat_of`).
+- Players are in-memory copies of the matched regions, made when the patch loads (Rasheedh's virtual-layer idea,
+  2026-12-18), each with its own `tune`, `offset`, `pan` and `delay`, but drawn again per note from the seeded stream;
+  no WAV is copied. Baked duplicates in a fix file are refused (A8 item 6) because a fixed offset and detune per
+  player is the chorus sound this PR replaces. A solo patch turned into 8 players still reuses one recording, so
+  expect a small section, not a recorded one; decorrelation below and B9 narrow the gap.
 - Decorrelate players that must reuse one sample: a short all-pass chain per player (4 stages, random coefficients,
   seeded) and a tiny formant-preserving pitch offset via `stretch.rs:96` if B9 is merged.
 - The humaniser keeps owning the part's timing and intonation; divisi adds only the spread between players around

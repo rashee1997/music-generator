@@ -19,6 +19,8 @@ Status: plan only. No code changed.
   weighted by the directions that reach the main reflecting surfaces (front wall, side walls, ceiling); each as a
   6-band shelf/peak EQ (cheap, static per part).
 - Part family from the instrument's existing `family` field (PR 104 instrument families); unknown family = flat.
+- Ownership (2026-12-18): this PR owns radiation and the track's placement keys own position. SFZ fix files (A8)
+  may not carry `x_pos` / `directivity_profile` style opcodes, so one value never comes from two places.
 
 ## Schema
 - Part key `directivity: true|false|"<family>"`: default false for projects made before this PR, true after.

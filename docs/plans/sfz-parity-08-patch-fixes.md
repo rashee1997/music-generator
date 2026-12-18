@@ -6,6 +6,10 @@ render, wherever a fixed change is enough. Revised the same day on his word: **t
 each project keeps its own fix list and its own fixed copies; the library itself carries only true library mistakes.
 Revised again on his word: **the fix step is mandatory and gated**. Every SFZ library a project plays has a reviewed
 fix preset, and turning fixes off needs a written reason, the same way `mics: false` needs `mics_reason` (PR 107).
+Revised a third time on his design (2026-12-18): the fixes are an **opcode-level overlay on the parsed patch**
+(selectors by key range, group, sample name; overrides before the region table is built), with loop and tail repair
+computed once and stored in the project file. His divisi and stage-position ideas are owned by B7 and the track's
+placement keys (item 6 says why).
 
 ## Is it worth it (the answer he asked for first)
 Yes, as one small PR, for changes that stay the same on every render of a project. No, as a stand-in for the engine PRs.
@@ -41,9 +45,15 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
    A project file can turn off a skill rule by its `id` (`"off": ["vsco2_ce/loop-oboe-c4"]`) and pull in a saved
    user-library list (`"use": ["my_vsco_strings"]`). `presets.copy_preset('sfz_fixes', name, ...)`
    (`presets.py:194`) copies a project's list into the user library and back, as for other kinds.
-   Each rule: `{"id": "...", "match": "<glob on patch path>", "op": "...", ..., "why": "..."}`.
+   Each rule: `{"id": "...", "match": "<glob on patch path>", "where": {...}, "op": "...", ..., "why": "..."}`.
+   **Selectors** (`where`, all given must hold; none = every region of the matched patches): `"key": "60..72"`
+   (region key range overlaps it; note names allowed), `"vel": "1..64"`, `"group": 2` (the SFZ `group` number),
+   `"sample": "<regex on the sample path>"`, `"header": "global|master|group|region"` (default region),
+   `"has": {"opcode": value}` (exact opcode match), `"trigger": "attack|release|first|legato"`.
    Ops (closed list; an unknown op is an error):
-   - `set` / `remove`: opcodes on headers matched by `where` (`{"header": "region", "has": {"lokey": 60}}`).
+   - `set` / `remove`: inject, override or delete opcodes on the selected regions, e.g. `tune`, `amp_veltrack`,
+     `ampeg_attack`, `loop_start`, `xfin_locc1` (the sampler already reads `xfin_loccN` / `xf_cccurve`,
+     `parse.rs:586,595`).
    - `vel_xfade`: `{"width": 8}` writes `xfin_lovel`/`xfin_hivel`/`xfout_lovel`/`xfout_hivel` and widens each
      region's `lovel`/`hivel` by the width so adjacent layers overlap; `xf_velcurve=power`. Skips patches that
      already have velocity crossfades.
@@ -54,9 +64,25 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
    - `tune`: cents per patch or per region (from A0's measured mean pitch).
    - `level`: dB per region (from A0's level map), `loop`: replacement `loop_start`/`loop_end`.
    - `defaults`: `set_ccN` values; `labels`: `label_ccN` / `sw_label` text.
-2. **Applier** `scripts/sfz_patchfix.py` (Python, one implementation): reads the patch with the existing parser path
-   that resolves `#include` / `#define` (`sfz_py.py`), applies the skill rules, then the used user-library lists,
-   then the project's rules, in that order, and writes the fixed copy into the **project**:
+   - `loop_auto` (his loop repair): for regions with no usable sustain loop, `sfz_patchfix.py analyse` reads the WAV
+     once, finds a loop between zero crossings in the steady part (RMS within 1 dB, autocorrelation peak above
+     0.9 at the period, loop at least 0.5 s) and **writes the numbers into the project rule**:
+     `"computed": {"<sample>": {"loop_start": n, "loop_end": n, "loop_crossfade": s, "sha1": "..."}}`, emitted as
+     `loop_mode=loop_continuous` + those opcodes. Renders read the stored numbers and never re-analyse. A sample
+     whose checksum no longer matches is skipped with a gate WARN until `analyse` is run again. Needs
+     `loop_crossfade` in the sampler (added in A5); until then the applier refuses it, as for any unread opcode.
+   - `tail_match` (his uneven releases): `analyse` measures each region's release tail (time from note-off level to
+     -60 dB on the RMS envelope) and stores a per-region `ampeg_release` that brings every region of the patch to
+     the patch's median tail time, clamped to 0.5x-2x of the measured value. Stored and reused the same way.
+   Output is deterministic: rules apply in file order (skill, used user lists, project), regions are written in the
+   patch's order, numbers with fixed precision, so the same rules give byte-identical fixed files.
+2. **Applier** `scripts/sfz_patchfix.py` (Python, one implementation), an overlay on the parsed tree, not a text
+   edit: it parses the patch with the existing parser path (`sfz_py.py`: `#include`, `#define`, `\` to `/`,
+   `<control>` / `<global>` / `<master>` / `<group>` / `<region>` inheritance), so each region carries every opcode
+   it inherits; applies the skill rules, then the used user-library lists, then the project's rules, in that order,
+   to that tree; then writes the result **flattened** (one `<region>` per region with all its opcodes, no includes)
+   into the **project**. It is written to a file rather than handed to the Rust engine in memory so the same fixed
+   patch plays in sfizz (the A0 conformance check), the Rust sampler and the browser preview:
    `<project>/libs/sfz/_fixed/<library>/<same relative path>.sfz`, with `<control> default_path=` pointing back at
    the original sample folder, so no sample is copied and the installed library (checksums in `lock.json`,
    `sfz_libs.py verify`) is never touched. Two projects can fix the same patch differently. Skill-only fixes (no
@@ -92,7 +118,16 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
    refuses an op whose opcodes are on the A0 "unread" list and says which PR adds them).
 6. **One owner per change** (the A7 rule): a baked fix wins over the render-time version of the same thing.
    B5 already skips patches with velocity crossfades; A7 uses a `vib_twin` patch when present and adds no vibrato
-   to it; the renders report "fixed patch" in the opcode line.
+   to it; the renders report "fixed patch" in the opcode line. Two of his overlay ideas belong elsewhere:
+   - **Virtual layers and divisi** (duplicate regions with their own `tune`, `offset`, `pan`, `delay`): owned by B7.
+     Fixed duplicates in a patch give every player the same offset and detune on every note, which is the chorus
+     sound B7 replaces; B7 builds the extra players as in-memory copies of the regions at load (no WAV copied) with
+     a fresh seeded draw per note. A8 has no duplicate op, and the gate refuses rules that add regions.
+   - **Stage position and radiation** (`x_pos`, `y_pos`, `z_pos`, `directivity_profile`): the position is owned by
+     the track's placement keys (`azimuth`, `distance`, `elevation`, read by `mic_rig.seat_of`, `mic_rig.py:78`),
+     which already load with the project every time; directivity is owned by B3 (from the instrument family, or the
+     track's `directivity` key). Writing them into a patch would give each two owners, so the gate refuses
+     `x_` opcodes in fix rules and names the track key to use instead.
 
 ## Schema
 - New preset kind `sfz_fixes` (`library`, `rules`, `off`, `use`; rule keys `id`, `match`, `where`, `op`, op
@@ -100,6 +135,8 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
   `preset_schema.register_fields('sfz_fixes', ...)`; added to the kinds list in `presets.py`'s docstring.
   The library preset (`sfzlib`) gets no new key.
 - `sfz_fixes` file key `review` (string, required; `CHOOSE` fails).
+- Rule keys added: `where` selectors (`key`, `vel`, `group`, `sample`, `header`, `has`, `trigger`) and the
+  `computed` map that `loop_auto` / `tail_match` fill (written by `analyse`, never by hand).
 - Score and track keys `sfz_fixes: false` + `sfz_fixes_reason` (string, required with false), in `mix_schema.py`
   beside `mics` / `mics_reason`.
 - `sfz` block: `fixed: true|false` (default true) + `fixed_reason` (required with false), rows via
@@ -123,6 +160,9 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
   delayed vibrato pair, tuning, level, loop, controller default), write a rule in the project's
   `presets/sfz_fixes/<library>.json` with `why`; it applies before the next render. Only a true library mistake goes
   in the skill's `sfz_fixes`, with `found_by`. Do not work round a patch with per-part trims or EQ."
+- `CHECKLIST.md` step: for a library with clicking or missing loops or uneven releases, add `loop_auto` /
+  `tail_match` rules and run `python scripts/sfz_patchfix.py analyse <lib> --project <dir>` once; commit nothing
+  from `_fixed/`, the numbers live in the project's fix file.
 - `references/instruments-and-vocals/sfz-libraries.md`: the op list with one example each, and the line on what a
   fix cannot do (per-note movement, room, opcodes the sampler skips).
 - `scoring-with-vsco.md`: the delayed-vibrato patches the VSCO fix list writes, by name.
@@ -146,6 +186,12 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
   - `tune` -4 cents measures -4 ±0.5; `set` / `remove` on a `where` match touch only matching regions.
   - The library folder's checksums are unchanged after `fix`; a second `fix` with no changes writes nothing.
   - An op that needs an unread opcode is refused with the PR that adds it.
+  - Selectors: `key: "60..72"`, `group: 2`, `sample` regex and `trigger` each touch only matching regions on a
+    fixture with inherited `<master>` / `<group>` opcodes; the flattened copy renders the same as the original
+    (null test below -90 dB) when the rule list is empty; two runs give byte-identical files.
+  - `loop_auto` on a sine with a clicking loop: the stored loop renders with no step above -60 dB at the seam;
+    changing the WAV makes the rule a WARN and leaves the old numbers unused. `tail_match`: two regions with
+    0.4 s and 1.2 s tails end within 10 % of the median. A rule that adds regions or sets an `x_` opcode is refused.
 - `tests/test_sfz_libs.py`: `find_patch` returns the project's fixed copy; two projects with different rules get
   different copies; a project `off` id drops a skill rule; `use` pulls in a user-library list; `fixed: false` gives
   the original.
