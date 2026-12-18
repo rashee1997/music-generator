@@ -50,6 +50,7 @@ export function createHeadMonitor(menu, audio, { route } = {}) {
 
   const describe = (s) => {
     if (s.route !== 'headphones') return 'Speakers: switch the preview to Headphones (3D) to hear the field turn.';
+    if (s.decoder === 'stereo') return 'Headphones: the live preview plays plain stereo so effects run live; the 3D field and the turn are heard in the render and the export.';
     if (s.decoder === 'piece') return `Headphones: the piece's own decoder${s.head_set ? ` (head set ${s.head_set})` : ''}, order 3.`;
     if (s.decoder === 'loading') return 'Headphones: loading the piece\'s decoder; the browser HRTF plays meanwhile.';
     return `Headphones: the browser HRTF${s.reason ? ` (${s.reason})` : ''}. The turn needs the piece's decoder.`;

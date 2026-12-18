@@ -182,9 +182,22 @@ function dirXYZ(az, el) {
 }
 
 
+// Live preview (not the render): plain stereo, and a part's insert effects running live on its Web Audio chain.
+// The 3D, degree and HRTF settings are kept as they are and still go to the render and the export; only what the
+// live preview plays changes. LIVE_STEREO: the engine pans every part (azimuth -> equal-power pan, distance -> gain and
+// air), with no order-5 field, no MagLS head filters, no browser HRTF panners and no speaker-layout decode per block
+// (those were the crackles). LIVE_FX: a part with insert effects plays its plain stem through those effects live, so an
+// edit is heard at once, instead of a print (server or offline) that only lands after the edit. A part with an effect
+// only a render can run (freeze, shimmer, a plugin...) is still printed by the engine: that one stem alone, full length,
+// cached by stem and chain, so an edit re-renders only that part. Set either to false for the old preview.
+const LIVE_STEREO = true;
+const LIVE_FX = true;
+
 // The engine's print of a part's chain (POST /live/print, docs/LIVE-PLUGINS.md), when it matches the chain now.
+// With live effects only a part with a render-only effect plays its print (needed); the rest play live.
 export function printedUrl(t) {
   const p = t && t.fx_print;
+  if (LIVE_FX && !(p && p.needed)) return null;
   return p && p.printed && p.current && !p.off ? p.url : null;
 }
 
@@ -326,7 +339,7 @@ export class AudioEngine {
             }
             this.wasmBinaural.ok = true;
             this._headChanged();
-            if (this.route === 'headphones' || this.rigSpec) this.rebuildAll();
+            if (this._phones() || this._rigLive()) this.rebuildAll();
           } else if (d.type === 'layout-ready') {
             if (!this.wasm || this.wasm.node !== node || !this.wasmLayout || this.wasmLayout.key !== d.key) return;
             if (d.ok) { this.wasmLayout.ok = true; this.rebuildAll(); }
@@ -634,7 +647,16 @@ export class AudioEngine {
     return [...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])].filter((fx) => fx && !fx._bypass);
   }
 
-  _needsPrint(t) { return this.mode === 'stems' && !t.audio && this._inserts(t).length > 0; }
+  _needsPrint(t) { return this.mode === 'stems' && !t.audio && this._inserts(t).length > 0 && (!LIVE_FX || this._renderOnly(t)); }
+
+  // live effects: a part with inserts plays on its Web Audio chain (the engine has none of them), unless one of them
+  // only runs in a render: that part is printed, as before
+  _liveFx(t) { return LIVE_FX && this.mode === 'stems' && !t.audio && this._inserts(t).length > 0 && !this._renderOnly(t); }
+  _renderOnly(t) { return this._chainOf(t).some((fx) => (SUPPORT[fx.type] || 'offline') === 'offline'); }
+
+  // the headphone route and the speaker layout as the live preview hears them (none while it plays stereo)
+  _phones() { return !LIVE_STEREO && this.route === 'headphones'; }
+  _rigLive() { return LIVE_STEREO ? null : this.rigSpec; }
 
   _printed(name) { const p = this.prints.get(name); return !!p && !p.failed; }
 
@@ -655,6 +677,12 @@ export class AudioEngine {
   // after an edit: print again, or go back to the plain stem when the last effect came off
   _syncPrint(t) {
     if (!this.wasm || !this.wasm.idxByName.has(t.name) || t.audio || !this.buffers.has(t.name)) return;
+    // live effects: the last render-only effect came off a printed part, so its plain stem comes back to play live
+    if (LIVE_FX && printedUrl(t) && !this._renderOnly(t)) {
+      t.fx_print = Object.assign({}, t.fx_print, { off: true });
+      this.reloadStems([t.name], null, { rebuild: true }).catch(() => {});
+      return;
+    }
     // an engine print whose chain was edited: the engine prints again from the plain stem (debounced); the old print
     // plays meanwhile, so an effect is never applied twice
     const fp = t.fx_print;
@@ -912,8 +940,9 @@ export class AudioEngine {
   // drops a step the render takes.
   _wasmCan(t) {
     if (this.rig) return false;
-    if (this.rigSpec) { if (!this._wasmField()) return false; }
-    else if (this.route === 'headphones' && !(this.wasmBinaural && this.wasmBinaural.ok)) return false;
+    if (this._rigLive()) { if (!this._wasmField()) return false; }
+    else if (this._phones() && !(this.wasmBinaural && this.wasmBinaural.ok)) return false;
+    if (this._liveFx(t)) return false;
     if (!this._needsPrint(t)) return !this.prints.has(t.name);
     const p = this.prints.get(t.name);
     return !!p && !p.failed && p.key === this._printKey(t);
@@ -1653,7 +1682,7 @@ export class AudioEngine {
   // the stem again for whatever needs samples (the editor's waveform, a follower, the fx panel, an audition, a layout).
   // The selected part, a follower's source and anything pinned (app.js) stay decoded.
   _releasable(t, buf) {
-    return !KEEP_BUFFERS && buf && !buf.released && !(this._edit && this._edit.get(t.name) && this._edit.get(t.name).done) && this.wasm && !this.rigSpec && !this.rig && this.mode === 'stems'
+    return !KEEP_BUFFERS && buf && !buf.released && !(this._edit && this._edit.get(t.name) && this._edit.get(t.name).done) && this.wasm && !this._rigLive() && !this.rig && this.mode === 'stems'
       && (t.stem || this.sfzLocal.has(t.name)) && !t.audio && this._wasmOwns(t) && this.wasmStems.has(t.name) && !this._wasmCopying.has(t.name) && hasPeaks(buf);
   }
 
@@ -1870,7 +1899,8 @@ export class AudioEngine {
     // on a speaker layout the parts and the room return go to the virtual loudspeakers (rig.js), which feed the master
     if (this.rig) this.rig.dispose();
     // a layout the engine decodes itself (ABI 12) needs no browser speakers at all
-    this.rig = this.rigSpec && !this._wasmField() ? buildRig(ctx, this.rigSpec.L, this.rigSpec.I, input, this.rigSpec.c) : null;
+    const rs = this._rigLive();
+    this.rig = rs && !this._wasmField() ? buildRig(ctx, rs.L, rs.I, input, rs.c) : null;
     const room = this.roomGraph();
     try { room.out.disconnect(); } catch { /* new */ }
     room.out.connect(this.rig ? this.rig.reverbIn : input);
@@ -2011,7 +2041,7 @@ export class AudioEngine {
     // playing on the engine until they are in
     const go = () => { if (this.rigSpec !== spec) return; this._wasmMonitor(); this.rebuildAll(); };
     const need = [...this.buffers].filter(([, b]) => b && b.released).length;
-    if (spec && need && !KEEP_BUFFERS) { this._notice && this._notice(`decoding ${need} stems again for the speaker layout; they keep playing on the engine until then`); this.hydrateAll().then(go, go); } else go();
+    if (spec && need && !KEEP_BUFFERS && !LIVE_STEREO) { this._notice && this._notice(`decoding ${need} stems again for the speaker layout; they keep playing on the engine until then`); this.hydrateAll().then(go, go); } else go();
   }
 
   speakerDb(name) {
@@ -2037,7 +2067,7 @@ export class AudioEngine {
   // whether the engine plays the speaker layout (its decoder is in, and for the room the head filters too)
   _wasmField() {
     const L = this.wasmLayout;
-    if (!this.rigSpec || !this.wasm || !L || !L.ok) return false;
+    if (!this._rigLive() || !this.wasm || !L || !L.ok) return false;
     return this._layoutSub().sub !== 0 || !!(this.wasmBinaural && this.wasmBinaural.ok);
   }
 
@@ -2100,7 +2130,7 @@ export class AudioEngine {
   async _wasmMonitor() {
     const w = this.wasm, s = this.session, ctx = this.ctx;
     if (!w || !s || !ctx) return;
-    const phones = this.route === 'headphones', layout = !!this.rigSpec;
+    const phones = this._phones(), layout = !!this._rigLive();
     const { sub, solo } = this._layoutSub();
     w.node.port.postMessage({ type: 'monitor', mode: layout ? 'layout' : phones ? 'headphones' : 'speakers', sub, solo });
     if (layout) this._wasmLayoutLoad();
@@ -2130,6 +2160,10 @@ export class AudioEngine {
 
   headphoneState() {
     const b = this.wasmBinaural;
+    if (LIVE_STEREO && this.route === 'headphones') {
+      return { route: this.route, decoder: 'stereo', head_set: null, reason: 'the live preview plays stereo; the 3D is heard in the render',
+        rotation: { ...this.rotation } };
+    }
     const decoder = !this.wasm ? 'browser' : b && b.ok ? 'piece' : b && !b.error ? 'loading' : 'browser';
     return { route: this.route, decoder, head_set: (b && b.head) || null,
       reason: !this.wasm ? 'the fast preview engine is off' : (b && b.error) || null, rotation: { ...this.rotation } };
@@ -2227,7 +2261,7 @@ export class AudioEngine {
         if (!path && !g0[s.name]) continue;
         const g = ctx.createGain(); g.gain.value = g0[s.name] || 0; feed.connect(g); g.connect(this.rig.inputs[s.name]); spk[s.name] = g;
       }
-    } else if (this.route === 'headphones') {
+    } else if (this._phones()) {
       panner = ctx.createPanner();
       panner.panningModel = 'HRTF'; panner.distanceModel = 'linear'; panner.rolloffFactor = 0;   // distance: the engine's law
       const [x, y, z] = dirXYZ(az, el);
@@ -2249,7 +2283,7 @@ export class AudioEngine {
     const chain = { input, out: node, send, sendRide, ride, meter, mute, level, pre, linked: true, effects, buf: new Float32Array(1024),
       motion: path ? { path, air, dg, panner, gl, gr, spk, v } : null, t,
       // a pan lane moves a part that has no place of its own, on the stereo speaker path (the render's rule)
-      panFree: !path && !this.rig && this.route !== 'headphones' && !Object.keys(sp).length ? { gl, gr } : null };
+      panFree: !path && !this.rig && !this._phones() && !Object.keys(sp).length ? { gl, gr } : null };
     chain.owned = old ? old.owned : this._wasmOwns(t);
     this.chains.set(t.name, chain);
     this._gateChain(t);
