@@ -136,7 +136,21 @@ lessons:
   symptom: exposed ethereal choir (amazon v07, no ambience) still had aligned phrase blooms, uniform low chest buzz, steady air air and identical-brightening sections
   cause: section/unison starts aligned; chest used modal jitter/shimmer; layers shared one tract, pitch shift alone clones the throat
   check: render the vocal stem alone (44.1k), confirm finite/peak<=1 and compare; do not claim listening from numbers alone
-  fix: 'timing_spread_ms 55 + onset_spread_ms 60, cohesion 0.28 (25-70 ms ragged entries); per-layer tract length_scale/pharynx_scale 1.06/1.04, 1.00/1.00, 0.95/0.94; men_low source.jitter_period_pct 1.1, shimmer 0.05; formant_wander 35-45 Hz with F1 scaled ~0.4x (0.25 hum) and clamped above f0/tract floor; hum gets no schwa onset_glide, per-note m scaled ~0.15'
-  avoid: 'a second aspiration AM (open-phase g already gates breath noise); subharmonic inside source.registers (it is read from the style)'
-  evidence: 'amazon_dawn_ambience out/v07 exposed-stem note; render_v07_vocals.py dynEQ; Ternstrom/Cuesta choir scatter'
+  fix: timing_spread_ms 55 + onset_spread_ms 60, cohesion 0.28 (25-70 ms ragged entries); per-layer tract length_scale/pharynx_scale 1.06/1.04, 1.00/1.00, 0.95/0.94; men_low source.jitter_period_pct 1.1, shimmer 0.05; formant_wander 35-45 Hz with F1 scaled ~0.4x (0.25 hum) and clamped above f0/tract floor; hum gets no schwa onset_glide, per-note m scaled ~0.15
+  avoid: a second aspiration AM (open-phase g already gates breath noise); subharmonic inside source.registers (it is read from the style)
+  evidence: amazon_dawn_ambience out/v07 exposed-stem note; render_v07_vocals.py dynEQ; Ternstrom/Cuesta choir scatter
+- id: E27
+  title: the project gate refuses presets for five reasons that look like typos
+  keywords: [project gate, family, struck_string, pitch_range, flat stage, research slug, Real-world references, hybrid seat, azimuth, copied hybrid]
+  symptom: pipeline stage 1b blocks before any render, one preset at a time
+  cause: 'family must be bowed/blown_reed/blown_brass/struck_membrane/struck_pitched/plucked/voice/keys/synth (no struck_string); pitch_range needs low < high and filters the source note before transpose; two parts at one azimuth and distance are a flat stage; a non-invented hybrid needs a research slug with a ''## Real-world references: <slug>'' section (2 URLs, Licence); a copied shipped hybrid has no seat'
+  fix: run presets.py validate and the project gate after writing presets, before the first render; give every copied hybrid its own spatial seat
+  evidence: last_carriage 2026-12-18
+- id: E28
+  title: fx and EQ placed where the engine does not read them
+  keywords: [fx table, vocal preset fx, score track fx, inst_eq, 'hybrid: prefix', time_s, curve exp, drive, mix preset]
+  symptom: a vocal delay or a hybrid's EQ cut is silently absent, or presets.py rejects an fx param
+  cause: 'vocal presets ignore fx and a score track may not carry fx: vocal fx go in the mix preset''s fx table keyed by instrument; inst_eq keys a hybrid as ''hybrid:<name>'', a plain preset by its name; param names are delay time_s, filter_sweep curve ''exp''/''linear'', distortion drive'
+  fix: read the fx spec (scripts/fx_engine/spec.py) and the render report's fx lines before trusting a chain; key every inst_eq entry exactly as the score names the instrument
+  evidence: last_carriage 2026-12-18
 ---

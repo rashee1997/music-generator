@@ -62,4 +62,14 @@ lessons:
   cause: reverb sends in the mix preset were low (0.08-0.30), sustained parts had short release_ms (110-320 ms), tail_guard_db -62 trimmed the master 150 ms past the last loud sample, and struck hybrids are non-sustaining by design
   fix: raise send_by_role values, lengthen release_ms on sustained parts (quena 320, brass 260, strings 600, bass 320), lower tail_guard_db to -72; keep struck hybrids short by design
   evidence: coracao_da_terra 2026-12-09 perceptual feedback
+- id: Y09
+  title: 'a cut that is not silent: a riser written into the silence bar and the reverb tail'
+  keywords: [cut, silence, grand pause, riser, reverb tail, send, master gain automation, drop, lights out]
+  rows: [scene.silence_honoured]
+  symptom: the drop and the 1:02 cut measure -18 to -32 dB instead of silence; the producer heard the reverb eat them
+  cause: a riser part had notes in the silence bar, the reverse swell ran across it, and every send's tail filled it
+  check: measure the master's RMS over the cut window before changing anything
+  fix: end every part before the cut, automate the sends down a beat before it and choke the master gain (step to -60) for the cut; the riser stops a beat early
+  avoid: turning the room down for the whole piece to save one cut
+  evidence: last_carriage 2026-12-18 bars 25 and 39
 ---

@@ -11,7 +11,7 @@ lessons:
   check: take the event times from gate_checks.check_clicks on the draft, high-pass each stem at 5 kHz and take the largest sample step at those times; the biggest stem is the owner
   fix: onset_fade_ms 3 and a 25 ms stagger on a double crash; noise excite with attack 6 ms, not burst; band-limited noise with a smooth gain curve for a tone-like swell; de-ess the hat band then soft-clip the kit; move a pickup off a drum hit
   avoid: loosening the row (protected)
-  evidence: trailer 87.8 s splash, device 112-119 s (35 of 37), indo kit 18.5/32.8/36.3 s, trailer qf_suck 116.4 s (tau decay on a swell)
+  evidence: 'trailer 87.8 s splash, device 112-119 s, indo kit 18.5/32.8/36.3 s, qf_suck 116.4 s; last_carriage 38.7/63.4 s (door hit transients through the limiter: soften the hit''s transient attack, not the limiter)'
 - id: M02
   title: scene.silence_honoured at -40 to -48 dBFS
   keywords: [scene.silence_honoured, declared silence, rest_dip, tail, release, humanizer jitter, hit silence_after_s]
@@ -43,7 +43,7 @@ lessons:
   symptom: final bars strain 1.5-1.9 against a 30th percentile of 0.77, or a momentum jump over 1.45 into the last window
   cause: an ending on the dominant, a b9 or a distant chord is read as not coming home; two sfx trigger notes at MIDI 60 also polluted the audit (fixed, engine-notes E01)
   fix: end on a chord near the key that is still not the tonic (Bb minor over F), with common tones into it; excusing the row by scene role RELAX is the user's decision (rule 20)
-  evidence: trailer bars 56-60
+  evidence: trailer bars 56-60; last_carriage 2026-12-18 (the user asked for a resolved D minor end with a sequel sting instead of the unresolved tritone)
 - id: M06
   title: section.energy rho low after the effects were made louder
   keywords: [section.energy, Spearman, promised energy, section levels, mastering.section_levels, louder effects]
@@ -76,7 +76,7 @@ lessons:
   symptom: measured 59.9 BPM against 120
   cause: odd-length rhythm cycles moved bar by bar give the tracker only the half-bar
   fix: a score gate skip with the measured value as the reason (not a protected row)
-  evidence: trailer
+  evidence: 'trailer; last_carriage 2026-12-18 (136 BPM in 7/8 read as 68: relaxed octave_ok with the measurement)'
 - id: M10
   title: cochlear_roughness between a swell and the next chord
   keywords: [cochlear_roughness, roughness, low swell, chord change, partials, roughness_forecast, impact]
@@ -93,7 +93,7 @@ lessons:
   symptom: '6 flags: flat velocity on brass, 2-6 different bars on drums and cymbals'
   cause: the same pattern every bar; a velocity that does not follow the phrase
   fix: accent by phrase position, fills every 8 bars, a ghost before the third beat, a dropped hit, a china and splash pickups; keep ghosts at the part's tier (S01)
-  evidence: trailer, 2026-11-28
+  evidence: 'trailer, 2026-11-28; last_carriage 2026-12-18 (descant all one note length and a narrow velocity band: vary lengths and widen the dynamic)'
 - id: M12
   title: ambient_bed pumping that is not the ducker
   keywords: [ambient_bed, pumping, 4.3 dB jump, canopy, bird calls, ducker, sidechain environment]

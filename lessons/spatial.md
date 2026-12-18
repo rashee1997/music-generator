@@ -57,4 +57,12 @@ lessons:
   symptom: 'Stage 5 hoa.py:_late raises ValueError: could not convert string to float: ''auto'' after 30 min of HOA encoding'
   cause: room.late_cfg() resolves rt60_s and pre_delay_ms from geometry, but leaves level_db='auto' unresolved while hoa.py line 831 calls float(cfg.get('level_db', -18.0))
   fix: Set numeric late.level_db (e.g. -16.0) in the base space preset and every scene space_overrides.late block
+- id: SP09
+  title: binaural without measured head data, and a lone singer that is mono
+  keywords: [binaural, HRTF, FABIAN, SADIE, imm_cues, head data, vocal.spatial, solo voice, mono, stereo correlation]
+  rows: [imm_cues, vocal.spatial]
+  symptom: imm_cues fails on the analytic head; vocal.spatial reads L/R correlation 1.0 on a solo voice
+  cause: the measured head sets were not installed (scripts/spatial_hrtf/data/HRIRs, libs/hrtf); the vocal engine places a one-voice part at pan 0 with no room, mono by construction
+  fix: install a measured head set before a binaural render and name it in the mix preset; a lone singer's vocal.spatial is a mismatch to relax with the measurement after a render (relax refuses a row the last render did not fail)
+  evidence: last_carriage 2026-12-18
 ---

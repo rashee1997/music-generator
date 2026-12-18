@@ -111,7 +111,7 @@ lessons:
   check: python -c 'import tinysoundfont'; scripts/soundbank.ensure_soundfont()
   fix: pip install --no-deps tinysoundfont==0.3.7; take the baseline in a git worktree of HEAD so an edit mid-run cannot contaminate it
   avoid: a baseline run started in the tree you are editing
-  evidence: natural-12 session
+  evidence: 'natural-12 session; last_carriage 2026-12-18 (no prebuilt sfizz_render for linux in the sandbox; pyyaml missing from .venv broke lessons.py: pip install pyyaml)'
 - id: P15
   title: a score's master.profile must exist in mastering.profiles
   keywords: [master.profile, mastering.profiles, immersive, ValueError, cue]
@@ -148,4 +148,11 @@ lessons:
   cause: scripts read plan start_bar/end_bar with the base ts only, so bars of a 6/8 and 2/4 plan land past the end
   fix: write plan start_bar/end_bar as base-ts bars (beat/4+1) and keep start_s/end_s true; the real bars stay in meter_plan
   evidence: world_dawn_90
+- id: P19
+  title: a shipped preset copied without reading its sources
+  keywords: [shipped hybrid, copy, sources, hybrid_pulse, trailer_impact, taiko, forbidden instruments, brief]
+  symptom: a 'no Indian instruments' brief nearly shipped Indian and taiko layers
+  cause: hybrid_pulse and trailer_impact layer culture-specific sources the preset name does not show
+  fix: read every layer and source of a shipped preset before copying it into a brief that forbids instruments
+  evidence: last_carriage 2026-12-18
 ---
