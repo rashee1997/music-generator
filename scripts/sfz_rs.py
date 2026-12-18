@@ -158,6 +158,7 @@ def build_spec(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, polyphon
         'vel_xfade': blk.get('vel_xfade'),
         'formant_fix': bool(blk.get('formant_fix', False)),
         'release_ring': bool(blk.get('release_ring', False)),
+        'player_noise_db': blk.get('player_noise_db'),
         'trim_db': float(blk.get('trim_db', entry.get('trim_db', 0.0))),
         'events': events,
         'note_cc': note_cc,
@@ -233,6 +234,27 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
             sfz_py._count('unread_opcode_regions', int(v))
             continue
         sfz_py._count(k, int(v))
+    pdb = blk.get('player_noise_db')
+    if pdb is not None:
+        try:
+            pdb = float(pdb)
+        except (TypeError, ValueError):
+            pdb = None
+    if pdb is not None and y.shape[0] > 0:
+        # player noise bed: shaped noise at the requested level relative to the part
+        rng = np.random.default_rng(int(blk.get('seed', 0)) ^ 0x5a5a)
+        noise = rng.standard_normal((y.shape[0], 2)).astype(np.float32) * 0.1
+        # gentle lowpass shaping via moving average
+        k = 8
+        kernel = np.ones(k, dtype=np.float32) / k
+        for c in range(2):
+            noise[:, c] = np.convolve(noise[:, c], kernel, mode='same')
+        part_rms = float(np.sqrt(np.mean(y.astype(np.float64) ** 2) + 1e-30))
+        noise_rms = part_rms * (10.0 ** (pdb / 20.0))
+        cur = float(np.sqrt(np.mean(noise.astype(np.float64) ** 2) + 1e-30))
+        if cur > 0:
+            noise = noise * (noise_rms / cur)
+        y = (y.astype(np.float32) + noise.astype(np.float32)).astype(np.float32)
     return y
 
 

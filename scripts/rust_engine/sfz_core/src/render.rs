@@ -110,6 +110,9 @@ pub struct Params {
     pub spectral_tilt_db: f64,
     pub spectral_brass_drive: f64,
     pub vel_xfade: f64,
+    pub formant_fix: bool,
+    pub release_ring: bool,
+    pub player_noise_db: Option<f64>,
     /// the round-robin random stream: one draw per sounding note-on, used in order (numpy's default_rng, from the caller)
     pub rand_stream: Vec<f64>,
 }
@@ -154,6 +157,9 @@ impl Default for Params {
             spectral_tilt_db: 6.0,
             spectral_brass_drive: 0.0,
             vel_xfade: 0.0,
+            formant_fix: false,
+            release_ring: false,
+            player_noise_db: None,
             rand_stream: Vec::new(),
         }
     }
@@ -1072,6 +1078,76 @@ fn make_layer(
                 }
             }
             *stats.entry("sub_hp".into()).or_default() += 1;
+        }
+    }
+    // B9: formant-keeping pitch correction on transposed samples
+    if p.formant_fix {
+        let transpose_st = (a.pitch - r.pitch_keycenter).abs();
+        if transpose_st >= 2 {
+            // estimate formant peak from the original sample via a simple DFT
+            let mut mono: Vec<f64> = Vec::new();
+            let frames = (smp.frames as usize).min(4096);
+            for i in 0..frames {
+                let l = smp.data[i * 2] as f64;
+                let rr = smp.data[i * 2 + 1] as f64;
+                mono.push((l + rr) * 0.5);
+            }
+            // DFT magnitude, find peak in 200..4000 Hz
+            let mut best_fc = 1000.0f64;
+            let mut best_mag = 0.0f64;
+            let n = mono.len();
+            if n >= 64 {
+                // coarse bins
+                let mut f = 200.0;
+                while f <= 4000.0 {
+                    // compute magnitude at f
+                    let mut re = 0.0f64;
+                    let mut im = 0.0f64;
+                    for (i, &x) in mono.iter().enumerate() {
+                        let ang = -2.0 * std::f64::consts::PI * f * (i as f64) / (smp.fs);
+                        re += x * ang.cos();
+                        im += x * ang.sin();
+                    }
+                    let mag = (re * re + im * im).sqrt();
+                    if mag > best_mag {
+                        best_mag = mag;
+                        best_fc = f;
+                    }
+                    f += 25.0;
+                }
+            }
+            if let Some(bq) = crate::dsp::biquad_gain("pkf_2p", best_fc, 4.0, 6.0, sr) {
+                bqs.push(bq);
+            }
+        }
+    }
+    // B10: release ring (modal) gated by partial matching against open strings
+    if p.release_ring {
+        let f0 = 440.0 * 2f64.powf((a.pitch as f64 - 69.0) / 12.0);
+        let open_strings: [f64; 16] = [
+            65.41, 98.0, 146.83, 220.0,   // cello
+            196.0, 293.66, 440.0, 659.25,  // violin
+            82.41, 110.0, 246.94, 329.63, // guitar
+            41.2, 55.0, 73.42, 98.0,       // bass (dup ok)
+        ];
+        let mut matches = false;
+        'outer: for &os in &open_strings {
+            for k in 1..=8i32 {
+                for l in 1..=8i32 {
+                    let partial_note = f0 * (k as f64);
+                    let partial_open = os * (l as f64);
+                    let cents = 1200.0 * (partial_note / partial_open).log2();
+                    if cents.abs() < 15.0 {
+                        matches = true;
+                        break 'outer;
+                    }
+                }
+            }
+        }
+        if matches {
+            if let Some(bq) = crate::dsp::biquad_gain("pkf_2p", f0, 8.0, 3.0, sr) {
+                bqs.push(bq);
+            }
         }
     }
     let fileg = if dynamic && fileg_active {
