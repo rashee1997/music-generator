@@ -6,6 +6,7 @@
 //! and the browser preview (`wasm_preview`) both call it.
 
 pub mod blend;
+pub mod player;
 pub mod dsp;
 pub mod json;
 pub mod parse;

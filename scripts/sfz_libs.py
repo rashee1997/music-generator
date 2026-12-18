@@ -1049,3 +1049,51 @@ def main():
 
 if __name__ == '__main__':
     main()
+
+
+def _vib_nv_kind(name):
+    """Classify a patch name as 'vib', 'nv' (non-vibrato) or None, from its filename."""
+    low = str(name).lower()
+    if 'non vib' in low or 'nonvib' in low or ' nv' in low or low.endswith(' nv') or '_nv' in low or ' nv ' in low:
+        return 'nv'
+    if 'vib' in low:
+        return 'vib'
+    return None
+
+
+def vib_nv_twin(patch_path):
+    """Return the sibling patch path with the opposite vibrato state, or None.
+
+    A library sometimes ships a vibrato and a non-vibrato version of the same
+    patch (e.g. "1st Violins Legato" vs "1st Violins Legato NV"). Delayed
+    vibrato (A7) is only applied to a non-vibrato patch that has no such twin,
+    so a recorded vibrato take is never doubled up.
+    """
+    from pathlib import Path
+    p = Path(patch_path)
+    kind = _vib_nv_kind(p.name)
+    if kind is None:
+        return None
+    target = 'nv' if kind == 'vib' else 'vib'
+    for cand in p.parent.rglob('*.sfz'):
+        if cand == p:
+            continue
+        if _vib_nv_kind(cand.name) == target:
+            # same stem ignoring the vib/nv marker
+            base = p.stem.lower().replace('vib', '').replace('nv', '').replace('non', '').strip(' _-')
+            if base and base in cand.stem.lower().replace('vib', '').replace('nv', '').replace('non', '').strip(' _-'):
+                return cand
+    return None
+
+
+def has_vib_nv_twin(patch_path):
+    return vib_nv_twin(patch_path) is not None
+
+
+def is_recorded_vibrato(patch_path):
+    """True when the patch name or a sibling indicates recorded vibrato."""
+    from pathlib import Path
+    p = Path(patch_path)
+    if _vib_nv_kind(p.name) == 'vib':
+        return True
+    return vib_nv_twin(p) is not None and _vib_nv_kind(p.name) == 'vib'
