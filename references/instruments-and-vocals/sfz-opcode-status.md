@@ -42,9 +42,9 @@ Played = the Rust sampler and `sfz_py` both apply it. "Unplayed" rows name the T
 | ampeg_attack_shape/ampeg_decay_shape/ampeg_release_shape | played | envelope shapes (0 linear, positive slow start, negative fast start: fraction u^k, k=2^(shape/4); default stays linear) |
 | fileg_* | played | filter envelope on the A1 cutoff, depth and vel2depth in cents, per 32-sample blocks |
 | pitcheg_* | played | pitch envelope on the read rate, depth in cents, per 32-sample blocks |
-| amplfo_*/fillfo_*/pitchlfo_* | not played (PR A4) | SFZ v1 LFOs (SSO amplfo_*: 120 groups) |
-| lfoN_* | not played (PR A4) | SFZ v2 LFOs, incl. the CC21 vibrato in includes/vibrato.sfz |
-| eq1_*/eq2_*/eq3_* | not played (PR A4) | per-region three-band EQ |
+| amplfo_*/fillfo_*/pitchlfo_* | played | SFZ v1 LFOs (SSO amplfo_*: 120 groups) |
+| lfoN_* | played | SFZ v2 LFOs, incl. the CC21 vibrato in includes/vibrato.sfz |
+| eq1_*/eq2_*/eq3_* | played | per-region three-band EQ |
 | trigger=first/trigger=legato | not played (PR A5) | legato triggers (SSO: 93 of each) |
 | off_by/off_mode | not played (PR A5) | standard choke (SSO: 188/186 lines) |
 | delay/delay_random/delay_onccN | not played (PR A5) | note start delay (SSO staccato: delay=0.04) |

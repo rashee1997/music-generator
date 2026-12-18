@@ -278,21 +278,63 @@ READ_OPCODES = frozenset((
     'pitcheg_vel2sustain', 'pitcheg_vel2release', 'pitcheg_vel2depth',
     'pitcheg_delay_oncc', 'pitcheg_attack_oncc', 'pitcheg_hold_oncc', 'pitcheg_decay_oncc', 'pitcheg_sustain_oncc',
     'pitcheg_release_oncc', 'pitcheg_start_oncc', 'pitcheg_depth_oncc',
+    # A4 LFOs and EQ (v1 by the *_wave default-sine rule; depths dB for amplfo, cents for the other two)
+    'amplfo_delay', 'amplfo_fade', 'amplfo_freq', 'amplfo_depth', 'amplfo_wave',
+    'amplfo_freqcc', 'amplfo_depthcc', 'amplfo_freq_oncc', 'amplfo_depth_oncc',
+    'fillfo_delay', 'fillfo_fade', 'fillfo_freq', 'fillfo_depth', 'fillfo_wave',
+    'fillfo_freqcc', 'fillfo_depthcc', 'fillfo_freq_oncc', 'fillfo_depth_oncc',
+    'pitchlfo_delay', 'pitchlfo_fade', 'pitchlfo_freq', 'pitchlfo_depth', 'pitchlfo_wave',
+    'pitchlfo_freqcc', 'pitchlfo_depthcc', 'pitchlfo_freq_oncc', 'pitchlfo_depth_oncc',
+    'eq1_freq', 'eq1_gain', 'eq1_bw', 'eq1_type', 'eq1_vel2freq', 'eq1_vel2gain',
+    'eq1_freqcc', 'eq1_freq_oncc', 'eq1_gaincc', 'eq1_gain_oncc', 'eq1_bwcc', 'eq1_bw_oncc',
+    'eq2_freq', 'eq2_gain', 'eq2_bw', 'eq2_type', 'eq2_vel2freq', 'eq2_vel2gain',
+    'eq2_freqcc', 'eq2_freq_oncc', 'eq2_gaincc', 'eq2_gain_oncc', 'eq2_bwcc', 'eq2_bw_oncc',
+    'eq3_freq', 'eq3_gain', 'eq3_bw', 'eq3_type', 'eq3_vel2freq', 'eq3_vel2gain',
+    'eq3_freqcc', 'eq3_freq_oncc', 'eq3_gaincc', 'eq3_gain_oncc', 'eq3_bwcc', 'eq3_bw_oncc',
+    # A4 SFZ v2 LFO families (report names normalised to lfoN_*, see _unread_opcode)
+    'lfoN_freq', 'lfoN_delay', 'lfoN_fade', 'lfoN_phase', 'lfoN_count', 'lfoN_wave', 'lfoN_offset',
+    'lfoN_ratio', 'lfoN_scale', 'lfoN_wave2', 'lfoN_ratio2', 'lfoN_scale2', 'lfoN_offset2',
+    'lfoN_pitch', 'lfoN_volume', 'lfoN_amplitude', 'lfoN_pan', 'lfoN_width', 'lfoN_cutoff', 'lfoN_cutoff2',
+    'lfoN_resonance', 'lfoN_resonance2', 'lfoN_eq1gain', 'lfoN_eq1freq', 'lfoN_eq1bw',
+    'lfoN_eq2gain', 'lfoN_eq2freq', 'lfoN_eq2bw', 'lfoN_eq3gain', 'lfoN_eq3freq', 'lfoN_eq3bw',
+    'lfoN_freq_oncc', 'lfoN_delay_oncc', 'lfoN_fade_oncc', 'lfoN_phase_oncc', 'lfoN_pitch_oncc',
+    'lfoN_volume_oncc', 'lfoN_amplitude_oncc', 'lfoN_pan_oncc', 'lfoN_width_oncc', 'lfoN_cutoff_oncc',
+    'lfoN_cutoff2_oncc', 'lfoN_resonance_oncc', 'lfoN_resonance2_oncc', 'lfoN_eq1gain_oncc', 'lfoN_eq1freq_oncc',
+    'lfoN_eq1bw_oncc', 'lfoN_eq2gain_oncc', 'lfoN_eq2freq_oncc', 'lfoN_eq2bw_oncc', 'lfoN_eq3gain_oncc',
+    'lfoN_eq3freq_oncc', 'lfoN_eq3bw_oncc',
 ))
 
 
 # The per-controller opcodes: the SFZ xfin/xfout/locc/hicc set, the A1 cutoff/resonance CC set and the A2
 # gain/amplitude/pan/width set.
-_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc|gain_oncc|gain_cc|volume_oncc|amplitude_oncc|amplitude_cc|pan_oncc|position_oncc|width_oncc|ampeg_delay_oncc|ampeg_attack_oncc|ampeg_hold_oncc|ampeg_decay_oncc|ampeg_sustain_oncc|ampeg_release_oncc|ampeg_start_oncc|fileg_delay_oncc|fileg_attack_oncc|fileg_hold_oncc|fileg_decay_oncc|fileg_sustain_oncc|fileg_release_oncc|fileg_start_oncc|fileg_depth_oncc|pitcheg_delay_oncc|pitcheg_attack_oncc|pitcheg_hold_oncc|pitcheg_decay_oncc|pitcheg_sustain_oncc|pitcheg_release_oncc|pitcheg_start_oncc|pitcheg_depth_oncc)(\d+)$')
+_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc|gain_oncc|gain_cc|volume_oncc|amplitude_oncc|amplitude_cc|pan_oncc|position_oncc|width_oncc|ampeg_delay_oncc|ampeg_attack_oncc|ampeg_hold_oncc|ampeg_decay_oncc|ampeg_sustain_oncc|ampeg_release_oncc|ampeg_start_oncc|fileg_delay_oncc|fileg_attack_oncc|fileg_hold_oncc|fileg_decay_oncc|fileg_sustain_oncc|fileg_release_oncc|fileg_start_oncc|fileg_depth_oncc|pitcheg_delay_oncc|pitcheg_attack_oncc|pitcheg_hold_oncc|pitcheg_decay_oncc|pitcheg_sustain_oncc|pitcheg_release_oncc|pitcheg_start_oncc|pitcheg_depth_oncc|amplfo_freqcc|amplfo_depthcc|amplfo_freq_oncc|amplfo_depth_oncc|fillfo_freqcc|fillfo_depthcc|fillfo_freq_oncc|fillfo_depth_oncc|pitchlfo_freqcc|pitchlfo_depthcc|pitchlfo_freq_oncc|pitchlfo_depth_oncc|eq1_freqcc|eq1_freq_oncc|eq1_gaincc|eq1_gain_oncc|eq1_bwcc|eq1_bw_oncc|eq2_freqcc|eq2_freq_oncc|eq2_gaincc|eq2_gain_oncc|eq2_bwcc|eq2_bw_oncc|eq3_freqcc|eq3_freq_oncc|eq3_gaincc|eq3_gain_oncc|eq3_bwcc|eq3_bw_oncc)(\d+)$')
 
 
 def _unread_opcode(raw):
     """The opcode name a raw key carries, for the unread report: a numbered per-controller name is reported as its
-    family (xfin_locc1 -> xfin_locc, cutoff_oncc1 -> cutoff_oncc), A0."""
+    family (xfin_locc1 -> xfin_locc, cutoff_oncc1 -> cutoff_oncc), A0. A4 numbered LFOs (`lfo01_pitch_oncc21`)
+    report as `lfoN_pitch_oncc` (see `parse.rs::lfo_name`)."""
     if raw.startswith('amp_velcurve_') and raw[len('amp_velcurve_'):].isdigit():
         return 'amp_velcurve'
     m = _CC_OP.match(raw)
-    return m.group(1) if m else raw
+    if m:
+        return m.group(1)
+    return _lfo_name(raw) or raw
+
+
+_LFO_NUM = re.compile(r'^lfo(\d+)_(.*)$')
+
+
+def _lfo_name(raw):
+    """The report name of a numbered LFO opcode (`lfo<digits>_<body>`), or None (mirrors parse.rs::lfo_name)."""
+    m = _LFO_NUM.match(raw)
+    if not m or not m.group(2):
+        return None
+    body = m.group(2)
+    i = body.rfind('_oncc')
+    if i >= 0 and body[i + 5:].isdigit():
+        return 'lfoN_' + body[:i] + '_oncc'
+    return 'lfoN_' + body
 
 
 class Patch:
@@ -337,6 +379,78 @@ def _cc_ops(raw):
     return out
 
 
+_LFO_TARGETS = ('pitch', 'volume', 'amplitude', 'pan', 'width', 'cutoff', 'cutoff2', 'resonance', 'resonance2',
+                 'eq1gain', 'eq1freq', 'eq1bw', 'eq2gain', 'eq2freq', 'eq2bw', 'eq3gain', 'eq3freq', 'eq3bw')
+_LFO_SPEC_KEYS = ('freq', 'delay', 'fade', 'phase', 'count', 'wave', 'offset', 'scale', 'wave2', 'ratio2',
+                  'scale2', 'offset2')
+_LFO_CC_KEYS = {'freq': 'freq_cc', 'delay': 'delay_cc', 'fade': 'fade_cc', 'phase': 'phase_cc'}
+
+
+def _lfo_v1(raw, cc, pp):
+    """One SFZ v1 LFO (`amplfo_*`, `fillfo_*`, `pitchlfo_*`): its spec dict and depth, with the `_ccN`/`_onccN`
+    depth terms merged (mirrors parse.rs::v1_lfo)."""
+    spec = {k: _num(raw, pp + '_' + k, 0.0) for k in ('freq', 'delay', 'fade')}
+    spec.update(wave=int(_num(raw, pp + '_wave', 0.0)), phase=0.0, count=0.0, offset=0.0, scale=1.0,
+                wave2=-1, ratio2=1.0, scale2=1.0, offset2=0.0)
+    spec['freq_cc'] = {**cc.get(pp + '_freqcc', {}), **cc.get(pp + '_freq_oncc', {})}
+    spec['phase_cc'], spec['delay_cc'], spec['fade_cc'] = {}, {}, {}
+    depth_cc = {**cc.get(pp + '_depthcc', {}), **cc.get(pp + '_depth_oncc', {})}
+    return spec, _num(raw, pp + '_depth', 0.0), depth_cc
+
+
+def _parse_lfos(raw):
+    """The SFZ v2 LFOs: `{number: spec}` and `{number: {target: {depth, oncc}}}` (mirrors parse.rs region())."""
+    lfos, targets = {}, {}
+    def spec(n):
+        return lfos.setdefault(n, dict(freq=0.0, delay=0.0, fade=0.0, phase=0.0, count=0.0, wave=0, offset=0.0,
+                                       scale=1.0, wave2=-1, ratio2=1.0, scale2=1.0, offset2=0.0, freq_cc={}, phase_cc={}, delay_cc={}, fade_cc={}))
+    for k, v in raw.items():
+        m = _LFO_NUM.match(k)
+        if not m:
+            continue
+        try:
+            ln, val = int(m.group(1)), float(v)
+        except (TypeError, ValueError):
+            continue
+        body = m.group(2)
+        if body in _LFO_SPEC_KEYS:
+            spec(ln)[body] = int(val) if body == 'wave' or body == 'wave2' else val
+            continue
+        if body == 'ratio':
+            continue                      # the main ratio is 1 here (it only weights sub-waves)
+        oncc, base = None, body
+        i = body.rfind('_oncc')
+        if i >= 0 and body[i + 5:].isdigit():
+            base, oncc = body[:i], int(body[i + 5:])
+        if oncc is not None and base in _LFO_CC_KEYS:
+            spec(ln)[_LFO_CC_KEYS[base]][oncc] = val
+            continue
+        if base in _LFO_TARGETS:
+            tgt = targets.setdefault(ln, {}).setdefault(base, {'depth': 0.0, 'oncc': {}})
+            if oncc is not None:
+                tgt['oncc'][oncc] = val
+            else:
+                tgt['depth'] = val
+    return lfos, targets
+
+
+def _parse_eq(raw, cc):
+    """The three EQ bands (sfizz defaults: 50/500/5000 Hz, one octave, peak; mirrors parse.rs region())."""
+    out = []
+    for i in (1, 2, 3):
+        bb = 'eq%d' % i
+        out.append(dict(freq=_num(raw, bb + '_freq', (50.0, 500.0, 5000.0)[i - 1]),
+                        bw=_num(raw, bb + '_bw', 1.0),
+                        gain=_num(raw, bb + '_gain', 0.0),
+                        type=str(raw.get(bb + '_type', 'peak')).strip().lower() or 'peak',
+                        vel2freq=_num(raw, bb + '_vel2freq', 0.0),
+                        vel2gain=_num(raw, bb + '_vel2gain', 0.0),
+                        freq_cc={**cc.get(bb + '_freqcc', {}), **cc.get(bb + '_freq_oncc', {})},
+                        gain_cc={**cc.get(bb + '_gaincc', {}), **cc.get(bb + '_gain_oncc', {})},
+                        bw_cc={**cc.get(bb + '_bwcc', {}), **cc.get(bb + '_bw_oncc', {})}))
+    return out
+
+
 def _region(raw, base):
     """One region's opcodes as typed values, with the format defaults applied."""
     g = raw.get
@@ -348,6 +462,10 @@ def _region(raw, base):
     # resolved when the sample is first read, so None is kept here.
     loop_mode = str(g('loop_mode')).strip().lower() if g('loop_mode') is not None else None
     cc = _cc_ops(raw)
+    amplfo, amplfo_depth, amplfo_depth_cc = _lfo_v1(raw, cc, 'amplfo')
+    fillfo, fillfo_depth, fillfo_depth_cc = _lfo_v1(raw, cc, 'fillfo')
+    pitchlfo, pitchlfo_depth, pitchlfo_depth_cc = _lfo_v1(raw, cc, 'pitchlfo')
+    lfos, lfo_targets = _parse_lfos(raw)
     return {
         'lorand': _num(raw, 'lorand', 0.0), 'hirand': _num(raw, 'hirand', 1.0),
         'locc': cc.get('locc', {}), 'hicc': cc.get('hicc', {}),
@@ -456,6 +574,12 @@ def _region(raw, base):
         'pitcheg_release_oncc': cc.get('pitcheg_release_oncc', {}),
         'pitcheg_start_oncc': cc.get('pitcheg_start_oncc', {}),
         'pitcheg_depth_oncc': cc.get('pitcheg_depth_oncc', {}),
+        # A4 LFOs and EQ (same names as sfz_core::parse::Region)
+        'amplfo': amplfo, 'amplfo_depth': amplfo_depth, 'amplfo_depth_cc': amplfo_depth_cc,
+        'fillfo': fillfo, 'fillfo_depth': fillfo_depth, 'fillfo_depth_cc': fillfo_depth_cc,
+        'pitchlfo': pitchlfo, 'pitchlfo_depth': pitchlfo_depth, 'pitchlfo_depth_cc': pitchlfo_depth_cc,
+        'lfos': lfos, 'lfo_targets': lfo_targets,
+        'eq': _parse_eq(raw, cc),
         'fil_type': str(g('fil_type', 'lpf_2p')).strip().lower(),
         'cutoff': _num(raw, 'cutoff', 0.0),
         'resonance': _num(raw, 'resonance', 0.0),
@@ -578,6 +702,20 @@ def parse_patch(path):
                   'pitcheg_delay_oncc', 'pitcheg_attack_oncc', 'pitcheg_hold_oncc', 'pitcheg_decay_oncc',
                   'pitcheg_sustain_oncc', 'pitcheg_release_oncc', 'pitcheg_start_oncc', 'pitcheg_depth_oncc'):
             patch.cc_used.update(r[k])
+        # A4: v1 LFO depth/freq controllers, lfoN target and shape controllers, EQ controllers
+        for spec, dk in ((r['amplfo'], 'amplfo_depth_cc'), (r['fillfo'], 'fillfo_depth_cc'),
+                         (r['pitchlfo'], 'pitchlfo_depth_cc')):
+            patch.cc_used.update(spec['freq_cc'])
+            patch.cc_used.update(r[dk])
+        for spec in r['lfos'].values():
+            for mk in ('freq_cc', 'phase_cc', 'delay_cc', 'fade_cc'):
+                patch.cc_used.update(spec[mk])
+        for tgts in r['lfo_targets'].values():
+            for tgt in tgts.values():
+                patch.cc_used.update(tgt['oncc'])
+        for b in r['eq']:
+            for mk in ('freq_cc', 'gain_cc', 'bw_cc'):
+                patch.cc_used.update(b[mk])
     if len(_PATCH_CACHE) > 64:
         _PATCH_CACHE.clear()
     _PATCH_CACHE[key] = patch
@@ -896,9 +1034,180 @@ def _filter_fc(cutoff, pitch, vel, keytrack, keycenter, veltrack, random_c):
                               + random_c * _filter_jitter(pitch, random_c)) / 1200.0)
 
 
+def _lfo_wave(wave, u):
+    """One LFO wave value at phase `u` in [0, 1) (sfiz/ARIA numbers, mirrors sfz_core::dsp::lfo_wave): 0
+    triangle, 1 sine, 2 pulse 75, 3 square, 4 pulse 25, 5 pulse 12.5, 6 ramp, 7 saw. The pulses are unipolar
+    (0..1), all others bipolar (-1..1). Any other number is triangle-shaped after wrap."""
+    u = float(u)
+    if wave == 1:
+        x = 2.0 * u - 1.0
+        return -4.0 * x * (1.0 - abs(x))
+    if wave == 2:
+        return 1.0 if u < 0.75 else -1.0
+    if wave == 3:
+        return 1.0 if u < 0.5 else -1.0
+    if wave == 4:
+        return 1.0 if u < 0.25 else -1.0
+    if wave == 5:
+        return 1.0 if u < 0.125 else -1.0
+    if wave == 6:
+        return 2.0 * u - 1.0
+    if wave == 7:
+        return 1.0 - 2.0 * u
+    return (4.0 * u - 1.0) if u < 0.5 else (3.0 - 4.0 * u)
+
+
+def _eq_coeffs(kind, freq, bw, gain, sr):
+    """One EQ band (mirrors sfz_core::dsp::eq_biquad): RBJ cookbook biquad, normalised by a0, as (b, a) arrays.
+    `kind` is `peak` (default), `lshelf` or `hshelf`; `bw` in octaves (0.001..4) maps to the peaking Q
+    `sqrt(2^bw)/(2^bw - 1)`, `gain` in dB. The shelf coefficients use the sign pattern `_biquad` already ships
+    for `lsh`/`hsh`, where the DC gain is exactly `g` for any bandwidth."""
+    f0 = min(max(float(freq), 0.5), 0.495 * float(sr))
+    bw = min(max(float(bw), 0.001), 4.0)
+    g = 10.0 ** (float(gain) / 40.0)
+    w0 = 2.0 * math.pi * f0 / float(sr)
+    cw, sw = math.cos(w0), math.sin(w0)
+    # the cookbook's bandwidth alpha (the analog-digital relation `1/Q = 2 sinh((ln2/2) bw w0 / sin w0)`)
+    alpha = sw * math.sinh(0.5 * math.log(2.0) * bw * w0 / max(sw, 1e-9))
+    sa = 2.0 * math.sqrt(g) * alpha
+    if kind == 'lshelf':
+        b = [g * ((g + 1.0) - (g - 1.0) * cw + sa),
+             2.0 * g * ((g - 1.0) - (g + 1.0) * cw),
+             g * ((g + 1.0) - (g - 1.0) * cw - sa)]
+        a = [(g + 1.0) + (g - 1.0) * cw + sa,
+             -2.0 * ((g - 1.0) + (g + 1.0) * cw),
+             (g + 1.0) + (g - 1.0) * cw - sa]
+    elif kind == 'hshelf':
+        b = [g * ((g + 1.0) + (g - 1.0) * cw + sa),
+             -2.0 * g * ((g - 1.0) + (g + 1.0) * cw),
+             g * ((g + 1.0) + (g - 1.0) * cw - sa)]
+        a = [(g + 1.0) - (g - 1.0) * cw + sa,
+             2.0 * ((g - 1.0) - (g + 1.0) * cw),
+             (g + 1.0) - (g - 1.0) * cw - sa]
+    else:  # peak (default for any unknown type, as sfizz's EqType default)
+        b = [1.0 + alpha * g, -2.0 * cw, 1.0 - alpha * g]
+        a = [1.0 + alpha / g, -2.0 * cw, 1.0 - alpha / g]
+    a0 = a[0]
+    return np.array(b, float) / a0, np.array(a, float) / a0
+
+
+def _lfo_series(spec, depth, depth_cc, v1, n_blocks, cc_fn, on_s, sr):
+    """One LFO's contribution: the sfizz/ARIA wave value over the note, per 32-sample block, times the
+    (possibly modulated) depth (mirrors render.rs::lfo_series). Delay/fade extras are sampled once at the
+    note-on (as in sfizz `LFO::start`), while freq, phase offset and depth follow the controllers per block.
+    For SFZ v1 LFOs (`v1`) `wave` uses the v1 numbers (0 sine, 1 triangle, 2 square, 3 saw); for v2 the ARIA
+    numbers directly."""
+    out = np.zeros(n_blocks, dtype=np.float64)
+    if depth == 0.0 and not depth_cc:
+        return out
+    delay = max(0.0, spec['delay'] + _cc_stage(spec.get('delay_cc', {}), cc_fn, on_s))
+    fade = max(0.0, spec['fade'] + _cc_stage(spec.get('fade_cc', {}), cc_fn, on_s))
+    wave = spec['wave']
+    if v1:
+        wave = {0: 1, 1: 0, 2: 3, 3: 7}.get(wave, wave)      # v1 numbers -> ARIA numbers
+    wave2 = -1 if v1 else spec['wave2']
+    sub = wave2 >= 0
+    uscale, s2s = spec['scale'], spec['scale2']
+    dt = 32.0 / float(sr)
+    cycles = 0.0
+    for b in range(n_blocks):
+        i0 = b * 32
+        t = on_s + i0 / float(sr)
+        t_since = (i0 + 16) / float(sr)
+        if t_since < delay:
+            continue
+        freq = max(0.0, spec['freq'] + _cc_stage(spec.get('freq_cc', {}), cc_fn, t))
+        cycles += freq * dt
+        if spec['count'] > 0.0 and cycles > spec['count']:
+            cycles = spec['count']
+        phase = (spec['phase'] + _cc_stage(spec.get('phase_cc', {}), cc_fn, t)) % 1.0
+        u = (cycles + phase) % 1.0
+        acc = spec['offset'] + uscale * _lfo_wave(wave, u)
+        if sub:
+            u2 = (cycles * spec['ratio2']) % 1.0
+            acc += spec['offset2'] + s2s * _lfo_wave(wave2, u2)
+        den = uscale + (s2s if sub else 0.0)
+        shape = acc / den if abs(den) > 1e-9 else 0.0
+        dep = depth + _cc_stage(depth_cc, cc_fn, t)
+        ff = 1.0 if fade <= 0.0 else min(max((t_since - delay) / fade, 0.0), 1.0)
+        out[b] = shape * dep * ff
+    return out
+
+
+def _eval_mods(reg, n_blocks, cc_fn, on_s, sr):
+    """All of a region's LFOs as per-block series, clamped to each target's sfizz depth range
+    (mirrors render.rs::eval_mods)."""
+    m = dict(pitch=np.zeros(n_blocks), gain_db=np.zeros(n_blocks), amplitude_pct=np.zeros(n_blocks),
+             pan=np.zeros(n_blocks), width=np.zeros(n_blocks), cut=np.zeros(n_blocks), cut2=np.zeros(n_blocks),
+             res=np.zeros(n_blocks), res2=np.zeros(n_blocks), eq=np.zeros((n_blocks, 9)), any=False)
+    has_v1 = (reg['pitchlfo_depth'] != 0.0 or reg['pitchlfo_depth_cc']
+              or reg['amplfo_depth'] != 0.0 or reg['amplfo_depth_cc']
+              or reg['fillfo_depth'] != 0.0 or reg['fillfo_depth_cc'])
+    m['pitch'] += _lfo_series(reg['pitchlfo'], reg['pitchlfo_depth'], reg['pitchlfo_depth_cc'], True,
+                               n_blocks, cc_fn, on_s, sr)
+    m['gain_db'] += _lfo_series(reg['amplfo'], reg['amplfo_depth'], reg['amplfo_depth_cc'], True,
+                                 n_blocks, cc_fn, on_s, sr)
+    m['cut'] += _lfo_series(reg['fillfo'], reg['fillfo_depth'], reg['fillfo_depth_cc'], True,
+                             n_blocks, cc_fn, on_s, sr)
+    if has_v1:
+        m['any'] = True
+    for ln, spec in reg['lfos'].items():
+        for name, tgt in reg['lfo_targets'].get(ln, {}).items():
+            series = _lfo_series(spec, tgt['depth'], tgt['oncc'], False, n_blocks, cc_fn, on_s, sr)
+            if name == 'pitch':
+                m['pitch'] += series
+            elif name == 'volume':
+                m['gain_db'] += series
+            elif name == 'amplitude':
+                m['amplitude_pct'] += series
+            elif name == 'pan':
+                m['pan'] += series
+            elif name == 'width':
+                m['width'] += series
+            elif name == 'cutoff':
+                m['cut'] += series
+            elif name == 'cutoff2':
+                m['cut2'] += series
+            elif name == 'resonance':
+                m['res'] += series
+            elif name == 'resonance2':
+                m['res2'] += series
+            elif name.endswith('gain') and name.startswith('eq'):
+                m['eq'][:, _eq_band(name) * 3 + 2] += series
+            elif name.endswith('freq') and name.startswith('eq'):
+                m['eq'][:, _eq_band(name) * 3] += series
+            elif name.endswith('bw') and name.startswith('eq'):
+                m['eq'][:, _eq_band(name) * 3 + 1] += series
+            m['any'] = True
+    for k, lo, hi in (('pitch', -1200.0, 1200.0), ('gain_db', -10.0, 10.0), ('amplitude_pct', -125.0, 125.0),
+                      ('pan', -100.0, 100.0), ('width', -100.0, 100.0), ('cut', -1200.0, 1200.0),
+                      ('cut2', -1200.0, 1200.0), ('res', -96.0, 96.0), ('res2', -96.0, 96.0)):
+        m[k] = np.clip(m[k], lo, hi)
+    return m
+
+
+def _eq_band(name):
+    """Band index 0..2 from an `eqN<field>` target name."""
+    return {2: 1, 3: 2}.get(int(name[2]), 0)
+
+
 def _has_dyn_filter(reg):
-    return bool(reg.get('cutoff_cc') or reg.get('resonance_cc') or reg.get('cutoff2_cc') or reg.get('resonance2_cc')
-                or _fileg_active(reg, 100.0))
+    if reg.get('cutoff_cc') or reg.get('resonance_cc') or reg.get('cutoff2_cc') or reg.get('resonance2_cc'):
+        return True
+    if _fileg_active(reg, 100.0):
+        return True
+    # A4: an EQ band with any content, or a filter LFO (fillfo and the cutoff/resonance targets)
+    eq = reg.get('eq')
+    if eq and any(b['gain'] != 0.0 or b['vel2gain'] != 0.0 or b['vel2freq'] != 0.0 or b['freq_cc']
+                  or b['gain_cc'] or b['bw_cc'] for b in eq):
+        return True
+    if reg.get('fillfo_depth', 0.0) != 0.0 or reg.get('fillfo_depth_cc'):
+        return True
+    for tgts in reg.get('lfo_targets', {}).values():
+        for name in tgts:
+            if name in ('cutoff', 'cutoff2', 'resonance', 'resonance2') or name.startswith('eq'):
+                return True
+    return False
 
 
 def _fileg_active(reg, vel):
@@ -993,17 +1302,27 @@ def _static_pan(reg, pitch, vel):
 
 
 def _amp_pan_active(reg):
+    lfo_pw = False
+    for tgts in reg.get('lfo_targets', {}).values():
+        if 'pan' in tgts or 'width' in tgts:
+            lfo_pw = True
     return bool(reg.get('gain_cc') or reg.get('amplitude_cc') or reg.get('pan_cc') or reg.get('width_cc')
-                or abs(reg.get('width', 100.0) - 100.0) > 1e-9)
+                or lfo_pw or abs(reg.get('width', 100.0) - 100.0) > 1e-9)
 
 
 def _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s):
-    """A2: the post-voice gain/amplitude/pan/width stage (mirrors render.rs::apply_amp_pan)."""
+    """A2: the post-voice gain/amplitude/pan/width stage (mirrors render.rs::apply_amp_pan). A4 adds the
+    `lfoN_pan`/`lfoN_width` per-block terms, folded in before the same smoothing."""
     m = len(y)
     if m == 0 or not _amp_pan_active(reg):
         return y
     w0 = min(max(reg.get('width', 100.0), -100.0), 100.0)
     has_cc = bool(reg.get('gain_cc') or reg.get('amplitude_cc') or reg.get('pan_cc') or reg.get('width_cc'))
+    lfo_pw = False
+    for tgts in reg.get('lfo_targets', {}).values():
+        if 'pan' in tgts or 'width' in tgts:
+            lfo_pw = True
+    has_cc = has_cc or lfo_pw
     if not has_cc:
         if abs(w0 - 100.0) > 1e-9:
             wf = w0 / 100.0
@@ -1021,6 +1340,12 @@ def _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s):
     gl0, gr0 = float(gl0), float(gr0)
     g_sm, p_sm, w_sm = 1.0, 0.0, w0
     nblocks = (m + HOP - 1) // HOP
+    if lfo_pw:
+        mods_ap = _eval_mods(reg, nblocks, cc_fn, on_s, sr)
+        pan_lfo = mods_ap['pan'] if np.any(mods_ap['pan'] != 0.0) else None
+        width_lfo = mods_ap['width'] if np.any(mods_ap['width'] != 0.0) else None
+    else:
+        pan_lfo = width_lfo = None
     for b in range(nblocks):
         i0, i1 = b * HOP, min(m, (b + 1) * HOP)
         t = on_s + i0 / float(sr)
@@ -1028,6 +1353,10 @@ def _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s):
         ampx = sum(v * float(cc_fn(n, t)) / 127.0 for n, v in reg['amplitude_cc'].items())
         pdelta = sum(v * float(cc_fn(n, t)) / 127.0 for n, v in reg['pan_cc'].items())
         wx = sum(v * float(cc_fn(n, t)) / 127.0 for n, v in reg['width_cc'].items())
+        if pan_lfo is not None:
+            pdelta += float(pan_lfo[b])
+        if width_lfo is not None:
+            wx += float(width_lfo[b])
         g_target = 10.0 ** (db / 20.0) * max(0.0, 1.0 + ampx / 100.0)
         w_target = min(max(w0 + wx, -100.0), 100.0)
         if b == 0:
@@ -1064,7 +1393,21 @@ def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s, sample_s=None, n_hold
     for kind, cutoff, res, kt, kc, vt, rnd, gain, cc, rcc in _stage_values(reg, pitch, vel):
         stages.append(dict(kind=kind, base_fc=_filter_fc(cutoff, pitch, vel, kt, kc, vt, rnd), res_db=res,
                            gain_db=gain, cents_cc=cc, res_cc=rcc))
-    if not stages:
+    # A4: the EQ bands (static or lfoN_eq...-driven), the velocity terms resolved, any content only
+    mods_n = (m + HOP - 1) // HOP
+    mods = _eval_mods(reg, mods_n, cc_fn, on_s, sr)
+    eq_bands = []
+    for i, b in enumerate(reg.get('eq') or []):
+        has = (b['gain'] != 0.0 or b['vel2gain'] != 0.0 or b['vel2freq'] != 0.0 or b['freq_cc']
+               or b['gain_cc'] or b['bw_cc'] or np.any(mods['eq'][:, i * 3:i * 3 + 3] != 0.0))
+        if not has:
+            continue
+        eq_bands.append(dict(kind=b['type'],
+                             base_freq=max(0.0, b['freq'] + b['vel2freq'] * (vel / 127.0)),
+                             base_bw=b['bw'], base_gain=b['gain'] + b['vel2gain'] * (vel / 127.0),
+                             freq_cc=b['freq_cc'], gain_cc=b['gain_cc'], bw_cc=b['bw_cc'],
+                             lfo=mods['eq'][:, i * 3:i * 3 + 3]))
+    if not stages and not eq_bands:
         return y
     if sample_s is None:
         sample_s = 0.0
@@ -1076,9 +1419,14 @@ def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s, sample_s=None, n_hold
     fhas = _fileg_active(reg, vel)
     fnh = n_hold if n_hold is not None else m
     nsec = sum(2 if s['kind'] in ('lpf_4p', 'hpf_4p') else 3 if s['kind'] in ('lpf_6p', 'hpf_6p') else 1
-               for s in stages)
+               for s in stages) + len(eq_bands)
     zi = [np.zeros((2, y.shape[1]), dtype=np.float64) for _ in range(nsec)]
     sm = [0.0] * len(stages)
+    sm_eq = [np.zeros(3, dtype=np.float64) for _ in eq_bands]
+    cut = mods['cut'] if mods['any'] else None
+    cut2 = mods['cut2'] if mods['any'] else None
+    resl = mods['res'] if mods['any'] else None
+    res2l = mods['res2'] if mods['any'] else None
     nblocks = (m + HOP - 1) // HOP
     for b in range(nblocks):
         i0, i1 = b * HOP, min(m, (b + 1) * HOP)
@@ -1105,6 +1453,10 @@ def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s, sample_s=None, n_hold
         secs = []
         for si, s in enumerate(stages):
             cents = fc_cents + sum(c * float(cc_fn(n, t)) / 127.0 for n, c in s['cents_cc'].items())
+            if cut is not None and si == 0:
+                cents += float(cut[b])
+            if cut2 is not None and (si == 1 or (si == 0 and len(stages) == 1)):
+                cents += float(cut2[b])
             target = min(max(s['base_fc'] * 2.0 ** (cents / 1200.0), 20.0), sr * 0.45)
             if b == 0:
                 sm[si] = target
@@ -1113,8 +1465,28 @@ def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s, sample_s=None, n_hold
                 sm[si] += (target - sm[si]) * ks
                 fc = sm[si]
             res = s['res_db'] + sum(c * float(cc_fn(n, t)) / 127.0 for n, c in s['res_cc'].items())
+            if resl is not None and si == 0:
+                res += float(resl[b])
+            if res2l is not None and (si == 1 or (si == 0 and len(stages) == 1)):
+                res += float(res2l[b])
             q = 0.7071 * 10.0 ** (res / 20.0)
             secs.extend(_filter_sections(s['kind'], fc, q, s['gain_db'], sr))
+        # A4 EQ: per-band coefficients rebuilt every block (static bands too, as state), pushed through the
+        # same stateful chain, so a waved band does not zipper (the params are 5 ms smoothed like the cutoff)
+        for ei, e in enumerate(eq_bands):
+            lfo_v = e['lfo'][b] if b < len(e['lfo']) else np.zeros(3)
+            target = np.array([min(max(e['base_freq'] + _cc_stage(e['freq_cc'], cc_fn, t) + float(lfo_v[0]),
+                                       0.5), 0.495 * float(sr)),
+                               e['base_bw'] + _cc_stage(e['bw_cc'], cc_fn, t) + float(lfo_v[1]),
+                               e['base_gain'] + _cc_stage(e['gain_cc'], cc_fn, t) + float(lfo_v[2])],
+                              dtype=np.float64)
+            if b == 0:
+                sm_eq[ei] = target
+                p = target
+            else:
+                sm_eq[ei] += (target - sm_eq[ei]) * ks
+                p = sm_eq[ei]
+            secs.append(_eq_coeffs(e['kind'], p[0], p[1], p[2], sr))
         for k, (bb, aa) in enumerate(secs):
             seg, zi[k] = sig.lfilter(bb, aa, y[i0:i1].astype(np.float64), axis=0, zi=zi[k])
             y[i0:i1] = seg.astype(np.float32)
@@ -1279,7 +1651,7 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     n_glide = min(n_glide, max(0, n_hold - 1))
     if _RS is None:
         _warn_numpy_voice()
-    dyn = _has_dyn_filter(reg) and cc_fn is not None
+    dyn = _has_dyn_filter(reg)
     # A3 ampeg: the note-on envelope (CC terms frozen at note-on), or one per 32-sample block when
     # `ampeg_dynamic=1` re-reads them as the note plays
     env9 = _eg9(reg, _AMP_KEYS, sample_s, vel, cc_fn, float(on_s))
@@ -1323,9 +1695,32 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
             depth = reg.get('pitcheg_depth', 0.0) + reg.get('pitcheg_vel2depth', 0.0) * (vel / 127.0) \
                 + _cc_stage(reg.get('pitcheg_depth_oncc', {}), cc_fn, float(on_s) + t_since if pit_live else float(on_s))
             pit_mults.append(2.0 ** (val * depth / 1200.0))
+    # A4: every LFO the region carries, per 32-sample block (the pitch cents fold into the same per-block
+    # read-rate multipliers as the pitcheg; volume dB + amplitude percent into the note's gain multipliers)
+    mods = _eval_mods(reg, n_blocks, cc_fn if cc_fn is not None else (lambda n, t: 0.0), float(on_s), sr)
+    if mods['any'] and np.any(mods['pitch'] != 0.0):
+        if pit_mults is None:
+            pit_mults = [1.0] * n_blocks
+        pit_mults = [pm * 2.0 ** (float(c) / 1200.0) for pm, c in zip(pit_mults, mods['pitch'])]
+    def _apply_block_gain(y):
+        if mods['any'] and (np.any(mods['gain_db'] != 0.0) or np.any(mods['amplitude_pct'] != 0.0)):
+            m = len(y)
+            for b in range((m + 31) // 32):
+                i0, i1 = b * 32, min(m, (b + 1) * 32)
+                g = 10.0 ** (float(mods['gain_db'][b]) / 20.0) * max(0.0, 1.0 + float(mods['amplitude_pct'][b]) / 100.0)
+                if g != 1.0:
+                    y[i0:i1] *= np.float32(g)
+        return y
     if _RS is not None and opts.get('interp', 'cubic') == 'cubic' and not opts.get('python_voice') and not dyn:
+        # the volume/amplitude LFOs' per-block multipliers ride the Rust voice's gain, exactly as
+        # VoicePlan.block_gain does in the whole-track renderer (the amp envelope's own per-block gain)
+        bg = None
+        if mods['any'] and (np.any(mods['gain_db'] != 0.0) or np.any(mods['amplitude_pct'] != 0.0)):
+            bg = [10.0 ** (float(d) / 20.0) * max(0.0, 1.0 + float(v) / 100.0)
+                  for d, v in zip(mods['gain_db'], mods['amplitude_pct'])]
         y = _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
-                             glide_cents, sample_s, sr, opts, env9=env9, dyn_env=dyn_env, pitcheg=pit_mults)
+                             glide_cents, sample_s, sr, opts, env9=env9, dyn_env=dyn_env, pitcheg=pit_mults,
+                             block_gain=bg)
         if _amp_pan_active(reg):
             y = _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s)
         return _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
@@ -1418,7 +1813,8 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     y *= gain[:, None].astype(np.float32)
 
     y *= np.float32(_static_gain(reg, pitch, vel))
-
+    # A4 block gains (the volume/amplitude LFOs), before the filters and pan stage
+    y = _apply_block_gain(y)
     if dyn:
         y = _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s, sample_s=sample_s, n_hold=n_hold)
     elif reg['cutoff'] or reg.get('fil2_type'):
@@ -1437,7 +1833,7 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
 
 
 def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
-                     glide_cents, sample_s, sr, opts, env9=None, dyn_env=None, pitcheg=None):
+                     glide_cents, sample_s, sr, opts, env9=None, dyn_env=None, pitcheg=None, block_gain=None):
     """The audio half of `_render_voice` in Rust: read positions, envelope, cubic read, gain, filters, pan.
 
     Bit-identical to the numpy path up to the filters; the filters run the biquad's difference equation instead of its
@@ -1464,7 +1860,7 @@ def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel
                              int(n_hold), int(n_rel), bool(looping), int(ls), int(le), bool(reg['reverse']),
                              int(n_glide), float(glide_cents), [float(v) for v in env], float(sr), end_fade,
                              np.float32(gain), biquads, [np.float32(gl), np.float32(gr)],
-                             dyn_env, pitcheg)
+                             dyn_env, pitcheg, block_gain)
 
 
 def _voice_tail(y, reg, on_s, sr, dyn_level, level_curve):

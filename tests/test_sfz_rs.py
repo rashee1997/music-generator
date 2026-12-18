@@ -167,6 +167,19 @@ class SfzRustMatchesPython(unittest.TestCase):
                     (2.0, 69, 100, 0.8, {'cc': {'1': [[0.0, 0.0], [0.5, 127.0]]}}),
                     (3.0, 81, 90, 0.5)])
 
+    def test_a4_lfos_and_eq(self):
+        # pitch/volume/amplitude/pan/width LFOs + filter LFOs + the EQ bands and their lfoN targets
+        text = ('<region> sample=a220.wav key=57 pitch_keycenter=57 lfo01_freq=5 lfo01_pitch=50 lfo01_wave=1 '
+                'lfo01_volume=2 lfo01_amplitude=30 lfo01_count=8\n'
+                '<region> sample=b660.wav key=69 pitch_keycenter=69 amplfo_depth=1.5 amplfo_freq=0.6 '
+                'fillfo_depth=1200 fillfo_freq=4 cutoff=800 fil_type=lpf_2p\n'
+                '<region> sample=loop.wav key=60 pitch_keycenter=60 lfo01_freq=2 lfo01_pan=40 lfo01_width=30 '
+                'lfo01_wave2=0 lfo01_ratio2=0.5 lfo01_scale2=0.2\n'
+                '<region> sample=long.wav key=57 pitch_keycenter=57 eq1_freq=1200 eq1_gain=6 eq1_bw=1 '
+                'eq2_type=hshelf eq2_freq=4000 eq2_gain=-3 eq3_type=lshelf eq3_freq=200 eq3_gain=4 '
+                'lfo01_freq=2.5 lfo01_eq1gain=3 lfo01_eq1freq=300\n')
+        self._both(text, [(0.0, 57, 100, 0.9), (1.0, 69, 100, 0.9), (2.0, 60, 100, 0.9), (3.0, 57, 100, 0.9)])
+
     def test_slurred_legato(self):
         self._both('<region> sample=loop.wav lokey=40 hikey=90 pitch_keycenter=60\n',
                    [(0.0, 60, 90, 0.3, {'art': 'legato'}), (0.3, 62, 90, 0.3, {'art': 'legato'}),

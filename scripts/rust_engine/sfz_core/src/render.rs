@@ -19,9 +19,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use crate::blend::phase_align_blend;
-use crate::dsp::{biquad, biquads_stereo, butter8_lowpass, filter_sections, interp_points, is_filter_type, pan_gains, sosfilt_stereo, xf_gain, xfade_loop, BUTTER4_Q};
-use crate::parse::{py_round, Patch, Region};
-use crate::voice::{env_bend, env_value, linspace_at, render_voice, DynFilter, FilegEnv, FilterStage, VoicePlan};
+use crate::dsp::{biquad, biquads_stereo, butter8_lowpass, eq_biquad, filter_sections, interp_points, is_filter_type, lfo_wave, pan_gains, sosfilt_stereo, xf_gain, xfade_loop, BUTTER4_Q};
+use crate::parse::{py_round, LfoSpec, Patch, Region};
+use crate::voice::{env_bend, env_value, linspace_at, render_voice, DynFilter, EqDynBand, FilegEnv, FilterStage, VoicePlan};
 use crate::wav::Sample;
 
 /// Where sample frames come from (the disk natively, memory the page filled in the browser).
@@ -210,6 +210,9 @@ struct AmpPanStage {
     amplitude_cc: Vec<(u32, f64)>,
     pan_cc: Vec<(u32, f64)>,
     width_cc: Vec<(u32, f64)>,
+    /// A4 `lfoN_pan`/`lfoN_width`: per-block additive pan/width (the same block the other mods use)
+    pan_lfo: Vec<f64>,
+    width_lfo: Vec<f64>,
 }
 
 impl Layer {
@@ -524,6 +527,157 @@ fn eg9(delay: f64, hold: f64, attack: f64, decay: f64, sustain: f64, start: f64,
     ]
 }
 
+/// A4: modulation blocks for one note: every LFO the region carries, evaluated once per 32-sample block (the same
+/// block the dyn filter and the amp/pan stage use). `pitch`/`gain_db`/`amplitude_pct` carry the v1 pitchlfo/
+/// amplfo and the `lfoN_pitch`/`volume`/`amplitude` targets; `cut`/`cut2`/`res`/`res2` carry fillfo and the
+/// `lfoN_cutoff`/`cutoff2`/`resonance`/`resonance2` targets; `eq` carries the `lfoN_eqNGain/Freq/Bw` targets as
+/// per-block `(freq, bw, gain)` additions. Depth ranges follow `Defaults.cpp`: pitch and filter modulations are
+/// in cents, volume in dB, amplitude in percent.
+struct ModSeries {
+    pitch: Vec<f64>,
+    gain_db: Vec<f64>,
+    amplitude_pct: Vec<f64>,
+    pan: Vec<f64>,
+    width: Vec<f64>,
+    cut: Vec<f64>,
+    cut2: Vec<f64>,
+    res: Vec<f64>,
+    res2: Vec<f64>,
+    eq: Vec<[f64; 9]>,
+    any: bool,
+}
+
+/// One LFO's contribution: the sfizz/ARIA wave value over the note, per 32-sample block, times the (possibly
+/// modulated) depth. Delay/fade extras are sampled once at the note-on (as in sfizz `LFO::start`), while freq,
+/// phase offset and depth follow the controllers per block. `count > 0` stops the phase after that many cycles.
+/// For SFZ v1 LFOs (`v1`) `wave` uses the v1 numbers (0 sine, 1 triangle, 2 square, 3 saw); for v2 the ARIA
+/// numbers directly (see `dsp::lfo_wave`), and the optional second wave (`wave2` with its `ratio2`, `scale2`,
+/// `offset2`) folds in as sfizz's normalised sub-wave sum.
+#[allow(clippy::too_many_arguments)]
+fn lfo_series(spec: &LfoSpec, depth: f64, depth_cc: &BTreeMap<u32, f64>, v1: bool,
+              n_blocks: usize, ctx: &Ctx, note: usize, on: f64, sr: f64) -> Vec<f64> {
+    let zeros = vec![0.0f64; n_blocks];
+    if depth == 0.0 && depth_cc.is_empty() {
+        return zeros;
+    }
+    let delay = (spec.delay + cc_sum(&spec.delay_cc, ctx, note, on)).max(0.0);
+    let fade = (spec.fade + cc_sum(&spec.fade_cc, ctx, note, on)).max(0.0);
+    let wave = if v1 {
+        // v1 numbers -> ARIA numbers: 0 sine(1), 1 triangle(0), 2 square(3), 3 saw(7)
+        match spec.wave { 0 => 1, 1 => 0, 2 => 3, 3 => 7, w => w }
+    } else {
+        spec.wave
+    };
+    let wave2 = if v1 { -1 } else { spec.wave2 };
+    let sub = wave2 >= 0;
+    let uscale = spec.scale;
+    let s2s = spec.scale2;
+    let dt = 32.0 / sr;
+    let mut out = vec![0.0f64; n_blocks];
+    let mut cycles = 0.0f64;
+    for b in 0..n_blocks {
+        let i0 = b * 32;
+        let t = on + i0 as f64 / sr;
+        let t_mid = t + 16.0 / sr;
+        let t_since = t_mid - on;
+        if t_since < delay {
+            continue;
+        }
+        let freq = (spec.freq + cc_sum(&spec.freq_cc, ctx, note, t)).max(0.0);
+        cycles += freq * dt;
+        if spec.count > 0.0 && cycles > spec.count {
+            cycles = spec.count;
+        }
+        let phase = (spec.phase + cc_sum(&spec.phase_cc, ctx, note, t)).rem_euclid(1.0);
+        let u = (cycles + phase).rem_euclid(1.0);
+        let w = lfo_wave(wave, u);
+        let mut acc = spec.offset + uscale * w;
+        if sub {
+            let u2 = cycles.mul_add(spec.ratio2, 0.0).rem_euclid(1.0);
+            acc += spec.offset2 + s2s * lfo_wave(wave2, u2);
+        }
+        let den = uscale + if sub { s2s } else { 0.0 };
+        let shape = if den.abs() > 1e-9 { acc / den } else { 0.0 };
+        let dep = depth + cc_sum(depth_cc, ctx, note, t);
+        let ff = if fade <= 0.0 { 1.0 } else { ((t_since - delay) / fade).clamp(0.0, 1.0) };
+        out[b] = shape * dep * ff;
+    }
+    out
+}
+
+/// All of a region's LFOs as per-block series, clamped to each target's sfizz depth range. The pitch target is
+/// shared by `pitchlfo` and `lfoN_pitch` (whose depth is already in cents at CC 127).
+fn eval_mods(r: &Region, n_blocks: usize, ctx: &Ctx, note: usize, on: f64, sr: f64) -> ModSeries {
+    let mut m = ModSeries {
+        pitch: vec![0.0; n_blocks], gain_db: vec![0.0; n_blocks], amplitude_pct: vec![0.0; n_blocks],
+        pan: vec![0.0; n_blocks], width: vec![0.0; n_blocks], cut: vec![0.0; n_blocks], cut2: vec![0.0; n_blocks],
+        res: vec![0.0; n_blocks], res2: vec![0.0; n_blocks], eq: vec![[0.0; 9]; n_blocks], any: false,
+    };
+    let pitchlfo = lfo_series(&r.pitchlfo, r.pitchlfo_depth, &r.pitchlfo_depth_cc, true, n_blocks, ctx, note, on, sr);
+    let amplfo = lfo_series(&r.amplfo, r.amplfo_depth, &r.amplfo_depth_cc, true, n_blocks, ctx, note, on, sr);
+    let fillfo = lfo_series(&r.fillfo, r.fillfo_depth, &r.fillfo_depth_cc, true, n_blocks, ctx, note, on, sr);
+    let has_v1 = r.pitchlfo_depth != 0.0 || !r.pitchlfo_depth_cc.is_empty()
+        || r.amplfo_depth != 0.0 || !r.amplfo_depth_cc.is_empty()
+        || r.fillfo_depth != 0.0 || !r.fillfo_depth_cc.is_empty();
+    for i in 0..n_blocks {
+        m.pitch[i] += pitchlfo[i];
+        m.gain_db[i] += amplfo[i];
+        m.cut[i] += fillfo[i];
+    }
+    if has_v1 {
+        m.any = true;
+    }
+    for (ln, spec) in &r.lfos {
+        let Some(targets) = r.lfo_targets.get(ln) else { continue };
+        for (name, tgt) in targets {
+            // depth maps use target units at CC 127 (sfizz `depth_onccN`): the `lfoN_<t>_onccN` opcode value
+            let series = lfo_series(spec, tgt.depth, &tgt.oncc, false, n_blocks, ctx, note, on, sr);
+            let push = |acc: &mut Vec<f64>, i: usize, v: f64| { acc[i] += v; };
+            for i in 0..n_blocks {
+                match name.as_str() {
+                    "pitch" => push(&mut m.pitch, i, series[i]),
+                    "volume" => push(&mut m.gain_db, i, series[i]),
+                    "amplitude" => push(&mut m.amplitude_pct, i, series[i]),
+                    "pan" => push(&mut m.pan, i, series[i]),
+                    "width" => push(&mut m.width, i, series[i]),
+                    "cutoff" => push(&mut m.cut, i, series[i]),
+                    "cutoff2" => push(&mut m.cut2, i, series[i]),
+                    "resonance" => push(&mut m.res, i, series[i]),
+                    "resonance2" => push(&mut m.res2, i, series[i]),
+                    "eq1gain" | "eq2gain" | "eq3gain" => m.eq[i][band_of(name) * 3 + 2] += series[i],
+                    "eq1freq" | "eq2freq" | "eq3freq" => m.eq[i][band_of(name) * 3] += series[i],
+                    "eq1bw" | "eq2bw" | "eq3bw" => m.eq[i][band_of(name) * 3 + 1] += series[i],
+                    _ => {}
+                }
+            }
+            m.any = true;
+        }
+    }
+    // sfizz depth ranges: pitch/fil in cents around the static value, volume in dB, amplitude in percent,
+    // pan/width in points, resonance in dB, EQ freq Hz / bw octaves / gain dB
+    for i in 0..n_blocks {
+        m.pitch[i] = m.pitch[i].clamp(-1200.0, 1200.0);
+        m.gain_db[i] = m.gain_db[i].clamp(-10.0, 10.0);
+        m.amplitude_pct[i] = m.amplitude_pct[i].clamp(-125.0, 125.0);
+        m.pan[i] = m.pan[i].clamp(-100.0, 100.0);
+        m.width[i] = m.width[i].clamp(-100.0, 100.0);
+        m.cut[i] = m.cut[i].clamp(-1200.0, 1200.0);
+        m.cut2[i] = m.cut2[i].clamp(-1200.0, 1200.0);
+        m.res[i] = m.res[i].clamp(-96.0, 96.0);
+        m.res2[i] = m.res2[i].clamp(-96.0, 96.0);
+    }
+    m
+}
+
+/// Band index 0..2 from an `eqN<field>` target name
+fn band_of(name: &str) -> usize {
+    match name.as_bytes().get(2) {
+        Some(b'2') => 1,
+        Some(b'3') => 2,
+        _ => 0,
+    }
+}
+
 /// `sfz_py._render_voice` up to the audio: the read plan, the source (anti-aliased, auto-looped) and the gains.
 fn make_layer(
     r: &Region,
@@ -691,19 +845,41 @@ fn make_layer(
     } else {
         Vec::new()
     };
+    // A4: every LFO the region carries, per 32-sample block (the pitch cents fold into the same per-block
+    // read-rate multipliers as the pitcheg; volume dB + amplitude percent into the note's gain multipliers)
+    let mods = eval_mods(r, n_blocks, ctx, note, a.on, sr);
+    let mut pitcheg = pitcheg;
+    if mods.any && mods.pitch.iter().any(|&c| c != 0.0) {
+        if pitcheg.is_empty() {
+            pitcheg = vec![1.0; n_blocks];
+        }
+        for (i, &c) in mods.pitch.iter().enumerate() {
+            pitcheg[i] *= 2f64.powf(c / 1200.0);
+        }
+    }
+    let block_gain: Vec<f64> = if mods.any && (mods.gain_db.iter().any(|&d| d != 0.0) || mods.amplitude_pct.iter().any(|&v| v != 0.0)) {
+        mods.gain_db.iter().zip(&mods.amplitude_pct)
+            .map(|(&d, &v)| 10f64.powf(d / 20.0) * (1.0 + v / 100.0).max(0.0)).collect()
+    } else {
+        Vec::new()
+    };
     let gain = static_gain(r, a.pitch, vel) as f32;
     let base_pan = static_pan(r, a.pitch, vel);
     let w0 = r.width.clamp(-100.0, 100.0);
     let has_cc = !r.gain_cc.is_empty() || !r.amplitude_cc.is_empty() || !r.pan_cc.is_empty() || !r.width_cc.is_empty();
+    let lfo_pan = mods.any && mods.pan.iter().any(|&c| c != 0.0);
+    let lfo_width = mods.any && mods.width.iter().any(|&c| c != 0.0);
     let amp_pan = AmpPanStage {
-        active: has_cc || (w0 - 100.0).abs() > 1e-9,
-        has_cc,
+        active: has_cc || lfo_pan || lfo_width || (w0 - 100.0).abs() > 1e-9,
+        has_cc: has_cc || lfo_pan || lfo_width,
         w0,
         base_pan,
         gain_cc: r.gain_cc.iter().map(|(&n, &v)| (n, v)).collect(),
         amplitude_cc: r.amplitude_cc.iter().map(|(&n, &v)| (n, v)).collect(),
         pan_cc: r.pan_cc.iter().map(|(&n, &v)| (n, v)).collect(),
         width_cc: r.width_cc.iter().map(|(&n, &v)| (n, v)).collect(),
+        pan_lfo: if lfo_pan { mods.pan.clone() } else { Vec::new() },
+        width_lfo: if lfo_width { mods.width.clone() } else { Vec::new() },
     };
     // A1: the cutoff of each filter stage (1 and its optional second filter in series) is
     //   cutoff * 2^(((key - fil_keycenter)*fil_keytrack + fil_veltrack*vel/127 + fil_random*jitter) / 1200)
@@ -741,7 +917,31 @@ fn make_layer(
         || r.fileg_attack.seconds(sample_s) > 0.0 || r.fileg_decay.seconds(sample_s) > 0.0
         || r.fileg_hold.seconds(sample_s) > 0.0 || r.fileg_delay.seconds(sample_s) > 0.0
         || !r.fileg_attack_oncc.is_empty() || !r.fileg_decay_oncc.is_empty() || !r.fileg_delay_oncc.is_empty();
-    let dynamic = (has_cc || fileg_active) && (s1.is_some() || s2.is_some());
+    // A4: the LFOs that move the filter cutoff/resonance also drive the dynamic path; the EQ bands (static or
+    // `lfoN_eq...`-driven) do too, even with no filter stage at all (SSO's vibrato band is exactly that).
+    let cut_active = mods.any && (mods.cut.iter().any(|&c| c != 0.0) || mods.cut2.iter().any(|&c| c != 0.0)
+        || mods.res.iter().any(|&c| c != 0.0) || mods.res2.iter().any(|&c| c != 0.0));
+    let mut eq_bands: Vec<EqDynBand> = Vec::new();
+    for (i, b) in r.eq.iter().enumerate() {
+        let has = b.gain != 0.0 || b.vel2gain != 0.0 || b.vel2freq != 0.0
+            || !b.freq_cc.is_empty() || !b.gain_cc.is_empty() || !b.bw_cc.is_empty()
+            || mods.eq.iter().any(|a| a[i * 3] != 0.0 || a[i * 3 + 1] != 0.0 || a[i * 3 + 2] != 0.0);
+        if !has {
+            continue;
+        }
+        eq_bands.push(EqDynBand {
+            kind: b.typ.clone(),
+            base_freq: (b.freq + b.vel2freq * (vel / 127.0)).max(0.0),
+            base_bw: b.bw,
+            base_gain: b.gain + b.vel2gain * (vel / 127.0),
+            freq_cc: b.freq_cc.iter().map(|(&n, &x)| (n, x)).collect(),
+            gain_cc: b.gain_cc.iter().map(|(&n, &x)| (n, x)).collect(),
+            bw_cc: b.bw_cc.iter().map(|(&n, &x)| (n, x)).collect(),
+            lfo: mods.eq.iter().map(|a| [a[i * 3], a[i * 3 + 1], a[i * 3 + 2]]).collect(),
+        });
+    }
+    let dynamic = (has_cc || fileg_active || cut_active) && (s1.is_some() || s2.is_some());
+    let dyn_eq = !eq_bands.is_empty() || dynamic;
     let mut bqs = Vec::new();
     let mut stages: Vec<FilterStage> = Vec::new();
     for s in [s1, s2].into_iter().flatten() {
@@ -792,7 +992,20 @@ fn make_layer(
     } else {
         None
     };
-    let dyn_filter = if dynamic { Some(Box::new(DynFilter { stages, post, fileg })) } else { None };
+    let dyn_filter = if dyn_eq {
+        Some(Box::new(DynFilter {
+            stages,
+            post,
+            fileg,
+            eq: if eq_bands.is_empty() { None } else { Some(eq_bands) },
+            cut_lfo: if mods.any && mods.cut.iter().any(|&c| c != 0.0) { mods.cut.clone() } else { Vec::new() },
+            cut2_lfo: if mods.any && mods.cut2.iter().any(|&c| c != 0.0) { mods.cut2.clone() } else { Vec::new() },
+            res_lfo: if mods.any && mods.res.iter().any(|&c| c != 0.0) { mods.res.clone() } else { Vec::new() },
+            res2_lfo: if mods.any && mods.res2.iter().any(|&c| c != 0.0) { mods.res2.clone() } else { Vec::new() },
+        }))
+    } else {
+        None
+    };
     let plan = VoicePlan {
         start,
         stop,
@@ -808,6 +1021,7 @@ fn make_layer(
         env,
         dyn_env,
         pitcheg,
+        block_gain,
         sr,
         end_fade: (p.sample_end_fade_s * sr) as usize,
         gain,
@@ -1112,16 +1326,18 @@ pub fn plan_track(
 fn apply_dyn_filter(y: &mut [f32], df: &DynFilter, ctx: &Ctx, note: usize, on: f64) {
     let stages = &df.stages;
     let post = &df.post;
+    let eq_bands: &[EqDynBand] = df.eq.as_deref().unwrap_or(&[]);
     let sr = ctx.p.sr;
     let m = y.len() / 2;
-    if m < 8 || stages.is_empty() {
+    if m < 8 || df.stages.is_empty() && eq_bands.is_empty() {
         return;
     }
     const HOP: usize = 32;
     let ks = 1.0 - (-(HOP as f64) / (sr * 0.005)).exp();
-    let total: usize = stages.iter().map(|s| dyn_section_count(&s.kind)).sum::<usize>() + post.len();
+    let total: usize = stages.iter().map(|s| dyn_section_count(&s.kind)).sum::<usize>() + post.len() + eq_bands.len();
     let mut st = vec![[0.0f64; 4]; total];
     let mut sm = vec![0.0f64; stages.len()];
+    let mut sm_eq = vec![[0.0f64; 3]; eq_bands.len()];
     let nblocks = (m + HOP - 1) / HOP;
     for b in 0..nblocks {
         let i0 = b * HOP;
@@ -1160,6 +1376,17 @@ fn apply_dyn_filter(y: &mut [f32], df: &DynFilter, ctx: &Ctx, note: usize, on: f
             for &(n, c) in &s.cents_cc {
                 cents += c * ctx.cc_at(n, t, note) / 127.0;
             }
+            // A4 cutoff/resonance LFOs (fillfo, lfoN_cutoff/cutoff2/resonance/resonance2)
+            if let Some(&v) = df.cut_lfo.get(b) {
+                if si == 0 {
+                    cents += v;
+                }
+            }
+            if let Some(&v) = df.cut2_lfo.get(b) {
+                if si == 1 || (si == 0 && stages.len() == 1) {
+                    cents += v;
+                }
+            }
             let target = (s.base_fc * 2f64.powf(cents / 1200.0)).clamp(20.0, sr * 0.45);
             let fc = if b == 0 {
                 sm[si] = target;
@@ -1172,10 +1399,41 @@ fn apply_dyn_filter(y: &mut [f32], df: &DynFilter, ctx: &Ctx, note: usize, on: f
             for &(n, c) in &s.res_cc {
                 res += c * ctx.cc_at(n, t, note) / 127.0;
             }
+            if let Some(&v) = df.res_lfo.get(b) {
+                if si == 0 {
+                    res += v;
+                }
+            }
+            if let Some(&v) = df.res2_lfo.get(b) {
+                if si == 1 || (si == 0 && stages.len() == 1) {
+                    res += v;
+                }
+            }
             let q = 0.7071 * 10f64.powf(res / 20.0);
             secs.extend(filter_sections(&s.kind, fc, q, s.gain_db, sr));
         }
         secs.extend_from_slice(post);
+        // A4 EQ: per-band coefficients rebuilt every block (static bands too, as state), pushed through the same
+        // state array, so a waved band does not zipper (the params are 5 ms smoothed like the cutoff).
+        for (ei, e) in eq_bands.iter().enumerate() {
+            let lfo_v = e.lfo.get(b).copied().unwrap_or([0.0; 3]);
+            let qc = |m: &Vec<(u32, f64)>| -> f64 { m.iter().map(|&(n, v)| v * ctx.cc_at(n, t, note) / 127.0).sum() };
+            let target = [
+                (e.base_freq + qc(&e.freq_cc) + lfo_v[0]).clamp(0.5, 0.495 * sr),
+                e.base_bw + qc(&e.bw_cc) + lfo_v[1],
+                e.base_gain + qc(&e.gain_cc) + lfo_v[2],
+            ];
+            let p = if b == 0 {
+                sm_eq[ei] = target;
+                target
+            } else {
+                for k in 0..3 {
+                    sm_eq[ei][k] += (target[k] - sm_eq[ei][k]) * ks;
+                }
+                sm_eq[ei]
+            };
+            secs.push(eq_biquad(&e.kind, p[0], p[1], p[2], sr));
+        }
         for (k, bq) in secs.iter().enumerate() {
             let [b0, b1, b2, a1, a2] = *bq;
             let s = &mut st[k];
@@ -1250,6 +1508,13 @@ fn apply_amp_pan(y: &mut [f32], s: &AmpPanStage, ctx: &Ctx, note: usize, on: f64
         for &(n, v) in &s.width_cc {
             wx += v * ctx.cc_at(n, t, note) / 127.0;
         }
+        // A4 `lfoN_pan`/`lfoN_width`: the per-block LFO addition, folded in before the same smoothing
+        if let Some(&v) = s.pan_lfo.get(b) {
+            pdelta += v;
+        }
+        if let Some(&v) = s.width_lfo.get(b) {
+            wx += v;
+        }
         let g_target = 10f64.powf(db / 20.0) * (1.0 + ampx / 100.0).max(0.0);
         let w_target = (s.w0 + wx).clamp(-100.0, 100.0);
         if b == 0 {
@@ -1278,6 +1543,7 @@ fn apply_amp_pan(y: &mut [f32], s: &AmpPanStage, ctx: &Ctx, note: usize, on: f64
 }
 
 fn render_layer(ctx: &Ctx, l: &Layer, note: usize) -> Vec<f32> {
+    // render_voice folds the plan's per-block gain multipliers in with the envelope (A4 volume/amplitude LFOs)
     let mut y = render_voice(&l.src, &l.plan);
     if let Some(df) = &l.plan.dyn_filter {
         apply_dyn_filter(&mut y, df, ctx, note, l.on);

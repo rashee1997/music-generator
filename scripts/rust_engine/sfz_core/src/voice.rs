@@ -26,8 +26,12 @@ pub struct VoicePlan {
     /// A3 `ampeg_dynamic=1`: one `env` per 32-sample block (the CC terms re-read as the note plays);
     /// empty when the envelope is static (the note-on values in `env`)
     pub dyn_env: Vec<[f64; 9]>,
-    /// A3 `pitcheg`: one read-rate multiplier per 32-sample block (2^(cents/1200)); empty when none
+    /// A3 `pitcheg`: one read-rate multiplier per 32-sample block (2^(cents/1200), and A4's pitch LFO
+    /// cents folded into the same multipliers); empty when none
     pub pitcheg: Vec<f64>,
+    /// A4: one gain multiplier per 32-sample block from `amplfo_depth` (dB) and `lfoN_volume` (dB) +
+    /// `lfoN_amplitude` (percent); empty when the region has no volume/amplitude LFO
+    pub block_gain: Vec<f64>,
     pub sr: f64,
     pub end_fade: usize,
     pub gain: f32,
@@ -51,6 +55,22 @@ pub struct FilterStage {
     pub res_cc: Vec<(u32, f64)>,
 }
 
+/// A4: one EQ band that moves: the note's base params after the velocity terms, the LFO-supplied additive
+/// params per 32-sample block, and the band's state (carried in `apply_dyn_filter`'s state array).
+#[derive(Clone, Debug, Default)]
+pub struct EqDynBand {
+    pub kind: String,
+    pub base_freq: f64,
+    pub base_bw: f64,
+    pub base_gain: f64,
+    /// the band's controller terms (cents-style: opcode value times CC/127, read per block)
+    pub freq_cc: Vec<(u32, f64)>,
+    pub gain_cc: Vec<(u32, f64)>,
+    pub bw_cc: Vec<(u32, f64)>,
+    /// per-block `(freq, bw, gain)` additions from `lfoN_eqNGain/Freq/Bw` targets
+    pub lfo: Vec<[f64; 3]>,
+}
+
 /// The A1 dynamic filter chain: filter 1 and filter 2 stages, then the static `post` sections (sub_hp).
 #[derive(Clone, Debug, Default)]
 pub struct DynFilter {
@@ -58,6 +78,14 @@ pub struct DynFilter {
     pub post: Vec<[f64; 5]>,
     /// A3: the filter envelope on the cutoff (None when the region has no `fileg` opcodes)
     pub fileg: Option<Box<FilegEnv>>,
+    /// A4: the EQ bands (None when the region has no `eqN` opcodes and no `lfoN_eq...` targets)
+    pub eq: Option<Vec<EqDynBand>>,
+    /// A4: LFO additive cutoff/resonance mods per 32-sample block (`fillfo` in cents, `lfoN_cutoff`/
+    /// `lfoN_cutoff2` in cents, `lfoN_resonance`/`lfoN_resonance2` in dB); empty when none
+    pub cut_lfo: Vec<f64>,
+    pub cut2_lfo: Vec<f64>,
+    pub res_lfo: Vec<f64>,
+    pub res2_lfo: Vec<f64>,
 }
 
 /// A3: the filter envelope (`render.rs::apply_dyn_filter` evaluates `env_value` per 32-sample block and adds
@@ -295,6 +323,12 @@ pub fn gains(p: &VoicePlan, ran_out: Option<usize>) -> Vec<f64> {
             *v = 0.0;
         }
     }
+    // A4 volume/amplitude LFOs: one multiplier per 32-sample block (the `block_gain` VoicePlan field)
+    if !p.block_gain.is_empty() {
+        for (i, v) in g.iter_mut().enumerate() {
+            *v *= p.block_gain[(i / 32).min(p.block_gain.len() - 1)];
+        }
+    }
     g
 }
 
@@ -394,7 +428,7 @@ mod tests {
     fn plan(n_hold: usize, n_rel: usize) -> VoicePlan {
         VoicePlan {
             start: 0, stop: 100, step: 1.0, n_hold, n_rel, looping: false, ls: 0, le: 99, reverse: false, n_glide: 0,
-            glide_cents: 0.0, env: [0.0, 0.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0], dyn_env: vec![], pitcheg: vec![], sr: 100.0, end_fade: 2, gain: 1.0, biquads: vec![],
+            glide_cents: 0.0, env: [0.0, 0.0, 0.0, 0.0, 100.0, 0.0, 0.0, 0.0, 0.0], dyn_env: vec![], pitcheg: vec![], block_gain: vec![], sr: 100.0, end_fade: 2, gain: 1.0, biquads: vec![],
             dyn_filter: None,
             pan: [1.0, 1.0],
         }
