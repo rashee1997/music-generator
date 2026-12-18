@@ -1,0 +1,28 @@
+{
+  "name": "lc_drums_punch",
+  "character": "The drum ensemble: transients sharpened and the body tucked in the fight so the 2+2+3 groups read clearly against the clock; in the last stand a slow-attack compressor lets each stroke's front through and lifts its room, so the square bar hits like a wall without any drive.",
+  "chain": [
+    {
+      "type": "transient",
+      "attack_db": 3.0,
+      "sustain_db": -1.5,
+      "end_s": 63.31
+    },
+    {
+      "type": "compressor",
+      "threshold_db": -18.0,
+      "ratio": 3.0,
+      "attack_ms": 25.0,
+      "release_ms": 180.0,
+      "makeup_db": 2.0,
+      "start_s": 63.31,
+      "end_s": 80.96,
+      "edge_ms": 50
+    }
+  ],
+  "intent": [
+    "clear groups in the fight, a wall in the last stand, no drive"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

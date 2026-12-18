@@ -1,0 +1,23 @@
+{
+  "name": "lc_glass_dread",
+  "character": "The dead's glass note: a slow upward pitch glide (+3 semitones) on each of its last two entries and a long dark reverse swell, so the note seems to creep up behind the head and arrive before it sounds.",
+  "chain": [
+    {
+      "type": "reverse_swell",
+      "decay_s": 2.4,
+      "wet_db": -10.0
+    },
+    {
+      "type": "pitch_glide",
+      "semitones": 3.0,
+      "start_s": 86.25,
+      "end_s": 90.0,
+      "edge_ms": 80
+    }
+  ],
+  "intent": [
+    "the dead approach from behind; the last note slides up and does not land"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

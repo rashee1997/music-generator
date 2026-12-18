@@ -1,0 +1,22 @@
+{
+  "name": "lc_timpani",
+  "character": "Modelled timpani: rolls into the hits and D/G# strokes marking the fight's two-bar phrases.",
+  "description": "Modelled timpani: rolls into the hits and D/G# strokes marking the fight's two-bar phrases.",
+  "family": "struck_membrane",
+  "role": "drum",
+  "spatial": {
+    "azimuth": -10.0,
+    "elevation": 0.0,
+    "distance": 9.0,
+    "space": "last_carriage_room",
+    "kind": "bed",
+    "binaural": false,
+    "binaural_why": "timpani keep their punch outside the head filter"
+  },
+  "instrument": "synth:timpani",
+  "sources": [
+    "references/data/presets/instruments/timpani.json (the shipped physical model, its own cited sources)",
+    "reports/research_hybrid_action_train_fight.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ]
+}

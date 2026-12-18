@@ -1,0 +1,50 @@
+{
+  "name": "lc_riser",
+  "character": "INVENTED: the riser, all strings. Recorded violins in tremolo climb with a bowed-violin model layered on top whose friction swells into each hit; the filter opening is in the fx chain.",
+  "invention": true,
+  "sustain": true,
+  "range": [
+    55,
+    86
+  ],
+  "family": "bowed",
+  "role": "fx",
+  "layers": [
+    {
+      "name": "trem",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "violins",
+      "gain_db": -2.0,
+      "why": "a recorded violin section in tremolo (art per note)"
+    },
+    {
+      "name": "bow",
+      "source": "model",
+      "instrument": "violin",
+      "gain_db": -9.0,
+      "hpf_hz": 500.0,
+      "vel_xfade": [
+        60,
+        120
+      ],
+      "why": "the bow's friction grows with the dynamic"
+    }
+  ],
+  "spatial": {
+    "azimuth": -50.0,
+    "elevation": 20.0,
+    "distance": 6.0,
+    "space": "last_carriage_room",
+    "kind": "spot",
+    "binaural": true,
+    "binaural_why": "the riser lifts above and to the side, head-filtered so it climbs"
+  },
+  "fx": "lc_riser_suck",
+  "sources": [
+    "references/data/presets/instruments/<model>.json (the shipped physical model, its own cited sources)",
+    "VSCO 2 CE (CC0) for the sampled layers: references/data/presets/sfzlib/vsco2_ce.json",
+    "reports/research_hybrid_action_train_fight.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ]
+}

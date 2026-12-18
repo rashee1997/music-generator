@@ -1,0 +1,36 @@
+{
+  "name": "lc_clock_steel",
+  "character": "The wheel clock: a short metallic slap echo timed to a sixteenth at 136 BPM (110 ms) so each tick throws the second axle hit back off the tunnel wall, brighter in the fight, dry and close in the dark.",
+  "chain": [
+    {
+      "type": "delay",
+      "time_s": 0.1103,
+      "feedback": 0.18,
+      "wet_db": -14.0,
+      "end_s": 38.6,
+      "edge_ms": 60
+    },
+    {
+      "type": "delay",
+      "time_s": 0.1103,
+      "feedback": 0.1,
+      "wet_db": -20.0,
+      "start_s": 38.6,
+      "end_s": 43.01,
+      "edge_ms": 60
+    },
+    {
+      "type": "delay",
+      "time_s": 0.1103,
+      "feedback": 0.22,
+      "wet_db": -12.0,
+      "start_s": 43.01,
+      "edge_ms": 60
+    }
+  ],
+  "intent": [
+    "the second hit of each tick answered off the tunnel wall; tighter in the dark so the room seems to close in"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

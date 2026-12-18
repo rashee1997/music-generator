@@ -1,0 +1,92 @@
+{
+  "name": "lc_choir",
+  "category": "choir_layered",
+  "synthesis": "formant",
+  "character": "A western symphonic choir (Rahman's 'angelic western choir' idea, no Indian style) singing the survivors' call at half speed at the last stand: women on the line, men an octave below, an open 'ah' with the singer's ring at full voice.",
+  "style": "classical_choir",
+  "expression": "powerful",
+  "vowel": "a",
+  "voices": 16,
+  "formant_scale": 1.0,
+  "register_range": [
+    "D3",
+    "G5"
+  ],
+  "role": "melody",
+  "phrasing": {
+    "role": "melody"
+  },
+  "ensemble": {
+    "voices": 16,
+    "cohesion": 0.4,
+    "timing_spread_ms": 45,
+    "onset_spread_ms": 50,
+    "layers": [
+      {
+        "name": "women",
+        "voices": 8,
+        "select": "highest",
+        "vowel": "a",
+        "vel": [
+          1,
+          127
+        ],
+        "level_db": 0.0,
+        "pan_width": 0.7,
+        "distance_m": 9.0,
+        "overrides": {
+          "source": {
+            "register": "modal"
+          },
+          "tract": {
+            "formant_scale": 1.05
+          },
+          "vibrato": {
+            "depth_cents": 20.0,
+            "delay_s": 0.4
+          }
+        }
+      },
+      {
+        "name": "men",
+        "voices": 8,
+        "select": "highest",
+        "shift": -12,
+        "vowel": "a",
+        "vel": [
+          60,
+          127
+        ],
+        "level_db": -2.0,
+        "pan_width": 0.75,
+        "distance_m": 9.5,
+        "overrides": {
+          "source": {
+            "register": "chest"
+          },
+          "tract": {
+            "formant_scale": 0.92
+          },
+          "vibrato": {
+            "depth_cents": 16.0
+          }
+        }
+      }
+    ]
+  },
+  "spatial": {
+    "azimuth": 0.0,
+    "elevation": 12.0,
+    "distance": 10.0,
+    "space": "last_carriage_room",
+    "kind": "spot",
+    "binaural": true,
+    "binaural_why": "the choir is above and around at the last stand"
+  },
+  "sources": [
+    "references/data/vocal-engine-data/styles.json",
+    "references/instruments-and-vocals/vocals-and-choirs.md",
+    "reports/research_hybrid_action_train_fight.md",
+    "lessons E07, E20, E26 (choir layers, wide velocity steps, ragged entries)"
+  ]
+}

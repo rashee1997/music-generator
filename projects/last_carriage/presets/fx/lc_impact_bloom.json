@@ -1,0 +1,23 @@
+{
+  "name": "lc_impact_bloom",
+  "character": "The impacts: a sharpened front and a long dark tail so each hit lands hard and then fills the stage for about two seconds, dying before the next phrase.",
+  "chain": [
+    {
+      "type": "transient",
+      "attack_db": 4.0,
+      "sustain_db": -2.0
+    },
+    {
+      "type": "reverb",
+      "decay_s": 2.2,
+      "predelay_ms": 12.0,
+      "damp_hz": 3000.0,
+      "wet_db": -12.0
+    }
+  ],
+  "intent": [
+    "the four turning points: hard front, dark bloom"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

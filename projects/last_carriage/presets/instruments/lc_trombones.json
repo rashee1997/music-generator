@@ -1,0 +1,27 @@
+{
+  "name": "lc_trombones",
+  "character": "Trombones: stabs at the turning points and long roots under the last stand.",
+  "description": "Trombones: stabs at the turning points and long roots under the last stand.",
+  "family": "blown_brass",
+  "role": "bass",
+  "spatial": {
+    "azimuth": 20.0,
+    "elevation": 0.0,
+    "distance": 8.0,
+    "space": "last_carriage_room",
+    "kind": "spot",
+    "binaural": true,
+    "binaural_why": "brass row of the stage, right of centre"
+  },
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "trombone",
+    "tail_s": 1.5,
+    "articulation_default": "marcato"
+  },
+  "sources": [
+    "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges from the patch regions.",
+    "reports/research_hybrid_action_train_fight.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ]
+}

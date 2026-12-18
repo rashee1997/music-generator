@@ -1,5 +1,17 @@
 {
   "name": "performance",
-  "character": "ONE SENTENCE: what this piece needs of its parts and why (a repeated line that needs round robin, a sustaining part that needs key-off samples, a section with two mics, a modelled strike that needs takes)",
-  "note": "list only what differs from references/data/presets/performance/performance.json; a feature is inert until the engine can deliver it: a bank built with soundbank_build.py, or a model that has takes"
+  "character": "This piece plays recorded VSCO patches, physical models and the vocal engine; the only parts outside VSCO are physical models and formant voices, which hold no variants, so round robin, key-off, legato banks and mic sets are declared off rather than asked of a bank that holds none.",
+  "note": "only the keys this piece changes",
+  "round_robin": {
+    "enabled": false
+  },
+  "release": {
+    "enabled": false
+  },
+  "legato": {
+    "enabled": false
+  },
+  "mics": {
+    "enabled": false
+  }
 }

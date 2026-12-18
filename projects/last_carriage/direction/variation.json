@@ -1,8 +1,24 @@
 {
   "_what": "How the tune comes back (scripts/variation.py, references/scoring/theme-variation.md). Leave level empty to follow the plan's answer. keep_exact lists the parts that repeat on purpose.",
-  "keep_exact": [],
-  "parts": {},
-  "protect_bars": [],
-  "seed": 0,
-  "why": ""
+  "level": "a little different each time",
+  "keep_exact": ["rail_clock", "heartbeat", "sub_bass", "string_engine", "glass_cello"],
+  "parts": {
+    "tune_horns": {"level": "a little different each time", "techniques": ["rhythm", "approach", "cadence", "accent"]},
+    "tune_voice": {"level": "a little different each time", "techniques": ["neighbor", "passing", "cadence"]},
+    "choir": {"level": "a little different each time", "techniques": ["revoice", "cadence"]},
+    "voice_descant": {"level": "a little different each time", "techniques": ["neighbor", "approach"]},
+    "high_strings": {"level": "changes a lot each time", "techniques": ["revoice", "octave", "thin", "accent"]},
+    "drums": {"level": "changes a lot each time", "techniques": ["fill", "ghost", "accent"]},
+    "timpani": {"level": "a little different each time", "techniques": ["fill", "accent"]},
+    "trombones": {"level": "a little different each time", "techniques": ["revoice", "rhythm", "accent"]},
+    "tuba": {"off": true},
+    "braam": {"off": true},
+    "impacts": {"off": true},
+    "riser": {"off": true},
+    "low_piano": {"off": true},
+    "breath": {"off": true}
+  },
+  "protect_bars": [10, 11, 39, 40, 50, 54],
+  "seed": 7,
+  "why": "The plan's answer: 'a little different each time'. The rail clock, heartbeat, sub pedal, celli engine and the glass note are the train and the dead: they repeat by design (the composer brief's copy_ok), so they stay exact. The horn call's first statement (bars 10-11), the stopped-clock cut (bar 39), the last-stand downbeat (bar 40) and the hits at bars 50 and 54 are sync points to picture and stay as written. Impacts, BRAAM, riser, tuba hits, low piano and the breath cluster are one-off events, not returns, so variation is off for them."
 }

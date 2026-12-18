@@ -1,0 +1,37 @@
+{
+  "name": "lc_riser_suck",
+  "character": "The riser: a low-pass sweep opening through each build, then at the cut loose bar the riser played into a reverse swell, a sound sucked backwards into the biggest hit.",
+  "chain": [
+    {
+      "type": "filter_sweep",
+      "kind": "lowpass",
+      "f_start_hz": 400.0,
+      "f_end_hz": 9000.0,
+      "start_s": 8.82,
+      "end_s": 12.35,
+      "curve": "exp"
+    },
+    {
+      "type": "filter_sweep",
+      "kind": "lowpass",
+      "f_start_hz": 300.0,
+      "f_end_hz": 12000.0,
+      "start_s": 55.37,
+      "end_s": 61.54,
+      "curve": "exp"
+    },
+    {
+      "type": "reverse_swell",
+      "decay_s": 1.8,
+      "wet_db": -4.0,
+      "start_s": 61.54,
+      "end_s": 63.31,
+      "edge_ms": 40
+    }
+  ],
+  "intent": [
+    "the endless rise in the horde, then the backwards suck in the silence"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

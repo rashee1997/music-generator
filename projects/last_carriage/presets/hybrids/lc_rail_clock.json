@@ -1,0 +1,47 @@
+{
+  "name": "lc_rail_clock",
+  "character": "INVENTED: the train's wheel clock. A recorded marimba gives each tick a hard wooden click at written pitch, and a steel-rail model an octave below rings under it like a wheel striking a rail joint.",
+  "invention": true,
+  "sustain": false,
+  "range": [
+    60,
+    90
+  ],
+  "family": "struck_pitched",
+  "role": "arp",
+  "layers": [
+    {
+      "name": "click",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "marimba",
+      "gain_db": -3.0,
+      "why": "a recorded hard-mallet attack: the tick"
+    },
+    {
+      "name": "rail",
+      "source": "model",
+      "instrument": "rail_harp",
+      "transpose": -12,
+      "gain_db": -6.0,
+      "hpf_hz": 180.0,
+      "why": "free-free steel bars an octave down: the wheel on the rail joint"
+    }
+  ],
+  "spatial": {
+    "azimuth": 0.0,
+    "elevation": -20.0,
+    "distance": 2.0,
+    "space": "last_carriage_room",
+    "kind": "spot",
+    "binaural": true,
+    "binaural_why": "the clock is under our feet: head-filtered so it sits below on headphones"
+  },
+  "fx": "lc_clock_steel",
+  "sources": [
+    "references/data/presets/instruments/<model>.json (the shipped physical model, its own cited sources)",
+    "VSCO 2 CE (CC0) for the sampled layers: references/data/presets/sfzlib/vsco2_ce.json",
+    "reports/research_hybrid_action_train_fight.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ]
+}

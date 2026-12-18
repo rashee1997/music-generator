@@ -33,5 +33,9 @@
       "ostinato": 0.0,
       "arp": -20.0
     }
+  },
+  "fx": {
+    "lc_solo_voice": "lc_voice_cry",
+    "lc_solo_descant": "lc_voice_cry"
   }
 }

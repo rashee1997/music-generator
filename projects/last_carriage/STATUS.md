@@ -54,9 +54,30 @@ Rejected vocal casting: gregorian_monastic (too ritual/static for a fight; the b
    `spatial.elevation` and `spatial.space` are stored but not applied.
 
 ## fx_plan (mandatory, CHECKLIST.md 4.9g)
-TODO: one line per stem x section - the treatment (project chain in presets/fx/, start_s/end_s from the sheet's sections/hits)
-or `dry` with a `why`. A shipped chain is a starting point to copy, rename, retime and restate, never to place verbatim.
-- TODO: <stem> / <section>: <project_chain> @ <start_s>-<end_s>s; why: <the section's job>
-- TODO: <stem> / <section>: dry; why: <recorded_wet room already on the sample / one corrective law already covers it / ...>
+Sections (s): clock 0-12.35, fight 12.35-38.60, lights out 38.60-43.01, horde 43.01-61.54, cut 61.54-63.31,
+last stand 63.31-80.96, out 80.96-90.0. Hits: 12.35, 38.60, 63.31, 80.96, 87.79. Every chain below is authored for this
+piece in presets/fx/ (lc_*), timed from the meter plan; none is a shipped chain. No drive or distortion anywhere (the
+user asked for organic instruments); no ambience or SFX (not asked).
+
+- rail_clock / all sections: lc_clock_steel (slap echo at a sixteenth, 0.110 s) @ 0-38.60 at -14 dB, 38.60-43.01 at -20 dB (the dark closes in), 43.01-end at -12 dB; why: the second axle hit thrown back off the tunnel wall. In the cut (61.54-63.31) the clock is silent, so the echo has nothing to throw.
+- heartbeat / clock, lights out, out: dry; why: a heartbeat is inside the listener, a room on it would place it outside. Not playing in the other sections.
+- string_engine (VSCO celli) / all sections: dry; why: recorded in a hall (recorded_wet), it already carries its room, and the project space adds the stage.
+- sub_bass (VSCO contrabass) / all sections: dry; why: the bottom octave stays clean and centred, one owner under 80 Hz; no second room on a recorded part.
+- high_strings (hollywood_strings) / all sections: dry; why: the VSCO violins carry their own hall; the shared stage reverb is enough. Their movement is written in cresc lines, not fx.
+- tune_horns (hollywood_brass) / fight, last stand: dry; why: recorded horns with their room; the call must stay dry and forward to read at 0:16.
+- tune_voice (lc_solo_voice) / horde: lc_voice_cry (mix-preset fx table) delay 0.331 s at -20 dB @ 43.01-61.54; why: the cry carries over the drums without washing.
+- voice_descant (lc_solo_descant) / last stand: lc_voice_cry delay 0.441 s at -17 dB @ 63.31-end; why: the descant soars above the choir, a little longer and wetter.
+- choir (lc_choir) / last stand: dry; why: a 16-voice ensemble with timing and onset spread already sounds like a room; the stage reverb places it.
+- glass_cello (lc_glass_dead) / clock, lights out, out: lc_glass_dread reverse swell (2.4 s, -10 dB) on every entry, pitch glide +3 semitones @ 86.25-90.0; why: the dead arrive before they sound, and the last note slides up and does not land.
+- trombones / fight, horde, last stand, out: dry; why: recorded brass with its hall; stabs must stay hard.
+- tuba / fight, last stand, out: dry; why: same as trombones; low brass under a reverb clouds the sub.
+- braam (lc_braam) / hits at 12.35, 63.31, 87.79: lc_braam_grit transient +3 dB, low-pass opening 700 Hz to 3.5 kHz @ 12.35-14.0 and to 4.5 kHz @ 63.31-65.5; why: brass blooming out of a dark room, no drive.
+- impacts (lc_door_impact) / hits at 12.35, 38.60, 63.31, 80.96, 87.79: lc_impact_bloom transient +4 dB, dark reverb 2.2 s at -12 dB; why: hard front, dark bloom that dies before the next phrase.
+- riser (lc_riser) / clock (8.82-12.35), horde (55.37-61.54), cut (61.54-63.31): lc_riser_suck low-pass 400 Hz to 9 kHz @ 8.82-12.35, 300 Hz to 12 kHz @ 55.37-61.54, reverse swell @ 61.54-63.31; why: the endless rise, then the backwards suck in the silence.
+- drums (lc_drums) / fight, horde: lc_drums_punch transient +3 dB @ 0-63.31; last stand: slow-attack compressor 3:1 @ 63.31-80.96; out: dry after 80.96; why: clear 2+2+3 groups, then a wall in the square bar without drive.
+- timpani (synth:timpani model) / all sections: dry; why: a modelled membrane with no room of its own, placed by the project's stage reverb only, so the rolls stay defined.
+- low_piano (VSCO piano) / lights out, out: dry; why: one close struck instrument in the dark, already recorded in its room.
+- breath (lc_breath_dark) / lights out 38.60-43.01: lc_breath_dark close damped reverb 1.6 s at -10 dB plus tremolo at one cycle per 5/4 bar (0.453 Hz); why: breath inside the black carriage, breathing in and out.
+- master / all: no mastering fx; why: the shipped theatrical tone and limiter are enough, and the dynamics between the cut and the last stand are the point.
 
 ## Decisions / feedback

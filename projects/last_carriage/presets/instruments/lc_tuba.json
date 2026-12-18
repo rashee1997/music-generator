@@ -1,0 +1,27 @@
+{
+  "name": "lc_tuba",
+  "character": "Tuba: the floor of the last stand and the four hits, never under 80 Hz for long (the sub owns it).",
+  "description": "Tuba: the floor of the last stand and the four hits, never under 80 Hz for long (the sub owns it).",
+  "family": "blown_brass",
+  "role": "bass",
+  "spatial": {
+    "azimuth": 28.0,
+    "elevation": 0.0,
+    "distance": 8.5,
+    "space": "last_carriage_room",
+    "kind": "spot",
+    "binaural": true,
+    "binaural_why": "brass row, beside the trombones"
+  },
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "tuba",
+    "tail_s": 1.5,
+    "articulation_default": "sustain"
+  },
+  "sources": [
+    "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges from the patch regions.",
+    "reports/research_hybrid_action_train_fight.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ]
+}

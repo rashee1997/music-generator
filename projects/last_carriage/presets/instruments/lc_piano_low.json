@@ -1,0 +1,27 @@
+{
+  "name": "lc_piano_low",
+  "character": "A low piano in the dark: struck D octaves under the lights-out cluster and at the last hits.",
+  "description": "A low piano in the dark: struck D octaves under the lights-out cluster and at the last hits.",
+  "family": "struck_string",
+  "role": "bass",
+  "spatial": {
+    "azimuth": -15.0,
+    "elevation": 0.0,
+    "distance": 4.0,
+    "space": "last_carriage_room",
+    "kind": "spot",
+    "binaural": true,
+    "binaural_why": "one close instrument in the dark, head-filtered"
+  },
+  "sfz": {
+    "library": "vsco2_ce",
+    "instrument": "piano",
+    "tail_s": 3.0,
+    "articulation_default": "sustain"
+  },
+  "sources": [
+    "VSCO 2 Community Edition (CC0 1.0, Versilian Studios): references/data/presets/sfzlib/vsco2_ce.json, ranges from the patch regions.",
+    "reports/research_hybrid_action_train_fight.md",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ]
+}
