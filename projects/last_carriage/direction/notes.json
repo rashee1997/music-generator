@@ -2985,18 +2985,9 @@
      "why": "the hit"
     },
     {
-     "bar": 53,
-     "notes": "A2:3.25:100:sustain",
-     "cresc": [
-      92,
-      120
-     ],
-     "why": "the drive (A1 fluttered in the VSCO tuba: stem.tick; the sub owns A1)"
-    },
-    {
      "bar": 54,
      "notes": "D2:3:122:sustain",
-     "why": "the D minor hit"
+     "why": "the D minor hit: the tuba rests through the drive (its A1 fluttered and its A2 only doubled the trombones; both tripped stem.tick) and returns fresh on the hit"
     }
    ]
   },

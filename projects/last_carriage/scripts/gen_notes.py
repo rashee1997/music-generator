@@ -346,7 +346,7 @@ tu = [P(8, "D2:1.5:110:marcato", "the breach"), P(40, "D2:3.6:84:sustain", "the 
       P(42, "Bb2:3.6:86:sustain", cresc=[80, 89]), P(43, "Bb2:3.6:89:sustain", cresc=[89, 98]), P(44, "G2:3.6:90:sustain", cresc=[84, 92]), P(45, "G2:3.6:92:sustain", cresc=[92, 100]),
       P(46, "Eb2:3.6:94:sustain", cresc=[88, 97]), P(47, "Eb2:3.6:97:sustain", cresc=[97, 106]), P(48, "A2:3.6:98:sustain", cresc=[92, 102]), P(49, "A2:3.6:102:sustain", cresc=[102, 112]),
       P(50, "D2:1.5:116:marcato", "the hit"),
-      P(53, "A2:3.25:100:sustain", "the drive (A1 fluttered in the VSCO tuba: stem.tick; the sub owns A1)", cresc=[92, 120]), P(54, "D2:3:122:sustain", "the D minor hit")]
+      P(54, "D2:3:122:sustain", "the D minor hit: the tuba rests through the drive (its A1 fluttered and its A2 only doubled the trombones; both tripped stem.tick) and returns fresh on the hit")]
 parts.append({"name": "tuba", "role": "bass", "instrument": "lc_tuba", "why": "weight at the hits and the last stand", "phrases": tu})
 
 # BRAAM: real brass blasts on D3 at the three structural doors
