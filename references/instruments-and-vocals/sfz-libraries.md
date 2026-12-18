@@ -78,6 +78,11 @@ so a CC21 vibrato now follows the controller; the depth opcodes read it live. To
 CC curve or a note's `cc` block. The patch's own performance patches set its vibrato in the same include, so no
 extra vibrato is needed.
 
+SSO Legato patches choose transitions themselves (PR A5): their regions carry `trigger=first` and `trigger=legato`,
+so the patch picks the first-note and the connected-note samples. Write the slurred notes with a small overlap (the
+default `legato_overlap_s = 0.04`) and articulation `legato`; the engine slur join is skipped for these patches, and
+no portamento bends are added. VSCO has no legato triggers, so the slur join stays the way to phrase it there.
+
 ## Optional libraries and the fallback chain (`scripts/sfz_catalog.py`)
 No library is required. When one is missing, another can play the part:
 
@@ -118,7 +123,7 @@ or in the score: `"instrument": "sfz:sso/Strings - Notation/1st Violins Legato"`
 | `keyswitches` | `{"pizz": 36}`: a note's `art` becomes a key-switch note, for KS patches |
 | `bend_wander_cents`, `bend_wander_seed` | per-note pitch-bend wander (cents, default 0 = off) on a **monophonic** line: the honest stand-in for a player's intonation drift when the patch has one take per note. Seed fixes the draw |
 | `layer_span`, `layer_span_margin`, `layer_span_hysteresis` | place the part on the patch's velocity layers: `"trim"` (default when set: widen the part about its own mean until its extremes clear the nearest seam), `"span"` (rewrite the range onto the outer edges), `false`/absent = leave the velocities as written. See "Velocity layers" below |
-| `legato_overlap_s` | legato patches, scores with no per-note `art`: each note ends this long after the next one starts (default 0.04) |
+| `legato_overlap_s` | legato patches, scores with no per-note `art`: each note ends this long after the next one starts (default 0.04). Ignored when the patch has its own `trigger=first`/`legato` regions (SSO Legato), which pick their own transitions |
 | `slur_overlap_s`, `slur_glide_cents`, `slur_glide_s`, `slur_vel_scale`, `slur_fade_s`, `slur_fade_floor`, `slur_fade_off` | slurred legato for notes marked `"art": "legato"` (defaults 0.025, -20, 0.04, 0.88, 0.025, 0.85, false); see "Slurred legato" below |
 | `tail_s` | room for the release (default 3) |
 | `trim_db` | stem level; the library's own level differs from the GM bank, set it by measuring |

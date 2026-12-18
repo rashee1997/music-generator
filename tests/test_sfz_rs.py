@@ -199,6 +199,41 @@ class SfzRustMatchesPython(unittest.TestCase):
             return float(sp[k - 2:k + 3].max())
         self.assertGreater(odd(0.7, 0.95), 4 * odd(0.02, 0.2))
 
+    def test_a5_voices_and_triggers(self):
+        # triggers first/legato, off_by time/normal, delay/delay_random/delay_oncc, offset_random, loop_crossfade,
+        # polyphony/note_polyphony/selfmask, sustain_sw/sustain_cc/sustain_lo, count, sw_up/down/previous/vel, CC trigger
+        text = ('<global> sw_lokey=20 sw_hikey=30 sw_default=20\n'
+                '<group> lokey=40 hikey=80 pitch_keycenter=57\n'
+                '<region> sample=a220.wav trigger=first group=1 off_by=1 off_mode=time off_time=0.08 delay=0.01\n'
+                '<region> sample=b660.wav trigger=legato group=1 off_by=1 off_mode=time off_time=0.08 delay_random=0.02\n'
+                '<region> sample=long.wav key=60 pitch_keycenter=60 offset_random=3000 delay_oncc1=0.05\n'
+                '<region> sample=loop.wav key=62 pitch_keycenter=62 loop_mode=loop_continuous loop_start=2000 '
+                'loop_end=8000 loop_crossfade=0.05\n'
+                '<region> sample=a220.wav key=64 pitch_keycenter=64 group=2 polyphony=1 ampeg_release=0.1\n'
+                '<region> sample=b660.wav key=66 pitch_keycenter=66 group=3 note_polyphony=1 note_selfmask=on\n'
+                '<region> sample=a220.wav key=68 pitch_keycenter=68 sustain_sw=off\n'
+                '<region> sample=b660.wav key=70 pitch_keycenter=70 sustain_cc=64 sustain_lo=0.5\n'
+                '<region> sample=long.wav key=72 pitch_keycenter=72 count=2\n'
+                '<region> sample=a220.wav key=74 pitch_keycenter=74 sw_down=22\n'
+                '<region> sample=b660.wav key=76 pitch_keycenter=76 sw_up=22\n'
+                '<region> sample=a220.wav key=78 pitch_keycenter=78 sw_previous=57\n'
+                '<region> sample=b660.wav key=80 pitch_keycenter=80 sw_vel=previous\n'
+                '<region> sample=long.wav key=-1 pitch_keycenter=60 on_locc64=127 on_hicc64=127\n')
+        notes = [(0.0, 57, 90, 0.25), (0.25, 59, 90, 0.25), (0.5, 57, 90, 0.25),
+                 (0.8, 60, 100, 0.3, {'cc': {'1': [[0.8, 0.0], [1.1, 127.0]]}}),
+                 (1.2, 62, 100, 0.4),
+                 (1.7, 64, 100, 0.2), (1.8, 64, 100, 0.2), (1.9, 64, 100, 0.2),
+                 (2.2, 66, 100, 0.2), (2.3, 66, 60, 0.2), (2.4, 66, 120, 0.2),
+                 (2.7, 68, 100, 0.2), (2.8, 70, 100, 0.2),
+                 (3.1, 72, 100, 0.1), (3.3, 72, 100, 0.1), (3.5, 72, 100, 0.1),
+                 (3.7, 22, 100, 0.3), (3.8, 74, 100, 0.1), (4.0, 76, 100, 0.1),
+                 (4.2, 22, 100, 0.05), (4.3, 76, 100, 0.1),
+                 (4.5, 57, 100, 0.1), (4.6, 78, 100, 0.1), (4.7, 78, 100, 0.1),
+                 (4.9, 57, 30, 0.1), (5.0, 80, 127, 0.1)]
+        blk = {'play': {'pedal': True, 'auto_loop': True, 'same_key': 'stack'},
+               'cc_curves': {'64': [[0.0, 0.0], [5.2, 0.0], [5.3, 127.0], [5.5, 127.0], [5.6, 0.0], [6.0, 0.0]]}}
+        self._both(text, notes, blk=blk)
+
     def test_speed(self):
         text = ('<group> lokey=30 hikey=100 pitch_keycenter=57\n'
                 '<region> sample=a220.wav xfin_lovel=0 xfin_hivel=1 xfout_lovel=40 xfout_hivel=110 ampeg_release=0.3\n'

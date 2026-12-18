@@ -154,6 +154,10 @@ the phrase keeps its real bow bite. Keep staccato, marcato, pizzicato, tremolo a
 the run. State in the report that the join is a glide, not a recorded transition: this library has
 no transition sample and the engine does not invent one.
 
+VSCO has no `trigger=first`/`legato` regions, so the slur join above stays the way to phrase it: the
+engine's `legato_overlap_s` join and the softened attack are the transition. SSO's Legato patches are
+the ones that pick their own transitions (PR A5).
+
 ### Long notes
 
 Nothing is looped in the recordings. A note longer than its recording needs `auto_loop`; the preset

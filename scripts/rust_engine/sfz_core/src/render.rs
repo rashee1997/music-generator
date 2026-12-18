@@ -88,6 +88,8 @@ pub struct Params {
     pub cc_curves: BTreeMap<u32, Vec<(f64, f64)>>,
     /// the block's `patch` name, lower case (a staccato or pizzicato patch never slurs)
     pub patch_name: String,
+    /// A5: overlap (s) for the notes of a patch with its own legato triggers whose name names Legato
+    pub legato_overlap_s: f64,
     pub slur_overlap_s: f64,
     pub slur_glide_cents: f64,
     pub slur_glide_s: f64,
@@ -120,6 +122,7 @@ impl Default for Params {
             controls: BTreeMap::new(),
             cc_curves: BTreeMap::new(),
             patch_name: String::new(),
+            legato_overlap_s: 0.04,
             slur_overlap_s: 0.025,
             slur_glide_cents: -20.0,
             slur_glide_s: 0.04,
@@ -174,6 +177,9 @@ impl DynCurve {
 }
 
 pub const CC_INITIAL: [(u32, f64); 3] = [(7, 100.0), (10, 64.0), (11, 127.0)];
+
+/// A5: the note index of a CC-triggered voice: it has no note, so it reads the track's controller curves only.
+const NO_NOTE: usize = usize::MAX;
 
 /// The crossfade set of one region, resolved for one note.
 #[derive(Clone, Debug)]
@@ -235,8 +241,8 @@ pub struct Job {
     pub at: f64,
     pub note: usize,
     pub arch: bool,
-    /// (cut frame, fade frames), applied in order after rendering
-    pub edits: Vec<(usize, usize)>,
+    /// (cut frame, fade frames, fade shape), applied in order after rendering (A5 adds the shape)
+    pub edits: Vec<(usize, usize, f64)>,
 }
 
 /// Everything the second pass needs.
@@ -317,11 +323,13 @@ struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
-    /// Controller `num` at time `t` during note `note`.
+    /// Controller `num` at time `t` during note `note` (`NO_NOTE`: a CC-triggered voice, no note curve).
     fn cc_at(&self, num: u32, t: f64, note: usize) -> f64 {
-        let e = &self.events[note];
-        if let Some((_, pts)) = e.cc.iter().find(|(n, _)| *n == num) {
-            return interp_points(t - e.t, pts).clamp(0.0, 127.0);
+        if note != NO_NOTE {
+            let e = &self.events[note];
+            if let Some((_, pts)) = e.cc.iter().find(|(n, _)| *n == num) {
+                return interp_points(t - e.t, pts).clamp(0.0, 127.0);
+            }
         }
         if let Some(pts) = self.p.cc_curves.get(&num) {
             return interp_points(t, pts).clamp(0.0, 127.0);
@@ -335,6 +343,9 @@ impl Ctx<'_> {
         self.constant(num)
     }
     fn cc_on(&self, num: u32, note: usize) -> f64 {
+        if note == NO_NOTE {
+            return self.cc_at(num, 0.0, note);
+        }
         let e = &self.events[note];
         if self.cc_driven && Some(num) == self.p.ccn && e.cc.iter().all(|(n, _)| *n != num) && !self.p.cc_curves.contains_key(&num) {
             if e.dyn_on.is_finite() {
@@ -427,6 +438,7 @@ fn xf_audible(ctx: &Ctx, layer: &Layer, note: usize) -> bool {
     }
 }
 
+#[derive(Clone, Copy)]
 struct VoiceArgs {
     pitch: i32,
     vel: i32,
@@ -436,6 +448,8 @@ struct VoiceArgs {
     glide_cents: f64,
     glide_s: f64,
     bend: f64,
+    /// A5: `offset_random` / `offset_onccN` samples added to the region's own `offset`
+    offset_add: i64,
 }
 
 /// A deterministic per-pitch jitter in [-1, 1] for `fil_random` (A1): a hash of the pitch and the random cents,
@@ -695,7 +709,7 @@ fn make_layer(
     let sr = p.sr;
     let fs = smp.fs;
     let n_src = smp.frames as i64;
-    let start = r.offset.clamp(0, n_src - 1);
+    let start = (r.offset + a.offset_add).clamp(0, n_src - 1);
     let stop = r.end.unwrap_or(n_src).clamp(start + 1, n_src);
     let (start, stop) = (start as usize, stop as usize);
     let sample_s = (stop - start) as f64 / fs;
@@ -751,12 +765,19 @@ fn make_layer(
     };
     n_glide = n_glide.min(n_hold.saturating_sub(1));
 
-    // the source: the raw frames, crossfade-looped when auto-looped, low-passed when pitched up
-    let raw_key = (path.clone(), auto);
+    // A5 `loop_crossfade` (seconds): the loop seam equal-power crossfaded once, the same xfade the auto-loop uses
+    let cf: Option<(usize, usize, usize)> = if looping && r.loop_crossfade > 0.0 && le > ls {
+        Some((ls as usize, le as usize, (r.loop_crossfade * fs) as usize))
+    } else {
+        None
+    };
+    let xf_loop = auto.or(cf);
+    // the source: the raw frames, crossfade-looped when auto-looped or `loop_crossfade`, low-passed when pitched up
+    let raw_key = (path.clone(), xf_loop);
     let data = match cache.raw.get(&raw_key) {
         Some(d) => d.clone(),
         None => {
-            let d = match auto {
+            let d = match xf_loop {
                 Some((l0, l1, xf)) => Arc::new(xfade_loop(&smp.data, l0, l1, xf)),
                 None => Arc::new(smp.data.clone()),
             };
@@ -768,7 +789,7 @@ fn make_layer(
         data
     } else {
         let bucket = py_round(step * 4.0) / 4.0;
-        let key = (path.clone(), auto, (bucket * 4.0) as i64);
+        let key = (path.clone(), xf_loop, (bucket * 4.0) as i64);
         match cache.prepared.get(&key) {
             Some(d) => d.clone(),
             None => {
@@ -1041,39 +1062,86 @@ struct Active {
     end: f64,
     p: Option<i32>,
     attack: bool,
-    off_group: Option<i64>,
+    /// A5: the polyphony group whose new voices choke this voice (`off_by`, `off_group` alias)
+    off_by: Option<i64>,
+    /// A5: how this voice fades when choked (seconds, from `off_mode`/`off_time`/its release) and the fade shape
+    off_fade: f64,
+    off_shape: f64,
+    vel: i32,
+    group: Option<i64>,
+    /// A5: already stolen by `polyphony`/`note_polyphony` (never stolen twice)
+    stolen: bool,
 }
 
-fn choke(jobs: &mut [Job], v: &mut Active, at: f64, fade_s: f64, sr: f64) -> bool {
+fn choke(jobs: &mut [Job], v: &mut Active, at: f64, fade_s: f64, sr: f64, shape: f64) -> bool {
     let cut = ((at - v.at) * sr).max(0.0) as usize;
     if cut >= v.len {
         return false;
     }
     let k = (v.len - cut).min(((fade_s * sr) as usize).max(2));
-    jobs[v.job].edits.push((cut, k));
+    jobs[v.job].edits.push((cut, k, shape));
     v.len = cut + k;
     v.end = v.end.min(at + fade_s);
     true
 }
 
-/// Every sounding voice of the off_group `group` ends at `on` with a 6 ms fade.
-fn choke_group(jobs: &mut [Job], active: &mut Vec<Active>, group: i64, on: f64, sr: f64) {
-    active.retain_mut(|v| {
-        if v.off_group == Some(group) && v.end > on {
-            let cut = ((on - v.at) * sr).max(0.0) as usize;
-            if cut < v.len {
-                let k = (v.len - cut).min(((0.006 * sr) as usize).max(2));
-                jobs[v.job].edits.push((cut, k));
-                v.len = cut + k;
+/// A5: every sounding voice whose region has `off_by` equal to `group` (the group of the new voice) ends from
+/// `on`: `off_mode` fast = 6 ms, time = `off_time`, normal = the region's own release, shaped by `off_shape`.
+/// The voice stays in `active` for its fade (a 1 s `off_mode=time` legato hand-over still overlaps the new note).
+fn choke_by(jobs: &mut [Job], active: &mut [Active], group: i64, on: f64, sr: f64, stats: &mut BTreeMap<String, u64>) {
+    for v in active.iter_mut() {
+        if v.off_by == Some(group) && v.end > on {
+            if choke(jobs, v, on, v.off_fade, sr, v.off_shape) {
+                *stats.entry("choked".into()).or_default() += 1;
             }
-            false
-        } else {
-            true
         }
-    });
+    }
+}
+
+/// A5: the fade a voice takes when another voice chokes it (`off_fade_of`).
+fn off_fade_of(r: &Region, vel: i32, ctx: &Ctx, note: usize, on: f64, min_rel: f64, sample_s: f64) -> f64 {
+    match r.off_mode.as_str() {
+        "normal" => {
+            let rel = r.release.seconds(sample_s) + r.vel2release * (vel as f64 / 127.0)
+                + cc_sum(&r.ampeg_release_oncc, ctx, note, on);
+            rel.max(0.0).max(min_rel)
+        }
+        "time" => r.off_time.max(0.0),
+        _ => 0.006,
+    }
+}
+
+/// A5: the sample's length in seconds under a region (for a `%` release time in `off_mode=normal`).
+fn sample_s_of(r: &Region, offset_add: i64, cache: &mut Cache, src: &mut dyn SampleSource) -> Result<f64, String> {
+    let path = r.sample.as_deref().ok_or("region without a sample")?;
+    let smp = cache.sample(path, src)?;
+    let n_src = smp.frames as i64;
+    let start = (r.offset + offset_add).clamp(0, n_src - 1);
+    let stop = r.end.unwrap_or(n_src).clamp(start + 1, n_src);
+    Ok((stop - start) as f64 / smp.fs)
 }
 
 const NO_SLUR: [&str; 8] = ["staccato", "marcato", "pizz", "tremolo", "spiccato", "col_legno", "col legno", "harmonics"];
+
+/// A5: is the pedal down for a region at this note-on? A controller value in the track's `controls` or `cc_curves`
+/// for the region's `sustain_cc` decides against `sustain_lo`; without one the track's `play.pedal` holds it down.
+fn pedal_down(r: &Region, ctx: &Ctx, note: usize, on: f64) -> bool {
+    let n = r.sustain_cc.clamp(0, 127) as u32;
+    if ctx.p.cc_curves.contains_key(&n) || ctx.p.controls.contains_key(&n) {
+        return ctx.cc_at(n, on, note) >= r.sustain_lo;
+    }
+    true
+}
+
+/// A5: the bookkeeping entry of one sounding voice.
+#[allow(clippy::too_many_arguments)]
+fn active_of(job: usize, at: f64, len: usize, end: f64, p: Option<i32>, attack: bool, r: &Region, vel: i32,
+             off_fade: f64) -> Active {
+    Active {
+        job, at, len, end, p, attack, off_by: r.off_by, off_fade, off_shape: r.off_shape,
+        vel, group: r.group, stolen: false,
+    }
+}
 
 /// Pass 1: every voice of the track and every cut to it. See the module text.
 pub fn plan_track(
@@ -1100,6 +1168,25 @@ pub fn plan_track(
     let cc_driven = p.ccn.map(|c| patch.cc_used.contains(&c)).unwrap_or(false);
     let ctx = Ctx { events, p, dynv, cc_driven };
     let uses_rand = patch.regions.iter().any(|r| r.lorand > 0.0 || r.hirand < 1.0);
+    // A5: one extra draw per note for `delay_random` and one for `offset_random` (sfz_py draws in this order)
+    let uses_delay_rand = patch.regions.iter().any(|r| r.sample.is_some() && r.delay_random > 0.0);
+    let uses_offset_rand = patch.regions.iter().any(|r| r.sample.is_some() && r.offset_random > 0);
+    // A5: the legacy `off_group` alias plays as `off_by` and is reported once in the render stats
+    let alias_n = patch.regions.iter().filter(|r| r.off_group_alias).count();
+    if alias_n > 0 {
+        stats.insert("off_group_alias".into(), alias_n as u64);
+    }
+    // A5: this engine plays channel 1, program 0 and a nominal 120 bpm; a region whose MIDI range excludes them
+    // never plays and is reported once here
+    for (key, n) in [
+        ("voice_range_channel", patch.regions.iter().filter(|r| r.sample.is_some() && (r.lochan > 1 || r.hichan < 1)).count()),
+        ("voice_range_program", patch.regions.iter().filter(|r| r.sample.is_some() && (r.loprog > 0 || r.hiprog < 0)).count()),
+        ("voice_range_bpm", patch.regions.iter().filter(|r| r.sample.is_some() && !(r.lobpm <= 120.0 && 120.0 <= r.hibpm)).count()),
+    ] {
+        if n > 0 {
+            stats.insert(key.into(), n as u64);
+        }
+    }
 
     let mut order: Vec<usize> = (0..events.len()).collect();
     order.sort_by(|&a, &b| events[a].t.partial_cmp(&events[b].t).unwrap_or(std::cmp::Ordering::Equal));
@@ -1107,23 +1194,40 @@ pub fn plan_track(
     let mut last_sw = patch.sw_default;
     let mut counters: HashMap<i64, i64> = HashMap::new();
     let sw = {
-        let los: Vec<i32> = patch.regions.iter().filter(|r| r.sw_last.is_some()).filter_map(|r| r.sw_lokey).collect();
-        let his: Vec<i32> = patch.regions.iter().filter(|r| r.sw_last.is_some()).filter_map(|r| r.sw_hikey).collect();
+        // A5: `sw_lolast`/`sw_hilast` widen the keyswitch range of the patch (default `sw_lokey`/`sw_hikey`)
+        let mut los: Vec<i32> = Vec::new();
+        let mut his: Vec<i32> = Vec::new();
+        for r in patch.regions.iter().filter(|r| r.sw_last.is_some()) {
+            if let Some(v) = r.sw_lolast.or(r.sw_lokey) {
+                los.push(v);
+            }
+            if let Some(v) = r.sw_hilast.or(r.sw_hikey) {
+                his.push(v);
+            }
+        }
         if his.is_empty() {
             None
         } else {
             Some((los.iter().copied().min().unwrap_or(0), *his.iter().max().unwrap()))
         }
     };
-    let slur_ok = !NO_SLUR.iter().any(|w| p.patch_name.contains(w));
+    // A5: a patch with its own first/legato trigger regions decides its joins; the engine slur join stays out.
+    // When such a patch is named *Legato* its notes overlap by `legato_overlap_s` (the rule `sfz_render.midi_for`
+    // applies), so the patch's legato region follows each note; a repeated same key is trimmed to just before it.
+    let own_legato = patch.regions.iter().any(|r| r.sample.is_some() && (r.trigger == "first" || r.trigger == "legato"));
+    let slur_ok = !own_legato && !NO_SLUR.iter().any(|w| p.patch_name.contains(w));
+    let patch_legato = own_legato && p.patch_name.contains("legato") && p.legato_overlap_s > 0.0;
 
+    // A5: the pedal-up time of each event (next phrase gap or track end), chosen per region by `sustain_sw`/
+    // `sustain_cc`/`sustain_lo`; `offs` keeps the written note-offs (plus the slur join)
+    let mut pedal_up: Vec<f64> = events.iter().map(|e| e.off).collect();
     if p.pedal {
         let starts: Vec<f64> = order.iter().map(|&k| events[k].t).collect();
         for (idx, &k) in order.iter().enumerate() {
             let lim = events[k].t + p.pedal_gap_s;
             let j = starts.partition_point(|&m| m <= lim).max(idx + 1);
             if j < starts.len() {
-                offs[k] = offs[k].max(starts[j] - 0.02);
+                pedal_up[k] = pedal_up[k].max(starts[j] - 0.02);
             }
         }
     }
@@ -1137,11 +1241,35 @@ pub fn plan_track(
             }
         }
     }
+    if patch_legato {
+        let starts: Vec<f64> = order.iter().map(|&k| events[k].t).collect();
+        for &k in &order {
+            let t = events[k].t;
+            let idx = starts.partition_point(|&m| m <= t + 0.01);
+            if idx < starts.len() && starts[idx] - offs[k] < 0.15 {
+                offs[k] = starts[idx] + p.legato_overlap_s;
+            }
+        }
+        for &k in &order {
+            let t = events[k].t;
+            let pi = events[k].p;
+            let nxt = order.iter().map(|&j| (events[j].p, events[j].t))
+                .filter(|&(pj, tj)| pj == pi && tj > t + 0.01).map(|(_, tj)| tj)
+                .fold(f64::INFINITY, f64::min);
+            if nxt.is_finite() && offs[k] > nxt - 0.01 {
+                offs[k] = nxt - 0.01;
+            }
+        }
+    }
 
     let mut jobs: Vec<Job> = Vec::new();
     let mut active: Vec<Active> = Vec::new();
     let mut rand_i = 0usize;
     let arch = p.arch.is_some();
+    let mut pressed: Vec<(i32, f64)> = Vec::new();       // A5: notes still held (written offs, pedal ignored)
+    let mut last_key: Option<i32> = None;                 // A5: the previous note-on's pitch (`sw_previous`)
+    let mut prev_vel: Option<i32> = None;                 // A5: the previous note-on's velocity (`sw_vel=previous`)
+    let mut played: HashMap<usize, i64> = HashMap::new(); // A5: `count` per region
     for &i in &order {
         let e = &events[i];
         let (pi, on) = (e.p, e.t);
@@ -1150,8 +1278,17 @@ pub fn plan_track(
         let mut vel = (py_round(raw_v) as i64).clamp(1, 127) as i32;
         vel = remap_velocity(vel, &p.vel_curve);
         let bend = e.c.clamp(-p.bend_range_cents, p.bend_range_cents);
-        let off = offs[i].max(on + 0.02);
+        let bend_units = if p.bend_range_cents > 0.0 { bend / p.bend_range_cents * 8192.0 } else { 0.0 };
         active.retain(|v| v.end > on); // flush: a voice that ended is final
+        // A5: what is held at this note-on (written offs, pedal ignored), then this note becomes held
+        pressed.retain(|&(_, o)| o > on + 1e-9);
+        let any_held = !pressed.is_empty();
+        let prev_key = last_key;
+        let pvel = prev_vel;
+        last_key = Some(pi);
+        prev_vel = Some(vel);
+        pressed.push((pi, e.off));
+        let key_held = |k: i32| pressed.iter().any(|&(pp, o)| pp == k && o > on + 1e-9);
         if let Some((lo, hi)) = sw {
             if lo <= pi && pi <= hi {
                 last_sw = Some(pi);
@@ -1168,16 +1305,70 @@ pub fn plan_track(
         } else {
             None
         };
+        let delay_u = if uses_delay_rand {
+            let r = *p.rand_stream.get(rand_i).ok_or("the round-robin random stream is shorter than the notes")?;
+            rand_i += 1;
+            Some(r)
+        } else {
+            None
+        };
+        let offset_u = if uses_offset_rand {
+            let r = *p.rand_stream.get(rand_i).ok_or("the round-robin random stream is shorter than the notes")?;
+            rand_i += 1;
+            Some(r)
+        } else {
+            None
+        };
         let mut cands: Vec<usize> = Vec::new();
         for (ri, r) in patch.regions.iter().enumerate() {
-            if r.trigger != "attack" || r.sample.is_none() {
+            if r.sample.is_none() {
                 continue;
             }
-            if !(r.lokey <= pi && pi <= r.hikey && r.lovel <= vel && vel <= r.hivel) {
+            // A5 triggers: attack always; first only with no other note held; legato only with another note held;
+            // release/release_key play from the note-off below; a CC-triggered region plays from its CC crossing
+            let trig_ok = match r.trigger.as_str() {
+                "attack" => true,
+                "first" => !any_held,
+                "legato" => any_held,
+                _ => false,
+            };
+            if !trig_ok || !r.on_locc.is_empty() || !r.on_hicc.is_empty() {
+                continue;
+            }
+            if r.count > 0 && played.get(&ri).copied().unwrap_or(0) >= r.count {
+                continue;
+            }
+            if r.lochan > 1 || r.hichan < 1 || r.loprog > 0 || r.hiprog < 0
+                || !(r.lobpm <= 120.0 && 120.0 <= r.hibpm)
+            {
+                continue; // A5: channel 1, program 0, nominal 120 bpm (reported at the top of the plan)
+            }
+            if bend_units < r.lobend || bend_units > r.hibend
+                || r.lohdcc.iter().any(|(&n, &lo)| ctx.cc_at(n, on, i) / 127.0 < lo)
+                || r.hihdcc.iter().any(|(&n, &hi)| ctx.cc_at(n, on, i) / 127.0 > hi)
+            {
+                continue;
+            }
+            // A5 `sw_vel=previous`: the voice's velocity is the previous note's
+            let vv = if r.sw_vel == "previous" { pvel.unwrap_or(vel) } else { vel };
+            if !(r.lokey <= pi && pi <= r.hikey && r.lovel <= vv && vv <= r.hivel) {
                 continue;
             }
             if r.sw_last.is_some() && last_sw != r.sw_last {
                 continue;
+            }
+            if r.sw_previous.is_some() && prev_key != r.sw_previous {
+                continue;
+            }
+            if let Some(k) = r.sw_down {
+                if !key_held(k) {
+                    continue;
+                }
+            }
+            if let Some(k) = r.sw_up {
+                if key_held(k) {
+                    continue;
+                }
             }
             if let Some(x) = rand {
                 if !((r.lorand <= x && x < r.hirand) || (x >= 1.0 && r.hirand >= 1.0)) {
@@ -1219,53 +1410,80 @@ pub fn plan_track(
         }
         if !chosen.is_empty() && p.same_key_release {
             for v in active.iter_mut() {
-                if v.p == Some(pi) && v.attack && v.at < on && choke(&mut jobs, v, on, p.same_key_release_s, sr) {
+                if v.p == Some(pi) && v.attack && v.at < on && choke(&mut jobs, v, on, p.same_key_release_s, sr, 0.0) {
                     *stats.entry("same_key_released".into()).or_default() += 1;
                 }
             }
         }
-        let args = VoiceArgs {
-            pitch: pi,
-            vel,
-            on,
-            off,
-            level: !cc_driven,
-            glide_cents: if slurred { p.slur_glide_cents } else { 0.0 },
-            glide_s: if slurred { p.slur_glide_s } else { 0.0 },
-            bend,
+        for &ri in &chosen {
+            *played.entry(ri).or_default() += 1;
+        }
+        // A5: the voice arguments of one region for this note: its own velocity (`sw_vel=previous`), its start
+        // delay (`delay`, `delay_random`, `delay_onccN`), its sample offset (`offset_random`, `offset_onccN`) and
+        // its note-off (the written off, the pedal hold, or the slur join)
+        let region_args = |ri: usize| -> VoiceArgs {
+            let r = &patch.regions[ri];
+            let d = (r.region_delay + r.delay_random * delay_u.unwrap_or(0.0)
+                + cc_sum(&r.delay_cc, &ctx, i, on)).max(0.0);
+            let off_add = py_round(r.offset_random as f64 * offset_u.unwrap_or(0.0)
+                + cc_sum(&r.offset_cc, &ctx, i, on)) as i64;
+            let vv = if r.sw_vel == "previous" { pvel.unwrap_or(vel) } else { vel };
+            let ped = p.pedal && r.sustain_sw && pedal_down(r, &ctx, i, on);
+            let off_r = if slurred { offs[i] } else if ped { pedal_up[i] } else { e.off };
+            VoiceArgs {
+                pitch: pi,
+                vel: vv,
+                on: on + d,
+                off: off_r.max(on + d + 0.02),
+                level: !cc_driven,
+                glide_cents: if slurred { p.slur_glide_cents } else { 0.0 },
+                glide_s: if slurred { p.slur_glide_s } else { 0.0 },
+                bend,
+                offset_add: off_add,
+            }
         };
         let any_xf = |rs: &[usize]| rs.iter().any(|&ri| patch.regions[ri].vel_xf() || patch.regions[ri].cc_xf());
         let phase_align_on = p.phase_align && chosen.len() > 1 && (cc_driven || any_xf(&chosen));
         let lv0 = e.dyn_on;
+        let mut started: Vec<(usize, i32)> = Vec::new();
         if phase_align_on {
-            let mut rendered: Vec<(usize, Layer)> = Vec::new();
+            let mut rendered: Vec<(usize, Layer, VoiceArgs)> = Vec::new();
             for &ri in &chosen {
-                let l = make_layer(&patch.regions[ri], &args, lv0, p, &ctx, i, cache, src, &mut stats)?;
+                let r = &patch.regions[ri];
+                let a_r = region_args(ri);
+                let l = make_layer(r, &a_r, lv0, p, &ctx, i, cache, src, &mut stats)?;
                 if xf_audible(&ctx, &l, i) {
-                    rendered.push((ri, l));
+                    rendered.push((ri, l, a_r));
                 }
             }
             if rendered.len() > 1 {
-                let len = rendered.iter().map(|(_, l)| l.len()).max().unwrap();
-                let r0 = &patch.regions[rendered[0].0];
+                let len = rendered.iter().map(|(_, l, _)| l.len()).max().unwrap();
+                let (ri0, a0) = (rendered[0].0, rendered[0].2);
+                let r0 = &patch.regions[ri0];
                 let f0 = 440.0 * 2f64.powf((pi as f64 + bend / 100.0 - 69.0) / 12.0);
                 if let Some(g) = r0.group {
-                    choke_group(&mut jobs, &mut active, g, on, sr);
+                    choke_by(&mut jobs, &mut active, g, a0.on, sr, &mut stats);
                 }
-                let (attack, off_group) = (r0.trigger == "attack", r0.off_group);
-                jobs.push(Job { kind: JobKind::Blend(rendered.into_iter().map(|x| x.1).collect(), f0), at: on, note: i, arch, edits: vec![] });
-                active.push(Active { job: jobs.len() - 1, at: on, len, end: off + p.tail_s, p: Some(pi), attack, off_group });
-            } else if let Some((ri, l)) = rendered.pop() {
+                let ssecs = if r0.off_mode == "normal" { sample_s_of(r0, a0.offset_add, cache, src)? } else { 0.0 };
+                let ofade = off_fade_of(r0, a0.vel, &ctx, i, a0.on, p.min_release_s, ssecs);
+                jobs.push(Job { kind: JobKind::Blend(rendered.into_iter().map(|x| x.1).collect(), f0), at: a0.on, note: i, arch, edits: vec![] });
+                active.push(active_of(jobs.len() - 1, a0.on, len, a0.off + p.tail_s, Some(pi), r0.trigger == "attack", r0, a0.vel, ofade));
+                started.push((ri0, a0.vel));
+            } else if let Some((ri, l, a_r)) = rendered.pop() {
                 let r = &patch.regions[ri];
                 let len = l.len();
-                jobs.push(Job { kind: JobKind::Single(l), at: on, note: i, arch, edits: vec![] });
-                active.push(Active { job: jobs.len() - 1, at: on, len, end: off + p.tail_s, p: Some(pi), attack: r.trigger == "attack", off_group: r.off_group });
+                let ssecs = if r.off_mode == "normal" { sample_s_of(r, a_r.offset_add, cache, src)? } else { 0.0 };
+                let ofade = off_fade_of(r, a_r.vel, &ctx, i, a_r.on, p.min_release_s, ssecs);
+                jobs.push(Job { kind: JobKind::Single(l), at: a_r.on, note: i, arch, edits: vec![] });
+                active.push(active_of(jobs.len() - 1, a_r.on, len, a_r.off + p.tail_s, Some(pi), r.trigger == "attack", r, a_r.vel, ofade));
+                started.push((ri, a_r.vel));
             }
             chosen.clear();
         }
         for &ri in &chosen {
             let r = &patch.regions[ri];
-            let mut l = make_layer(r, &args, lv0, p, &ctx, i, cache, src, &mut stats)?;
+            let a_r = region_args(ri);
+            let mut l = make_layer(r, &a_r, lv0, p, &ctx, i, cache, src, &mut stats)?;
             if !(cc_driven || r.vel_xf() || r.cc_xf()) {
                 l.xf = None;
             }
@@ -1273,13 +1491,71 @@ pub fn plan_track(
                 continue;
             }
             if let Some(g) = r.group {
-                choke_group(&mut jobs, &mut active, g, on, sr);
+                choke_by(&mut jobs, &mut active, g, a_r.on, sr, &mut stats);
             }
+            let ssecs = if r.off_mode == "normal" { sample_s_of(r, a_r.offset_add, cache, src)? } else { 0.0 };
+            let ofade = off_fade_of(r, a_r.vel, &ctx, i, a_r.on, p.min_release_s, ssecs);
             let len = l.len();
-            jobs.push(Job { kind: JobKind::Single(l), at: on, note: i, arch, edits: vec![] });
-            active.push(Active { job: jobs.len() - 1, at: on, len, end: off + p.tail_s, p: Some(pi), attack: r.trigger == "attack", off_group: r.off_group });
+            jobs.push(Job { kind: JobKind::Single(l), at: a_r.on, note: i, arch, edits: vec![] });
+            active.push(active_of(jobs.len() - 1, a_r.on, len, a_r.off + p.tail_s, Some(pi), r.trigger == "attack", r, a_r.vel, ofade));
+            started.push((ri, a_r.vel));
         }
-        // polyphony: past the limit the oldest sounding voice is stolen with a short fade
+        // A5 `polyphony` (voices of a polyphony group, `group` None = 0) and `note_polyphony` (same key in the
+        // group, `note_selfmask` on: only voices of velocity <= the new one are stolen): oldest stolen, 6 ms fade
+        for &(ri, vnew) in &started {
+            let r = &patch.regions[ri];
+            let grp = r.group.unwrap_or(0);
+            if r.region_polyphony > 0 {
+                let limit = r.region_polyphony.max(1) as usize;
+                loop {
+                    let mut same: Vec<usize> = (0..active.len())
+                        .filter(|&k| active[k].group.unwrap_or(0) == grp
+                            && active[k].at + active[k].len as f64 / sr > on && !active[k].stolen)
+                        .collect();
+                    if same.len() <= limit {
+                        break;
+                    }
+                    // a voice started by this note is never stolen (the oldest older voice goes)
+                    same.retain(|&k| active[k].at < on - 1e-9);
+                    if same.is_empty() {
+                        break;
+                    }
+                    same.sort_by(|&a, &b| active[a].at.partial_cmp(&active[b].at).unwrap_or(std::cmp::Ordering::Equal));
+                    let k = same[0];
+                    active[k].stolen = true;
+                    if !choke(&mut jobs, &mut active[k], on, 0.006, sr, 0.0) {
+                        active[k].len = 0;
+                        break;
+                    }
+                    *stats.entry("voices_stolen".into()).or_default() += 1;
+                }
+            }
+            if r.note_polyphony > 0 {
+                let limit = r.note_polyphony.max(1) as usize;
+                loop {
+                    let mut same: Vec<usize> = (0..active.len())
+                        .filter(|&k| active[k].group.unwrap_or(0) == grp && active[k].p == Some(pi)
+                            && active[k].at + active[k].len as f64 / sr > on && !active[k].stolen)
+                        .collect();
+                    if same.len() <= limit {
+                        break;
+                    }
+                    same.retain(|&k| active[k].at < on - 1e-9 && (!r.note_selfmask || active[k].vel <= vnew));
+                    if same.is_empty() {
+                        break;
+                    }
+                    same.sort_by(|&a, &b| active[a].at.partial_cmp(&active[b].at).unwrap_or(std::cmp::Ordering::Equal));
+                    let k = same[0];
+                    active[k].stolen = true;
+                    if !choke(&mut jobs, &mut active[k], on, 0.006, sr, 0.0) {
+                        active[k].len = 0;
+                        break;
+                    }
+                    *stats.entry("voices_stolen".into()).or_default() += 1;
+                }
+            }
+        }
+        // polyphony: past the track limit the oldest sounding voice is stolen with a short fade
         let mut sounding: Vec<usize> = (0..active.len())
             .filter(|&k| active[k].at + active[k].len as f64 / sr > on && active[k].at <= on + 1e-9)
             .collect();
@@ -1287,17 +1563,22 @@ pub fn plan_track(
             sounding.sort_by(|&a, &b| active[a].at.partial_cmp(&active[b].at).unwrap_or(std::cmp::Ordering::Equal));
             let extra = sounding.len() - p.polyphony.max(1);
             for &k in &sounding[..extra] {
-                if choke(&mut jobs, &mut active[k], on, 0.01, sr) {
+                if choke(&mut jobs, &mut active[k], on, 0.01, sr, 0.0) {
                     *stats.entry("voices_stolen".into()).or_default() += 1;
                 }
             }
         }
-        // release-trigger regions play from the note-off, with the note-on's velocity
+        // release-trigger regions play from the note-off (the pedal-up when the pedal holds the key), with the
+        // note-on's velocity
         for r in patch.regions.iter() {
             if !((r.trigger == "release" || r.trigger == "release_key") && r.sample.is_some()) {
                 continue;
             }
-            if !(r.lokey <= pi && pi <= r.hikey && r.lovel <= vel && vel <= r.hivel) {
+            let vv = if r.sw_vel == "previous" { pvel.unwrap_or(vel) } else { vel };
+            if !(r.lokey <= pi && pi <= r.hikey && r.lovel <= vv && vv <= r.hivel) {
+                continue;
+            }
+            if r.sw_last.is_some() && last_sw != r.sw_last {
                 continue;
             }
             if let Some(x) = rand {
@@ -1305,16 +1586,84 @@ pub fn plan_track(
                     continue;
                 }
             }
+            let ped = p.pedal && r.sustain_sw && pedal_down(r, &ctx, i, on);
+            let off_r = if slurred { offs[i] } else if ped { pedal_up[i] } else { e.off };
+            let off_r = off_r.max(on + 0.02);
             let ring = release_ring(r);
-            let ra = VoiceArgs { pitch: pi, vel, on: off, off: off + ring, level: false, glide_cents: 0.0, glide_s: 0.0, bend: 0.0 };
+            let ra = VoiceArgs { pitch: pi, vel: vv, on: off_r, off: off_r + ring, level: false, glide_cents: 0.0,
+                                 glide_s: 0.0, bend: 0.0, offset_add: 0 };
             let mut l = make_layer(r, &ra, f64::NAN, p, &ctx, i, cache, src, &mut stats)?;
             l.xf = None;
             if r.rt_decay != 0.0 {
-                l.post_gain = 10f64.powf(-r.rt_decay * (off - on) / 20.0) as f32;
+                l.post_gain = 10f64.powf(-r.rt_decay * (off_r - on) / 20.0) as f32;
             }
             let len = l.len();
-            jobs.push(Job { kind: JobKind::Single(l), at: off, note: i, arch: false, edits: vec![] });
-            active.push(Active { job: jobs.len() - 1, at: off, len, end: off + ring + 1.0, p: None, attack: false, off_group: r.off_group });
+            let ofade = off_fade_of(r, vv, &ctx, i, off_r, p.min_release_s, 0.0);
+            jobs.push(Job { kind: JobKind::Single(l), at: off_r, note: i, arch: false, edits: vec![] });
+            active.push(active_of(jobs.len() - 1, off_r, len, off_r + ring + 1.0, None, false, r, vv, ofade));
+        }
+    }
+    // A5: CC-triggered regions (`on_loccN`/`on_hiccN`): the region plays when its controller curve enters the
+    // range (a curve point inside the range that follows one outside) and ends when the curve leaves it again
+    // (or at the last note-off). No key is involved: the pitch is `pitch_keycenter` (C4 when `key=-1`), velocity
+    // 127, and the voice reads the track's controller curves only.
+    let cc_regions: Vec<usize> = patch.regions.iter().enumerate()
+        .filter(|(_, r)| r.sample.is_some() && (!r.on_locc.is_empty() || !r.on_hicc.is_empty())
+            && r.lochan <= 1 && r.hichan >= 1 && r.loprog <= 0 && r.hiprog >= 0
+            && r.lobpm <= 120.0 && 120.0 <= r.hibpm)
+        .map(|(ri, _)| ri).collect();
+    if !cc_regions.is_empty() {
+        let mut ccs: Vec<u32> = Vec::new();
+        for &ri in &cc_regions {
+            ccs.extend(patch.regions[ri].on_locc.keys().copied());
+            ccs.extend(patch.regions[ri].on_hicc.keys().copied());
+        }
+        ccs.sort_unstable();
+        ccs.dedup();
+        let mut times: Vec<f64> = Vec::new();
+        for &n in &ccs {
+            if let Some(pts) = p.cc_curves.get(&n) {
+                times.extend(pts.iter().map(|&(t, _)| t));
+            }
+        }
+        times.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+        let cc_val = |n: u32, t: f64| -> f64 {
+            match p.cc_curves.get(&n) {
+                Some(pts) => interp_points(t, pts).clamp(0.0, 127.0),
+                None => ctx.constant(n),
+            }
+        };
+        let inside = |r: &Region, t: f64| -> bool {
+            r.on_locc.iter().all(|(&n, &lo)| cc_val(n, t) >= lo)
+                && r.on_hicc.iter().all(|(&n, &hi)| cc_val(n, t) <= hi)
+        };
+        let hold_end = events.iter().map(|e| e.off).fold(0.0f64, f64::max);
+        for &ri in &cc_regions {
+            let r = &patch.regions[ri];
+            let (mut starts, mut ends) = (Vec::new(), Vec::new());
+            let mut prev_in = false;
+            for &t in &times {
+                let now = inside(r, t);
+                if now && !prev_in {
+                    starts.push(t);
+                } else if !now && prev_in {
+                    ends.push(t);
+                }
+                prev_in = now;
+            }
+            for &st in &starts {
+                let en = ends.iter().copied().find(|&e| e > st).unwrap_or(hold_end.max(st + 0.05));
+                let pitch = if r.lokey == -1 && r.hikey == -1 { 60 } else { r.pitch_keycenter };
+                let va = VoiceArgs { pitch, vel: 127, on: st, off: en, level: false, glide_cents: 0.0,
+                                     glide_s: 0.0, bend: 0.0, offset_add: 0 };
+                let mut l = make_layer(r, &va, f64::NAN, p, &ctx, NO_NOTE, cache, src, &mut stats)?;
+                l.xf = None;
+                let len = l.len();
+                let ofade = off_fade_of(r, 127, &ctx, NO_NOTE, st, p.min_release_s, 0.0);
+                jobs.push(Job { kind: JobKind::Single(l), at: st, note: NO_NOTE, arch: false, edits: vec![] });
+                active.push(active_of(jobs.len() - 1, st, len, en, None, false, r, 127, ofade));
+                *stats.entry("cc_triggered".into()).or_default() += 1;
+            }
         }
     }
     Ok(TrackPlan { jobs, n, stats })
@@ -1666,13 +2015,17 @@ pub fn render_job(plan_ctx: (&[Event], &Params, &DynCurve, &Patch), job: &Job) -
             }
         }
     }
-    for &(cut, k) in &job.edits {
+    for &(cut, k, shape) in &job.edits {
         let m = y.len() / 2;
         let end = (cut + k).min(m);
         y.truncate(end * 2);
         let kk = end.saturating_sub(cut);
         for i in 0..kk {
-            let g = linspace_at(1.0, 0.0, kk, i) as f32;
+            let g = if shape == 0.0 {
+                linspace_at(1.0, 0.0, kk, i) as f32
+            } else {
+                (1.0 - env_bend(linspace_at(0.0, 1.0, kk, i), shape)) as f32
+            };
             y[(cut + i) * 2] *= g;
             y[(cut + i) * 2 + 1] *= g;
         }

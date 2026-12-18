@@ -282,6 +282,18 @@ def patch_layers(patch_path):
     return layers
 
 
+def _has_own_legato(patch_path):
+    """A5: the patch carries its own `trigger=first`/`legato` regions (SSO Legato), so it chooses its joins."""
+    if not patch_path:
+        return False
+    try:
+        import sfz_py
+        patch = sfz_py.parse_patch(patch_path)
+    except Exception:
+        return False
+    return any(r.get('sample') is not None and r.get('trigger') in ('first', 'legato') for r in patch.regions)
+
+
 def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0, patch_path=None):
     """pretty_midi object for the humanized events. ev: dicts with t (s), p, v (1-127), art. offs: note-off times (s).
     `lead` shifts every note and curve later by that many seconds (the caller trims it from the audio).
@@ -301,7 +313,10 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0, patch_path=None):
     patch_legato = 'legato' in pname and overlap > 0
     per_note = any('art' in e for e in ev)
     # Slurred legato (CHECKLIST.md section 3b): consecutive notes with art "legato" are one bow stroke. Only on bowed/blown sustaining patches.
-    slur_ok = per_note and not any(w in pname for w in ('staccato', 'marcato', 'pizz', 'tremolo', 'spiccato', 'col legno', 'harmonics'))
+    # A5: a patch with its own `trigger=first`/`legato` regions (SSO Legato) picks its transitions itself: the slur
+    # join stays out and the patch's legato overlap (`patch_legato` below) hands it the held previous note.
+    own_legato = _has_own_legato(patch_path)
+    slur_ok = per_note and not own_legato and not any(w in pname for w in ('staccato', 'marcato', 'pizz', 'tremolo', 'spiccato', 'col legno', 'harmonics'))
     slur_ov = float(blk.get('slur_overlap_s', 0.025))                    # 20-30 ms into the next note's attack
     glide_c = float(blk.get('slur_glide_cents', -20.0))                  # tiny pitch glide into a slurred note
     glide_s = float(blk.get('slur_glide_s', 0.04))
