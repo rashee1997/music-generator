@@ -6,7 +6,7 @@ render, wherever a fixed change is enough. Revised the same day on his word: **t
 each project keeps its own fix list and its own fixed copies; the library itself carries only true library mistakes.
 
 ## Is it worth it (the answer he asked for first)
-Yes, as one small PR, for changes that are the same in every project. No, as a stand-in for the engine PRs.
+Yes, as one small PR, for changes that stay the same on every render of a project. No, as a stand-in for the engine PRs.
 - **Presets do not do this today (verified).** A library preset (`references/data/presets/sfzlib/<lib>.json`,
   keys `LIB_KEYS` at `sfz_libs.py:59`) holds playback options (`play`: auto_loop, min_release_s, same_key, interp,
   sub_hp) and `instruments` (articulation -> patch). `sso.json` has neither. Nothing edits a patch's opcodes.
