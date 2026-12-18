@@ -141,6 +141,9 @@ pub fn read_spec(text: &str) -> Result<(Params, Vec<Event>), String> {
             let sv = j.get("spectral");
             if let Json::Obj(_) = sv { f(sv, "brass_drive", 0.0) } else { 0.0 }
         },
+        formant_fix: j.get("formant_fix").truthy(),
+        release_ring: j.get("release_ring").truthy(),
+        player_noise_db: j.get("player_noise_db").as_f64(),
         vel_xfade: f(&j, "vel_xfade", 0.0),
         rand_stream: Vec::new(),
     };
