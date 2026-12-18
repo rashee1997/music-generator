@@ -55,9 +55,9 @@ Played = the Rust sampler and `sfz_py` both apply it. "Unplayed" rows name the T
 | sw_up/sw_down/sw_previous/sw_vel/sw_lolast/sw_hilast | played | keyswitch variants |
 | loop_crossfade | played | equal-power crossfade of the loop seam (seconds) |
 | <curve> headers, curveccN | not played (PR A6) | built-in and patch curves |
-| set_ccN/set_hdccN | not played (PR A6) | controller power-on defaults (SSO set_cc1: 212 lines) |
+| set_ccN/set_hdccN | played | controller power-on defaults (SSO set_cc1: 212 lines) |
 | smoothccN/stepccN | not played (PR A6) | controller smoothing and quantising |
-| pitch_veltrack/pitch_random/pitch_onccN/tune_onccN | not played (PR A6) | pitch by velocity, random and CC |
+| pitch_veltrack/pitch_random/pitch_onccN/tune_onccN | played | pitch by velocity, random and CC |
 | bend_up/bend_down/bend_step | not played (PR A6) | pitch-bend ranges |
 | group_tune/master_tune/global_tune/note_offset/octave_offset | not played (PR A6) | tuning hierarchy |
 | label_ccN/label_keyN/sw_label/group_label/master_label | not played (PR A6) | labels for controllers and keyswitches (read and reported, not played) |
