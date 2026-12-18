@@ -24,3 +24,8 @@ feature, since engine code alone teaches it nothing in a headless run) and **Ref
 "Unlimited flex" means: an AI can reach, combine and be told about every capability the engine already has, and
 anything genuinely new goes through a plugin or a one-line data entry. No permissive switch ever lets a typo
 render as noise.
+
+## Other plan sets
+
+- [SSO and VSCO towards BBC Symphony Orchestra realism, and the SFZ engine to sfizz level](orch-realism-README.md)
+  (Track A `sfz-parity-*`, Track B `orch-realism-B*`).
