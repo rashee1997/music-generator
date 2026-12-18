@@ -643,6 +643,14 @@ def find_patch(name, ref, project=None, dest=None):
     want = ref if ref.lower().endswith('.sfz') else ref + '.sfz'
     direct = ed / want
     if direct.exists():
+        # A8: prefer a project/skill fixed copy when it exists
+        try:
+            import sfz_fixes
+            fr = sfz_fixes.fixed_path(name, direct.relative_to(ed).as_posix(), project)
+            if fr:
+                return __import__('pathlib').Path(fr)
+        except Exception:
+            pass
         return direct
     low = want.lower()
     cands = [p for p in ed.rglob('*.sfz') if p.relative_to(ed).as_posix().lower() == low]
