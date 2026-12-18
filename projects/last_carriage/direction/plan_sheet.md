@@ -57,10 +57,10 @@ From "Train to Busan (zombies on a train)": take hits that land because the musi
 <!-- render-checks plan c4dc1e782b6a -->
 ## The last render, checked against this plan
 
-Checked 2026-12-18T06:05:31+00:00.
+Checked 2026-12-18T06:11:05+00:00.
 
 - **PASS** `plan.approved`: approved by the person: "Resolve to D minor. make it harder for dramatic ending cues for next sequel"
-- **PASS** `plan.length`: 1:33 rendered against 1:30 planned (allowed +-14 s)
+- **PASS** `plan.length`: 1:32 rendered against 1:30 planned (allowed +-14 s)
 - **PASS** `plan.singing`: singing "vowels" as planned
 - **PASS** `plan.voice`: voice "none" as planned
 <!-- /render-checks -->

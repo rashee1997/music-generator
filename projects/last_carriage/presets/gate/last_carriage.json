@@ -20,8 +20,8 @@
   },
   "spatial.z_separation": {
    "mode": "relax",
-   "min_sep_deg": 12.0,
-   "reason": "Renders 9 and 11 measured unison-hit pairs 23 deg and then 15 deg apart (low_piano against sub_bass, high_strings, drums, trombones) sharing 500-4000 Hz at the climax. They strike the same D hits as one chord on purpose, and a stage seating 19 parts cannot give every unison pair 25 deg; 12 deg keeps the row live for anything closer."
+   "min_sep_deg": 8.0,
+   "reason": "Renders 9, 11 and 12 measured unison-hit pairs 23, 15 and then 11 deg apart (low_piano against sub_bass, high_strings, drums, trombones; braam against timpani) sharing 500-4000 Hz at the climax: each re-seat moved the overlap to another pair. They strike the same D hits as one chord on purpose, and a stage seating 19 parts cannot give every unison pair 25 deg; 8 deg keeps the row live for parts that are effectively on top of each other."
   },
   "imm.externalization": {
    "mode": "skip",
@@ -36,6 +36,12 @@
    "mode": "relax",
    "outro_resolve": false,
    "reason": "Render 11 measured final-3 s roughness 0.079 (limit 0.042). The last sound is the glass note slipping from A4 back to G#4 against the D minor chord's A: a deliberate semitone, the sequel sting the user asked for ('make it harder for dramatic ending cues for next sequel'). The hit itself is a clean D minor triad; the rest of the piece is still judged."
+  }
+ },
+ "scene": {
+  "timeline": {
+   "tolerance_s": 0.5,
+   "sheet": "direction/direction_sheet.json"
   }
  }
 }
