@@ -365,7 +365,7 @@ for bi_ in range(8, 25):
     elif bi_ in (18, 19):
         hits = [(K, 1, 112), (RL, 1, 70 + (bi_ - 18) * 20), (f"{S}+{BR}", 1.5, 116)]
     elif bi_ == 24:
-        hits = [(K, 0.5, 108), (RL, 3, 80)]
+        hits = [(K, 0.5, 108), (RL, 2.5, 80)]
     else:
         v = 96 + wiggle(bi_, 1, 6)
         hits = [(K, 1, v), (T if bi_ % 2 else K, 1, 60 + wiggle(bi_, 2, 8) if bi_ % 2 else v - 8),
@@ -374,7 +374,7 @@ for bi_ in range(8, 25):
 for bi_ in range(27, 39):
     v = 104 + wiggle(bi_, 6, 6)
     if bi_ == 38:
-        hits = [(K, 0.5, v), (RL, 3, 96)]
+        hits = [(K, 0.5, v), (RL, 2.5, 96)]
     else:
         hits = [(K, 0.5, v), (T, 0.5, 64 + wiggle(bi_, 7, 8)), (K, 0.5, v - 6), (T, 0.5, 60),
                 (f"{S}+{BR}" if bi_ % 2 else S, 0.5, 112), (K, 0.5, v - 10), (S, 0.5, 96 + wiggle(bi_, 8, 6))]
