@@ -780,8 +780,14 @@ def _sfz_track(tr, tm, cfg, seed, ts, swing, global_dyn, raw_inst, inst_cfg, qua
         raise RuntimeError(f'track "{name}": {ex}')
     _record(name, sfz=f"{blk['library']}/{blk.get('instrument') or blk.get('patch')}")
     tilt = _tilt_block(tr, inst_cfg, name)
-    if tilt and _is_wet_track(tr, inst_cfg):   # a recorded library is not flat: the tilt law is for one-layer banks
-        tilt = None
+    if tilt and _is_wet_track(tr, inst_cfg):
+        try:
+            import part_profile
+            prof = part_profile.for_track(tr, inst_cfg)
+            if float(prof.get('input_dryness') or 0.0) <= 0.5:
+                tilt = None   # SSO-like wet library: tilt law is for one-layer banks
+        except Exception:
+            tilt = None
     if tilt:                                   # a library with one velocity layer is as flat as a SoundFont
         x = dsp.dynamic_tilt(x, sr=SR, velocity=_mean_vel(ev), **tilt)
     return x
