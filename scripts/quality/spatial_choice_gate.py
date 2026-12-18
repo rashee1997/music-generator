@@ -30,7 +30,7 @@ def _preset_spatial(tr):
     try:
         import presets
         if inst.startswith('sfx:'):
-            cfg = presets.exact('sfx', inst[4:            ])
+            cfg = presets.exact('sfx', inst[4:])
         elif inst.startswith('env:'):
             cfg = presets.exact('environments', inst[4:])
         else:

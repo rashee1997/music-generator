@@ -61,7 +61,7 @@ class MasterCfg(unittest.TestCase):
 
 class NothingCompiledIn(unittest.TestCase):
     def test_no_module_falls_back_to_a_literal_loudness(self):
-        for mod in ('mix_schema.py', 'mix_engine/mastering.py', 'quality_gate.py', 'spatial_gate.py', 'gate_report.py'):
+        for mod in ('mix_schema.py', 'mix_engine/mastering.py', 'quality_gate.py', 'quality/spatial_gate.py', 'quality/gate_report.py'):
             with open(os.path.join(HERE, '..', 'scripts', mod), encoding='utf-8') as f:
                 src = f.read()
             self.assertIsNone(re.search(r"lufs['\"]?\s*,\s*-14", src), f'{mod} still carries a literal -14 loudness fallback')

@@ -87,7 +87,7 @@ def stem_level_rows(score):
 def arc_rows(score):
     import os
     import sys
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'helpers'))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'helpers'))
     import expression_report as er
     secs, curve = _sections(score), _curve(score)
     secs = [s for s in secs if s.get('energy') is not None]

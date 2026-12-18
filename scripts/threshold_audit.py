@@ -18,8 +18,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURE = os.path.join(os.path.dirname(HERE), 'tests', 'fixtures', 'gate', 'literal_constants.json')
-GATE_MODULES = ['quality_gate.py', 'stem_gate.py', 'gate_checks.py', 'pattern_audit.py', 'naturalness_check.py',
-                'scene_gate.py', 'spatial_gate.py', 'ear_rows.py', 'chem_rows.py', 'preflight_lint.py']
+GATE_MODULES = ['quality_gate.py', 'quality/stem_gate.py', 'quality/gate_checks.py', 'pattern_audit.py', 'naturalness_check.py',
+                'quality/scene_gate.py', 'quality/spatial_gate.py', 'quality/ear_rows.py', 'quality/chem_rows.py',
+                'preflight_lint.py']
 
 
 def _is_number(node):

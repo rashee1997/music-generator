@@ -23,6 +23,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 
 CACHE_VERSION = 1
 
@@ -124,7 +125,14 @@ def code_hash(here, files=(), packages=()):
         h.update(f.encode('utf-8'))
         try:
             with open(os.path.join(here, f), 'rb') as fh:
-                h.update(fh.read())
+                body = fh.read()
+            h.update(body)
+            # a root file that is only an import alias (scripts/dsp.py -> mixing/dsp.py) must hash the code it stands for
+            alias = re.search(rb'import_module\("([\w.]+)"\)', body) if len(body) < 2000 else None
+            if alias:
+                impl = os.path.join(os.path.dirname(os.path.join(here, f)), *alias.group(1).decode().split('.')) + '.py'
+                with open(impl, 'rb') as fh:
+                    h.update(fh.read())
         except OSError:
             h.update(b'missing')
     for pkg in packages:

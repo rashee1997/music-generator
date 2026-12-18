@@ -58,8 +58,8 @@ class Consumers(unittest.TestCase):
 
 class NoFlatBpmWithoutAReason(unittest.TestCase):
     """The lint of the lints: every read of the flat `bpm` in a gate module carries `flat-bpm-ok: <why>` on its line."""
-    MODULES = ('quality_gate.py', 'stem_gate.py', 'gate_checks.py', 'gate_audio.py', 'pattern_audit.py', 'mix_diagnostics.py',
-               'spatial_gate.py', 'project_gate.py', 'preflight_lint.py')
+    MODULES = ('quality_gate.py', 'quality/stem_gate.py', 'quality/gate_checks.py', 'quality/gate_audio.py', 'pattern_audit.py',
+               'mixing/mix_diagnostics.py', 'quality/spatial_gate.py', 'project_gate.py', 'preflight_lint.py')
     PATTERN = re.compile(r"""get\(\s*['"]bpm['"]|\[\s*['"]bpm['"]\s*\]""")
 
     def test_every_flat_bpm_read_says_why(self):

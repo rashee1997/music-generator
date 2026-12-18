@@ -22,7 +22,7 @@ TITAN = {'model': 'ideal_gas', 'gas': dict(molar_mass_kg_mol=0.0279, gamma=1.40,
 
 # modules that describe where the sound is RECORDED read the medium; these describe where it is HEARD (a head model, a
 # loudspeaker room) and keep the Earth speed on purpose
-SCENE_MODULES = ('env_engine/calls.py', 'phys_core/propagate.py', 'phys_core/resonate.py', 'environment.py', 'airabs.py',
+SCENE_MODULES = ('env_engine/calls.py', 'phys_core/propagate.py', 'phys_core/resonate.py', 'environment.py', 'sounddesign/airabs.py',
                  'spatial_engine/hoa.py', 'spatial_engine/nfc.py', 'spatial_hrtf/room.py')
 PLAYBACK_MODULES = ('spatial_engine/lfe_qa.py', 'spatial_hrtf/binaural.py', 'spatial_hrtf/sph.py', 'spatial.py')
 

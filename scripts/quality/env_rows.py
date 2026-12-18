@@ -42,7 +42,7 @@ from scipy import signal
 import gate_profiles
 import presets
 
-SCENE_MODULES = ('env_engine/calls.py', 'phys_core/propagate.py', 'phys_core/resonate.py', 'environment.py', 'airabs.py',
+SCENE_MODULES = ('env_engine/calls.py', 'phys_core/propagate.py', 'phys_core/resonate.py', 'environment.py', 'sounddesign/airabs.py',
                  'spatial_engine/hoa.py', 'spatial_engine/nfc.py', 'spatial_hrtf/room.py', 'biome/engine.py', 'biome/generators.py',
                  'biome/fauna.py', 'biome/sources.py', 'biome/tract.py', 'biome/ecology.py')
 LEVELS = {'INFO': 0, 'WARN': 1, 'FAIL': 2}
