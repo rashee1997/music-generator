@@ -187,16 +187,17 @@ function dirXYZ(az, el) {
 // live preview plays changes. LIVE_STEREO: the engine pans every part (azimuth -> equal-power pan, distance -> gain and
 // air), with no order-5 field, no MagLS head filters, no browser HRTF panners and no speaker-layout decode per block
 // (those were the crackles). LIVE_FX: a part with insert effects plays its plain stem through those effects live, so an
-// edit is heard at once, instead of a print (server or offline) that only lands after the edit. Effects that can only
-// run in a render pass dry in the preview. Set either to false for the old preview.
+// edit is heard at once, instead of a print (server or offline) that only lands after the edit. A part with an effect
+// only a render can run (freeze, shimmer, a plugin...) is still printed by the engine: that one stem alone, full length,
+// cached by stem and chain, so an edit re-renders only that part. Set either to false for the old preview.
 const LIVE_STEREO = true;
 const LIVE_FX = true;
 
 // The engine's print of a part's chain (POST /live/print, docs/LIVE-PLUGINS.md), when it matches the chain now.
-// With live effects the preview plays the plain stem through the effects instead (a print would apply them twice).
+// With live effects only a part with a render-only effect plays its print (needed); the rest play live.
 export function printedUrl(t) {
-  if (LIVE_FX) return null;
   const p = t && t.fx_print;
+  if (LIVE_FX && !(p && p.needed)) return null;
   return p && p.printed && p.current && !p.off ? p.url : null;
 }
 
@@ -646,24 +647,16 @@ export class AudioEngine {
     return [...(t.fx_preset || []), ...shared, ...(v.fx_mix || [])].filter((fx) => fx && !fx._bypass);
   }
 
-  _needsPrint(t) { return !LIVE_FX && this.mode === 'stems' && !t.audio && this._inserts(t).length > 0; }
+  _needsPrint(t) { return this.mode === 'stems' && !t.audio && this._inserts(t).length > 0 && (!LIVE_FX || this._renderOnly(t)); }
 
-  // live effects: a part with inserts plays on its Web Audio chain (the engine has none of them)
-  _liveFx(t) { return LIVE_FX && this.mode === 'stems' && !t.audio && this._inserts(t).length > 0; }
+  // live effects: a part with inserts plays on its Web Audio chain (the engine has none of them), unless one of them
+  // only runs in a render: that part is printed, as before
+  _liveFx(t) { return LIVE_FX && this.mode === 'stems' && !t.audio && this._inserts(t).length > 0 && !this._renderOnly(t); }
+  _renderOnly(t) { return this._chainOf(t).some((fx) => (SUPPORT[fx.type] || 'offline') === 'offline'); }
 
   // the headphone route and the speaker layout as the live preview hears them (none while it plays stereo)
   _phones() { return !LIVE_STEREO && this.route === 'headphones'; }
   _rigLive() { return LIVE_STEREO ? null : this.rigSpec; }
-
-  // once per chain: name the effects the browser cannot run live (they are heard in the render)
-  _dryNotice(t) {
-    if (!LIVE_FX || !this._notice) return;
-    const dry = [...new Set(this._inserts(t).filter((fx) => (SUPPORT[fx.type] || 'offline') === 'offline').map((fx) => fx.type))];
-    const key = `${t.name}|${dry.join(',')}`;
-    if (!dry.length || (this._dryShown || (this._dryShown = new Set())).has(key)) return;
-    this._dryShown.add(key);
-    this._notice(`${t.name}: ${dry.join(', ')} can only run in a render; the live preview passes ${dry.length > 1 ? 'them' : 'it'} dry`);
-  }
 
   _printed(name) { const p = this.prints.get(name); return !!p && !p.failed; }
 
@@ -684,7 +677,12 @@ export class AudioEngine {
   // after an edit: print again, or go back to the plain stem when the last effect came off
   _syncPrint(t) {
     if (!this.wasm || !this.wasm.idxByName.has(t.name) || t.audio || !this.buffers.has(t.name)) return;
-    this._dryNotice(t);
+    // live effects: the last render-only effect came off a printed part, so its plain stem comes back to play live
+    if (LIVE_FX && printedUrl(t) && !this._renderOnly(t)) {
+      t.fx_print = Object.assign({}, t.fx_print, { off: true });
+      this.reloadStems([t.name], null, { rebuild: true }).catch(() => {});
+      return;
+    }
     // an engine print whose chain was edited: the engine prints again from the plain stem (debounced); the old print
     // plays meanwhile, so an effect is never applied twice
     const fp = t.fx_print;
