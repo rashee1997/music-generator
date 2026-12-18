@@ -59,6 +59,10 @@ opcodes; before it they were skipped and SSO sounded muffled). Play SSO dynamics
 together; do not add an extra low-pass or tilt to brighten the patch, and do not reach for `inst_eq` to fix a
 muffled SSO part: write the dynamics instead.
 
+SSO Performance patches: set `"cc": "modwheel"` so the dynamics curve drives CC1 (the controller the patch's
+`gain_cc1` and `cutoff_cc1` read). In a track's own CC curve, a note's `cc` block, or the dynamics curve,
+controller 1 moves the level by `gain_cc1` dB at CC 127.
+
 ## Optional libraries and the fallback chain (`scripts/sfz_catalog.py`)
 No library is required. When one is missing, another can play the part:
 

@@ -194,6 +194,22 @@ pub struct Layer {
     lv0: Option<f64>,
     xf: Option<Xf>,
     post_gain: f32,
+    /// A2: stereo width and the controller-driven gain/amplitude/pan/width stage
+    amp_pan: AmpPanStage,
+}
+
+/// A2: the post-voice gain/pan/width stage. `active` when the region's width is not 100 or it carries a
+/// controller gain/amplitude/pan/width map; the stage runs every 32 samples with a 5 ms one-pole smoother.
+#[derive(Clone, Debug, Default)]
+struct AmpPanStage {
+    active: bool,
+    has_cc: bool,
+    w0: f64,
+    base_pan: f64,
+    gain_cc: Vec<(u32, f64)>,
+    amplitude_cc: Vec<(u32, f64)>,
+    pan_cc: Vec<(u32, f64)>,
+    width_cc: Vec<(u32, f64)>,
 }
 
 impl Layer {
@@ -429,6 +445,48 @@ fn filter_jitter(pitch: i32, random_c: f64) -> f64 {
     (h as f64 / 65535.0) * 2.0 - 1.0
 }
 
+/// A2: the static velocity gain of a region. `amp_velcurve_N` points (linear between them, implicit (0,0) and
+/// (127,1) unless overridden) replace the `amp_veltrack` curve when present.
+fn vel_gain(r: &Region, vel: f64) -> f64 {
+    if !r.amp_velcurve.is_empty() {
+        let mut pts: Vec<(f64, f64)> = r.amp_velcurve.iter().map(|(&n, &v)| (n as f64, v)).collect();
+        if !r.amp_velcurve.contains_key(&0) {
+            pts.insert(0, (0.0, 0.0));
+        }
+        if !r.amp_velcurve.contains_key(&127) {
+            pts.push((127.0, 1.0));
+        }
+        pts.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+        return interp_points(vel, &pts).clamp(0.0, 4.0);
+    }
+    (vel.max(0.0) / 127.0).powf(2.0 * r.amp_veltrack.max(0.0) / 100.0)
+}
+
+/// A2: the static amplitude multiplier of a note: velocity gain, the volume and amplitude hierarchy (dB added,
+/// percent multiplied), key tracking (`amp_keytrack` dB per key) and `amp_random` (deterministic per pitch).
+fn static_gain(r: &Region, pitch: i32, vel: f64) -> f64 {
+    let amp = (r.amplitude / 100.0)
+        * (r.global_amplitude / 100.0)
+        * (r.master_amplitude / 100.0)
+        * (r.group_amplitude / 100.0);
+    let mut db = r.volume + r.global_volume + r.master_volume + r.group_volume
+        + (pitch as f64 - r.amp_keycenter) * r.amp_keytrack;
+    if r.amp_random != 0.0 {
+        db += r.amp_random * filter_jitter(pitch, r.amp_random);
+    }
+    vel_gain(r, vel) * amp * 10f64.powf(db / 20.0)
+}
+
+/// A2: the static pan of a note (pan + position + pan_veltrack + pan_keytrack + pan_random), clamped -100..100.
+fn static_pan(r: &Region, pitch: i32, vel: f64) -> f64 {
+    let mut p = r.pan + r.position + r.pan_veltrack * (vel / 127.0)
+        + (pitch as f64 - r.pan_keycenter) * r.pan_keytrack;
+    if r.pan_random != 0.0 {
+        p += r.pan_random * filter_jitter(pitch, r.pan_random);
+    }
+    p.clamp(-100.0, 100.0)
+}
+
 /// The number of biquad sections one A1 filter type is (`lpf_4p` = 2, `lpf_6p` = 3, the rest 1).
 fn dyn_section_count(kind: &str) -> usize {
     match kind {
@@ -536,8 +594,20 @@ fn make_layer(
 
     let attack = r.attack.seconds(sample_s) + r.vel2attack.max(0.0) * ((127.0 - vel) / 127.0).max(0.0);
     let env = [r.delay.seconds(sample_s), r.hold.seconds(sample_s), attack, r.decay.seconds(sample_s), r.sustain];
-    let vg = (vel.max(0.0) / 127.0).powf(2.0 * r.amp_veltrack.max(0.0) / 100.0);
-    let gain = (vg * (r.amplitude / 100.0) * 10f64.powf(r.volume / 20.0)) as f32;
+    let gain = static_gain(r, a.pitch, vel) as f32;
+    let base_pan = static_pan(r, a.pitch, vel);
+    let w0 = r.width.clamp(-100.0, 100.0);
+    let has_cc = !r.gain_cc.is_empty() || !r.amplitude_cc.is_empty() || !r.pan_cc.is_empty() || !r.width_cc.is_empty();
+    let amp_pan = AmpPanStage {
+        active: has_cc || (w0 - 100.0).abs() > 1e-9,
+        has_cc,
+        w0,
+        base_pan,
+        gain_cc: r.gain_cc.iter().map(|(&n, &v)| (n, v)).collect(),
+        amplitude_cc: r.amplitude_cc.iter().map(|(&n, &v)| (n, v)).collect(),
+        pan_cc: r.pan_cc.iter().map(|(&n, &v)| (n, v)).collect(),
+        width_cc: r.width_cc.iter().map(|(&n, &v)| (n, v)).collect(),
+    };
     // A1: the cutoff of each filter stage (1 and its optional second filter in series) is
     //   cutoff * 2^(((key - fil_keycenter)*fil_keytrack + fil_veltrack*vel/127 + fil_random*jitter) / 1200)
     // plus the controller terms (cutoff_onccN cents * CC/127). A stage with a controller term changes over the
@@ -614,10 +684,10 @@ fn make_layer(
         gain,
         biquads: bqs,
         dyn_filter,
-        pan: pan_gains(r.pan),
+        pan: pan_gains(base_pan),
     };
     let lv0 = if a.level { Some(if note_lv0.is_finite() { note_lv0.clamp(1e-3, 8.0) } else { 1.0 }) } else { None };
-    Ok(Layer { src: src_buf, plan, on: a.on, lv0, xf: xf_of(r, a.vel), post_gain: 1.0 })
+    Ok(Layer { src: src_buf, plan, on: a.on, lv0, xf: xf_of(r, a.vel), post_gain: 1.0, amp_pan })
 }
 
 /// The voices `plan_track` keeps sounding.
@@ -971,6 +1041,84 @@ fn apply_dyn_filter(y: &mut [f32], stages: &[FilterStage], post: &[[f64; 5]], ct
     }
 }
 
+/// A2: the stereo width M/S matrix (`width` -100..100 %, 100 unchanged, 0 mono).
+fn width_matrix(y: &mut [f32], w: f64) {
+    for fr in y.chunks_exact_mut(2) {
+        let l = fr[0] as f64;
+        let r = fr[1] as f64;
+        let mid = 0.5 * (l + r);
+        let side = 0.5 * (l - r);
+        fr[0] = (mid + w * side) as f32;
+        fr[1] = (mid - w * side) as f32;
+    }
+}
+
+/// A2: the post-voice gain/amplitude/pan/width stage (`sfz_py._apply_amp_pan` is the same arithmetic). A static
+/// width is one M/S pass; controller-driven terms rebuild every 32 samples from smoothed values (5 ms one-pole):
+/// `gain_onccN` dB at CC 127, `amplitude_onccN` percent added as a multiplier, `pan_onccN`/`position_onccN` pan
+/// units, `width_onccN` percent. Pan moves as a balance around the note's static pan.
+fn apply_amp_pan(y: &mut [f32], s: &AmpPanStage, ctx: &Ctx, note: usize, on: f64) {
+    let m = y.len() / 2;
+    if m == 0 {
+        return;
+    }
+    if !s.has_cc {
+        if (s.w0 - 100.0).abs() > 1e-9 {
+            width_matrix(y, s.w0 / 100.0);
+        }
+        return;
+    }
+    let sr = ctx.p.sr;
+    const HOP: usize = 32;
+    let ks = 1.0 - (-(HOP as f64) / (sr * 0.005)).exp();
+    let base = pan_gains(s.base_pan);
+    let (gl0, gr0) = (base[0] as f64, base[1] as f64);
+    let (mut g_sm, mut p_sm, mut w_sm) = (1.0f64, 0.0f64, s.w0);
+    let nblocks = (m + HOP - 1) / HOP;
+    for b in 0..nblocks {
+        let i0 = b * HOP;
+        let i1 = ((b + 1) * HOP).min(m);
+        let t = on + (i0 as f64) / sr;
+        let (mut db, mut ampx, mut pdelta, mut wx) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+        for &(n, v) in &s.gain_cc {
+            db += v * ctx.cc_at(n, t, note) / 127.0;
+        }
+        for &(n, v) in &s.amplitude_cc {
+            ampx += v * ctx.cc_at(n, t, note) / 127.0;
+        }
+        for &(n, v) in &s.pan_cc {
+            pdelta += v * ctx.cc_at(n, t, note) / 127.0;
+        }
+        for &(n, v) in &s.width_cc {
+            wx += v * ctx.cc_at(n, t, note) / 127.0;
+        }
+        let g_target = 10f64.powf(db / 20.0) * (1.0 + ampx / 100.0).max(0.0);
+        let w_target = (s.w0 + wx).clamp(-100.0, 100.0);
+        if b == 0 {
+            g_sm = g_target;
+            p_sm = pdelta;
+            w_sm = w_target;
+        } else {
+            g_sm += (g_target - g_sm) * ks;
+            p_sm += (pdelta - p_sm) * ks;
+            w_sm += (w_target - w_sm) * ks;
+        }
+        let p_new = (s.base_pan + p_sm).clamp(-100.0, 100.0);
+        let pg = pan_gains(p_new);
+        let fl = pg[0] as f64 / gl0.max(1e-4);
+        let fr = pg[1] as f64 / gr0.max(1e-4);
+        let wf = w_sm / 100.0;
+        for i in i0..i1 {
+            let l = y[i * 2] as f64;
+            let r = y[i * 2 + 1] as f64;
+            let mid = 0.5 * (l + r);
+            let side = 0.5 * (l - r);
+            y[i * 2] = ((mid + wf * side) * fl * g_sm) as f32;
+            y[i * 2 + 1] = ((mid - wf * side) * fr * g_sm) as f32;
+        }
+    }
+}
+
 fn render_layer(ctx: &Ctx, l: &Layer, note: usize) -> Vec<f32> {
     let mut y = render_voice(&l.src, &l.plan);
     if let Some(df) = &l.plan.dyn_filter {
@@ -980,6 +1128,9 @@ fn render_layer(ctx: &Ctx, l: &Layer, note: usize) -> Vec<f32> {
             fr[0] *= pl;
             fr[1] *= pr;
         }
+    }
+    if l.amp_pan.active {
+        apply_amp_pan(&mut y, &l.amp_pan, ctx, note, l.on);
     }
     if let Some(lv0) = l.lv0 {
         if ctx.dynv.known() {

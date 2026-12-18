@@ -27,14 +27,15 @@ Played = the Rust sampler and `sfz_py` both apply it. "Unplayed" rows name the T
 | trigger/rt_decay/direction | played | triggers and release samples (played; first/legato triggers are A5) |
 | loccN/hiccN/xfin_*/xfout_* | played | controller ranges and crossfades (played) |
 | xf_velcurve/xf_cccurve | played | crossfade curve (played) |
-| gain_onccN/gain_ccN/volume_onccN | not played (PR A2) | CC gain, dB at CC 127 (SSO gain_cc1: 582 lines) |
-| amplitude_onccN/amplitude_ccN | not played (PR A2) | CC amplitude, percent |
-| pan_onccN/position/position_onccN/width/width_onccN | not played (PR A2) | CC pan, position and stereo width |
-| amp_keytrack/amp_keycenter | not played (PR A2) | key tracking of the gain |
-| amp_velcurve_N | not played (PR A2) | velocity gain by curve points |
-| amp_random/pan_random/pan_veltrack/pan_keytrack/pan_keycenter | not played (PR A2) | random and tracked level/pan |
-| global_volume/master_volume/group_volume | not played (PR A2) | volume hierarchy, dB |
-| global_amplitude/master_amplitude/group_amplitude | not played (PR A2) | amplitude hierarchy, percent |
+| gain_onccN/gain_ccN/volume_onccN | played | CC gain, dB at CC 127, 32-sample smoothed blocks (SSO gain_cc1: 582 lines) |
+| amplitude_onccN/amplitude_ccN | played | CC amplitude, percent added as a multiplier |
+| pan_onccN/position/position_onccN/width/width_onccN | played | CC pan as a balance around the note pan; width by an M/S matrix |
+| amp_keytrack/amp_keycenter | played | key tracking of the gain, dB per key |
+| amp_velcurve_N | played | velocity gain by curve points, linear (implicit (0,0) and (127,1)) |
+| amp_random/pan_random/pan_veltrack/pan_keytrack/pan_keycenter | played | random (deterministic per pitch) and tracked level/pan |
+| global_volume/master_volume/group_volume | played | volume hierarchy, dB added |
+| global_amplitude/master_amplitude/group_amplitude | played | amplitude hierarchy, percent multiplied |
+| MIDI CC7/CC10 default volume and pan | not played (PR later) | not applied by default: CC7/CC10 only move a patch that maps them (locc/hicc, crossfade, gain_ccN); not yet checked against sfizz |
 | ampeg_start/ampeg_vel2delay/ampeg_vel2hold/ampeg_vel2decay/ampeg_vel2sustain | not played (PR A3) | envelope stages by velocity (SSO ampeg_vel2decay: 98 lines) |
 | ampeg_*_onccN | not played (PR A3) | envelope stages by CC |
 | ampeg_dynamic | not played (PR A3) | re-read CC stage values live (VSCO: 1 opcode) |
