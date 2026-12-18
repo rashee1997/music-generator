@@ -84,6 +84,8 @@ pub struct Params {
     /// the controller the track's dynamics curve drives (expression 11, volume 7, modwheel 1)
     pub ccn: Option<u32>,
     pub controls: BTreeMap<u32, f64>,
+    /// A6: patch `set_ccN` defaults (applied when a controller is not in `controls`)
+    pub set_cc: BTreeMap<u32, f64>,
     /// the track's own controller curves: controller -> [(seconds, value 0-127)]
     pub cc_curves: BTreeMap<u32, Vec<(f64, f64)>>,
     /// the block's `patch` name, lower case (a staccato or pizzicato patch never slurs)
@@ -120,6 +122,7 @@ impl Default for Params {
             polyphony: 256,
             ccn: Some(11),
             controls: BTreeMap::new(),
+            set_cc: BTreeMap::new(),
             cc_curves: BTreeMap::new(),
             patch_name: String::new(),
             legato_overlap_s: 0.04,
@@ -359,6 +362,9 @@ impl Ctx<'_> {
     }
     fn constant(&self, num: u32) -> f64 {
         if let Some(v) = self.p.controls.get(&num) {
+            return *v;
+        }
+        if let Some(v) = self.p.set_cc.get(&num) {
             return *v;
         }
         CC_INITIAL.iter().find(|(n, _)| *n == num).map(|x| x.1).unwrap_or(0.0)
@@ -713,7 +719,24 @@ fn make_layer(
     let stop = r.end.unwrap_or(n_src).clamp(start + 1, n_src);
     let (start, stop) = (start as usize, stop as usize);
     let sample_s = (stop - start) as f64 / fs;
-    let cents = (a.pitch - r.pitch_keycenter) as f64 * r.pitch_keytrack + r.tune + 100.0 * r.transpose + a.bend;
+    let mut cents = (a.pitch - r.pitch_keycenter) as f64 * r.pitch_keytrack + r.tune + 100.0 * r.transpose + a.bend
+        + r.pitch_veltrack * (a.vel as f64 / 127.0);
+    // pitch_onccN / tune_onccN
+    for (n, v) in &r.pitch_oncc {
+        cents += v * ctx.cc_at(*n, a.on, note) / 127.0;
+    }
+    for (n, v) in &r.tune_oncc {
+        cents += v * ctx.cc_at(*n, a.on, note) / 127.0;
+    }
+    // pitch_random
+    if r.pitch_random != 0.0 {
+        let salt = (a.on * 100000.0) as i64 & 0x7fffffff;
+        let pitch_i = a.pitch as i64 + salt;
+        let h = (pitch_i * 1103515245 + (r.pitch_random * 1000.0) as i64) & 0xffff;
+        let jitter = (h as f64 / 65535.0) * 2.0 - 1.0;
+        cents += r.pitch_random * jitter;
+    }
+
     let step = (fs / sr) * 2f64.powf(cents / 1200.0);
     let file_loop = smp.smpl_loop;
     let mode = r.loop_mode.clone().unwrap_or_else(|| if file_loop.is_some() { "loop_continuous".into() } else { "no_loop".into() });
@@ -1438,7 +1461,15 @@ pub fn plan_track(
                 level: !cc_driven,
                 glide_cents: if slurred { p.slur_glide_cents } else { 0.0 },
                 glide_s: if slurred { p.slur_glide_s } else { 0.0 },
-                bend,
+                bend: {
+                    let up = if r.bend_up != 0.0 { r.bend_up } else { p.bend_range_cents };
+                    let down = if r.bend_down != 0.0 { r.bend_down } else { p.bend_range_cents };
+                    if r.bend_up != 0.0 || r.bend_down != 0.0 {
+                        e.c.clamp(-down, up)
+                    } else {
+                        bend
+                    }
+                },
                 offset_add: off_add,
             }
         };

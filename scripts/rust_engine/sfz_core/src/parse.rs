@@ -242,6 +242,33 @@ pub struct Region {
     pub offset_random: i64,
     pub offset_cc: BTreeMap<u32, f64>,
     pub loop_crossfade: f64,
+    // A6: pitch and tuning
+    pub pitch_veltrack: f64,
+    pub pitch_random: f64,
+    pub pitch_oncc: BTreeMap<u32, f64>,
+    pub tune_oncc: BTreeMap<u32, f64>,
+    pub bend_up: f64,
+    pub bend_down: f64,
+    pub bend_step: f64,
+    pub group_tune: f64,
+    pub master_tune: f64,
+    pub global_tune: f64,
+    pub note_offset: i64,
+    pub octave_offset: i64,
+    pub rt_dead: f64,
+    // A6: controller smoothing/quantising and curves
+    pub smoothcc: BTreeMap<u32, f64>,
+    pub stepcc: BTreeMap<u32, f64>,
+    pub curvecc: BTreeMap<u32, f64>,
+    pub set_cc: BTreeMap<u32, f64>,
+    // A6: labels
+    pub sw_label: String,
+    pub group_label: String,
+    pub master_label: String,
+    pub label_cc: BTreeMap<u32, String>,
+    pub label_key: BTreeMap<i32, String>,
+    // A6: curve index for amp_velcurve
+    pub amp_velcurve_curve: Option<i32>,
     // A5: polyphony limits (region/group and same-key)
     pub region_polyphony: i64,
     pub note_polyphony: i64,
@@ -428,6 +455,11 @@ pub const READ_OPCODES: &[&str] = &[
     "lfoN_cutoff2_oncc", "lfoN_resonance_oncc", "lfoN_resonance2_oncc", "lfoN_eq1gain_oncc", "lfoN_eq1freq_oncc",
     "lfoN_eq1bw_oncc", "lfoN_eq2gain_oncc", "lfoN_eq2freq_oncc", "lfoN_eq2bw_oncc", "lfoN_eq3gain_oncc",
     "lfoN_eq3freq_oncc", "lfoN_eq3bw_oncc",
+    // A6: curves, controller defaults, pitch/tune, labels, rt_dead
+    "pitch_veltrack", "pitch_random", "pitch_oncc", "tune_oncc", "bend_up", "bend_down", "bend_step",
+    "group_tune", "master_tune", "global_tune", "note_offset", "octave_offset", "rt_dead",
+    "smoothcc", "stepcc", "curvecc", "set_cc", "set_hdcc", "curve", "curve_index", "sw_label",
+    "group_label", "master_label",
 ];
 
 /// The opcode name a raw key carries (per-controller names keep their number): mirrors `_unread_opcode`.
@@ -447,6 +479,7 @@ pub fn unread_opcode(raw: &str) -> String {
         "pitcheg_delay_oncc", "pitcheg_attack_oncc", "pitcheg_hold_oncc", "pitcheg_decay_oncc", "pitcheg_sustain_oncc",
         "pitcheg_release_oncc", "pitcheg_start_oncc", "pitcheg_depth_oncc",
         "delay_oncc", "offset_oncc", "on_locc", "on_hicc", "lohdcc", "hihdcc",
+        "curvecc", "set_cc", "set_hdcc", "smoothcc", "stepcc", "pitch_oncc", "tune_oncc", "label_cc", "label_key",
     ]
     {
         if raw.starts_with(kind) && raw[kind.len()..].chars().all(|c| c.is_ascii_digit()) {
@@ -494,6 +527,8 @@ pub struct Patch {
     pub cc_used: HashSet<u32>,
     /// opcode -> number of regions carrying it, for opcodes the parser does not read (A0)
     pub unread: BTreeMap<String, usize>,
+    /// A6: curves by curve_index -> {vNNN index: value}
+    pub curves: BTreeMap<i32, BTreeMap<i32, f64>>,
 }
 
 impl Patch {
@@ -885,7 +920,7 @@ fn sample_path(value: Option<&String>, base: &str) -> Option<String> {
 }
 
 fn cc_ops(raw: &HashMap<String, String>) -> HashMap<String, BTreeMap<u32, f64>> {
-    const KINDS: [&str; 79] = [
+    const KINDS: [&str; 86] = [
         "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc", "cutoff2_oncc", "cutoff2_cc",
         "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc", "gain_oncc", "gain_cc", "volume_oncc",
         "amplitude_oncc", "amplitude_cc", "pan_oncc", "position_oncc", "width_oncc",
@@ -903,6 +938,7 @@ fn cc_ops(raw: &HashMap<String, String>) -> HashMap<String, BTreeMap<u32, f64>> 
         "eq3_freqcc", "eq3_freq_oncc", "eq3_gaincc", "eq3_gain_oncc", "eq3_bwcc", "eq3_bw_oncc",
         // A5: region delay/offset CC terms and CC-trigger / high-definition ranges
         "delay_oncc", "offset_oncc", "on_locc", "on_hicc", "lohdcc", "hihdcc",
+        "curvecc", "set_cc", "set_hdcc", "smoothcc", "stepcc", "pitch_oncc", "tune_oncc",
     ];
     let mut out: HashMap<String, BTreeMap<u32, f64>> = HashMap::new();
     for (k, v) in raw {
@@ -1279,6 +1315,41 @@ pub fn region(raw: &HashMap<String, String>, base: &str) -> Region {
         hibpm: num(raw, "hibpm", 500.0),
         loprog: int_num(raw, "loprog", 0.0),
         hiprog: int_num(raw, "hiprog", 127.0),
+        pitch_veltrack: num(raw, "pitch_veltrack", 0.0),
+        pitch_random: num(raw, "pitch_random", 0.0),
+        pitch_oncc: take("pitch_oncc"),
+        tune_oncc: take("tune_oncc"),
+        bend_up: num(raw, "bend_up", 0.0),
+        bend_down: num(raw, "bend_down", 0.0),
+        bend_step: num(raw, "bend_step", 0.0),
+        group_tune: num(raw, "group_tune", 0.0),
+        master_tune: num(raw, "master_tune", 0.0),
+        global_tune: num(raw, "global_tune", 0.0),
+        note_offset: int_num(raw, "note_offset", 0.0),
+        octave_offset: int_num(raw, "octave_offset", 0.0),
+        rt_dead: num(raw, "rt_dead", 0.0),
+        smoothcc: take("smoothcc"),
+        stepcc: take("stepcc"),
+        curvecc: take("curvecc"),
+        set_cc: {
+            let mut m = take("set_cc");
+            m.extend(take("set_hdcc"));
+            m
+        },
+        sw_label: g("sw_label").unwrap_or("").to_string(),
+        group_label: g("group_label").unwrap_or("").to_string(),
+        master_label: g("master_label").unwrap_or("").to_string(),
+        label_cc: raw.iter().filter_map(|(k,v)| {
+            let n = k.strip_prefix("label_cc")?;
+            if n.is_empty() || !n.bytes().all(|c| c.is_ascii_digit()) { return None; }
+            Some((n.parse::<u32>().ok()?, v.clone()))
+        }).collect(),
+        label_key: raw.iter().filter_map(|(k,v)| {
+            let n = k.strip_prefix("label_key")?;
+            if n.is_empty() || !n.bytes().all(|c| c.is_ascii_digit()) { return None; }
+            Some((n.parse::<i32>().ok()?, v.clone()))
+        }).collect(),
+        amp_velcurve_curve: raw.get("amp_velcurve").and_then(|v| py_float(v)).map(|f| f as i32),
     }
 }
 
@@ -1296,6 +1367,28 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
         (HashMap::new(), HashMap::new(), HashMap::new());
     let mut regions = Vec::new();
     let mut unread: BTreeMap<String, usize> = BTreeMap::new();
+    // A6: collect <curve> headers first
+    let mut curves: BTreeMap<i32, BTreeMap<i32, f64>> = BTreeMap::new();
+    for (header, text) in segments(&lines) {
+        if header != "curve" { continue; }
+        let o = ops(&text);
+        if o.is_empty() { continue; }
+        let ci: Option<i32> = o.iter().find(|(k,_)| k == "curve_index" || k == "index")
+            .and_then(|(_,v)| py_float(v)).map(|f| f as i32);
+        if ci.is_none() { continue; }
+        let ci = ci.unwrap();
+        let mut pts: BTreeMap<i32, f64> = BTreeMap::new();
+        for (k, v) in &o {
+            if k.starts_with('v') && k[1..].bytes().all(|c| c.is_ascii_digit()) && !k[1..].is_empty() {
+                if let Some(fv) = py_float(v) {
+                    if let Ok(n) = k[1..].parse::<i32>() {
+                        pts.insert(n, fv);
+                    }
+                }
+            }
+        }
+        curves.insert(ci, pts);
+    }
     for (header, text) in segments(&lines) {
         let o = ops(&text);
         if o.is_empty() {
@@ -1341,7 +1434,17 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
                     }
                     *unread.entry(name).or_default() += 1;
                 }
-                let reg = region(&raw, &base);
+                let mut reg = region(&raw, &base);
+                // A6: resolve amp_velcurve curve index
+                if let Some(ci) = reg.amp_velcurve_curve {
+                    if let Some(pts) = curves.get(&ci) {
+                        if reg.amp_velcurve.is_empty() {
+                            for (k, v) in pts {
+                                reg.amp_velcurve.insert(*k as i32, *v);
+                            }
+                        }
+                    }
+                }
                 // an unknown filter type is reported like an unplayed opcode, and the region plays unfiltered
                 for t in [&reg.fil_type, &reg.fil2_type] {
                     if !t.is_empty() && !crate::dsp::is_filter_type(t) {
@@ -1387,7 +1490,7 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
             }
         }
     }
-    Ok(Patch { path: path.to_string(), regions, control, sw_default, cc_used, unread })
+    Ok(Patch { path: path.to_string(), regions, control, sw_default, cc_used, unread, curves })
 }
 
 #[cfg(test)]

@@ -145,6 +145,7 @@ def build_spec(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, polyphon
         'polyphony': max(1, int(polyphony or 256)),
         'ccn': CCN.get(str(blk.get('cc', 'expression'))),
         'controls': {str(int(k)): float(v) for k, v in (blk.get('controls') or {}).items()},
+        'set_cc': {},
         'cc_curves': _curves(blk.get('cc_curves')),
         'patch_name': str(blk.get('patch', '')),
         'legato_overlap_s': float(blk.get('legato_overlap_s', 0.04)),
@@ -156,6 +157,16 @@ def build_spec(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, polyphon
         'events': events,
         'note_cc': note_cc,
     }
+    try:
+        import importlib
+        _sfzpy = importlib.import_module('sfz_py')
+        _sc = {}
+        for _r in _sfzpy.parse_patch(patch_path).regions:
+            for _k, _v in (_r.get('set_cc') or {}).items():
+                _sc.setdefault(int(_k), float(_v))
+        spec['set_cc'] = {str(k): v for k, v in _sc.items()}
+    except Exception:
+        pass
     t_end = (max(float(o) for o in offs) + tail) if len(offs) else tail
     n = max(1, int(math.ceil(max(0.0, t_end) * sr)) + 1)
     seed = zlib.crc32(f'{Path(patch_path).name}|{blk.get("seed", 0)}|{blk.get("rr_seed", 0)}'.encode())

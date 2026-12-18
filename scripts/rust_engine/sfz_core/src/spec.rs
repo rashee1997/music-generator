@@ -66,6 +66,14 @@ pub fn read_spec(text: &str) -> Result<(Params, Vec<Event>), String> {
             }
         }
     }
+    let mut set_cc = BTreeMap::new();
+    if let Json::Obj(kv) = j.get("set_cc") {
+        for (k, v) in kv {
+            if let (Ok(n), Some(x)) = (k.trim().parse::<u32>(), v.as_f64()) {
+                set_cc.insert(n, x);
+            }
+        }
+    }
     let p = Params {
         sr: f(&j, "sr", d.sr),
         tail_s: f(&j, "tail_s", d.tail_s),
@@ -83,6 +91,7 @@ pub fn read_spec(text: &str) -> Result<(Params, Vec<Event>), String> {
         polyphony: f(&j, "polyphony", 256.0).max(1.0) as usize,
         ccn: j.get("ccn").as_f64().map(|x| x as u32),
         controls,
+        set_cc,
         cc_curves: cc_map(Some(j.get("cc_curves"))),
         patch_name: match j.get("patch_name") {
             Json::Str(s) => s.to_lowercase(),

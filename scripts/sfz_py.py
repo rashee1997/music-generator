@@ -308,12 +308,18 @@ READ_OPCODES = frozenset((
     'sw_up', 'sw_down', 'sw_previous', 'sw_vel', 'sw_lolast', 'sw_hilast',
     'lobend', 'hibend', 'lochan', 'hichan', 'lobpm', 'hibpm', 'loprog', 'hiprog',
     'delay_oncc', 'offset_oncc', 'on_locc', 'on_hicc', 'lohdcc', 'hihdcc',
+    # A6 curves, controller defaults, pitch opcodes, tuning hierarchy, labels, rt_dead
+    'pitch_veltrack', 'pitch_random', 'bend_up', 'bend_down', 'bend_step',
+    'curve', 'curvecc', 'smoothcc', 'stepcc', 'set_cc', 'set_hdcc',
+    'pitch_oncc', 'tune_oncc',
+    'group_tune', 'master_tune', 'global_tune', 'note_offset', 'octave_offset', 'rt_dead',
+    'sw_label', 'group_label', 'master_label', 'label_cc', 'label_key',
 ))
 
 
 # The per-controller opcodes: the SFZ xfin/xfout/locc/hicc set, the A1 cutoff/resonance CC set and the A2
 # gain/amplitude/pan/width set.
-_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc|gain_oncc|gain_cc|volume_oncc|amplitude_oncc|amplitude_cc|pan_oncc|position_oncc|width_oncc|ampeg_delay_oncc|ampeg_attack_oncc|ampeg_hold_oncc|ampeg_decay_oncc|ampeg_sustain_oncc|ampeg_release_oncc|ampeg_start_oncc|fileg_delay_oncc|fileg_attack_oncc|fileg_hold_oncc|fileg_decay_oncc|fileg_sustain_oncc|fileg_release_oncc|fileg_start_oncc|fileg_depth_oncc|pitcheg_delay_oncc|pitcheg_attack_oncc|pitcheg_hold_oncc|pitcheg_decay_oncc|pitcheg_sustain_oncc|pitcheg_release_oncc|pitcheg_start_oncc|pitcheg_depth_oncc|amplfo_freqcc|amplfo_depthcc|amplfo_freq_oncc|amplfo_depth_oncc|fillfo_freqcc|fillfo_depthcc|fillfo_freq_oncc|fillfo_depth_oncc|pitchlfo_freqcc|pitchlfo_depthcc|pitchlfo_freq_oncc|pitchlfo_depth_oncc|eq1_freqcc|eq1_freq_oncc|eq1_gaincc|eq1_gain_oncc|eq1_bwcc|eq1_bw_oncc|eq2_freqcc|eq2_freq_oncc|eq2_gaincc|eq2_gain_oncc|eq2_bwcc|eq2_bw_oncc|eq3_freqcc|eq3_freq_oncc|eq3_gaincc|eq3_gain_oncc|eq3_bwcc|eq3_bw_oncc|delay_oncc|offset_oncc|on_locc|on_hicc|lohdcc|hihdcc)(\d+)$')
+_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc|gain_oncc|gain_cc|volume_oncc|amplitude_oncc|amplitude_cc|pan_oncc|position_oncc|width_oncc|ampeg_delay_oncc|ampeg_attack_oncc|ampeg_hold_oncc|ampeg_decay_oncc|ampeg_sustain_oncc|ampeg_release_oncc|ampeg_start_oncc|fileg_delay_oncc|fileg_attack_oncc|fileg_hold_oncc|fileg_decay_oncc|fileg_sustain_oncc|fileg_release_oncc|fileg_start_oncc|fileg_depth_oncc|pitcheg_delay_oncc|pitcheg_attack_oncc|pitcheg_hold_oncc|pitcheg_decay_oncc|pitcheg_sustain_oncc|pitcheg_release_oncc|pitcheg_start_oncc|pitcheg_depth_oncc|amplfo_freqcc|amplfo_depthcc|amplfo_freq_oncc|amplfo_depth_oncc|fillfo_freqcc|fillfo_depthcc|fillfo_freq_oncc|fillfo_depth_oncc|pitchlfo_freqcc|pitchlfo_depthcc|pitchlfo_freq_oncc|pitchlfo_depth_oncc|eq1_freqcc|eq1_freq_oncc|eq1_gaincc|eq1_gain_oncc|eq1_bwcc|eq1_bw_oncc|eq2_freqcc|eq2_freq_oncc|eq2_gaincc|eq2_gain_oncc|eq2_bwcc|eq2_bw_oncc|eq3_freqcc|eq3_freq_oncc|eq3_gaincc|eq3_gain_oncc|eq3_bwcc|eq3_bw_oncc|delay_oncc|offset_oncc|on_locc|on_hicc|lohdcc|hihdcc|curvecc|set_cc|set_hdcc|smoothcc|stepcc|pitch_oncc|tune_oncc|label_cc|label_key)(\d+)$')
 
 
 def _unread_opcode(raw):
@@ -495,6 +501,18 @@ def _region(raw, base):
         'pitch_keytrack': _num(raw, 'pitch_keytrack', 100.0),
         'tune': _num(raw, 'tune', 0.0),
         'transpose': _num(raw, 'transpose', 0.0),
+        'pitch_veltrack': _num(raw, 'pitch_veltrack', 0.0),
+        'pitch_random': _num(raw, 'pitch_random', 0.0),
+        'pitch_oncc': cc.get('pitch_oncc', {}),
+        'tune_oncc': cc.get('tune_oncc', {}),
+        'bend_up': _num(raw, 'bend_up', 0.0),
+        'bend_down': _num(raw, 'bend_down', 0.0),
+        'bend_step': _num(raw, 'bend_step', 0.0),
+        'group_tune': _num(raw, 'group_tune', 0.0),
+        'master_tune': _num(raw, 'master_tune', 0.0),
+        'global_tune': _num(raw, 'global_tune', 0.0),
+        'note_offset': int(_num(raw, 'note_offset', 0)),
+        'octave_offset': int(_num(raw, 'octave_offset', 0)),
         'offset': int(_num(raw, 'offset', 0)),
         'end': int(_num(raw, 'end', 0)) or None,
         'loop_mode': loop_mode,
@@ -622,6 +640,7 @@ def _region(raw, base):
         'amp_keycenter': _num(raw, 'amp_keycenter', 60.0),
         'amp_velcurve': {int(k[len('amp_velcurve_'):]): float(v) for k, v in raw.items()
                          if k.startswith('amp_velcurve_') and k[len('amp_velcurve_'):].isdigit()},
+        'amp_velcurve_curve': (int(_num(raw, 'amp_velcurve', -1)) if 'amp_velcurve' in raw else None),
         'amp_random': _num(raw, 'amp_random', 0.0),
         'pan_random': _num(raw, 'pan_random', 0.0),
         'pan_veltrack': _num(raw, 'pan_veltrack', 0.0),
@@ -642,6 +661,7 @@ def _region(raw, base):
         'sw_lokey': _pitch(g('sw_lokey'), None),
         'sw_hikey': _pitch(g('sw_hikey'), None),
         'trigger': str(g('trigger', 'attack')).strip().lower(),
+        'rt_dead': _num(raw, 'rt_dead', 0.0),
         'rt_decay': _num(raw, 'rt_decay', 0.0),
         'reverse': str(g('direction', '')).strip().lower() == 'reverse',
         # A5 voice management and triggers (same names as sfz_core::parse::Region)
@@ -661,6 +681,15 @@ def _region(raw, base):
         'offset_random': int(_num(raw, 'offset_random', 0)),
         'offset_cc': cc.get('offset_oncc', {}),
         'loop_crossfade': _num(raw, 'loop_crossfade', 0.0),
+        'smoothcc': cc.get('smoothcc', {}),
+        'stepcc': cc.get('stepcc', {}),
+        'curvecc': cc.get('curvecc', {}),
+        'set_cc': {**cc.get('set_cc', {}), **cc.get('set_hdcc', {})},
+        'label_cc': {int(k[8:]): str(v) for k, v in raw.items() if k.startswith('label_cc') and k[8:].isdigit()},
+        'label_key': {int(k[9:]): str(v) for k, v in raw.items() if k.startswith('label_key') and k[9:].isdigit()},
+        'sw_label': str(g('sw_label', '') or ''),
+        'group_label': str(g('group_label', '') or ''),
+        'master_label': str(g('master_label', '') or ''),
         'region_polyphony': int(_num(raw, 'polyphony', 0)),
         'note_polyphony': int(_num(raw, 'note_polyphony', 0)),
         'selfmask': str(g('note_selfmask', 'on')).strip().lower() != 'off',
@@ -700,6 +729,29 @@ def parse_patch(path):
     base = path.parent
     regions = []
     unread = {}
+    # collect <curve> headers first (curve_index + vNNN points)
+    curves = {}
+    for header, text in _segments(lines):
+        if header != 'curve':
+            continue
+        ops = _ops(text)
+        if not ops:
+            continue
+        ci = ops.get('curve_index', ops.get('index'))
+        try:
+            ci = int(float(ci)) if ci is not None else None
+        except (TypeError, ValueError):
+            ci = None
+        if ci is None:
+            continue
+        pts = {}
+        for k, v in ops.items():
+            if k.startswith('v') and k[1:].isdigit():
+                try:
+                    pts[int(k[1:])] = float(v)
+                except (TypeError, ValueError):
+                    pass
+        curves[ci] = pts
     for header, text in _segments(lines):
         ops = _ops(text)
         if not ops:
@@ -723,6 +775,9 @@ def parse_patch(path):
             raw.update(group)
             raw.update(ops)
             reg = _region(raw, base)
+            ci = reg.get('amp_velcurve_curve')
+            if ci is not None and ci in curves and not reg.get('amp_velcurve'):
+                reg['amp_velcurve'] = dict(curves[ci])
             regions.append(reg)
             for k in raw:
                 name = _unread_opcode(k)
@@ -1643,7 +1698,19 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     stop = int(np.clip(reg['end'] or n_src, start + 1, n_src))
     sample_s = (stop - start) / fs
 
-    cents = (pitch - reg['pitch_keycenter']) * reg['pitch_keytrack'] + reg['tune'] + 100.0 * reg['transpose'] + float(bend_cents or 0.0)
+    cents = ((pitch - reg['pitch_keycenter']) * reg['pitch_keytrack'] + reg['tune'] + 100.0 * reg['transpose']
+              + float(bend_cents or 0.0) + reg.get('pitch_veltrack', 0.0) * (vel / 127.0))
+    # pitch_onccN / tune_onccN: cents at CC 127, added
+    if cc_fn is not None:
+        for n, v in (reg.get('pitch_oncc') or {}).items():
+            cents += v * float(cc_fn(n, on_s)) / 127.0
+        for n, v in (reg.get('tune_oncc') or {}).items():
+            cents += v * float(cc_fn(n, on_s)) / 127.0
+    # pitch_random
+    if reg.get('pitch_random', 0.0):
+        salt = int(on_s * 100000.0) & 0x7fffffff
+        cents += reg['pitch_random'] * _filter_jitter(pitch + salt, reg['pitch_random'])
+    # pitch_veltrack (already applied above)
     step = (fs / float(sr)) * (2.0 ** (cents / 1200.0))
 
     # one_shot (and every release sample) plays the whole sample and ignores note-off; the rest hold until the
@@ -2091,7 +2158,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
 
     track_cc = _cc_points(blk.get('cc_curves'))
 
-    def cc_value(num, t, e=None):
+    def cc_value(num, t, e=None, set_cc=None):
         """Controller `num` at time(s) t during note `e`: the note's own curve for it (`cc`, seconds from its onset),
         else the track's (`cc_curves`), else the track's dynamics curve on its own controller, else a constant."""
         note_cc = _cc_points(e.get('cc')) if isinstance(e, dict) else {}
@@ -2107,9 +2174,14 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
             except Exception:
                 v = np.asarray(127.0)
             return np.clip(v, 0.0, 127.0)
-        return np.full(np.shape(t), controls.get(num, CC_INITIAL.get(num, 0.0)), dtype=np.float64) \
-            if np.ndim(t) else controls.get(num, CC_INITIAL.get(num, 0.0))
-
+        if num in controls:
+            val = controls[num]
+        elif set_cc is not None and num in (set_cc or {}):
+            val = (set_cc or {})[num]
+        else:
+            val = CC_INITIAL.get(num, 0.0)
+        return np.full(np.shape(t), val, dtype=np.float64) \
+            if np.ndim(t) else val
     seed = zlib.crc32(f'{Path(patch_path).name}|{blk.get("seed", 0)}|{blk.get("rr_seed", 0)}'.encode())
     rng = np.random.default_rng(seed)
     uses_rand = any(r.get('lorand', 0.0) > 0.0 or r.get('hirand', 1.0) < 1.0 for r in patch.regions)
@@ -2230,7 +2302,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         cc_curves for the region's `sustain_cc` decides against `sustain_lo`; without one play.pedal holds it down."""
         n = int(min(max(r.get('sustain_cc', 64), 0), 127))
         if n in track_cc or n in controls:
-            return float(cc_value(n, on_t, ev[it] if it is not None else None)) >= float(r.get('sustain_lo', 0.5))
+            return float(cc_value(n, on_t, ev[it] if it is not None else None, r.get('set_cc'))) >= float(r.get('sustain_lo', 0.5))
         return True
 
     def mm_sample_s(r, off_add):
@@ -2246,7 +2318,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         normal = the region's own release (its release time, vel2release and CC term, at least min_release_s)."""
         mode = r.get('off_mode', 'fast')
         if mode == 'normal':
-            cc_fn = (lambda num, t: cc_value(num, t, e)) if e is not None else (lambda num, t: cc_value(num, t, None))
+            cc_fn = (lambda num, t: cc_value(num, t, e, r.get('set_cc'))) if e is not None else (lambda num, t: cc_value(num, t, None))
             rel = _seconds(r['release'], sample_s) + r.get('vel2release', 0.0) * (vel_v / 127.0) \
                 + _cc_stage(r.get('ampeg_release_oncc', {}), cc_fn, at)
             return max(0.0, rel, float(opts.get('min_release_s') or 0.0))
@@ -2271,9 +2343,9 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         delay (`delay`, `delay_random`, `delay_onccN`), its sample offset (`offset_random`, `offset_onccN`) and
         its note-off (the written off, the pedal hold or the slur join)."""
         d = max(0.0, float(r.get('region_delay', 0.0)) + float(r.get('delay_random', 0.0)) * (delay_u or 0.0)
-                + _cc_stage(r.get('delay_cc', {}), lambda n, t: cc_value(n, t, e), on))
+                + _cc_stage(r.get('delay_cc', {}), lambda n, t: cc_value(n, t, e, r.get('set_cc')), on))
         off_add = int(round(float(r.get('offset_random', 0)) * (offset_u or 0.0)
-                            + _cc_stage(r.get('offset_cc', {}), lambda n, t: cc_value(n, t, e), on)))
+                            + _cc_stage(r.get('offset_cc', {}), lambda n, t: cc_value(n, t, e, r.get('set_cc')), on)))
         vv = (pvel if pvel is not None else vel) if r['sw_vel'] == 'previous' else vel
         ped = bool(opts.get('pedal')) and r.get('sustain_sw', True) and pedal_down(r, it, on)
         off_r = offs[it] if slurred else (pedal_up[it] if ped else written[it])
@@ -2306,7 +2378,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         rand = float(rng.random()) if uses_rand else None
         delay_u = float(rng.random()) if uses_delay_rand else None
         offset_u = float(rng.random()) if uses_offset_rand else None
-        cc_now = lambda num: float(cc_value(num, on, e))
+        cc_now = lambda num: float(cc_value(num, on, e, r.get('set_cc')))
         cands = []
         for ri, r in enumerate(patch.regions):
             if r['sample'] is None:
@@ -2376,10 +2448,10 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 y, at = _render_voice(r, p, va['vel'], va['on'], va['off'], sr, dyn_level, opts=opts,
                                       level_curve=not cc_driven,
                                       glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0,
-                                      bend_cents=bend_c, cc_fn=lambda num, t: cc_value(num, t, e),
+                                      bend_cents=(lambda _r: float(np.clip(float(e.get('c', 0.0) or 0.0), -(_r.get('bend_down', 0.0) or brc), (_r.get('bend_up', 0.0) or brc))))(r), cc_fn=lambda num, t, r=r: cc_value(num, t, e, r.get('set_cc')),
                                       offset_add=va['off_add'])
                 t_axis = va['on'] + np.arange(len(y), dtype=np.float64) / sr
-                g = _xfade_curve(r, va['vel'], lambda num: cc_value(num, t_axis, e))
+                g = _xfade_curve(r, va['vel'], lambda num: cc_value(num, t_axis, e, r.get('set_cc')))
                 g_arr = np.asarray(g, dtype=np.float64) if np.ndim(g) else np.full(len(y), float(g), dtype=np.float64)
                 if np.any(g_arr > 0):
                     rendered.append((ri, r, y, g_arr, at, va))
@@ -2427,11 +2499,11 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
             y, at = _render_voice(r, p, va['vel'], va['on'], va['off'], sr, dyn_level, opts=opts,
                                   level_curve=not cc_driven,
                                   glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0,
-                                  bend_cents=bend_c, cc_fn=lambda num, t: cc_value(num, t, e),
+                                  bend_cents=(lambda _r: float(np.clip(float(e.get('c', 0.0) or 0.0), -(_r.get('bend_down', 0.0) or brc), (_r.get('bend_up', 0.0) or brc))))(r), cc_fn=lambda num, t, r=r: cc_value(num, t, e, r.get('set_cc')),
                                   offset_add=va['off_add'])
             if cc_driven or _has_xf(r):
                 t_axis = va['on'] + np.arange(len(y), dtype=np.float64) / sr
-                g = _xfade_curve(r, va['vel'], lambda num: cc_value(num, t_axis, e))
+                g = _xfade_curve(r, va['vel'], lambda num: cc_value(num, t_axis, e, r.get('set_cc')))
                 if np.ndim(g):
                     y *= np.asarray(g, dtype=np.float32)[:, None]
                 elif g != 1.0:
@@ -2508,7 +2580,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
             off_r = max(off_r, on + 0.02)
             ring = _release_ring(r)
             y, at = _render_voice(r, p, vv, off_r, off_r + ring, sr, lambda t: 1.0, opts=opts,
-                                  cc_fn=lambda num, t: cc_value(num, t, e))
+                                  cc_fn=lambda num, t, r=r: cc_value(num, t, e, r.get('set_cc')))
             if r['rt_decay']:
                 y *= np.float32(10.0 ** (-r['rt_decay'] * (off_r - on) / 20.0))
             ofade = voice_off_fade(r, vv, off_r, e, 0.0)
