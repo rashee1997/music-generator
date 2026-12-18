@@ -178,6 +178,8 @@ BLOCK_KEYS = {
     'attack_fade_s': ('float', 0.0, 1.0, 0.0, 's', 'Fade in at each note attack'),
     'instrument': ('str', None, None, None, '', 'Instrument name (when the block sits on the track)'),
     'player': ('object', None, None, None, '', 'Player movement stage: {vibrato, attack, release_dip_cents, legato} (A7); false disables it'),
+    'spectral': ('object', None, None, None, '', 'Spectral dynamics: {on, tilt_db, brass_drive} (B4)'),
+    'vel_xfade': ('int', 0, 20, 0, 'vel steps', 'Velocity-layer seam smoothing band (B5); 0 off'),
 }
 
 

@@ -154,6 +154,8 @@ def build_spec(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, polyphon
         'phase_align': bool(blk.get('phase_align', True)),
         'dc_hp_hz': float(blk.get('dc_hp_hz', 0.0) or 0.0),
         'player': blk.get('player'),
+        'spectral': blk.get('spectral'),
+        'vel_xfade': blk.get('vel_xfade'),
         'trim_db': float(blk.get('trim_db', entry.get('trim_db', 0.0))),
         'events': events,
         'note_cc': note_cc,

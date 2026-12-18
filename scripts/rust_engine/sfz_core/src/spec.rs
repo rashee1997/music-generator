@@ -129,6 +129,19 @@ pub fn read_spec(text: &str) -> Result<(Params, Vec<Event>), String> {
             let pv = j.get("player");
             if let Json::Obj(_) = pv { f(pv, "release_dip_db", 0.0) } else { 0.0 }
         },
+        spectral_on: {
+            let sv = j.get("spectral");
+            if let Json::Obj(_) = sv { sv.get("on").truthy() } else { false }
+        },
+        spectral_tilt_db: {
+            let sv = j.get("spectral");
+            if let Json::Obj(_) = sv { f(sv, "tilt_db", 6.0) } else { 6.0 }
+        },
+        spectral_brass_drive: {
+            let sv = j.get("spectral");
+            if let Json::Obj(_) = sv { f(sv, "brass_drive", 0.0) } else { 0.0 }
+        },
+        vel_xfade: f(&j, "vel_xfade", 0.0),
         rand_stream: Vec::new(),
     };
     let mut events: Vec<Event> = Vec::new();
