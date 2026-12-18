@@ -172,6 +172,23 @@ def _load_other(path):
     return np.ascontiguousarray(data), float(fs), loop
 
 
+_OPCODE_REPORTED = set()     # patch paths already reported (a render logs one line per patch, A0)
+
+
+def opcode_report(patch_path):
+    """One log line per patch: opcodes the patch carries that this engine does not play, or '' when there are none
+    (A0). The count comes from the Python parser (`sfz_py.parse_patch(...).unread`), which reads the same opcodes
+    as the Rust one (READ_OPCODES in both)."""
+    try:
+        unread = sfz_py.parse_patch(patch_path).unread
+    except Exception:
+        return ''
+    if not unread:
+        return ''
+    parts = ', '.join(f'{k} x{v}' for k, v in sorted(unread.items(), key=lambda kv: -kv[1]))
+    return f'  [sfz] {Path(patch_path).name}: {sum(unread.values())} opcode(s) not played ({parts})'
+
+
 def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, quality=10, polyphony=256):
     """Stereo float32 stem for one track (see `sfz_py.render_track`). Raises SfzRsUnavailable."""
     if _RS is None:
@@ -184,11 +201,19 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
             raise SfzRsUnavailable(str(ex))
         return np.zeros((0, 2), np.float32)
     s = build_spec(ev, offs, blk, dyn_level, sr, project=project, tail_s=tail_s, polyphony=polyphony)
+    if s['patch_path'] not in _OPCODE_REPORTED:
+        line = opcode_report(s['patch_path'])
+        if line:
+            print(line, flush=True)
+        _OPCODE_REPORTED.add(s['patch_path'])
     try:
         y, stats = _RS.sfz_render_track(s['patch_path'], s['spec'], s['dyn_hop'], s['dyn_vals'], s['rand'], _load_other)
     except ValueError as ex:
         raise SfzRsUnavailable(str(ex))
     for k, v in stats.items():
+        if str(k).startswith('unread:'):
+            sfz_py._count('unread_opcode_regions', int(v))
+            continue
         sfz_py._count(k, int(v))
     return y
 

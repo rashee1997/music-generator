@@ -188,6 +188,27 @@ Then the checklist, in order. The research, the sheet and the gate are where the
 
 ---
 
+## 1c. SFZ: what the engine plays (A0, docs/plans/sfz-parity-00)
+
+- **No SFZ 1 vs SFZ 2.** This engine does not distinguish SFZ v1 and v2 patches; one parser plays both, and the
+  version is never a reason to refuse a patch. Version-specific behaviour is named per opcode, never per patch.
+- **A new knob is registered.** Any new sfz block key goes in `BLOCK_KEYS` in `scripts/sfz_render.py` first, and
+  `preset_schema.register_fields` reads it from there (A0). A knob that exists in code but not in `BLOCK_KEYS`
+  does not exist for the guides, the schema or a validator.
+- **Measure before you add.** The opcode report (`python scripts/sfz_libs.py opcodes <library>`, one log line per
+  patch render) says which opcodes a library carries that the engine does not play. Implement in the order it
+  prints: `fil_veltrack`/`fil_keycenter`, CC gain, envelope stages, LFOs. `references/instruments-and-vocals/sfz-opcode-status.md` is the generated table; each row names the PR that adds it.
+- **A skipped opcode is cheap, a played one is not.** A patch that uses an unplayed opcode renders with the wrong
+  timbre (less than 25 % wrong, one filter/pan/LFO on one region). Implementing an opcode wrong costs percentage
+  points on every patch that carries it. When in doubt, leave it skipped and let the report say so; when you add
+  one, prove it against sfizz with `scripts/sfz_conformance.py` (tolerances: level ±1.0 dB, band energy ±1.5 dB,
+  centroid ±5 %, onset ±2 ms, release ±10 %). Conformance runs against a fixed probe score, never against the piece.
+- **Conformance is about the engine, not the project.** `scripts/sfz_conformance.py` renders its own probe notes
+  and compares this engine with the reference per note. It never reads the project's scores, and a project gate
+  never reads a conformance result.
+
+---
+
 ## 2. Workflow, in order
 
 The full order — every step, command and threshold — is `CHECKLIST.md` §2, moved there verbatim

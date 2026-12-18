@@ -60,6 +60,16 @@ class GuideTests(unittest.TestCase):
         text = '\n'.join(guides.guide('sfx', {'character': 'x'}, 'coin'))
         self.assertIn('"coin"', text)
 
+    def test_the_sfz_rows_name_layer_span_and_engine(self):
+        # A0: the sfz rows say which engine plays and which opcodes it skips, and the declared fields carry both
+        # layer_span and engine (BLOCK_KEYS in sfz_render.py, registered in preset_schema).
+        import preset_schema
+        rows = {r['path']: r for r in preset_schema.fields('sfz')}
+        self.assertIn('layer_span', rows)
+        self.assertIn('engine', rows)
+        lines = guides.sfz_lines()
+        self.assertTrue(any('playing on' in l for l in lines), lines)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,0 +1,8 @@
+<control>
+default_path=samples/
+<region>
+sample=sine.wav
+key=60
+loop_mode=loop_sustain
+loop_start=0
+loop_end=88200
