@@ -164,7 +164,7 @@ BLOCK_KEYS = {
     'alternatives': ('array', None, None, None, '', 'Other libraries/patches this block may fall back to, in order'),
     'seed': ('int', 0, None, None, '', 'Round-robin / divisi draw seed'),
     'rr_seed': ('int', 0, None, None, '', 'Round-robin draw seed'),
-    'divisi': ('object', None, None, None, '', 'Multiple players: players, spread_cents, spread_ms, vel_spread, seed'),
+    'divisi': ('object', None, None, None, '', 'Multiple players: players, spread_cents, spread_ms, vel_spread, seed, drift_cents, decorrelate, seat_width_m'),
     'phase_align': ('bool', None, None, False, '', 'Phase-align crossfaded layers before mixing (sfz_py path)'),
     'swell_blend': ('bool', None, None, False, '', 'Swell blend across layers (sfz_py path)'),
     'dc_hp_hz': ('float', 0.0, 500.0, None, 'Hz', 'DC-offset high-pass on the stem'),
@@ -506,36 +506,185 @@ def expand_block(blk):
     return blk
 
 
-def _render_core(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
+def _base_bpm(tm):
+    if tm is None:
+        return 120.0
+    bp = getattr(tm, 'base_bpm', None)
+    if bp is None:
+        return 120.0
+    try:
+        arr = np.asarray(bp)
+        if arr.ndim > 0:
+            return float(arr.reshape(-1)[0])
+        return float(arr)
+    except Exception:
+        return 120.0
+
+
+def _allpass_decorrelate(x, seed=0, stages=4):
+    """Short all-pass chain (4 stages, random coefficients, seeded) to decorrelate a reused sample."""
+    x = np.asarray(x, dtype=np.float64)
+    if x.size == 0:
+        return np.asarray(x, dtype=np.float32)
+    if x.ndim == 1:
+        x = x.reshape(-1, 1)
+    x = x.copy()
+    rng = np.random.default_rng(int(seed))
+    try:
+        from scipy.signal import lfilter
+        have_lf = True
+    except Exception:
+        have_lf = False
+    for _ in range(int(stages)):
+        a = float(rng.uniform(-0.7, 0.7))
+        for c in range(x.shape[1]):
+            if have_lf:
+                x[:, c] = lfilter([a, 1.0], [1.0, a], x[:, c])
+            else:
+                y = np.zeros_like(x[:, c])
+                px = 0.0
+                py = 0.0
+                for n in range(len(x)):
+                    xn = float(x[n, c])
+                    yn = a * xn + px - a * py
+                    y[n] = yn
+                    px = xn
+                    py = yn
+                x[:, c] = y
+    return x.astype(np.float32)
+
+
+def _pitch_shift_stem(x, cents, sr):
+    """Tiny pitch shift (cents) via resampling, to decorrelate players reusing one sample."""
+    x = np.asarray(x, dtype=np.float32)
+    if x.size == 0 or not cents:
+        return x
+    factor = 2.0 ** (float(cents) / 1200.0)
+    n = len(x)
+    out = np.zeros_like(x)
+    idx = np.arange(n, dtype=np.float64) / factor
+    i0 = np.floor(idx).astype(np.int64)
+    i1 = np.clip(i0 + 1, 0, n - 1)
+    i0 = np.clip(i0, 0, n - 1)
+    frac = (idx - np.floor(idx)).astype(np.float64)
+    for c in range(x.shape[1]):
+        a = x[i0, c].astype(np.float64)
+        b = x[i1, c].astype(np.float64)
+        out[:, c] = ((1.0 - frac) * a + frac * b).astype(np.float32)
+    return out
+
+
+def _apply_pan(x, pan):
+    x = np.asarray(x, dtype=np.float32).copy()
+    if x.size == 0:
+        return x
+    if x.ndim == 1:
+        x = x.reshape(-1, 1)
+    pan = float(np.clip(pan, -1.0, 1.0))
+    angle = (pan + 1.0) * np.pi / 4.0
+    gL = float(np.cos(angle))
+    gR = float(np.sin(angle))
+    if x.shape[1] >= 2:
+        x[:, 0] = x[:, 0] * gL
+        x[:, 1] = x[:, 1] * gR
+    elif x.shape[1] == 1:
+        x[:, 0] = x[:, 0] * 0.5 * (gL + gR)
+    return x
+
+
+_LAST_DIVISI_STEMS = []
+
+
+def _render_core(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256, stems=False):
     """Stereo float32 stem for one track (no blend handling). Raises SfzUnavailable when the library or engine is missing."""
+    global _LAST_DIVISI_STEMS
     blk = expand_block(blk)
     div = blk.get('divisi')
     if isinstance(div, dict) and int(div.get('players', 1)) >= 2:
-        players = min(6, int(div['players']))
+        new_keys = ('drift_cents', 'decorrelate', 'seat_width_m')
+        old_keys_only = not any(k in div for k in new_keys)
+        if old_keys_only:
+            players = min(6, int(div.get('players', 1)))
+            sp_cents = float(div.get('spread_cents', 6.0))
+            sp_ms = float(div.get('spread_ms', 14.0))
+            sp_vel = float(div.get('vel_spread', 6.0))
+            rng = np.random.default_rng(int(div.get('seed', 17)))
+            base_blk = {k: v for k, v in blk.items() if k not in ('divisi', 'blend')}
+            passes = []
+            for pi in range(players):
+                ev_p = []
+                offs_p = []
+                for idx_e, e in enumerate(ev):
+                    dt = float(rng.normal(0.0, sp_ms / 1000.0))
+                    t_new = max(0.0, float(e['t']) + dt)
+                    dv = float(rng.normal(0.0, sp_vel))
+                    dc = float(rng.normal(0.0, sp_cents))
+                    kw_p = dict(e.get('kw') or {}) if isinstance(e.get('kw'), dict) else {}
+                    kw_p['bend_cents'] = float(kw_p.get('bend_cents', 0.0)) + dc
+                    ev_p.append(dict(e, t=t_new, v=float(np.clip(float(e['v']) + dv, 1.0, 127.0)), kw=kw_p))
+                    offs_p.append(max(t_new + 0.02, float(offs[idx_e]) + dt))
+                passes.append(_render_core(ev_p, offs_p, tm, base_blk, dyn_level, sr, project, quality, polyphony, False))
+            n = max((len(p) for p in passes), default=0)
+            y = np.zeros((n, 2), np.float32)
+            gain = np.float32(1.0 / np.sqrt(players))
+            for p in passes:
+                y[:len(p)] += p * gain
+            _LAST_DIVISI_STEMS = [np.array(p, copy=True) for p in passes]
+            if stems:
+                return y, _LAST_DIVISI_STEMS
+            return y
+        players = min(16, max(2, int(div.get('players', 2))))
         sp_cents = float(div.get('spread_cents', 6.0))
         sp_ms = float(div.get('spread_ms', 14.0))
         sp_vel = float(div.get('vel_spread', 6.0))
-        rng = np.random.default_rng(int(div.get('seed', 17)))
+        drift_cents = float(div.get('drift_cents', 4.0) or 0.0)
+        decorrelate = bool(div.get('decorrelate', True))
+        seat_width_m = float(div.get('seat_width_m', 0.0) or 0.0)
+        seed = int(div.get('seed', 17) or 17)
+        rng = np.random.default_rng(seed)
+        tempo = _base_bpm(tm)
+        tempo_scale = 120.0 / max(tempo, 1.0)
+        sd_ms = sp_ms * tempo_scale
         base_blk = {k: v for k, v in blk.items() if k not in ('divisi', 'blend')}
+        note_times = np.array([float(e['t']) for e in ev], dtype=float)
         passes = []
         for pi in range(players):
+            if len(ev) > 0 and drift_cents > 0:
+                phase = float(rng.uniform(0.0, 2.0 * np.pi))
+                freq = float(rng.uniform(0.1, 0.4))
+                drift_series = drift_cents * np.sin(2.0 * np.pi * freq * note_times + phase)
+            else:
+                drift_series = np.zeros(len(ev))
             ev_p = []
             offs_p = []
             for idx_e, e in enumerate(ev):
-                dt = float(rng.normal(0.0, sp_ms / 1000.0))
+                dt = float(rng.normal(0.0, sd_ms / 1000.0))
                 t_new = max(0.0, float(e['t']) + dt)
                 dv = float(rng.normal(0.0, sp_vel))
                 dc = float(rng.normal(0.0, sp_cents))
                 kw_p = dict(e.get('kw') or {}) if isinstance(e.get('kw'), dict) else {}
-                kw_p['bend_cents'] = float(kw_p.get('bend_cents', 0.0)) + dc
+                total_drift = dc + float(drift_series[idx_e]) if len(drift_series) > idx_e else dc
+                kw_p['bend_cents'] = float(kw_p.get('bend_cents', 0.0)) + total_drift
                 ev_p.append(dict(e, t=t_new, v=float(np.clip(float(e['v']) + dv, 1.0, 127.0)), kw=kw_p))
                 offs_p.append(max(t_new + 0.02, float(offs[idx_e]) + dt))
-            passes.append(_render_core(ev_p, offs_p, tm, base_blk, dyn_level, sr, project, quality, polyphony))
+            stem = _render_core(ev_p, offs_p, tm, base_blk, dyn_level, sr, project, quality, polyphony, False)
+            stem = np.asarray(stem, dtype=np.float32).copy()
+            if decorrelate:
+                stem = _allpass_decorrelate(stem, seed=seed * 997 + pi * 31 + 1, stages=4)
+                pcents = float(rng.uniform(-10.0, 10.0))
+                stem = _pitch_shift_stem(stem, pcents, sr)
+            if seat_width_m != 0.0 and players > 1:
+                pan = (pi / (players - 1) - 0.5) * 2.0
+                stem = _apply_pan(stem, pan)
+            passes.append(np.asarray(stem, dtype=np.float32))
         n = max((len(p) for p in passes), default=0)
         y = np.zeros((n, 2), np.float32)
         gain = np.float32(1.0 / np.sqrt(players))
         for p in passes:
             y[:len(p)] += p * gain
+        _LAST_DIVISI_STEMS = [np.array(p, copy=True) for p in passes]
+        if stems:
+            return y, _LAST_DIVISI_STEMS
         return y
     arts = blk.get('articulations')
     if arts:
@@ -614,12 +763,15 @@ def _blend_stems(main, blend, mix, sr):
     return out
 
 
-def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
+def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256, stems=False):
     """Stereo float32 stem for one track. Handles `blend` (B6) on top of `_render_core`."""
+    global _LAST_DIVISI_STEMS
     blk = dict(blk or {})
     blend_cfg = blk.pop('blend', None)
-    y_main = _render_core(ev, offs, tm, blk, dyn_level, sr, project, quality, polyphony)
+    y_main = _render_core(ev, offs, tm, blk, dyn_level, sr, project, quality, polyphony, False)
     if not isinstance(blend_cfg, dict):
+        if stems:
+            return y_main, list(_LAST_DIVISI_STEMS) if _LAST_DIVISI_STEMS else [np.array(y_main, copy=True)]
         return y_main
     bblk = dict(blk)
     if blend_cfg.get('library') is not None:
@@ -634,7 +786,10 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
     except Exception:
         return y_main
     mix = float(blend_cfg.get('mix', 0.4))
-    return _blend_stems(y_main, y_blend, mix, sr)
+    y_main = _blend_stems(y_main, y_blend, mix, sr)
+    if stems:
+        return y_main, list(_LAST_DIVISI_STEMS) if _LAST_DIVISI_STEMS else [np.array(y_main, copy=True)]
+    return y_main
 
 
 def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
