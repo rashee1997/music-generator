@@ -125,6 +125,23 @@ class SfzRustMatchesPython(unittest.TestCase):
                    blk={'play': {'pedal': True, 'auto_loop': True, 'vel_curve': {'gamma': 0.8}}},
                    dyn=lambda t: 0.4 + 0.3 * np.asarray(t, dtype=np.float64) if np.ndim(t) else 0.4 + 0.3 * float(t))
 
+    def test_a1_filters_velocity_keycentre_and_second_filter(self):
+        # fil_veltrack + fil_keycenter changes the cutoff per note; the second filter (a high shelf) is in series
+        self._both('<region> sample=a220.wav key=57 pitch_keycenter=57 cutoff=800 fil_type=lpf_2p fil_veltrack=4800 '
+                   'fil_keycenter=48 resonance=3 ampeg_release=0.1\n'
+                   '<region> sample=b660.wav key=69 pitch_keycenter=69 cutoff=1200 fil_type=lpf_2p fil2_type=hsh '
+                   'fil2_keycenter=69 cutoff2=2000 fil2_gain=6 resonance=2 ampeg_release=0.1\n',
+                   [(0.0, 57, 40, 0.4), (0.4, 57, 120, 0.4), (0.8, 69, 100, 0.4)])
+
+    def test_a1_cc_cutoff_ramp(self):
+        # a CC1 curve drives cutoff_oncc1 over the note (the time-varying filter path, 32-sample blocks)
+        self._both('<region> sample=a220.wav key=57 pitch_keycenter=57 cutoff=600 fil_type=lpf_2p '
+                   'cutoff_oncc1=3600 resonance=0 ampeg_release=0.1\n'
+                   '<region> sample=b660.wav key=69 pitch_keycenter=69 cutoff=900 fil_type=lpf_2p '
+                   'cutoff_oncc1=2400 resonance_oncc1=6 ampeg_release=0.1\n',
+                   [(0.0, 57, 100, 0.6, {'cc': {'1': [[0.0, 0.0], [0.6, 127.0]]}}),
+                    (0.8, 69, 100, 0.5, {'cc': {'1': [[0.0, 127.0], [0.5, 0.0]]}})])
+
     def test_slurred_legato(self):
         self._both('<region> sample=loop.wav lokey=40 hikey=90 pitch_keycenter=60\n',
                    [(0.0, 60, 90, 0.3, {'art': 'legato'}), (0.3, 62, 90, 0.3, {'art': 'legato'}),

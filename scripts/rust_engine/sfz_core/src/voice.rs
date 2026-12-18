@@ -27,7 +27,29 @@ pub struct VoicePlan {
     pub gain: f32,
     /// biquads (b0, b1, b2, a1, a2), applied in order
     pub biquads: Vec<[f64; 5]>,
+    /// a controller-driven filter (A1): its coefficients change over the note, so `render.rs` applies it after
+    /// `render_voice` (which then skips the pan); None when every filter is static
+    pub dyn_filter: Option<Box<DynFilter>>,
     pub pan: [f32; 2],
+}
+
+/// One filter stage whose cutoff (and resonance) moves with controllers: the static cutoff before the controller
+/// terms, and the CC maps from the region (`cutoff_onccN` cents at 127, `resonance_onccN` dB at 127).
+#[derive(Clone, Debug, Default)]
+pub struct FilterStage {
+    pub kind: String,
+    pub base_fc: f64,
+    pub res_db: f64,
+    pub gain_db: f64,
+    pub cents_cc: Vec<(u32, f64)>,
+    pub res_cc: Vec<(u32, f64)>,
+}
+
+/// The A1 dynamic filter chain: filter 1 and filter 2 stages, then the static `post` sections (sub_hp).
+#[derive(Clone, Debug, Default)]
+pub struct DynFilter {
+    pub stages: Vec<FilterStage>,
+    pub post: Vec<[f64; 5]>,
 }
 
 #[cfg(test)]
@@ -229,7 +251,8 @@ pub fn render_voice(src: &[f32], p: &VoicePlan) -> Vec<f32> {
     // `_filter_fft` leaves a voice shorter than eight frames unfiltered; so does this
     let biquads: &[[f64; 5]] = if m < 8 { &[] } else { &p.biquads };
     // with no filter the pan is folded into the read: the same f32 products in the same order, one pass fewer
-    let fold_pan = biquads.is_empty();
+    let fold_pan = biquads.is_empty() && p.dyn_filter.is_none();
+    let pan_here = p.dyn_filter.is_none();
     let last = n_src as i64 - 1;
     for (i, fr) in y.chunks_exact_mut(2).enumerate() {
         let gi = g[i] as f32;
@@ -275,7 +298,7 @@ pub fn render_voice(src: &[f32], p: &VoicePlan) -> Vec<f32> {
             fr[1] = or as f32;
         }
     }
-    if !fold_pan {
+    if !fold_pan && pan_here {
         for fr in y.chunks_exact_mut(2) {
             fr[0] *= p.pan[0];
             fr[1] *= p.pan[1];
@@ -292,6 +315,7 @@ mod tests {
         VoicePlan {
             start: 0, stop: 100, step: 1.0, n_hold, n_rel, looping: false, ls: 0, le: 99, reverse: false, n_glide: 0,
             glide_cents: 0.0, env: [0.0, 0.0, 0.0, 0.0, 100.0], sr: 100.0, end_fade: 2, gain: 1.0, biquads: vec![],
+            dyn_filter: None,
             pan: [1.0, 1.0],
         }
     }
