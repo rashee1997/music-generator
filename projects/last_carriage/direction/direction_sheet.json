@@ -1,211 +1,369 @@
 {
   "title": "Last Carriage",
-  "project": "TODO: the client, film, album or game this cue belongs to",
+  "project": "an original Indian action feature (otherworldly horror-action); this is the train-tunnel fight cue",
   "version": 1,
-  "medium": "TODO: film, ad, game, album, social or installation",
-  "brief": "TODO: a refined, meaningful production brief distilled from the user's raw request (never a verbatim copy of vague chat wording). State the place/scene, the listener's position, what must happen in time, what must never happen, the palette and the delivery in plain checkable sentences; name every assumption you made for the user.",
-  "audience": "TODO: who hears it, where, and what they already know",
-  "purpose": "TODO: what this piece must do for the listener or the picture",
-  "point_of_view": "TODO: whose ears we are in, and what that forbids (a character walks, a narrator floats)",
+  "medium": "film",
+  "brief": "Score a 90-second fight between survivors and the dead aboard a train deep in a tunnel of another world. The listener rides inside the last carriage with the survivors. The music must carry a countdown (the train's own wheels) through two twists - the lights failing at 0:39 and the carriage of the dead being cut loose at 1:02 - and lift the survivors' last stand with a singable call on voices, then end open: they are out of the tunnel but not safe. Western orchestra, hybrids and invented instruments only, no Indian instruments or vocal styles; methods borrowed from Zimmer/Nolan (ticking clock, endless rise, BRAAM, one-note villain) and Rahman (a singable voice-led tune over electronics and orchestra, a choir release). It must never resolve to a happy cadence and never become a wall where parts mask each other. Delivered as a speaker stereo master and a binaural headphone copy. Assumptions stated in the plan: cliffhanger ending, trailer-forward level with room for effects, vowels only.",
+  "audience": "a cinema audience in the middle of an action set piece; they know the survivors and the dead",
+  "purpose": "keep the pressure on for 90 seconds, make each twist land, and give the survivors' resolve a tune",
+  "point_of_view": "inside the last carriage with the survivors: the clock is the train under our feet; the dead are always just behind (the glass note), never a melody",
   "job": [
-    "TODO: three or four jobs the music must do, in order of importance"
+    "carry a countdown that never stops until the carriage is cut loose",
+    "make the two twists land by emptying before them",
+    "give the survivors a call that grows from horns to a voice to a whole choir",
+    "end open: out of the tunnel, not safe"
   ],
-  "story": "TODO: the cue in one sentence, from its first moment to its last",
-  "duration_s": 45.0,
+  "story": "A steady train clock and a heartbeat wait under the dead's one glass note; the door breaks into an uneven fight; the lights die; the horde floods in and a voice cries the survivors' call; the clock stops as they cut the carriage loose; the last stand sings the call square and huge; the train bursts out and the glass note is still there.",
+  "duration_s": 90.0,
   "in_point_s": 0.0,
-  "out_point_s": 45.0,
-  "ending": "tail_out",
+  "out_point_s": 90.0,
+  "ending": "hard_out",
   "feel": [
-    "TODO: plain feeling words"
+    "tense",
+    "relentless",
+    "desperate",
+    "defiant",
+    "unresolved"
   ],
   "avoid_feel": [
     "synthetic",
     "robotic",
     "flat",
-    "harsh"
+    "harsh",
+    "triumphant major ending",
+    "muddy"
   ],
   "sections": [
     {
-      "name": "TODO: first section",
+      "name": "The clock",
       "start_s": 0.0,
-      "end_s": 10.0,
-      "energy": 0.2,
-      "action": "TODO: what happens on screen or in the piece",
-      "music": "TODO: what enters and what it does",
+      "end_s": 12.35,
+      "energy": 0.3,
+      "action": "the survivors brace in the last carriage; the dead are behind the door",
+      "music": "rail clock, heartbeat, the glass note G#3 over a D sub pedal",
       "role": "place"
     },
     {
-      "name": "TODO: build",
-      "start_s": 10.0,
-      "end_s": 24.0,
-      "energy": 0.45,
-      "action": "TODO",
-      "music": "TODO",
+      "name": "Breach and fight",
+      "start_s": 12.35,
+      "end_s": 38.6,
+      "energy": 0.75,
+      "action": "the door gives way; close fighting down the aisle",
+      "music": "BRAAM, the 7/8 string engine, drums, the horn call stated and sequenced",
       "role": "build"
     },
     {
-      "name": "TODO: peak",
-      "start_s": 24.0,
-      "end_s": 34.0,
-      "energy": 0.8,
-      "action": "TODO",
-      "music": "TODO",
+      "name": "Lights out",
+      "start_s": 38.6,
+      "end_s": 43.01,
+      "energy": 0.25,
+      "action": "the tunnel lights die; the carriage is black",
+      "music": "5/4; only clock, heartbeat, breathing choir cluster, glass note",
+      "role": "break"
+    },
+    {
+      "name": "The horde",
+      "start_s": 43.01,
+      "end_s": 61.54,
+      "energy": 0.9,
+      "action": "the horde floods from the next carriage; the survivors fall back",
+      "music": "engine in sixteenths over a D pedal, solo voice cries the call climbing D-E-G, strings rise",
+      "role": "build"
+    },
+    {
+      "name": "Cut loose",
+      "start_s": 61.54,
+      "end_s": 63.31,
+      "energy": 0.1,
+      "action": "they pull the coupling pin: the carriage of the dead drops away",
+      "music": "the clock stops; a reversed swell",
+      "role": "break"
+    },
+    {
+      "name": "Last stand",
+      "start_s": 63.31,
+      "end_s": 80.96,
+      "energy": 1.0,
+      "action": "the last stand at the rear door",
+      "music": "biggest hit; 4/4; choir and brass sing the call at half speed, solo descant peaks C6 (bar 47)",
       "role": "peak"
     },
     {
-      "name": "TODO: ending",
-      "start_s": 34.0,
-      "end_s": 45.0,
-      "energy": 0.25,
-      "action": "TODO",
-      "music": "TODO",
+      "name": "Out of the tunnel",
+      "start_s": 80.96,
+      "end_s": 90.0,
+      "energy": 0.6,
+      "action": "the train bursts out into the dark of the other world; something is still aboard",
+      "music": "falls to clock and heartbeat, 7/8 then 5/4 stumble, last hit D-G#-Eb-A, the glass note slides up",
       "role": "button"
     }
   ],
   "motifs": [
     {
-      "name": "TODO: motif name",
-      "first_at_s": 4.0,
-      "shape": "TODO: its few notes",
-      "returns": "TODO: where it comes back, and changed how"
+      "name": "survivors' call",
+      "first_at_s": 15.44,
+      "shape": "D-A-Bb short-short-long, answered A-G-F-E",
+      "returns": "horns sequence it up a fourth (Gm, Eb), twist it onto A; the solo voice cries it at 0:44 climbing D-E-G; the choir sings it square at half speed at 1:03"
+    },
+    {
+      "name": "the dead",
+      "first_at_s": 1.76,
+      "shape": "one bowed glass note G#3, a tritone over D, sliding up",
+      "returns": "in the dark at 0:39 and as the last sound at 1:28"
+    },
+    {
+      "name": "the clock",
+      "first_at_s": 0.0,
+      "shape": "A5/G#5 double tick on every beat",
+      "returns": "never leaves except bar 39; restarts aligned to the last stand's bar"
     }
   ],
   "instruments": [
-    "lead_flute",
-    "warm_piano",
-    "acoustic_bass"
+    "rail_clock",
+    "heartbeat",
+    "string_engine",
+    "sub_bass",
+    "high_strings",
+    "tune_horns",
+    "tune_voice",
+    "choir",
+    "voice_descant",
+    "glass_cello"
   ],
   "avoid_sounds": [
-    "TODO: sounds that must never appear in this piece"
+    "Indian instruments (tabla, sitar, shehnai, nadaswaram, veena, mridangam...)",
+    "Indian vocal styles (carnatic, hindustani, tamil film)",
+    "taiko",
+    "rain or wind ambience",
+    "a choir aah pad from the first bar"
   ],
-  "pulse": "steady",
+  "pulse": "steady clock, changing bar (4/4, 7/8, 5/4)",
   "tempo_bpm": [
-    78,
-    92
+    136,
+    136
   ],
   "key": "D",
-  "mode": "dorian",
-  "energy": 0.5,
+  "mode": "minor",
+  "energy": 0.75,
   "space": "last_carriage_room",
   "hits_at": [
-    16.0,
-    32.0
+    12.35,
+    38.6,
+    63.31,
+    80.96,
+    87.79
   ],
   "hits": [
     {
-      "t": 16.0,
+      "t": 12.35,
       "kind": "musical",
-      "sync": "soft",
-      "sound": "TODO: what lands here",
-      "why": "TODO: the reason this moment needs an accent"
+      "sync": "hard",
+      "sound": "BRAAM + impact, the engine starts",
+      "why": "the door gives way"
     },
     {
-      "t": 32.0,
+      "t": 38.6,
       "kind": "musical",
-      "sync": "soft",
-      "sound": "TODO",
-      "why": "TODO"
+      "sync": "hard",
+      "sound": "everything cuts; clock and heartbeat remain",
+      "why": "the lights die"
+    },
+    {
+      "t": 63.31,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "the biggest hit: BRAAM, impact, choir and brass",
+      "why": "the carriage is cut loose and the last stand begins"
+    },
+    {
+      "t": 80.96,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "D-G#-A marcato stab, then falling away",
+      "why": "out of the tunnel"
+    },
+    {
+      "t": 87.79,
+      "kind": "musical",
+      "sync": "hard",
+      "sound": "last hit D-G#-Eb-A + sub",
+      "why": "not over"
     }
   ],
   "mix_intent": {
-    "hero": "lead_flute",
+    "hero": "tune_horns",
     "support": [
-      "warm_piano",
-      "acoustic_bass"
+      "string_engine",
+      "high_strings",
+      "sub_bass"
     ],
-    "sits_under": [],
+    "sits_under": [
+      "heartbeat",
+      "glass_cello"
+    ],
     "must_hear": [
-      "TODO: what has to be audible, and by when"
+      "the rail clock from the first second",
+      "the horn call by 0:16",
+      "the solo voice's cry at 0:44",
+      "the choir's call at 1:03 and the C6 peak at about 1:14",
+      "the glass note as the last sound"
     ],
-    "leave_free_hz": []
+    "leave_free_hz": [
+      [
+        2000,
+        5000
+      ]
+    ]
   },
-  "loudness_lufs": -26.0,
-  "true_peak_max": -1.5,
+  "loudness_lufs": -14.0,
+  "true_peak_max": -1.0,
   "delivery": {
     "format": "wav",
     "sample_rate": 48000,
     "bit_depth": 24,
-    "stage": "TODO: web, broadcast or cinema",
+    "stage": "cinema",
     "output_targets": [
-      "stereo"
+      "stereo",
+      "binaural"
     ]
   },
   "references": [
-    "TODO: in words, never a copyrighted track (references/workflow/music-direction.md section 2)"
+    "a pocket-watch tick turned into the score's spine and an endlessly rising line (Zimmer/Nolan war film)",
+    "low brass blasts at turning points and a one-note villain (Zimmer/Nolan)",
+    "a singable voice-led tune over electronics and orchestra with a western choir release (Rahman action scores)",
+    "a zombie-train film's sparse stings that land after silence"
   ],
   "spatial_staging": {
-    "lead_flute": {
+    "rail_clock": {
       "azimuth": 0.0,
-      "elevation": 4.0,
-      "distance": 1.4,
-      "space": "last_carriage_room"
-    },
-    "warm_piano": {
-      "azimuth": -45.0,
-      "elevation": 0.0,
+      "elevation": -20.0,
       "distance": 2.0,
       "space": "last_carriage_room"
     },
-    "acoustic_bass": {
+    "heartbeat": {
       "azimuth": 0.0,
-      "elevation": -6.0,
-      "distance": 1.2,
+      "elevation": 0.0,
+      "distance": 0.8,
       "space": "last_carriage_room"
     },
-    "vocal_hum": {
-      "azimuth": 45.0,
+    "string_engine": {
+      "azimuth": -35.0,
+      "elevation": 0.0,
+      "distance": 5.0,
+      "space": "last_carriage_room"
+    },
+    "sub_bass": {
+      "azimuth": 0.0,
+      "elevation": 0.0,
+      "distance": 3.0,
+      "space": "last_carriage_room"
+    },
+    "high_strings": {
+      "azimuth": -50.0,
+      "elevation": 10.0,
+      "distance": 6.0,
+      "space": "last_carriage_room"
+    },
+    "tune_horns": {
+      "azimuth": 25.0,
+      "elevation": 5.0,
+      "distance": 7.0,
+      "space": "last_carriage_room"
+    },
+    "tune_voice": {
+      "azimuth": 0.0,
       "elevation": 8.0,
-      "distance": 2.8,
+      "distance": 2.5,
+      "space": "last_carriage_room"
+    },
+    "voice_descant": {
+      "azimuth": 0.0,
+      "elevation": 15.0,
+      "distance": 3.0,
+      "space": "last_carriage_room"
+    },
+    "choir": {
+      "azimuth": 0.0,
+      "elevation": 12.0,
+      "distance": 10.0,
+      "space": "last_carriage_room"
+    },
+    "glass_cello": {
+      "azimuth": 180.0,
+      "elevation": 0.0,
+      "distance": 3.0,
       "space": "last_carriage_room"
     }
   },
   "immersive": {
-    "enabled": false,
-    "why": "TODO: one sentence on the job the space does (a camera drifting, a herd passing behind). If it cannot be written, leave enabled false.",
+    "enabled": true,
+    "why": "we are inside the last carriage: the clock is under our feet, the dead are behind us (the glass note sits at 180 degrees, behind the head on headphones) and the choir is above and around at the last stand",
     "engine": "hoa_bus",
     "anchors": [
-      "lead_flute"
+      "sub_bass",
+      "string_engine",
+      "tune_horns",
+      "rail_clock"
     ],
     "movers": [
       {
-        "part": "vocal_hum",
-        "why": "TODO: the reason a listener could name",
-        "path": "TODO: enters where, crosses what, settles where, in words"
+        "part": "glass_cello",
+        "why": "the dead are behind us and close in",
+        "path": "enters behind (180), creeps to the rear-left in the dark, ends behind and closer at the last note"
       }
     ],
     "height": {
-      "lead_flute": 4.0,
-      "vocal_hum": 8.0
+      "rail_clock": -20.0,
+      "choir": 12.0,
+      "voice_descant": 15.0,
+      "high_strings": 10.0
     },
     "room_changes": [],
     "objects": [],
-    "make_way_for": [],
+    "make_way_for": [
+      "tune_voice",
+      "voice_descant"
+    ],
     "must_hear": [
-      "TODO: what movement or room change has to be audible, and when"
+      "the glass note behind the head on headphones",
+      "the choir above at the last stand"
     ],
     "deliverables": [
-      "stereo"
+      "stereo",
+      "binaural"
     ],
-    "notes": "the sheet records intent; the presets execute it. Section names above are the vocabulary a trajectory or a room scene is anchored to. A scene format (ambix, adm_bw64) has no loudness until something folds it, so loudness_lufs stays the two-channel master's number."
+    "notes": "the sheet records intent; the presets execute it"
   },
   "focus": "melody",
   "intent": {
     "emotions": [
-      "hopeful"
+      "tense",
+      "scary",
+      "determined"
     ],
     "registers": [
-      "film_underscore"
+      "cinematic"
     ],
     "scenes": [
-      "establish"
+      "chase",
+      "battle"
     ],
-    "tensions": [],
+    "tensions": [
+      "ostinato",
+      "tritone",
+      "pedal",
+      "rising_line",
+      "silence_before",
+      "unresolved_dominant",
+      "cluster"
+    ],
     "avoid": [
-      "tense"
+      "joyful",
+      "calm"
     ]
   },
   "piece_type": "last_carriage",
-  "gate_reason": "TODO: one line on why this gate profile fits this piece; the gate runs it. `last_carriage` is this project's own profile (presets/gate/last_carriage.json, cloned from melodic); a shipped name is blocked by the project gate",
+  "gate_reason": "last_carriage is this project's own profile built from the shipped cinematic genre profile: a dense, tense hybrid cue with hard hits and deliberate drop-outs, judged as cinema music rather than a song",
   "video": {
     "enabled": false,
     "source": null,
@@ -226,5 +384,44 @@
     "preset": "default",
     "notes": "music-only piece: leave enabled false. For a cue against a cut, run scripts/video_score.py and it fills this block."
   },
-  "notes": "film score: register film_underscore; read `python scripts/media_profile.py show film <scene>` and `rules film` before choosing instruments and mixing. TODO: anything in the brief that has no field of its own"
+  "notes": "film score in the cinematic register (media profile film). The meter plan was the person's call after asking why a twisting scene should stay in 4/4. No ambience or SFX: the tunnel lives in the sound design, not the score (the person did not ask for ambience).",
+  "vocal_casting": {
+    "choir": {
+      "style": "classical_choir",
+      "expression": "powerful",
+      "role": "to be set from phrasing.role_profiles",
+      "why": "a western symphonic choir (Rahman's 'angelic western choir', no Indian style) singing the survivors' call huge at the last stand"
+    },
+    "solo": {
+      "style": "bulgarian_chant",
+      "expression": "cinematic",
+      "why": "an open-throat, forward, cutting voice that can cry over drums and brass: the Rahman voice-led hook in a western (Balkan) colour"
+    },
+    "breath": {
+      "style": "hybrid:breath_choir",
+      "why": "breathing in the dark at lights out"
+    },
+    "rejected": {
+      "style": "gregorian_monastic",
+      "why": "too static and ritual for a fight: the brief needs a cry, not a chant"
+    }
+  },
+  "meter": {
+    "plan": "4/4 (1-7), 7/8 as 2+2+3 (8-24), 5/4 as 3+2 (25-26), 7/8 (27-38), 4/4 (39-52), 7/8 (53), 5/4 (54); the rail clock ticks every beat throughout",
+    "why": "the person asked why a twisting scene should stay in 4/4: the machine stays steady while the people lose their balance, and only the last stand lands square",
+    "considered": [
+      {
+        "meter": "4/4 throughout",
+        "rejected_because": "too square for two twists; the person rejected it"
+      },
+      {
+        "meter": "7/8 throughout",
+        "rejected_because": "leaves the last stand no arrival"
+      },
+      {
+        "meter": "5/4 throughout",
+        "rejected_because": "a limp, not a chase"
+      }
+    ]
+  }
 }

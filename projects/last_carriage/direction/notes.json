@@ -1,0 +1,2121 @@
+{
+ "_what": "Last Carriage: the notes of every instrument (sketch parts first: tune, bass, chords, clock, heartbeat). Written by the composer; sound lives in presets.",
+ "score": {
+  "title": "Last Carriage",
+  "bpm": 136,
+  "ts": [
+   4,
+   4
+  ],
+  "meter_plan": [
+   {
+    "at_beat": 0.0,
+    "num": 4,
+    "den": 4
+   },
+   {
+    "at_beat": 28.0,
+    "num": 7,
+    "den": 8
+   },
+   {
+    "at_beat": 87.5,
+    "num": 5,
+    "den": 4
+   },
+   {
+    "at_beat": 97.5,
+    "num": 7,
+    "den": 8
+   },
+   {
+    "at_beat": 139.5,
+    "num": 4,
+    "den": 4
+   },
+   {
+    "at_beat": 143.5,
+    "num": 4,
+    "den": 4
+   },
+   {
+    "at_beat": 183.5,
+    "num": 4,
+    "den": 4
+   },
+   {
+    "at_beat": 195.5,
+    "num": 7,
+    "den": 8
+   },
+   {
+    "at_beat": 199.0,
+    "num": 5,
+    "den": 4
+   }
+  ],
+  "key": "D",
+  "mode": "minor",
+  "space": "last_carriage_room",
+  "mix_preset": "last_carriage_mix",
+  "piece_type": "last_carriage",
+  "focus": "melody",
+  "intent": {
+   "emotions": [
+    "tense",
+    "scary",
+    "determined"
+   ],
+   "registers": [
+    "cinematic"
+   ],
+   "scenes": [
+    "chase",
+    "battle"
+   ],
+   "tensions": [
+    "ostinato",
+    "tritone",
+    "pedal",
+    "rising_line",
+    "silence_before",
+    "unresolved_dominant",
+    "cluster"
+   ],
+   "avoid": [
+    "joyful",
+    "calm"
+   ],
+   "must_hear": [
+    "the rail clock from the first second",
+    "the horn call by 0:16",
+    "the voice's cry at 0:44",
+    "the choir's call at 1:03",
+    "the glass note as the last sound"
+   ]
+  },
+  "mics": {
+   "rig": "decca_tree_scoring",
+   "why": "the orchestra and choir sit on a film scoring stage under a Decca tree with outriggers and section spots, as the plan says; the hybrids get their own spots, the electronic parts none"
+  },
+  "master": {
+   "lufs": -14.0,
+   "true_peak": -1.0,
+   "tone": "theatrical"
+  },
+  "output_targets": [
+   "stereo",
+   "binaural"
+  ],
+  "plan": {
+   "sections": [
+    {
+     "name": "The clock",
+     "start_s": 0.0,
+     "end_s": 12.35
+    },
+    {
+     "name": "Breach and fight",
+     "start_s": 12.35,
+     "end_s": 38.6
+    },
+    {
+     "name": "Lights out",
+     "start_s": 38.6,
+     "end_s": 43.01
+    },
+    {
+     "name": "The horde",
+     "start_s": 43.01,
+     "end_s": 61.54
+    },
+    {
+     "name": "Cut loose",
+     "start_s": 61.54,
+     "end_s": 63.31
+    },
+    {
+     "name": "Last stand",
+     "start_s": 63.31,
+     "end_s": 80.96
+    },
+    {
+     "name": "Out of the tunnel",
+     "start_s": 80.96,
+     "end_s": 90.0
+    }
+   ]
+  }
+ },
+ "sections": [
+  {
+   "name": "The clock",
+   "from_bar": 1,
+   "to_bar": 7,
+   "tension": 0.62,
+   "devices": [
+    "tritone_pedal"
+   ],
+   "emotion": "scary",
+   "why": "the wheel tick, a heartbeat and the dead's glass G#3 a tritone over the D pedal; nothing moves, everything waits"
+  },
+  {
+   "name": "Breach and fight",
+   "from_bar": 8,
+   "to_bar": 24,
+   "tension": 0.8,
+   "devices": [
+    "ostinato_odd_grouping",
+    "minor_ninth_stack"
+   ],
+   "emotion": "tense",
+   "why": "7/8 engine against a clock that ignores the bar line; the call leans a semitone on the fifth; A7b9 turns"
+  },
+  {
+   "name": "Lights out",
+   "from_bar": 25,
+   "to_bar": 26,
+   "tension": 0.75,
+   "devices": [
+    "cluster_entry_staggered"
+   ],
+   "emotion": "scary",
+   "why": "5/4, near silence: D-Eb-E creeps in one voice at a time under the clock"
+  },
+  {
+   "name": "The horde",
+   "from_bar": 27,
+   "to_bar": 38,
+   "tension": 0.9,
+   "devices": [
+    "pedal",
+    "minor_ninth_stack"
+   ],
+   "emotion": "tense",
+   "why": "chords climb over a held D (pedal point) while the voice climbs the call D, E, G; lands on A with the flat ninth held"
+  },
+  {
+   "name": "Cut loose",
+   "from_bar": 39,
+   "to_bar": 39,
+   "tension": 0.3,
+   "devices": [],
+   "emotion": "scary",
+   "why": "the clock stops: the only bar without the train"
+  },
+  {
+   "name": "Last stand",
+   "from_bar": 40,
+   "to_bar": 49,
+   "tension": 0.85,
+   "devices": [
+    "polychord_tritone",
+    "minor_ninth_stack"
+   ],
+   "emotion": "determined",
+   "why": "square 4/4 at last; the call at half speed over a D/G#m polychord, peak C6 at bar 47"
+  },
+  {
+   "name": "Out of the tunnel",
+   "from_bar": 50,
+   "to_bar": 54,
+   "tension": 0.85,
+   "devices": [
+    "semitone_cluster",
+    "tritone_pedal"
+   ],
+   "emotion": "scary",
+   "why": "falls away to the clock, the bar stumbles 7/8 then 5/4, a last D-G#-Eb-A hit that does not resolve"
+  }
+ ],
+ "parts": [
+  {
+   "name": "rail_clock",
+   "role": "arp",
+   "instrument": "rail_clock",
+   "why": "the countdown is the vehicle: steady across every bar change, stops only at bar 39",
+   "phrases": [
+    {
+     "bar": 1,
+     "beat": 0.0,
+     "notes": "A5:0.25:97 A5:0.25:49",
+     "why": "the train: front and rear axle over each rail joint, one per beat at 136 BPM, never on the bar line in 7/8"
+    },
+    {
+     "bar": 1,
+     "beat": 1.0,
+     "notes": "G#5:0.25:87 G#5:0.25:56"
+    },
+    {
+     "bar": 1,
+     "beat": 2.0,
+     "notes": "A5:0.25:94 A5:0.25:48"
+    },
+    {
+     "bar": 1,
+     "beat": 3.0,
+     "notes": "G#5:0.25:84 G#5:0.25:55"
+    },
+    {
+     "bar": 2,
+     "beat": 0.0,
+     "notes": "A5:0.25:91 A5:0.25:47"
+    },
+    {
+     "bar": 2,
+     "beat": 1.0,
+     "notes": "G#5:0.25:98 G#5:0.25:54"
+    },
+    {
+     "bar": 2,
+     "beat": 2.0,
+     "notes": "A5:0.25:88 A5:0.25:46"
+    },
+    {
+     "bar": 2,
+     "beat": 3.0,
+     "notes": "G#5:0.25:95 G#5:0.25:53"
+    },
+    {
+     "bar": 3,
+     "beat": 0.0,
+     "notes": "A5:0.25:85 A5:0.25:45"
+    },
+    {
+     "bar": 3,
+     "beat": 1.0,
+     "notes": "G#5:0.25:92 G#5:0.25:52"
+    },
+    {
+     "bar": 3,
+     "beat": 2.0,
+     "notes": "A5:0.25:99 A5:0.25:59"
+    },
+    {
+     "bar": 3,
+     "beat": 3.0,
+     "notes": "G#5:0.25:89 G#5:0.25:51"
+    },
+    {
+     "bar": 4,
+     "beat": 0.0,
+     "notes": "A5:0.25:96 A5:0.25:58"
+    },
+    {
+     "bar": 4,
+     "beat": 1.0,
+     "notes": "G#5:0.25:86 G#5:0.25:50"
+    },
+    {
+     "bar": 4,
+     "beat": 2.0,
+     "notes": "A5:0.25:93 A5:0.25:57"
+    },
+    {
+     "bar": 4,
+     "beat": 3.0,
+     "notes": "G#5:0.25:100 G#5:0.25:49"
+    },
+    {
+     "bar": 5,
+     "beat": 0.0,
+     "notes": "A5:0.25:90 A5:0.25:56"
+    },
+    {
+     "bar": 5,
+     "beat": 1.0,
+     "notes": "G#5:0.25:97 G#5:0.25:48"
+    },
+    {
+     "bar": 5,
+     "beat": 2.0,
+     "notes": "A5:0.25:87 A5:0.25:55"
+    },
+    {
+     "bar": 5,
+     "beat": 3.0,
+     "notes": "G#5:0.25:94 G#5:0.25:47"
+    },
+    {
+     "bar": 6,
+     "beat": 0.0,
+     "notes": "A5:0.25:84 A5:0.25:54"
+    },
+    {
+     "bar": 6,
+     "beat": 1.0,
+     "notes": "G#5:0.25:91 G#5:0.25:46"
+    },
+    {
+     "bar": 6,
+     "beat": 2.0,
+     "notes": "A5:0.25:98 A5:0.25:53"
+    },
+    {
+     "bar": 6,
+     "beat": 3.0,
+     "notes": "G#5:0.25:88 G#5:0.25:45"
+    },
+    {
+     "bar": 7,
+     "beat": 0.0,
+     "notes": "A5:0.25:95 A5:0.25:52"
+    },
+    {
+     "bar": 7,
+     "beat": 1.0,
+     "notes": "G#5:0.25:85 G#5:0.25:59"
+    },
+    {
+     "bar": 7,
+     "beat": 2.0,
+     "notes": "A5:0.25:92 A5:0.25:51"
+    },
+    {
+     "bar": 7,
+     "beat": 3.0,
+     "notes": "G#5:0.25:99 G#5:0.25:58"
+    },
+    {
+     "bar": 8,
+     "beat": 0.0,
+     "notes": "A5:0.25:89 A5:0.25:50"
+    },
+    {
+     "bar": 8,
+     "beat": 1.0,
+     "notes": "G#5:0.25:96 G#5:0.25:57"
+    },
+    {
+     "bar": 8,
+     "beat": 2.0,
+     "notes": "A5:0.25:86 A5:0.25:49"
+    },
+    {
+     "bar": 8,
+     "beat": 3.0,
+     "notes": "G#5:0.25:93 G#5:0.25:56"
+    },
+    {
+     "bar": 9,
+     "beat": 0.5,
+     "notes": "A5:0.25:100 A5:0.25:48"
+    },
+    {
+     "bar": 9,
+     "beat": 1.5,
+     "notes": "G#5:0.25:90 G#5:0.25:55"
+    },
+    {
+     "bar": 9,
+     "beat": 2.5,
+     "notes": "A5:0.25:97 A5:0.25:47"
+    },
+    {
+     "bar": 10,
+     "beat": 0.0,
+     "notes": "G#5:0.25:87 G#5:0.25:54"
+    },
+    {
+     "bar": 10,
+     "beat": 1.0,
+     "notes": "A5:0.25:94 A5:0.25:46"
+    },
+    {
+     "bar": 10,
+     "beat": 2.0,
+     "notes": "G#5:0.25:84 G#5:0.25:53"
+    },
+    {
+     "bar": 10,
+     "beat": 3.0,
+     "notes": "A5:0.25:91 A5:0.25:45"
+    },
+    {
+     "bar": 11,
+     "beat": 0.5,
+     "notes": "G#5:0.25:98 G#5:0.25:52"
+    },
+    {
+     "bar": 11,
+     "beat": 1.5,
+     "notes": "A5:0.25:88 A5:0.25:59"
+    },
+    {
+     "bar": 11,
+     "beat": 2.5,
+     "notes": "G#5:0.25:95 G#5:0.25:51"
+    },
+    {
+     "bar": 12,
+     "beat": 0.0,
+     "notes": "A5:0.25:85 A5:0.25:58"
+    },
+    {
+     "bar": 12,
+     "beat": 1.0,
+     "notes": "G#5:0.25:92 G#5:0.25:50"
+    },
+    {
+     "bar": 12,
+     "beat": 2.0,
+     "notes": "A5:0.25:99 A5:0.25:57"
+    },
+    {
+     "bar": 12,
+     "beat": 3.0,
+     "notes": "G#5:0.25:89 G#5:0.25:49"
+    },
+    {
+     "bar": 13,
+     "beat": 0.5,
+     "notes": "A5:0.25:96 A5:0.25:56"
+    },
+    {
+     "bar": 13,
+     "beat": 1.5,
+     "notes": "G#5:0.25:86 G#5:0.25:48"
+    },
+    {
+     "bar": 13,
+     "beat": 2.5,
+     "notes": "A5:0.25:93 A5:0.25:55"
+    },
+    {
+     "bar": 14,
+     "beat": 0.0,
+     "notes": "G#5:0.25:100 G#5:0.25:47"
+    },
+    {
+     "bar": 14,
+     "beat": 1.0,
+     "notes": "A5:0.25:90 A5:0.25:54"
+    },
+    {
+     "bar": 14,
+     "beat": 2.0,
+     "notes": "G#5:0.25:97 G#5:0.25:46"
+    },
+    {
+     "bar": 14,
+     "beat": 3.0,
+     "notes": "A5:0.25:87 A5:0.25:53"
+    },
+    {
+     "bar": 15,
+     "beat": 0.5,
+     "notes": "G#5:0.25:94 G#5:0.25:45"
+    },
+    {
+     "bar": 15,
+     "beat": 1.5,
+     "notes": "A5:0.25:84 A5:0.25:52"
+    },
+    {
+     "bar": 15,
+     "beat": 2.5,
+     "notes": "G#5:0.25:91 G#5:0.25:59"
+    },
+    {
+     "bar": 16,
+     "beat": 0.0,
+     "notes": "A5:0.25:98 A5:0.25:51"
+    },
+    {
+     "bar": 16,
+     "beat": 1.0,
+     "notes": "G#5:0.25:88 G#5:0.25:58"
+    },
+    {
+     "bar": 16,
+     "beat": 2.0,
+     "notes": "A5:0.25:95 A5:0.25:50"
+    },
+    {
+     "bar": 16,
+     "beat": 3.0,
+     "notes": "G#5:0.25:85 G#5:0.25:57"
+    },
+    {
+     "bar": 17,
+     "beat": 0.5,
+     "notes": "A5:0.25:92 A5:0.25:49"
+    },
+    {
+     "bar": 17,
+     "beat": 1.5,
+     "notes": "G#5:0.25:99 G#5:0.25:56"
+    },
+    {
+     "bar": 17,
+     "beat": 2.5,
+     "notes": "A5:0.25:89 A5:0.25:48"
+    },
+    {
+     "bar": 18,
+     "beat": 0.0,
+     "notes": "G#5:0.25:96 G#5:0.25:55"
+    },
+    {
+     "bar": 18,
+     "beat": 1.0,
+     "notes": "A5:0.25:86 A5:0.25:47"
+    },
+    {
+     "bar": 18,
+     "beat": 2.0,
+     "notes": "G#5:0.25:93 G#5:0.25:54"
+    },
+    {
+     "bar": 18,
+     "beat": 3.0,
+     "notes": "A5:0.25:100 A5:0.25:46"
+    },
+    {
+     "bar": 19,
+     "beat": 0.5,
+     "notes": "G#5:0.25:90 G#5:0.25:53"
+    },
+    {
+     "bar": 19,
+     "beat": 1.5,
+     "notes": "A5:0.25:97 A5:0.25:45"
+    },
+    {
+     "bar": 19,
+     "beat": 2.5,
+     "notes": "G#5:0.25:87 G#5:0.25:52"
+    },
+    {
+     "bar": 20,
+     "beat": 0.0,
+     "notes": "A5:0.25:94 A5:0.25:59"
+    },
+    {
+     "bar": 20,
+     "beat": 1.0,
+     "notes": "G#5:0.25:84 G#5:0.25:51"
+    },
+    {
+     "bar": 20,
+     "beat": 2.0,
+     "notes": "A5:0.25:91 A5:0.25:58"
+    },
+    {
+     "bar": 20,
+     "beat": 3.0,
+     "notes": "G#5:0.25:98 G#5:0.25:50"
+    },
+    {
+     "bar": 21,
+     "beat": 0.5,
+     "notes": "A5:0.25:88 A5:0.25:57"
+    },
+    {
+     "bar": 21,
+     "beat": 1.5,
+     "notes": "G#5:0.25:95 G#5:0.25:49"
+    },
+    {
+     "bar": 21,
+     "beat": 2.5,
+     "notes": "A5:0.25:85 A5:0.25:56"
+    },
+    {
+     "bar": 22,
+     "beat": 0.0,
+     "notes": "G#5:0.25:92 G#5:0.25:48"
+    },
+    {
+     "bar": 22,
+     "beat": 1.0,
+     "notes": "A5:0.25:99 A5:0.25:55"
+    },
+    {
+     "bar": 22,
+     "beat": 2.0,
+     "notes": "G#5:0.25:89 G#5:0.25:47"
+    },
+    {
+     "bar": 22,
+     "beat": 3.0,
+     "notes": "A5:0.25:96 A5:0.25:54"
+    },
+    {
+     "bar": 23,
+     "beat": 0.5,
+     "notes": "G#5:0.25:86 G#5:0.25:46"
+    },
+    {
+     "bar": 23,
+     "beat": 1.5,
+     "notes": "A5:0.25:93 A5:0.25:53"
+    },
+    {
+     "bar": 23,
+     "beat": 2.5,
+     "notes": "G#5:0.25:100 G#5:0.25:45"
+    },
+    {
+     "bar": 24,
+     "beat": 0.0,
+     "notes": "A5:0.25:90 A5:0.25:52"
+    },
+    {
+     "bar": 24,
+     "beat": 1.0,
+     "notes": "G#5:0.25:97 G#5:0.25:59"
+    },
+    {
+     "bar": 24,
+     "beat": 2.0,
+     "notes": "A5:0.25:87 A5:0.25:51"
+    },
+    {
+     "bar": 24,
+     "beat": 3.0,
+     "notes": "G#5:0.25:94 G#5:0.25:58"
+    },
+    {
+     "bar": 25,
+     "beat": 0.5,
+     "notes": "A5:0.25:84 A5:0.25:50"
+    },
+    {
+     "bar": 25,
+     "beat": 1.5,
+     "notes": "G#5:0.25:91 G#5:0.25:57"
+    },
+    {
+     "bar": 25,
+     "beat": 2.5,
+     "notes": "A5:0.25:98 A5:0.25:49"
+    },
+    {
+     "bar": 25,
+     "beat": 3.5,
+     "notes": "G#5:0.25:88 G#5:0.25:56"
+    },
+    {
+     "bar": 25,
+     "beat": 4.5,
+     "notes": "A5:0.25:95 A5:0.25:48"
+    },
+    {
+     "bar": 26,
+     "beat": 0.5,
+     "notes": "G#5:0.25:85 G#5:0.25:55"
+    },
+    {
+     "bar": 26,
+     "beat": 1.5,
+     "notes": "A5:0.25:92 A5:0.25:47"
+    },
+    {
+     "bar": 26,
+     "beat": 2.5,
+     "notes": "G#5:0.25:99 G#5:0.25:54"
+    },
+    {
+     "bar": 26,
+     "beat": 3.5,
+     "notes": "A5:0.25:89 A5:0.25:46"
+    },
+    {
+     "bar": 26,
+     "beat": 4.5,
+     "notes": "G#5:0.25:96 G#5:0.25:53"
+    },
+    {
+     "bar": 27,
+     "beat": 0.5,
+     "notes": "A5:0.25:86 A5:0.25:45"
+    },
+    {
+     "bar": 27,
+     "beat": 1.5,
+     "notes": "G#5:0.25:93 G#5:0.25:52"
+    },
+    {
+     "bar": 27,
+     "beat": 2.5,
+     "notes": "A5:0.25:100 A5:0.25:59"
+    },
+    {
+     "bar": 28,
+     "beat": 0.0,
+     "notes": "G#5:0.25:90 G#5:0.25:51"
+    },
+    {
+     "bar": 28,
+     "beat": 1.0,
+     "notes": "A5:0.25:97 A5:0.25:58"
+    },
+    {
+     "bar": 28,
+     "beat": 2.0,
+     "notes": "G#5:0.25:87 G#5:0.25:50"
+    },
+    {
+     "bar": 28,
+     "beat": 3.0,
+     "notes": "A5:0.25:94 A5:0.25:57"
+    },
+    {
+     "bar": 29,
+     "beat": 0.5,
+     "notes": "G#5:0.25:84 G#5:0.25:49"
+    },
+    {
+     "bar": 29,
+     "beat": 1.5,
+     "notes": "A5:0.25:91 A5:0.25:56"
+    },
+    {
+     "bar": 29,
+     "beat": 2.5,
+     "notes": "G#5:0.25:98 G#5:0.25:48"
+    },
+    {
+     "bar": 30,
+     "beat": 0.0,
+     "notes": "A5:0.25:88 A5:0.25:55"
+    },
+    {
+     "bar": 30,
+     "beat": 1.0,
+     "notes": "G#5:0.25:95 G#5:0.25:47"
+    },
+    {
+     "bar": 30,
+     "beat": 2.0,
+     "notes": "A5:0.25:85 A5:0.25:54"
+    },
+    {
+     "bar": 30,
+     "beat": 3.0,
+     "notes": "G#5:0.25:92 G#5:0.25:46"
+    },
+    {
+     "bar": 31,
+     "beat": 0.5,
+     "notes": "A5:0.25:99 A5:0.25:53"
+    },
+    {
+     "bar": 31,
+     "beat": 1.5,
+     "notes": "G#5:0.25:89 G#5:0.25:45"
+    },
+    {
+     "bar": 31,
+     "beat": 2.5,
+     "notes": "A5:0.25:96 A5:0.25:52"
+    },
+    {
+     "bar": 32,
+     "beat": 0.0,
+     "notes": "G#5:0.25:86 G#5:0.25:59"
+    },
+    {
+     "bar": 32,
+     "beat": 1.0,
+     "notes": "A5:0.25:93 A5:0.25:51"
+    },
+    {
+     "bar": 32,
+     "beat": 2.0,
+     "notes": "G#5:0.25:100 G#5:0.25:58"
+    },
+    {
+     "bar": 32,
+     "beat": 3.0,
+     "notes": "A5:0.25:90 A5:0.25:50"
+    },
+    {
+     "bar": 33,
+     "beat": 0.5,
+     "notes": "G#5:0.25:97 G#5:0.25:57"
+    },
+    {
+     "bar": 33,
+     "beat": 1.5,
+     "notes": "A5:0.25:87 A5:0.25:49"
+    },
+    {
+     "bar": 33,
+     "beat": 2.5,
+     "notes": "G#5:0.25:94 G#5:0.25:56"
+    },
+    {
+     "bar": 34,
+     "beat": 0.0,
+     "notes": "A5:0.25:84 A5:0.25:48"
+    },
+    {
+     "bar": 34,
+     "beat": 1.0,
+     "notes": "G#5:0.25:91 G#5:0.25:55"
+    },
+    {
+     "bar": 34,
+     "beat": 2.0,
+     "notes": "A5:0.25:98 A5:0.25:47"
+    },
+    {
+     "bar": 34,
+     "beat": 3.0,
+     "notes": "G#5:0.25:88 G#5:0.25:54"
+    },
+    {
+     "bar": 35,
+     "beat": 0.5,
+     "notes": "A5:0.25:95 A5:0.25:46"
+    },
+    {
+     "bar": 35,
+     "beat": 1.5,
+     "notes": "G#5:0.25:85 G#5:0.25:53"
+    },
+    {
+     "bar": 35,
+     "beat": 2.5,
+     "notes": "A5:0.25:92 A5:0.25:45"
+    },
+    {
+     "bar": 36,
+     "beat": 0.0,
+     "notes": "G#5:0.25:99 G#5:0.25:52"
+    },
+    {
+     "bar": 36,
+     "beat": 1.0,
+     "notes": "A5:0.25:89 A5:0.25:59"
+    },
+    {
+     "bar": 36,
+     "beat": 2.0,
+     "notes": "G#5:0.25:96 G#5:0.25:51"
+    },
+    {
+     "bar": 36,
+     "beat": 3.0,
+     "notes": "A5:0.25:86 A5:0.25:58"
+    },
+    {
+     "bar": 37,
+     "beat": 0.5,
+     "notes": "G#5:0.25:93 G#5:0.25:50"
+    },
+    {
+     "bar": 37,
+     "beat": 1.5,
+     "notes": "A5:0.25:100 A5:0.25:57"
+    },
+    {
+     "bar": 37,
+     "beat": 2.5,
+     "notes": "G#5:0.25:90 G#5:0.25:49"
+    },
+    {
+     "bar": 38,
+     "beat": 0.0,
+     "notes": "A5:0.25:97 A5:0.25:56"
+    },
+    {
+     "bar": 38,
+     "beat": 1.0,
+     "notes": "G#5:0.25:87 G#5:0.25:48"
+    },
+    {
+     "bar": 38,
+     "beat": 2.0,
+     "notes": "A5:0.25:94 A5:0.25:55"
+    },
+    {
+     "bar": 38,
+     "beat": 3.0,
+     "notes": "G#5:0.25:84 G#5:0.25:47"
+    },
+    {
+     "bar": 40,
+     "beat": 0.0,
+     "notes": "A5:0.25:93 A5:0.25:47"
+    },
+    {
+     "bar": 40,
+     "beat": 1.0,
+     "notes": "G#5:0.25:100 G#5:0.25:54"
+    },
+    {
+     "bar": 40,
+     "beat": 2.0,
+     "notes": "A5:0.25:90 A5:0.25:46"
+    },
+    {
+     "bar": 40,
+     "beat": 3.0,
+     "notes": "G#5:0.25:97 G#5:0.25:53"
+    },
+    {
+     "bar": 41,
+     "beat": 0.0,
+     "notes": "A5:0.25:87 A5:0.25:45"
+    },
+    {
+     "bar": 41,
+     "beat": 1.0,
+     "notes": "G#5:0.25:94 G#5:0.25:52"
+    },
+    {
+     "bar": 41,
+     "beat": 2.0,
+     "notes": "A5:0.25:84 A5:0.25:59"
+    },
+    {
+     "bar": 41,
+     "beat": 3.0,
+     "notes": "G#5:0.25:91 G#5:0.25:51"
+    },
+    {
+     "bar": 42,
+     "beat": 0.0,
+     "notes": "A5:0.25:98 A5:0.25:58"
+    },
+    {
+     "bar": 42,
+     "beat": 1.0,
+     "notes": "G#5:0.25:88 G#5:0.25:50"
+    },
+    {
+     "bar": 42,
+     "beat": 2.0,
+     "notes": "A5:0.25:95 A5:0.25:57"
+    },
+    {
+     "bar": 42,
+     "beat": 3.0,
+     "notes": "G#5:0.25:85 G#5:0.25:49"
+    },
+    {
+     "bar": 43,
+     "beat": 0.0,
+     "notes": "A5:0.25:92 A5:0.25:56"
+    },
+    {
+     "bar": 43,
+     "beat": 1.0,
+     "notes": "G#5:0.25:99 G#5:0.25:48"
+    },
+    {
+     "bar": 43,
+     "beat": 2.0,
+     "notes": "A5:0.25:89 A5:0.25:55"
+    },
+    {
+     "bar": 43,
+     "beat": 3.0,
+     "notes": "G#5:0.25:96 G#5:0.25:47"
+    },
+    {
+     "bar": 44,
+     "beat": 0.0,
+     "notes": "A5:0.25:86 A5:0.25:54"
+    },
+    {
+     "bar": 44,
+     "beat": 1.0,
+     "notes": "G#5:0.25:93 G#5:0.25:46"
+    },
+    {
+     "bar": 44,
+     "beat": 2.0,
+     "notes": "A5:0.25:100 A5:0.25:53"
+    },
+    {
+     "bar": 44,
+     "beat": 3.0,
+     "notes": "G#5:0.25:90 G#5:0.25:45"
+    },
+    {
+     "bar": 45,
+     "beat": 0.0,
+     "notes": "A5:0.25:97 A5:0.25:52"
+    },
+    {
+     "bar": 45,
+     "beat": 1.0,
+     "notes": "G#5:0.25:87 G#5:0.25:59"
+    },
+    {
+     "bar": 45,
+     "beat": 2.0,
+     "notes": "A5:0.25:94 A5:0.25:51"
+    },
+    {
+     "bar": 45,
+     "beat": 3.0,
+     "notes": "G#5:0.25:84 G#5:0.25:58"
+    },
+    {
+     "bar": 46,
+     "beat": 0.0,
+     "notes": "A5:0.25:91 A5:0.25:50"
+    },
+    {
+     "bar": 46,
+     "beat": 1.0,
+     "notes": "G#5:0.25:98 G#5:0.25:57"
+    },
+    {
+     "bar": 46,
+     "beat": 2.0,
+     "notes": "A5:0.25:88 A5:0.25:49"
+    },
+    {
+     "bar": 46,
+     "beat": 3.0,
+     "notes": "G#5:0.25:95 G#5:0.25:56"
+    },
+    {
+     "bar": 47,
+     "beat": 0.0,
+     "notes": "A5:0.25:85 A5:0.25:48"
+    },
+    {
+     "bar": 47,
+     "beat": 1.0,
+     "notes": "G#5:0.25:92 G#5:0.25:55"
+    },
+    {
+     "bar": 47,
+     "beat": 2.0,
+     "notes": "A5:0.25:99 A5:0.25:47"
+    },
+    {
+     "bar": 47,
+     "beat": 3.0,
+     "notes": "G#5:0.25:89 G#5:0.25:54"
+    },
+    {
+     "bar": 48,
+     "beat": 0.0,
+     "notes": "A5:0.25:96 A5:0.25:46"
+    },
+    {
+     "bar": 48,
+     "beat": 1.0,
+     "notes": "G#5:0.25:86 G#5:0.25:53"
+    },
+    {
+     "bar": 48,
+     "beat": 2.0,
+     "notes": "A5:0.25:93 A5:0.25:45"
+    },
+    {
+     "bar": 48,
+     "beat": 3.0,
+     "notes": "G#5:0.25:100 G#5:0.25:52"
+    },
+    {
+     "bar": 49,
+     "beat": 0.0,
+     "notes": "A5:0.25:90 A5:0.25:59"
+    },
+    {
+     "bar": 49,
+     "beat": 1.0,
+     "notes": "G#5:0.25:97 G#5:0.25:51"
+    },
+    {
+     "bar": 49,
+     "beat": 2.0,
+     "notes": "A5:0.25:87 A5:0.25:58"
+    },
+    {
+     "bar": 49,
+     "beat": 3.0,
+     "notes": "G#5:0.25:94 G#5:0.25:50"
+    },
+    {
+     "bar": 50,
+     "beat": 0.0,
+     "notes": "A5:0.25:84 A5:0.25:57"
+    },
+    {
+     "bar": 50,
+     "beat": 1.0,
+     "notes": "G#5:0.25:91 G#5:0.25:49"
+    },
+    {
+     "bar": 50,
+     "beat": 2.0,
+     "notes": "A5:0.25:98 A5:0.25:56"
+    },
+    {
+     "bar": 50,
+     "beat": 3.0,
+     "notes": "G#5:0.25:88 G#5:0.25:48"
+    },
+    {
+     "bar": 51,
+     "beat": 0.0,
+     "notes": "A5:0.25:95 A5:0.25:55"
+    },
+    {
+     "bar": 51,
+     "beat": 1.0,
+     "notes": "G#5:0.25:85 G#5:0.25:47"
+    },
+    {
+     "bar": 51,
+     "beat": 2.0,
+     "notes": "A5:0.25:92 A5:0.25:54"
+    },
+    {
+     "bar": 51,
+     "beat": 3.0,
+     "notes": "G#5:0.25:99 G#5:0.25:46"
+    },
+    {
+     "bar": 52,
+     "beat": 0.0,
+     "notes": "A5:0.25:89 A5:0.25:53"
+    },
+    {
+     "bar": 52,
+     "beat": 1.0,
+     "notes": "G#5:0.25:96 G#5:0.25:45"
+    },
+    {
+     "bar": 52,
+     "beat": 2.0,
+     "notes": "A5:0.25:86 A5:0.25:52"
+    },
+    {
+     "bar": 52,
+     "beat": 3.0,
+     "notes": "G#5:0.25:93 G#5:0.25:59"
+    },
+    {
+     "bar": 53,
+     "beat": 0.0,
+     "notes": "A5:0.25:100 A5:0.25:51"
+    },
+    {
+     "bar": 53,
+     "beat": 1.0,
+     "notes": "G#5:0.25:90 G#5:0.25:58"
+    },
+    {
+     "bar": 53,
+     "beat": 2.0,
+     "notes": "A5:0.25:97 A5:0.25:50"
+    },
+    {
+     "bar": 53,
+     "beat": 3.0,
+     "notes": "G#5:0.25:87 G#5:0.25:57"
+    },
+    {
+     "bar": 54,
+     "beat": 0.5,
+     "notes": "A5:0.25:94 A5:0.25:49"
+    },
+    {
+     "bar": 54,
+     "beat": 1.5,
+     "notes": "G#5:0.25:84 G#5:0.25:56"
+    },
+    {
+     "bar": 54,
+     "beat": 2.5,
+     "notes": "A5:0.25:91 A5:0.25:48"
+    },
+    {
+     "bar": 54,
+     "beat": 3.5,
+     "notes": "G#5:0.25:98 G#5:0.25:55"
+    }
+   ]
+  },
+  {
+   "name": "heartbeat",
+   "role": "ostinato",
+   "instrument": "heartbeat",
+   "why": "the human pulse against the machine pulse; only where the music empties",
+   "phrases": [
+    {
+     "bar": 1,
+     "beat": 0.0,
+     "notes": "D2:0.25:85 D2:0.5:59",
+     "why": "the survivors, under everything when the music drops away"
+    },
+    {
+     "bar": 1,
+     "beat": 2.0,
+     "notes": "D2:0.25:81 D2:0.5:66"
+    },
+    {
+     "bar": 2,
+     "beat": 0.0,
+     "notes": "D2:0.25:88 D2:0.5:62"
+    },
+    {
+     "bar": 2,
+     "beat": 2.0,
+     "notes": "D2:0.25:84 D2:0.5:58"
+    },
+    {
+     "bar": 3,
+     "beat": 0.0,
+     "notes": "D2:0.25:80 D2:0.5:65"
+    },
+    {
+     "bar": 3,
+     "beat": 2.0,
+     "notes": "D2:0.25:87 D2:0.5:61"
+    },
+    {
+     "bar": 4,
+     "beat": 0.0,
+     "notes": "D2:0.25:83 D2:0.5:57"
+    },
+    {
+     "bar": 4,
+     "beat": 2.0,
+     "notes": "D2:0.25:79 D2:0.5:64"
+    },
+    {
+     "bar": 5,
+     "beat": 0.0,
+     "notes": "D2:0.25:86 D2:0.5:60"
+    },
+    {
+     "bar": 5,
+     "beat": 2.0,
+     "notes": "D2:0.25:82 D2:0.5:67"
+    },
+    {
+     "bar": 6,
+     "beat": 0.0,
+     "notes": "D2:0.25:89 D2:0.5:63"
+    },
+    {
+     "bar": 6,
+     "beat": 2.0,
+     "notes": "D2:0.25:85 D2:0.5:59"
+    },
+    {
+     "bar": 7,
+     "beat": 0.0,
+     "notes": "D2:0.25:81 D2:0.5:66"
+    },
+    {
+     "bar": 7,
+     "beat": 2.0,
+     "notes": "D2:0.25:88 D2:0.5:62"
+    },
+    {
+     "bar": 25,
+     "beat": 0.0,
+     "notes": "D2:0.25:87 D2:0.5:61"
+    },
+    {
+     "bar": 25,
+     "beat": 2.0,
+     "notes": "D2:0.25:83 D2:0.5:57"
+    },
+    {
+     "bar": 25,
+     "beat": 4.0,
+     "notes": "D2:0.25:79 D2:0.5:64"
+    },
+    {
+     "bar": 26,
+     "beat": 1.0,
+     "notes": "D2:0.25:86 D2:0.5:60"
+    },
+    {
+     "bar": 26,
+     "beat": 3.0,
+     "notes": "D2:0.25:82 D2:0.5:67"
+    },
+    {
+     "bar": 50,
+     "beat": 0.0,
+     "notes": "D2:0.25:89 D2:0.5:63"
+    },
+    {
+     "bar": 50,
+     "beat": 2.0,
+     "notes": "D2:0.25:85 D2:0.5:59"
+    },
+    {
+     "bar": 51,
+     "beat": 0.0,
+     "notes": "D2:0.25:81 D2:0.5:66"
+    },
+    {
+     "bar": 51,
+     "beat": 2.0,
+     "notes": "D2:0.25:88 D2:0.5:62"
+    },
+    {
+     "bar": 52,
+     "beat": 0.0,
+     "notes": "D2:0.25:84 D2:0.5:58"
+    },
+    {
+     "bar": 52,
+     "beat": 2.0,
+     "notes": "D2:0.25:80 D2:0.5:65"
+    },
+    {
+     "bar": 53,
+     "beat": 0.0,
+     "notes": "D2:0.25:87 D2:0.5:61"
+    },
+    {
+     "bar": 53,
+     "beat": 2.0,
+     "notes": "D2:0.25:83 D2:0.5:57"
+    }
+   ]
+  },
+  {
+   "name": "string_engine",
+   "role": "ostinato",
+   "instrument": "string_engine",
+   "track": {
+    "sfz": {
+     "library": "vsco2_ce",
+     "instrument": "celli"
+    }
+   },
+   "why": "the run that never stops from the breach to the end of the last stand",
+   "phrases": [
+    {
+     "bar": 8,
+     "notes": "D3:0.5:98:spiccato A2:0.5:72:spiccato D3:0.5:102:spiccato A2:0.5:76:spiccato D3:0.5:106:spiccato Eb3:0.5:69:spiccato A2:0.5:71:spiccato",
+     "why": "the engine: root, fifth below and a flat second on the 2+2+3 cell, following the chord roots"
+    },
+    {
+     "bar": 9,
+     "notes": "D3:0.5:105:spiccato A2:0.5:79:spiccato D3:0.5:98:spiccato A2:0.5:72:spiccato D3:0.5:102:spiccato Eb3:0.5:76:spiccato A2:0.5:78:spiccato"
+    },
+    {
+     "bar": 10,
+     "notes": "D3:0.5:101:spiccato A2:0.5:75:spiccato D3:0.5:105:spiccato A2:0.5:79:spiccato D3:0.5:98:spiccato Eb3:0.5:72:spiccato A2:0.5:74:spiccato"
+    },
+    {
+     "bar": 11,
+     "notes": "D3:0.5:97:spiccato A2:0.5:71:spiccato D3:0.5:101:spiccato A2:0.5:75:spiccato D3:0.5:105:spiccato Eb3:0.5:79:spiccato A2:0.5:70:spiccato"
+    },
+    {
+     "bar": 12,
+     "notes": "Bb2:0.5:104:spiccato F2:0.5:78:spiccato Bb2:0.5:97:spiccato F2:0.5:71:spiccato Bb2:0.5:101:spiccato B2:0.5:75:spiccato F2:0.5:77:spiccato"
+    },
+    {
+     "bar": 13,
+     "notes": "Bb2:0.5:100:spiccato F2:0.5:74:spiccato Bb2:0.5:104:spiccato F2:0.5:78:spiccato Bb2:0.5:97:spiccato B2:0.5:71:spiccato F2:0.5:73:spiccato"
+    },
+    {
+     "bar": 14,
+     "notes": "G2:0.5:107:spiccato D2:0.5:70:spiccato G2:0.5:100:spiccato D2:0.5:74:spiccato G2:0.5:104:spiccato G#2:0.5:78:spiccato D2:0.5:69:spiccato"
+    },
+    {
+     "bar": 15,
+     "notes": "G2:0.5:103:spiccato D2:0.5:77:spiccato G2:0.5:107:spiccato D2:0.5:70:spiccato G2:0.5:100:spiccato G#2:0.5:74:spiccato D2:0.5:76:spiccato"
+    },
+    {
+     "bar": 16,
+     "notes": "Eb3:0.5:99:spiccato Bb2:0.5:73:spiccato Eb3:0.5:103:spiccato Bb2:0.5:77:spiccato Eb3:0.5:107:spiccato E3:0.5:70:spiccato Bb2:0.5:72:spiccato"
+    },
+    {
+     "bar": 17,
+     "notes": "Eb3:0.5:106:spiccato Bb2:0.5:69:spiccato Eb3:0.5:99:spiccato Bb2:0.5:73:spiccato Eb3:0.5:103:spiccato E3:0.5:77:spiccato Bb2:0.5:79:spiccato"
+    },
+    {
+     "bar": 18,
+     "notes": "A2:0.5:102:spiccato E2:0.5:76:spiccato A2:0.5:106:spiccato E2:0.5:69:spiccato A2:0.5:99:spiccato Bb2:0.5:73:spiccato E2:0.5:75:spiccato"
+    },
+    {
+     "bar": 19,
+     "notes": "A2:0.5:98:spiccato E2:0.5:72:spiccato A2:0.5:102:spiccato E2:0.5:76:spiccato A2:0.5:106:spiccato Bb2:0.5:69:spiccato E2:0.5:71:spiccato"
+    },
+    {
+     "bar": 20,
+     "notes": "D3:0.5:105:spiccato A2:0.5:79:spiccato D3:0.5:98:spiccato A2:0.5:72:spiccato D3:0.5:102:spiccato Eb3:0.5:76:spiccato A2:0.5:78:spiccato"
+    },
+    {
+     "bar": 21,
+     "notes": "D3:0.5:101:spiccato A2:0.5:75:spiccato D3:0.5:105:spiccato A2:0.5:79:spiccato D3:0.5:98:spiccato Eb3:0.5:72:spiccato A2:0.5:74:spiccato"
+    },
+    {
+     "bar": 22,
+     "notes": "Bb2:0.5:97:spiccato F2:0.5:71:spiccato Bb2:0.5:101:spiccato F2:0.5:75:spiccato Bb2:0.5:105:spiccato B2:0.5:79:spiccato F2:0.5:70:spiccato"
+    },
+    {
+     "bar": 23,
+     "notes": "Bb2:0.5:104:spiccato F2:0.5:78:spiccato Bb2:0.5:97:spiccato F2:0.5:71:spiccato Bb2:0.5:101:spiccato B2:0.5:75:spiccato F2:0.5:77:spiccato"
+    },
+    {
+     "bar": 24,
+     "notes": "A2:0.5:100:spiccato E2:0.5:74:spiccato A2:0.5:104:spiccato E2:0.5:78:spiccato A2:0.5:97:spiccato Bb2:0.5:71:spiccato E2:0.5:73:spiccato"
+    },
+    {
+     "bar": 27,
+     "notes": "D3:0.25:99:spiccato D3:0.25:77:spiccato A2:0.25:73:spiccato A2:0.25:51:spiccato D3:0.25:103:spiccato D3:0.25:81:spiccato A2:0.25:77:spiccato A2:0.25:55:spiccato D3:0.25:107:spiccato D3:0.25:85:spiccato Eb3:0.25:70:spiccato Eb3:0.25:48:spiccato A2:0.25:72:spiccato A2:0.25:50:spiccato"
+    },
+    {
+     "bar": 28,
+     "notes": "D3:0.25:106:spiccato D3:0.25:84:spiccato A2:0.25:69:spiccato A2:0.25:47:spiccato D3:0.25:99:spiccato D3:0.25:77:spiccato A2:0.25:73:spiccato A2:0.25:51:spiccato D3:0.25:103:spiccato D3:0.25:81:spiccato Eb3:0.25:77:spiccato Eb3:0.25:55:spiccato A2:0.25:79:spiccato A2:0.25:57:spiccato"
+    },
+    {
+     "bar": 29,
+     "notes": "Bb2:0.25:102:spiccato Bb2:0.25:80:spiccato F2:0.25:76:spiccato F2:0.25:54:spiccato Bb2:0.25:106:spiccato Bb2:0.25:84:spiccato F2:0.25:69:spiccato F2:0.25:47:spiccato Bb2:0.25:99:spiccato Bb2:0.25:77:spiccato B2:0.25:73:spiccato B2:0.25:51:spiccato F2:0.25:75:spiccato F2:0.25:53:spiccato"
+    },
+    {
+     "bar": 30,
+     "notes": "Bb2:0.25:98:spiccato Bb2:0.25:76:spiccato F2:0.25:72:spiccato F2:0.25:50:spiccato Bb2:0.25:102:spiccato Bb2:0.25:80:spiccato F2:0.25:76:spiccato F2:0.25:54:spiccato Bb2:0.25:106:spiccato Bb2:0.25:84:spiccato B2:0.25:69:spiccato B2:0.25:47:spiccato F2:0.25:71:spiccato F2:0.25:49:spiccato"
+    },
+    {
+     "bar": 31,
+     "notes": "C3:0.25:105:spiccato C3:0.25:83:spiccato G2:0.25:79:spiccato G2:0.25:57:spiccato C3:0.25:98:spiccato C3:0.25:76:spiccato G2:0.25:72:spiccato G2:0.25:50:spiccato C3:0.25:102:spiccato C3:0.25:80:spiccato C#3:0.25:76:spiccato C#3:0.25:54:spiccato G2:0.25:78:spiccato G2:0.25:56:spiccato"
+    },
+    {
+     "bar": 32,
+     "notes": "C3:0.25:101:spiccato C3:0.25:79:spiccato G2:0.25:75:spiccato G2:0.25:53:spiccato C3:0.25:105:spiccato C3:0.25:83:spiccato G2:0.25:79:spiccato G2:0.25:57:spiccato C3:0.25:98:spiccato C3:0.25:76:spiccato C#3:0.25:72:spiccato C#3:0.25:50:spiccato G2:0.25:74:spiccato G2:0.25:52:spiccato"
+    },
+    {
+     "bar": 33,
+     "notes": "Eb3:0.25:97:spiccato Eb3:0.25:75:spiccato Bb2:0.25:71:spiccato Bb2:0.25:49:spiccato Eb3:0.25:101:spiccato Eb3:0.25:79:spiccato Bb2:0.25:75:spiccato Bb2:0.25:53:spiccato Eb3:0.25:105:spiccato Eb3:0.25:83:spiccato E3:0.25:79:spiccato E3:0.25:57:spiccato Bb2:0.25:70:spiccato Bb2:0.25:48:spiccato"
+    },
+    {
+     "bar": 34,
+     "notes": "Eb3:0.25:104:spiccato Eb3:0.25:82:spiccato Bb2:0.25:78:spiccato Bb2:0.25:56:spiccato Eb3:0.25:97:spiccato Eb3:0.25:75:spiccato Bb2:0.25:71:spiccato Bb2:0.25:49:spiccato Eb3:0.25:101:spiccato Eb3:0.25:79:spiccato E3:0.25:75:spiccato E3:0.25:53:spiccato Bb2:0.25:77:spiccato Bb2:0.25:55:spiccato"
+    },
+    {
+     "bar": 35,
+     "notes": "A2:0.25:100:spiccato A2:0.25:78:spiccato E2:0.25:74:spiccato E2:0.25:52:spiccato A2:0.25:104:spiccato A2:0.25:82:spiccato E2:0.25:78:spiccato E2:0.25:56:spiccato A2:0.25:97:spiccato A2:0.25:75:spiccato Bb2:0.25:71:spiccato Bb2:0.25:49:spiccato E2:0.25:73:spiccato E2:0.25:51:spiccato"
+    },
+    {
+     "bar": 36,
+     "notes": "A2:0.25:107:spiccato A2:0.25:85:spiccato E2:0.25:70:spiccato E2:0.25:48:spiccato A2:0.25:100:spiccato A2:0.25:78:spiccato E2:0.25:74:spiccato E2:0.25:52:spiccato A2:0.25:104:spiccato A2:0.25:82:spiccato Bb2:0.25:78:spiccato Bb2:0.25:56:spiccato E2:0.25:69:spiccato E2:0.25:47:spiccato"
+    },
+    {
+     "bar": 37,
+     "notes": "A2:0.25:103:spiccato A2:0.25:81:spiccato E2:0.25:77:spiccato E2:0.25:55:spiccato A2:0.25:107:spiccato A2:0.25:85:spiccato E2:0.25:70:spiccato E2:0.25:48:spiccato A2:0.25:100:spiccato A2:0.25:78:spiccato Bb2:0.25:74:spiccato Bb2:0.25:52:spiccato E2:0.25:76:spiccato E2:0.25:54:spiccato"
+    },
+    {
+     "bar": 38,
+     "notes": "A2:0.25:99:spiccato A2:0.25:77:spiccato E2:0.25:73:spiccato E2:0.25:51:spiccato A2:0.25:103:spiccato A2:0.25:81:spiccato E2:0.25:77:spiccato E2:0.25:55:spiccato A2:0.25:107:spiccato A2:0.25:85:spiccato Bb2:0.25:70:spiccato Bb2:0.25:48:spiccato E2:0.25:72:spiccato E2:0.25:50:spiccato"
+    },
+    {
+     "bar": 40,
+     "notes": "D3:0.5:102:spiccato D3:0.5:76:spiccato A2:0.5:78:spiccato D3:0.5:97:spiccato D3:0.5:71:spiccato A2:0.5:73:spiccato Eb3:0.5:103:spiccato A2:0.5:77:spiccato"
+    },
+    {
+     "bar": 41,
+     "notes": "D3:0.5:98:spiccato D3:0.5:72:spiccato A2:0.5:74:spiccato D3:0.5:104:spiccato D3:0.5:78:spiccato A2:0.5:69:spiccato Eb3:0.5:99:spiccato A2:0.5:73:spiccato"
+    },
+    {
+     "bar": 42,
+     "notes": "Bb2:0.5:105:spiccato Bb2:0.5:79:spiccato F2:0.5:70:spiccato Bb2:0.5:100:spiccato Bb2:0.5:74:spiccato F2:0.5:76:spiccato B2:0.5:106:spiccato F2:0.5:69:spiccato"
+    },
+    {
+     "bar": 43,
+     "notes": "Bb2:0.5:101:spiccato Bb2:0.5:75:spiccato F2:0.5:77:spiccato Bb2:0.5:107:spiccato Bb2:0.5:70:spiccato F2:0.5:72:spiccato B2:0.5:102:spiccato F2:0.5:76:spiccato"
+    },
+    {
+     "bar": 44,
+     "notes": "G2:0.5:97:spiccato G2:0.5:71:spiccato D2:0.5:73:spiccato G2:0.5:103:spiccato G2:0.5:77:spiccato D2:0.5:79:spiccato G#2:0.5:98:spiccato D2:0.5:72:spiccato"
+    },
+    {
+     "bar": 45,
+     "notes": "G2:0.5:104:spiccato G2:0.5:78:spiccato D2:0.5:69:spiccato G2:0.5:99:spiccato G2:0.5:73:spiccato D2:0.5:75:spiccato G#2:0.5:105:spiccato D2:0.5:79:spiccato"
+    },
+    {
+     "bar": 46,
+     "notes": "Eb3:0.25:100:spiccato Eb3:0.25:78:spiccato Eb3:0.25:74:spiccato Eb3:0.25:52:spiccato Bb2:0.25:76:spiccato Bb2:0.25:54:spiccato Eb3:0.25:106:spiccato Eb3:0.25:84:spiccato Eb3:0.25:69:spiccato Eb3:0.25:47:spiccato Bb2:0.25:71:spiccato Bb2:0.25:49:spiccato E3:0.25:101:spiccato E3:0.25:79:spiccato Bb2:0.25:75:spiccato Bb2:0.25:53:spiccato"
+    },
+    {
+     "bar": 47,
+     "notes": "Eb3:0.25:107:spiccato Eb3:0.25:85:spiccato Eb3:0.25:70:spiccato Eb3:0.25:48:spiccato Bb2:0.25:72:spiccato Bb2:0.25:50:spiccato Eb3:0.25:102:spiccato Eb3:0.25:80:spiccato Eb3:0.25:76:spiccato Eb3:0.25:54:spiccato Bb2:0.25:78:spiccato Bb2:0.25:56:spiccato E3:0.25:97:spiccato E3:0.25:75:spiccato Bb2:0.25:71:spiccato Bb2:0.25:49:spiccato"
+    },
+    {
+     "bar": 48,
+     "notes": "A2:0.25:103:spiccato A2:0.25:81:spiccato A2:0.25:77:spiccato A2:0.25:55:spiccato E2:0.25:79:spiccato E2:0.25:57:spiccato A2:0.25:98:spiccato A2:0.25:76:spiccato A2:0.25:72:spiccato A2:0.25:50:spiccato E2:0.25:74:spiccato E2:0.25:52:spiccato Bb2:0.25:104:spiccato Bb2:0.25:82:spiccato E2:0.25:78:spiccato E2:0.25:56:spiccato"
+    },
+    {
+     "bar": 49,
+     "notes": "A2:0.25:99:spiccato A2:0.25:77:spiccato A2:0.25:73:spiccato A2:0.25:51:spiccato E2:0.25:75:spiccato E2:0.25:53:spiccato A2:0.25:105:spiccato A2:0.25:83:spiccato A2:0.25:79:spiccato A2:0.25:57:spiccato E2:0.25:70:spiccato E2:0.25:48:spiccato Bb2:0.25:100:spiccato Bb2:0.25:78:spiccato E2:0.25:74:spiccato E2:0.25:52:spiccato"
+    }
+   ]
+  },
+  {
+   "name": "sub_bass",
+   "role": "bass",
+   "instrument": "sub_bass",
+   "why": "the low end has one owner; low strings and brass stay above it",
+   "phrases": [
+    {
+     "bar": 1,
+     "notes": "D1:28:70",
+     "why": "one owner under 80 Hz: pedal D in the calm, chord roots in the fight, D pedal in the horde"
+    },
+    {
+     "bar": 8,
+     "notes": "D1:13.75:80"
+    },
+    {
+     "bar": 12,
+     "notes": "Bb0:6.75:80"
+    },
+    {
+     "bar": 14,
+     "notes": "G1:6.75:80"
+    },
+    {
+     "bar": 16,
+     "notes": "Eb1:6.75:80"
+    },
+    {
+     "bar": 18,
+     "notes": "A1:6.75:80"
+    },
+    {
+     "bar": 20,
+     "notes": "D1:6.75:80"
+    },
+    {
+     "bar": 22,
+     "notes": "Bb0:6.75:80"
+    },
+    {
+     "bar": 24,
+     "notes": "A1:3.25:80"
+    },
+    {
+     "bar": 25,
+     "notes": "D1:9.75:62"
+    },
+    {
+     "bar": 27,
+     "notes": "D1:27.75:80"
+    },
+    {
+     "bar": 35,
+     "notes": "A1:13.75:80"
+    },
+    {
+     "bar": 40,
+     "notes": "D1:7.75:88"
+    },
+    {
+     "bar": 42,
+     "notes": "Bb0:7.75:88"
+    },
+    {
+     "bar": 44,
+     "notes": "G1:7.75:88"
+    },
+    {
+     "bar": 46,
+     "notes": "Eb1:7.75:88"
+    },
+    {
+     "bar": 48,
+     "notes": "A1:7.75:88"
+    },
+    {
+     "bar": 50,
+     "notes": "D1:15.5:92"
+    },
+    {
+     "bar": 54,
+     "notes": "D1:5:112"
+    }
+   ]
+  },
+  {
+   "name": "high_strings",
+   "role": "pad",
+   "instrument": "high_strings",
+   "why": "the chords, high and held, out of the engine's register",
+   "phrases": [
+    {
+     "bar": 8,
+     "notes": "F4+A4+D5:13.75:58:sustain",
+     "cresc": [
+      52,
+      66
+     ],
+     "why": "Dm, Bb, Gm, Eb, A with a flat ninth: away from home to the furthest chord and back to the turn, never landing"
+    },
+    {
+     "bar": 12,
+     "notes": "F4+Bb4+D5:6.75:58:sustain",
+     "cresc": [
+      48,
+      66
+     ]
+    },
+    {
+     "bar": 14,
+     "notes": "G4+Bb4+D5:6.75:58:sustain",
+     "cresc": [
+      52,
+      66
+     ]
+    },
+    {
+     "bar": 16,
+     "notes": "G4+Bb4+Eb5:6.75:58:sustain",
+     "cresc": [
+      50,
+      66
+     ]
+    },
+    {
+     "bar": 18,
+     "notes": "G4+C#5+Bb5:6.75:58:sustain",
+     "cresc": [
+      48,
+      66
+     ]
+    },
+    {
+     "bar": 20,
+     "notes": "F4+A4+D5:6.75:58:sustain",
+     "cresc": [
+      52,
+      66
+     ]
+    },
+    {
+     "bar": 22,
+     "notes": "F4+Bb4+D5:6.75:58:sustain",
+     "cresc": [
+      50,
+      66
+     ]
+    },
+    {
+     "bar": 24,
+     "notes": "G4+C#5+Bb5:3.25:58:sustain",
+     "cresc": [
+      48,
+      66
+     ]
+    },
+    {
+     "bar": 27,
+     "notes": "F4+A4+D5:6.75:70:sustain",
+     "cresc": [
+      60,
+      78
+     ]
+    },
+    {
+     "bar": 29,
+     "notes": "F4+Bb4+D5:6.75:70:sustain",
+     "cresc": [
+      64,
+      78
+     ]
+    },
+    {
+     "bar": 31,
+     "notes": "G4+C5+E5:6.75:70:sustain",
+     "cresc": [
+      62,
+      78
+     ]
+    },
+    {
+     "bar": 33,
+     "notes": "G4+Bb4+Eb5:6.75:70:sustain",
+     "cresc": [
+      60,
+      78
+     ]
+    },
+    {
+     "bar": 35,
+     "notes": "G4+C#5+Bb5:13.75:70:sustain",
+     "cresc": [
+      64,
+      78
+     ]
+    },
+    {
+     "bar": 40,
+     "notes": "G#4+B4+D#5:7.75:84:sustain",
+     "cresc": [
+      76,
+      92
+     ]
+    },
+    {
+     "bar": 42,
+     "notes": "F4+Bb4+D5:7.75:84:sustain",
+     "cresc": [
+      74,
+      92
+     ]
+    },
+    {
+     "bar": 44,
+     "notes": "G4+Bb4+D5:7.75:84:sustain",
+     "cresc": [
+      78,
+      92
+     ]
+    },
+    {
+     "bar": 46,
+     "notes": "G4+Bb4+Eb5:7.75:84:sustain",
+     "cresc": [
+      76,
+      92
+     ]
+    },
+    {
+     "bar": 48,
+     "notes": "G4+C#5+Bb5:7.75:84:sustain",
+     "cresc": [
+      74,
+      92
+     ]
+    },
+    {
+     "bar": 25,
+     "device": "semitone_cluster",
+     "root": "D4",
+     "beats": 9.5,
+     "v": 44,
+     "cresc": [
+      32,
+      60
+     ],
+     "art": "tremolo",
+     "stagger": 1.5,
+     "why": "lights out: D-Eb-E entering one voice at a time"
+    },
+    {
+     "bar": 50,
+     "notes": "D4+G#4+A4:2:118:marcato",
+     "why": "out of the tunnel: the tritone and the semitone together"
+    },
+    {
+     "bar": 54,
+     "notes": "D3+G#3+Eb4+A4:5:124:marcato",
+     "why": "the last hit: nothing resolves"
+    }
+   ]
+  },
+  {
+   "name": "tune_horns",
+   "role": "melody",
+   "instrument": "tune_horns",
+   "why": "the survivors' call in the fight",
+   "phrases": [
+    {
+     "bar": 10,
+     "notes": "D4:1:84 A4:1:92 Bb4:1.5:104",
+     "why": "the call: rising fifth then the semitone lean, short-short-long on 2+2+3"
+    },
+    {
+     "bar": 11,
+     "notes": "A4:1:92 G4:0.5:84 F4:0.5:80 E4:1.5:88",
+     "why": "the answer lands open on the ninth"
+    },
+    {
+     "bar": 12,
+     "notes": "D4:1:88 A4:1:96 Bb4:1.5:106",
+     "why": "the call again, now over Bb, where it is at home"
+    },
+    {
+     "bar": 13,
+     "notes": "C5:1:98 Bb4:0.5:90 A4:0.5:86 F4:1.5:92",
+     "why": "a new answer that lands on a chord tone"
+    },
+    {
+     "bar": 14,
+     "notes": "G4:1:96 D5:1:104 Eb5:1.5:112",
+     "why": "sequenced up a fourth over Gm: the lean is now a minor sixth"
+    },
+    {
+     "bar": 15,
+     "notes": "D5:1:104 C5:0.5:96 Bb4:0.5:92 A4:1.5:98",
+     "why": "falls back"
+    },
+    {
+     "bar": 16,
+     "notes": "G4:1:100 D5:1:108 Eb5:1.5:116",
+     "why": "the same notes over Eb: they resolve, a false hope"
+    },
+    {
+     "bar": 17,
+     "notes": "r:2 D5:0.5:96 C5:0.5:92 Bb4:0.5:90",
+     "why": "a fragment, out of breath"
+    },
+    {
+     "bar": 18,
+     "notes": "A3:1:96 E4:1:104 F4:1.5:112",
+     "why": "the twist: the call on A, its lean now the flat sixth over the flat ninth"
+    },
+    {
+     "bar": 19,
+     "notes": "E4:1:100 D4:0.5:94 C#4:0.5:96 A3:1.5:102",
+     "why": "the leading note, refused"
+    },
+    {
+     "bar": 22,
+     "notes": "D4:1:96 A4:1:104 Bb4:1.5:114",
+     "why": "the call once more, louder, over Bb"
+    },
+    {
+     "bar": 23,
+     "notes": "Bb4:1:110 A4:2.5:104",
+     "why": "and stuck on the lean"
+    }
+   ]
+  },
+  {
+   "name": "tune_voice",
+   "role": "vocal",
+   "instrument": "tune_voice",
+   "why": "the call becomes a human cry in the horde",
+   "phrases": [
+    {
+     "bar": 28,
+     "notes": "D4:1:78 A4:1:88 Bb4:1.5:100",
+     "why": "the first cry of the call"
+    },
+    {
+     "bar": 29,
+     "notes": "A4:1:90 G4:0.5:82 F4:0.5:80 D4:1.5:86",
+     "why": "it lands home in the voice, not open"
+    },
+    {
+     "bar": 30,
+     "notes": "r:2 A4:0.5:80 C5:0.5:86 D5:0.5:92",
+     "why": "a pickup that reaches up"
+    },
+    {
+     "bar": 31,
+     "notes": "E4:1:88 B4:1:98 C5:1.5:108",
+     "why": "sequence one step up, over C"
+    },
+    {
+     "bar": 32,
+     "notes": "B4:1:96 A4:0.5:90 G4:0.5:86 E4:1.5:92",
+     "why": "falls"
+    },
+    {
+     "bar": 33,
+     "notes": "G4:1:96 D5:1:106 Eb5:1.5:116",
+     "why": "and up a fourth, over Eb: the climb D, E, G"
+    },
+    {
+     "bar": 34,
+     "notes": "D5:1:108 C5:0.5:100 Bb4:0.5:96 G4:1.5:102",
+     "why": "falls"
+    },
+    {
+     "bar": 35,
+     "notes": "A4:2:104 Bb4:1.5:114",
+     "why": "the lean held over the flat ninth"
+    },
+    {
+     "bar": 36,
+     "notes": "A4:3.5:110",
+     "why": "a cry"
+    },
+    {
+     "bar": 37,
+     "notes": "Bb4:3.5:118",
+     "why": "the semitone again, higher in pressure"
+    },
+    {
+     "bar": 38,
+     "notes": "A4:3:100 r:0.5",
+     "why": "and breath before the cut"
+    }
+   ]
+  },
+  {
+   "name": "choir",
+   "role": "vocal",
+   "instrument": "choir",
+   "why": "the last stand: the whole choir sings the survivors' call",
+   "phrases": [
+    {
+     "bar": 40,
+     "notes": "D4:2:96 A4:2:102",
+     "why": "the call at half speed, square at last"
+    },
+    {
+     "bar": 41,
+     "notes": "Bb4:4:110",
+     "why": "the lean, held: no longer afraid of it"
+    },
+    {
+     "bar": 42,
+     "notes": "A4:2:100 G4:1:96 F4:1:94",
+     "why": "the answer"
+    },
+    {
+     "bar": 43,
+     "notes": "D4:4:98",
+     "why": "home, briefly"
+    },
+    {
+     "bar": 44,
+     "notes": "G4:2:104 D5:2:110",
+     "why": "up a fourth"
+    },
+    {
+     "bar": 45,
+     "notes": "Eb5:4:116",
+     "why": "the lean over Gm"
+    },
+    {
+     "bar": 46,
+     "notes": "Eb5:2:112 F5:2:118",
+     "why": "climbs on"
+    },
+    {
+     "bar": 47,
+     "notes": "G5:4:124",
+     "why": "the peak of the choir, over Eb"
+    },
+    {
+     "bar": 48,
+     "notes": "F5:2:116 E5:2:110",
+     "why": "falls over the A with flat ninth"
+    },
+    {
+     "bar": 49,
+     "notes": "C#5:2:106 A4:2:100",
+     "why": "the leading note again, unanswered"
+    }
+   ]
+  },
+  {
+   "name": "voice_descant",
+   "role": "counter",
+   "instrument": "voice_descant",
+   "why": "the solo voice answers above the choir, never in its register",
+   "phrases": [
+    {
+     "bar": 40,
+     "notes": "A5:4:96",
+     "why": "the solo voice over the choir, a held cry"
+    },
+    {
+     "bar": 41,
+     "notes": "Bb5:2:104 A5:2:98",
+     "why": "the lean, up top"
+    },
+    {
+     "bar": 42,
+     "notes": "F5:4:94",
+     "why": "below the peak"
+    },
+    {
+     "bar": 43,
+     "notes": "D5:2:92 F5:2:98",
+     "why": "gathers"
+    },
+    {
+     "bar": 44,
+     "notes": "G5:4:104",
+     "why": "climbs"
+    },
+    {
+     "bar": 45,
+     "notes": "A5:2:108 Bb5:2:112",
+     "why": "and leans"
+    },
+    {
+     "bar": 46,
+     "notes": "Bb5:4:114",
+     "why": "held"
+    },
+    {
+     "bar": 47,
+     "notes": "C6:2:122 Bb5:2:116",
+     "why": "the peak of the cue: C6, once"
+    },
+    {
+     "bar": 48,
+     "notes": "A5:4:110",
+     "why": "falls over A"
+    },
+    {
+     "bar": 49,
+     "notes": "Bb5:2:112 A5:2:104",
+     "why": "the flat ninth cry, last time"
+    }
+   ]
+  },
+  {
+   "name": "glass_cello",
+   "role": "texture",
+   "instrument": "glass_cello",
+   "why": "the horde as a sound, not a melody (the Joker idea): one note a tritone from home",
+   "phrases": [
+    {
+     "bar": 2,
+     "notes": "G#3:6:46:sustain",
+     "cresc": [
+      30,
+      62
+     ],
+     "why": "the dead are in the next carriage: G#3 against the D pedal, no tune"
+    },
+    {
+     "bar": 4,
+     "beat": 2,
+     "notes": "G#3:10:52:sustain",
+     "cresc": [
+      36,
+      74
+     ],
+     "why": "again, longer, louder; the slide up is the preset's"
+    },
+    {
+     "bar": 25,
+     "notes": "G#3:9:50:sustain",
+     "cresc": [
+      40,
+      70
+     ],
+     "why": "in the dark, they are close"
+    },
+    {
+     "bar": 53,
+     "notes": "G#3:3.5:60:sustain",
+     "cresc": [
+      48,
+      80
+     ],
+     "why": "it is still aboard"
+    },
+    {
+     "bar": 54,
+     "beat": 1,
+     "notes": "G#3:4:84:sustain",
+     "cresc": [
+      84,
+      60
+     ],
+     "why": "the last sound of the cue: not over"
+    }
+   ]
+  }
+ ]
+}

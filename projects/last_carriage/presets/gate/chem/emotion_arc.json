@@ -1,14 +1,63 @@
 {
   "name": "emotion_arc",
-  "character": "The emotion each section of this piece should carry, in the repository's emotion words, taken from the user's brief and checked against the research notes. Write this sentence for the piece.",
-    "provenance": "Where the words come from: the refined brief below (distilled from the user's raw request, never a verbatim copy of vague chat wording), the direction sheet's sections and feel, and the research notes listed under `research`. The valence and arousal each section asks for are read from references/data/presets/intent/valence_arousal.json (starting values, not measurements of a listener).",
-  "brief": "",
-  "research": [],
+  "character": "The survivors' 90 seconds aboard the train: dread under a clock, tense fighting, fear in the dark, a horde, defiance at the last stand, dread again as it is not over.",
+  "provenance": "From the refined brief in direction/direction_sheet.json, its sections and feel, and reports/research_hybrid_action_train_fight.md. Valence and arousal are read from references/data/presets/intent/valence_arousal.json.",
+  "brief": "Score a 90-second fight between survivors and the dead aboard a train deep in a tunnel of another world. The listener rides inside the last carriage with the survivors. The music must carry a countdown (the train's own wheels) through two twists - the lights failing at 0:39 and the carriage of the dead being cut loose at 1:02 - and lift the survivors' last stand with a singable call on voices, then end open: they are out of the tunnel but not safe. Western orchestra, hybrids and invented instruments only, no Indian instruments or vocal styles; methods borrowed from Zimmer/Nolan (ticking clock, endless rise, BRAAM, one-note villain) and Rahman (a singable voice-led tune over electronics and orchestra, a choir release). It must never resolve to a happy cadence and never become a wall where parts mask each other. Delivered as a speaker stereo master and a binaural headphone copy. Assumptions stated in the plan: cliffhanger ending, trailer-forward level with room for effects, vowels only.",
+  "research": [
+    "reports/research_hybrid_action_train_fight.md"
+  ],
   "sections": [
     {
-      "section": "<a name from the score's plan.sections>",
-      "emotions": ["<one or two words from references/data/presets/intent/emotions.json>"],
-      "why": "<what in the brief, the sheet or the notes asks for these emotions in this section>"
+      "section": "The clock",
+      "emotions": [
+        "scary"
+      ],
+      "why": "the dead are behind the door and nothing explains itself; the tritone glass note never moves"
+    },
+    {
+      "section": "Breach and fight",
+      "emotions": [
+        "tense"
+      ],
+      "why": "pressure that does not release: a 7/8 engine against a steady clock, chords that never land"
+    },
+    {
+      "section": "Lights out",
+      "emotions": [
+        "scary",
+        "tense"
+      ],
+      "why": "blackness and a lopsided bar; only the clock, the heartbeat and a creeping cluster"
+    },
+    {
+      "section": "The horde",
+      "emotions": [
+        "tense",
+        "passionate"
+      ],
+      "why": "the horde floods in; the voice pushes the call to the top of its range"
+    },
+    {
+      "section": "Cut loose",
+      "emotions": [
+        "tense"
+      ],
+      "why": "the clock stops: silence before the last stand"
+    },
+    {
+      "section": "Last stand",
+      "emotions": [
+        "determined",
+        "dark_epic"
+      ],
+      "why": "one idea repeated forward, huge, but not a victory: power without triumph"
+    },
+    {
+      "section": "Out of the tunnel",
+      "emotions": [
+        "scary"
+      ],
+      "why": "they are out, and the glass note says something is still aboard"
     }
   ]
 }

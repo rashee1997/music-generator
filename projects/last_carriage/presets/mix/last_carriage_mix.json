@@ -1,7 +1,37 @@
 {
   "name": "last_carriage_mix",
-  "character": "ONE SENTENCE: what this music is (genre, mood, density) and why the mix below suits it",
+  "character": "a dense hybrid action cue (orchestra, choir, invented metal and electronic low end at 136 BPM): the mix keeps one owner per band (sub under 80 Hz, low strings 80-250 Hz, the clock and the voice above 2 kHz) so 15 parts and two vocal lines stay separate, and it is staged in 3D so the headphone copy puts the listener inside the carriage",
+  "lead_band_hz": 2000,
   "carve_db": -4.0,
   "max_boost_db": 12.0,
-  "note": "list only what differs from references/data/mix_defaults.json; mastering.highpass_hz stays the shipped 24 Hz unless a measured row asks for more"
+  "active_db": -55.0,
+  "lead_db_margin": 3.0,
+  "inst_eq": {},
+  "seating": {},
+  "level_by_role": {},
+  "note": "write only what this piece changes: a key left out is the shipped default (references/data/mix_defaults.json), so nothing has to be restated. `presets.py scaffold mix --full` writes every section and role chain out as a starting point.",
+  "immersive": {
+    "enabled": true,
+    "hrtf": {
+      "symmetrise": true,
+      "dataset": "sadie_h11"
+    },
+    "max_elevation": 60.0,
+    "height_by_role": {
+      "melody": 6.0,
+      "lead": 6.0,
+      "vocal": 12.0,
+      "counter": 15.0,
+      "pad": 10.0,
+      "texture": 0.0,
+      "environment": 40.0,
+      "chord": 0.0,
+      "bass": 0.0,
+      "drum": 0.0,
+      "percussion": 0.0,
+      "drone": 0.0,
+      "ostinato": 0.0,
+      "arp": -20.0
+    }
+  }
 }

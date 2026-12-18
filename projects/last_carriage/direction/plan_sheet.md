@@ -2,11 +2,11 @@
 
 <!-- Written by scripts/plan_gate.py from direction/plan.json. Edit plan.json, not this file. -->
 
-**Status:** Changed after the person approved it: waiting for their yes again.
+**Status:** Approved by the person.
 
 **What the person asked for:** "read the skill and agentmd follow the instruction , create a indian action film score train scene , its complyely otherworld , Fight between zompies and survivors in the train under the tunnel last cahnce to survive with hi tense fight twists turns, resarch deeply using tiny fish only crate 90 sec action cue with the using the pattern of nolan and zimmer and ARR rahman but dont use indian instruemnts full western , full immersive binural steroe resarch first then plan use 15 types of hybrid , invented and natural instruemnts if need downlaod extra sfz library to patch missing instruemnts , but instruemnet should not be clashed also use vocals . chose steady beats or 4/4 meter its hi tesne scene"
 
-**Approved earlier, for an older version of the plan** (2026-12-18T04:52:10+00:00): "Yes, approve it (picked: direction A, cliffhanger, keep both twists, all rights reserved)"
+**Approved by the person** (2026-12-18T04:57:43+00:00): "Yes, approve it (updated plan with the changing beat, after asking: in this twisting why we need to use 4/4?)"
 
 Plan digest: `2fcdb1807f4b`
 
@@ -49,3 +49,14 @@ From "Train to Busan (zombies on a train)": take hits that land because the musi
 ## Still to fix before it can be approved
 
 - **WARN** questions: 10 asked; more than 5 wears a person out, so guess the rest and mark them assumed
+
+<!-- render-checks plan 2fcdb1807f4b -->
+## The last render, checked against this plan
+
+Checked 2026-12-18T05:04:37+00:00.
+
+- **PASS** `plan.approved`: approved by the person: "Yes, approve it (updated plan with the changing beat, after asking: in this twisting why we need to use 4/4?)"
+- **PASS** `plan.length`: 1:32 rendered against 1:30 planned (allowed +-14 s)
+- **PASS** `plan.singing`: singing "vowels" as planned
+- **PASS** `plan.voice`: voice "none" as planned
+<!-- /render-checks -->
