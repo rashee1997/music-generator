@@ -136,6 +136,75 @@ def note_arch(ev, ends, cfg, times):
 
 BEND_WANDER_KEYS = ('bend_wander_cents', 'bend_wander_seed')
 
+# Every key an `sfz` block may carry (A0 schema): the set is the one place the engine's knobs are named, so the
+# preset validator, the mixer guides and the agent instructions can never disagree about them. Each row is
+# (type, lo, hi, default, unit, doc); lo/hi of None mean unbounded. Unknown keys are a warning for an adopted
+# (old) project and an error otherwise (see `check_block_keys`), which is PREFLIGHT.md's 'these days it errors'.
+BLOCK_KEYS = {
+    'library': ('str', None, None, None, '', 'SFZ library name (the sfzlib preset)'),
+    'patch': ('str', None, None, None, '', 'Patch inside the library (with or without .sfz)'),
+    'engine': ('str', None, None, 'sfz_rs', '', 'Which engine plays it: sfz_rs (Rust, default), sfizz, sfz_py, sfz_cpu'),
+    'play': ('object', None, None, None, '', 'Playback options: interp, python_voice, loop, layer (see sfz_py.play_options)'),
+    'cc': ('str', None, None, 'expression', '', 'CC that carries the dynamics curve: expression (CC11), volume (CC7), modwheel (CC1), none'),
+    'note_dyn': ('object', None, None, None, '', 'Per-note dynamics arch for a monophonic line (NOTE_DYN_KEYS); false switches it off'),
+    'controls': ('object', None, None, None, '', 'Constant controllers sent at t=0: {"21": 50}'),
+    'cc_curves': ('object', None, None, None, '', 'Track-level CC curves over time (points per controller)'),
+    'bend_wander_cents': ('float', 0.0, 50.0, 0.0, 'cents', 'Per-note pitch-bend wander sigma; 0 is off'),
+    'bend_wander_seed': ('int', 0, None, 1234, '', 'Seed for the wander draw (same score, same wander)'),
+    'layer_span': ('str', None, None, 'trim', '', 'Place the part on the patch velocity layers: trim, span or false'),
+    'layer_span_margin': ('float', 0.0, 20.0, 2.0, '', 'How far inside the outer layers a stretched part stays'),
+    'layer_span_hysteresis': ('float', 0.0, 20.0, 2.5, '', 'Velocities this close to a layer seam are pushed one side'),
+    'keyswitches': ('object', None, None, None, '', 'Articulation name (a note art) -> key-switch note'),
+    'articulations': ('object', None, None, None, '', 'Map of articulation name -> patch (instrument preset or track)'),
+    'articulation_default': ('str', None, None, None, '', 'Articulation used for notes without an art'),
+    'legato_overlap_s': ('float', 0.0, 1.0, 0.04, 's', 'Legato patches: each note ends this long after the next starts'),
+    'tail_s': ('float', 0.0, 60.0, 3.0, 's', 'Room for the release to ring out after the last note'),
+    'trim_db': ('float', -36.0, 12.0, 0.0, 'dB', 'Level of the stem'),
+    'fallback': ('str', None, None, None, '', '"gm": play the GM SoundFont when the library is missing (reported, never silent)'),
+    'alternatives': ('array', None, None, None, '', 'Other libraries/patches this block may fall back to, in order'),
+    'seed': ('int', 0, None, None, '', 'Round-robin / divisi draw seed'),
+    'rr_seed': ('int', 0, None, None, '', 'Round-robin draw seed'),
+    'divisi': ('object', None, None, None, '', 'Multiple players: players, spread_cents, spread_ms, vel_spread, seed'),
+    'phase_align': ('bool', None, None, False, '', 'Phase-align crossfaded layers before mixing (sfz_py path)'),
+    'swell_blend': ('bool', None, None, False, '', 'Swell blend across layers (sfz_py path)'),
+    'dc_hp_hz': ('float', 0.0, 500.0, None, 'Hz', 'DC-offset high-pass on the stem'),
+    'slur_overlap_s': ('float', 0.0, 1.0, None, 's', 'Slur: overlap of joined notes'),
+    'slur_glide_s': ('float', 0.0, 1.0, None, 's', 'Slur: glide time between joined notes'),
+    'slur_glide_cents': ('float', 0.0, 2400.0, None, 'cents', 'Slur: glide distance'),
+    'slur_vel_scale': ('float', 0.0, 2.0, None, '', 'Slur: velocity scale of the joined note'),
+    'slur_fade_s': ('float', 0.0, 1.0, None, 's', 'Slur: crossfade time'),
+    'slur_fade_off': ('bool', None, None, None, '', 'Slur: fade the old voice out'),
+    'slur_fade_floor': ('float', 0.0, 1.0, None, '', 'Slur: minimum fade gain'),
+    'attack_fade_s': ('float', 0.0, 1.0, 0.0, 's', 'Fade in at each note attack'),
+    'instrument': ('str', None, None, None, '', 'Instrument name (when the block sits on the track)'),
+}
+
+
+def check_block_keys(blk, where='sfz', adopted=False):
+    """Unknown keys in an `sfz` block as sentences (A0): a warning for an adopted old project, an error otherwise.
+    Knows BLOCK_KEYS and nothing else; the engines keep their own checks for the values."""
+    out = []
+    if not isinstance(blk, dict):
+        return out
+    known = set(BLOCK_KEYS)
+    for k in blk:
+        if k not in known:
+            level = 'warning (ignored, old project)' if adopted else 'error'
+            out.append(f'{where}: {level}: unknown key "{k}" in sfz block')
+    return out
+
+
+def _register_fields():
+    try:
+        import preset_schema
+        preset_schema.register_fields('sfz', [dict(path=k, type=v[0], range=([v[1], v[2]] if v[1] is not None or v[2] is not None else None),
+                                               default=v[3], unit=v[4], doc=v[5]) for k, v in BLOCK_KEYS.items()])
+    except Exception:
+        pass
+
+
+_register_fields()
+
 
 def _bend_units(cents):
     """Cents -> pretty_midi pitch-bend units (+-200 cents = +-8192)."""

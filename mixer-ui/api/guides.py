@@ -127,7 +127,8 @@ def gm_names():
 
 
 def sfz_lines():
-    """The SFZ libraries the app knows, each with its instruments; [] when none."""
+    """The SFZ libraries the app knows, each with its instruments, plus the engine behind them (A0) and the
+    opcodes it does not play; [] when none."""
     try:
         import sfz_libs
         reg = sfz_libs.registry()
@@ -140,6 +141,25 @@ def sfz_lines():
         inst = sorted(k for k, v in (e.get('instruments') or {}).items() if isinstance(v, dict) and v.get('articulations'))
         if inst:
             out.append(f'    {n}: ' + ', '.join(inst))
+    # The engine and the opcodes it skips: an AI law (no SFZ 1 vs 2, register the knob in BLOCK_KEYS,
+    # a skipped opcode costs a <25% wrong timbre and a played one costs percentage points elsewhere).
+    try:
+        import sfz_py
+        eng = sfz_py.info().get('engine') or 'python'
+    except Exception:
+        eng = 'python'
+    try:
+        import sfz_rs
+        eng = 'rust (sfz_core)' if sfz_rs.available() else eng
+    except Exception:
+        pass
+    out.append(f'  playing on {eng}; opcodes it skips are listed by scripts/sfz_libs.py opcodes <library> ')
+    try:
+        import sfz_libs as _sl
+        skipped = sum(1 for r in _sl.OPCODE_STATUS if r['since'] != '-')
+        out.append(f'  ({skipped} opcode families not played yet; see references/instruments-and-vocals/sfz-opcode-status.md)')
+    except Exception:
+        pass
     return out
 
 

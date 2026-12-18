@@ -123,6 +123,31 @@ impl Region {
     }
 }
 
+/// Opcodes the parser reads (mirrors `scripts/sfz_py.py::READ_OPCODES`): a raw key outside this set is
+/// counted in `Patch::unread` (opcode -> number of regions carrying it), the A0 opcode report.
+pub const READ_OPCODES: &[&str] = &[
+    "lorand", "hirand", "sample", "key", "lokey", "hikey", "lovel", "hivel",
+    "pitch_keycenter", "pitch_keytrack", "tune", "transpose", "offset", "end",
+    "loop_mode", "loop_start", "loop_end", "volume", "amplitude", "amp_veltrack", "pan",
+    "ampeg_delay", "ampeg_hold", "ampeg_attack", "ampeg_decay", "ampeg_sustain", "ampeg_release",
+    "ampeg_vel2attack", "ampeg_vel2release", "fil_type", "cutoff", "resonance", "fil_keytrack",
+    "group", "off_group", "off_time", "seq_length", "seq_position",
+    "sw_last", "sw_lokey", "sw_hikey", "sw_default", "trigger", "rt_decay", "direction",
+    "xfin_lovel", "xfin_hivel", "xfout_lovel", "xfout_hivel", "xf_velcurve", "xf_cccurve",
+    "note_polyphony", "default_path", "label_cc", "label_key", "sw_label",
+    "locc", "hicc", "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc",
+];
+
+/// The opcode name a raw key carries (per-controller names keep their number): mirrors `_unread_opcode`.
+pub fn unread_opcode(raw: &str) -> &str {
+    for kind in ["xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc"] {
+        if raw.starts_with(kind) && raw[kind.len()..].chars().all(|c| c.is_ascii_digit()) {
+            return kind;
+        }
+    }
+    raw
+}
+
 /// One parsed `.sfz`.
 #[derive(Clone, Debug, Default)]
 pub struct Patch {
@@ -132,6 +157,8 @@ pub struct Patch {
     pub sw_default: Option<i32>,
     /// every controller number a region reads (locc/hicc and the crossfade set)
     pub cc_used: HashSet<u32>,
+    /// opcode -> number of regions carrying it, for opcodes the parser does not read (A0)
+    pub unread: BTreeMap<String, usize>,
 }
 
 impl Patch {
@@ -624,6 +651,7 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
     let (mut glob, mut master, mut group): (HashMap<String, String>, HashMap<String, String>, HashMap<String, String>) =
         (HashMap::new(), HashMap::new(), HashMap::new());
     let mut regions = Vec::new();
+    let mut unread: BTreeMap<String, usize> = BTreeMap::new();
     for (header, text) in segments(&lines) {
         let o = ops(&text);
         if o.is_empty() {
@@ -662,6 +690,12 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
                 raw.extend(master.iter().map(|(k, v)| (k.clone(), v.clone())));
                 raw.extend(group.iter().map(|(k, v)| (k.clone(), v.clone())));
                 raw.extend(o);
+                for k in raw.keys() {
+                    if READ_OPCODES.contains(&unread_opcode(k)) {
+                        continue;
+                    }
+                    *unread.entry(unread_opcode(k).to_string()).or_default() += 1;
+                }
                 regions.push(region(&raw, &base));
             }
             _ => {} // <curve>, <effect>, <midi> and ARIA headers carry no playable region
@@ -674,7 +708,7 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
             cc_used.extend(m.keys().copied());
         }
     }
-    Ok(Patch { path: path.to_string(), regions, control, sw_default, cc_used })
+    Ok(Patch { path: path.to_string(), regions, control, sw_default, cc_used, unread })
 }
 
 #[cfg(test)]
@@ -723,5 +757,19 @@ mod tests {
         assert_eq!((p.regions[1].lokey, p.regions[1].hikey, p.regions[1].pitch_keycenter), (60, 72, 40));
         assert_eq!(p.regions[1].xfin_hicc.get(&1), Some(&64.0));
         assert!(p.cc_used.contains(&1));
+    }
+
+    #[test]
+    fn unread_opcodes() {
+        let mut m = HashMap::new();
+        m.insert(
+            "/lib/p.sfz".to_string(),
+            "<group> fil_veltrack=4800 gain_cc1=6\n<region> sample=a.wav key=60\n<region> sample=b.wav key=61 fil_veltrack=6000 xfin_locc1=0"
+                .to_string(),
+        );
+        let p = parse(&mut Mem(m), "/lib/p.sfz", None).unwrap();
+        assert_eq!(p.unread.get("fil_veltrack"), Some(&2));   // group value, region 2 overrides: still one per region
+        assert_eq!(p.unread.get("gain_cc1"), Some(&2));        // group value inherited by both regions (matches sfz_py)
+        assert!(!p.unread.contains_key("xfin_locc"));
     }
 }

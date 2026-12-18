@@ -1,6 +1,6 @@
 {
   "name": "lc_glass_dead",
-  "character": "INVENTED: the dead. A rubbed-glass model sings the one note above a sampled cello body: a tone, not a tune, a tritone over the home D.",
+  "character": "INVENTED: the dead. Rubbed glass over a bowed scrape: a glass harmonica sings the one note above a near-bridge violin scrape layer (sul ponticello colour, high harmonics only) and a sampled cello body: a tone, not a tune, a tritone over the home D. Never a smooth pad.",
   "invention": true,
   "sustain": true,
   "range": [
@@ -20,6 +20,20 @@
         96
       ],
       "why": "rubbed glass at G#4"
+    },
+    {
+      "name": "scrape",
+      "source": "model",
+      "instrument": "violin",
+      "gain_db": -12.0,
+      "hpf_hz": 2600.0,
+      "env_mode": "attack",
+      "attack_ms": 120.0,
+      "vel_xfade": [
+        20,
+        90
+      ],
+      "why": "near-bridge bow scrape above the glass: the metallic friction the pad lacked (sul ponticello colour, not a second note)"
     },
     {
       "name": "body",

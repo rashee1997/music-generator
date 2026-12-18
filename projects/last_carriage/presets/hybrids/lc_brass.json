@@ -46,5 +46,6 @@
     "kind": "spot",
     "binaural": true,
     "binaural_why": "the horn row, right of centre behind the strings; head-filtered with the orchestra"
-  }
+  },
+  "fx": "lc_brass_bite"
 }

@@ -1,6 +1,6 @@
 {
   "name": "lc_voice_cry",
-  "character": "The solo voice: a short plate-like early tail and a sixteenth-note echo low in level so the cry carries over the drums in the horde without washing, a little longer and wetter at the last stand where it soars above the choir.",
+  "character": "The solo voice: a short echo low in level so the cry carries over the drums in the horde without washing, a little longer and wetter at the last stand, plus a faint air exciter for vocal breath and a gentle tilt for throat presence, so the voice reads as a body and not a ROMpler patch.",
   "chain": [
     {
       "type": "delay",
@@ -18,10 +18,21 @@
       "wet_db": -17.0,
       "start_s": 63.31,
       "edge_ms": 80
+    },
+    {
+      "type": "air",
+      "corner_hz": 5000.0,
+      "drive": 2.0,
+      "amount_db": -28.0
+    },
+    {
+      "type": "tilt_eq",
+      "tilt_db": 1.5,
+      "pivot_hz": 1800.0
     }
   ],
   "intent": [
-    "the cry carries over the horde; the descant soars at the last stand"
+    "the cry carries over the horde; the descant soars at the last stand; breath and throat, not a clean preset"
   ],
   "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
   "relative": true

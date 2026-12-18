@@ -13,19 +13,21 @@
     "lessons E07, E20, E26 (choir layers, wide velocity steps, ragged entries)"
   ],
   "vibrato": {
-    "rate_var": 0.18,
-    "rate_cycle_var": 0.03,
-    "depth_var": 0.4,
-    "phase_walk": 0.08,
-    "amplitude_db": 2.8,
-    "formant_pct": 0.05,
-    "delay_s": 0.5
+    "rate_var": 0.28,
+    "rate_cycle_var": 0.05,
+    "depth_var": 0.6,
+    "phase_walk": 0.12,
+    "amplitude_db": 3.2,
+    "formant_pct": 0.07,
+    "delay_s": 0.45
   },
   "performance": {
-    "portamento_ms": 110.0,
+    "portamento_ms": 200.0,
     "portamento_interval_ms": 32.0,
-    "drift_cents": 9.0,
-    "jitter_cents": 8.0
+    "connect_gap_s": 0.2,
+    "overshoot_cents": 52.0,
+    "drift_cents": 14.0,
+    "jitter_cents": 11.0
   },
   "name": "lc_solo_voice",
   "role": "melody",
@@ -36,14 +38,14 @@
     "D4",
     "Eb5"
   ],
-  "character": "One open-throat voice (bulgarian_chant style, cinematic expression) crying the survivors' call in the horde: forward, bright, cutting over drums; the Rahman voice-led hook in a western Balkan colour.",
+  "character": "One open-throat voice (bulgarian_chant style, cinematic expression) crying the survivors' call in the horde: forward, bright, cutting over drums, with a real inhale before the first note, per-note breath, and a glide between the falling notes. The Rahman voice-led hook in a western Balkan colour.",
   "spatial": {
-    "azimuth": -12.0,
-    "elevation": 8.0,
-    "distance": 2.5,
+    "azimuth": 8.0,
+    "elevation": 6.0,
+    "distance": 2.2,
     "space": "last_carriage_room",
     "kind": "spot",
     "binaural": true,
-    "binaural_why": "the cry is close and in front, a little left, inside the carriage"
+    "binaural_why": "the cry is close and in front, just right of centre, inside the carriage; head-filtered"
   }
 }

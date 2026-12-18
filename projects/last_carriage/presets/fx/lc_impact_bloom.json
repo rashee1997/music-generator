@@ -1,6 +1,6 @@
 {
   "name": "lc_impact_bloom",
-  "character": "The impacts: an unsharpened front (+4 dB clicked through the limiter at 38.7/63.4 s, +1.5 dB still at 12.45/87.88 s) and a long dark tail so each hit lands hard and then fills the stage for about two seconds, dying before the next phrase.",
+  "character": "The impacts: an unsharpened front and a long dark tail so each hit lands hard and then fills the stage for about two seconds. At the tunnel exit (80.96 s) a low, pitched shimmer wash rings across the seam so the huge last stand and the dry out section join as one cut, and a faint air exciter keeps the metal in the tail. The 61.54 s silence gets no wash: it is still dead silent.",
   "chain": [
     {
       "type": "transient",
@@ -13,10 +13,28 @@
       "predelay_ms": 12.0,
       "damp_hz": 3000.0,
       "wet_db": -12.0
+    },
+    {
+      "type": "air",
+      "corner_hz": 5500.0,
+      "drive": 2.5,
+      "amount_db": -26.0
+    },
+    {
+      "type": "shimmer",
+      "room_size": 0.9,
+      "damping": 0.6,
+      "shift_semitones": -12.0,
+      "feedback": 0.3,
+      "iterations": 2,
+      "wet_db": -14.0,
+      "start_s": 80.96,
+      "end_s": 83.0,
+      "edge_ms": 60
     }
   ],
   "intent": [
-    "the four turning points: hard front, dark bloom"
+    "the four turning points: hard front, dark bloom; one low wash across the 1:20.8-1:21.5 seam only"
   ],
   "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
   "relative": true

@@ -1,6 +1,6 @@
 {
   "name": "lc_glass_dread",
-  "character": "The dead's glass note: unstable pitch (a slow 18-cent wow and a fast flutter, so it never sits still), a faint ring modulation at 37 Hz that gives it a sickly beating edge, and a long dark reverse swell, so the note seems to creep up behind the head and arrive before it sounds. No pitch glide: the written notes move it now, up a semitone into the D minor fifth and back down to G#, so the ending lands and the dead return.",
+  "character": "The dead's glass note: a rubbed glass over a scrape, not a clean pad. Unstable pitch (a slow 18-cent wow and a fast flutter), a ring modulation at 37 Hz for a sickly beating edge, a faint air exciter for bow and finger noise, and a long dark reverse swell so the note creeps up behind the head before it sounds. No pitch glide: the written notes move it, up a semitone into the fifth and back to G#.",
   "chain": [
     {
       "type": "reverse_swell",
@@ -10,18 +10,23 @@
     {
       "type": "tape_wobble",
       "wow_hz": 0.35,
-      "wow_cents": 18.0,
+      "wow_cents": 22.0,
       "flutter_hz": 7.0,
-      "flutter_cents": 5.0
+      "flutter_cents": 8.0
     },
     {
       "type": "ring_mod",
-      "freq_hz": 37.0,
-      "mix": 0.18
+      "freq_hz": 37.0
+    },
+    {
+      "type": "air",
+      "corner_hz": 4500.0,
+      "drive": 2.5,
+      "amount_db": -26.0
     }
   ],
   "intent": [
-    "the dead approach from behind; at the end the note resolves into the chord and then slips back: the sequel hook"
+    "the dead approach from behind; at the end the note resolves into the chord and then slips back: the sequel hook; scrape and instability, never a smooth halo pad"
   ],
   "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
   "relative": true

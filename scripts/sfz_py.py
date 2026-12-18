@@ -99,6 +99,7 @@ def _warn_numpy_voice():
 _SAMPLE_CACHE = {}
 _CACHE_MAX = 8                       # loaded samples kept alive; one patch reuses a few
 _PATCH_CACHE = {}                    # (path, mtime, size) -> Patch
+_OPCODE_REPORTED = set()             # patch paths already reported (a render logs one line per patch, A0)
 
 
 class SfzPyUnavailable(RuntimeError):
@@ -235,6 +236,31 @@ def _seconds(value, sample_s):
     return max(0.0, float(value[1]) * sample_s) if isinstance(value, tuple) else max(0.0, float(value))
 
 
+# Every region opcode this parser reads (or that _region/its defaults look at). A raw key outside this set
+# is counted in `Patch.unread` (opcode -> number of regions carrying it): the A0 opcode report.
+READ_OPCODES = frozenset((
+    'lorand', 'hirand', 'sample', 'key', 'lokey', 'hikey', 'lovel', 'hivel',
+    'pitch_keycenter', 'pitch_keytrack', 'tune', 'transpose', 'offset', 'end',
+    'loop_mode', 'loop_start', 'loop_end', 'volume', 'amplitude', 'amp_veltrack', 'pan',
+    'ampeg_delay', 'ampeg_hold', 'ampeg_attack', 'ampeg_decay', 'ampeg_sustain', 'ampeg_release',
+    'ampeg_vel2attack', 'ampeg_vel2release', 'fil_type', 'cutoff', 'resonance', 'fil_keytrack',
+    'group', 'off_group', 'off_time', 'seq_length', 'seq_position',
+    'sw_last', 'sw_lokey', 'sw_hikey', 'sw_default', 'trigger', 'rt_decay', 'direction',
+    'xfin_lovel', 'xfin_hivel', 'xfout_lovel', 'xfout_hivel', 'xf_velcurve', 'xf_cccurve',
+    'note_polyphony', 'default_path', 'label_cc', 'label_key', 'sw_label',
+    'locc', 'hicc', 'xfin_locc', 'xfin_hicc', 'xfout_locc', 'xfout_hicc',
+))
+
+
+def _unread_opcode(raw):
+    """The opcode name a raw key carries, for the unread report: per-controller names keep their number
+    (gain_cc1 stays gain_cc1, xfin_locc1 is reported as xfin_locc), A0."""
+    for kind in ('xfin_locc', 'xfin_hicc', 'xfout_locc', 'xfout_hicc', 'locc', 'hicc'):
+        if raw.startswith(kind) and raw[len(kind):].isdigit():
+            return kind
+    return raw
+
+
 class Patch:
     """One .sfz file: its regions with every inherited opcode resolved, and its `<control>` block."""
 
@@ -243,6 +269,7 @@ class Patch:
         self.regions = regions
         self.control = control
         self.base = Path(base)
+        self.unread = {}          # opcode -> number of regions carrying it (A0 opcode report)
 
     @property
     def name(self):
@@ -361,6 +388,7 @@ def parse_patch(path):
     control, glob, master, group = {}, {}, {}, {}
     base = path.parent
     regions = []
+    unread = {}
     for header, text in _segments(lines):
         ops = _ops(text)
         if not ops:
@@ -384,8 +412,15 @@ def parse_patch(path):
             raw.update(group)
             raw.update(ops)
             regions.append(_region(raw, base))
+            for k in raw:
+                m = _CC_OP.match(k)
+                if k not in READ_OPCODES:
+                    name = _unread_opcode(k) if m else k
+                    if _unread_opcode(k) not in READ_OPCODES:
+                        unread[_unread_opcode(k)] = unread.get(_unread_opcode(k), 0) + 1
         # <curve>, <effect>, <midi> and ARIA headers carry no playable region
     patch = Patch(path, regions, control, base)
+    patch.unread = unread
     patch.sw_default = next((r['sw_default'] for r in regions if r.get('sw_default') is not None), None)
     patch.cc_used = set()
     for r in regions:
@@ -1045,6 +1080,11 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
     except (LookupError, SystemExit) as ex:
         raise SfzPyUnavailable(str(ex))
     patch = parse_patch(patch_path)
+    if patch.unread and str(patch_path) not in _OPCODE_REPORTED:
+        parts = ', '.join(f'{k} x{v}' for k, v in sorted(patch.unread.items(), key=lambda kv: -kv[1]))
+        print(f'  [sfz] {Path(patch_path).name}: {sum(patch.unread.values())} opcode(s) not played ({parts})', flush=True)
+        _count('unread_opcode_regions', sum(patch.unread.values()))
+        _OPCODE_REPORTED.add(str(patch_path))
     if not patch.playable():
         raise SfzPyUnavailable(f'{Path(patch_path).name} has no playable region: every region lacks a sample=, '
                                f'or names a file this engine could not resolve')

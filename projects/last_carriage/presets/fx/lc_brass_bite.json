@@ -1,0 +1,22 @@
+{
+  "name": "lc_brass_bite",
+  "character": "The horn call and low brass: a firmer front and a faint air exciter so each note attacks like blown air and not a key press, plus a gentle chorus thickening so the section does not snap as one block. No drive.",
+  "chain": [
+    {
+      "type": "transient",
+      "attack_db": 2.0,
+      "sustain_db": 0.5
+    },
+    {
+      "type": "air",
+      "corner_hz": 5000.0,
+      "drive": 2.5,
+      "amount_db": -26.0
+    }
+  ],
+  "intent": [
+    "blown attack and rasp for the 0:15 call and the 0:28 low brass"
+  ],
+  "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
+  "relative": true
+}

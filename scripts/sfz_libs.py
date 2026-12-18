@@ -850,6 +850,119 @@ def sfz_warnings(score, project):
     return out
 
 
+# ---------------------------------------------------------------- opcode report (A0)
+# One list, so the status table never drifts from what the engine reads (A0). `since`: the Track A PR that adds
+# the opcode, or "not planned" with a reason. Mirrors the plan in docs/plans/sfz-parity-00.
+OPCODE_STATUS = [
+    dict(opcode='sample', since='-', notes='the sample path; every playable region carries it'),
+    dict(opcode='lokey/hikey/lovel/hivel/key', since='-', notes='region selection (played)'),
+    dict(opcode='pitch_keycenter/pitch_keytrack/tune/transpose', since='-', notes='pitch of the read (played)'),
+    dict(opcode='offset/end/loop_mode/loop_start/loop_end', since='-', notes='sample playback (played)'),
+    dict(opcode='volume/amplitude/amp_veltrack/pan', since='-', notes='gain and pan (played)'),
+    dict(opcode='ampeg_delay/hold/attack/decay/sustain/release', since='-', notes='amp envelope (played)'),
+    dict(opcode='ampeg_vel2attack/ampeg_vel2release', since='-', notes='velocity on attack and release (played)'),
+    dict(opcode='fil_type/cutoff/resonance/fil_keytrack', since='-', notes='first filter (played)'),
+    dict(opcode='group/off_group/off_time', since='-', notes='choke groups (played; standard off_by/off_mode is A5)'),
+    dict(opcode='seq_length/seq_position/lorand/hirand', since='-', notes='round robin (played)'),
+    dict(opcode='sw_last/sw_lokey/sw_hikey/sw_default', since='-', notes='keyswitches (played)'),
+    dict(opcode='trigger/rt_decay/direction', since='-', notes='triggers and release samples (played; first/legato triggers are A5)'),
+    dict(opcode='loccN/hiccN/xfin_*/xfout_*', since='-', notes='controller ranges and crossfades (played)'),
+    dict(opcode='xf_velcurve/xf_cccurve', since='-', notes='crossfade curve (played)'),
+    dict(opcode='fil_veltrack', since='A1', notes='velocity opens the filter (SSO: 358 lines)'),
+    dict(opcode='fil_keycenter', since='A1', notes='key centre of the keytrack (SSO: 414 lines)'),
+    dict(opcode='fil_random', since='A1', notes='random filter cents'),
+    dict(opcode='cutoff_onccN/cutoff_ccN', since='A1', notes='CC moves the cutoff (SSO cutoff_cc1: 121 lines)'),
+    dict(opcode='resonance_onccN', since='A1', notes='CC moves the resonance'),
+    dict(opcode='fil_gain', since='A1', notes='gain of peaking/shelf filter types'),
+    dict(opcode='fil2_type/cutoff2/resonance2/fil2_keytrack/fil2_keycenter/fil2_veltrack/cutoff2_onccN', since='A1',
+         notes='second filter (SSO Performance patches)'),
+    dict(opcode='gain_onccN/gain_ccN/volume_onccN', since='A2', notes='CC gain, dB at CC 127 (SSO gain_cc1: 582 lines)'),
+    dict(opcode='amplitude_onccN/amplitude_ccN', since='A2', notes='CC amplitude, percent'),
+    dict(opcode='pan_onccN/position/position_onccN/width/width_onccN', since='A2', notes='CC pan, position and stereo width'),
+    dict(opcode='amp_keytrack/amp_keycenter', since='A2', notes='key tracking of the gain'),
+    dict(opcode='amp_velcurve_N', since='A2', notes='velocity gain by curve points'),
+    dict(opcode='amp_random/pan_random/pan_veltrack/pan_keytrack/pan_keycenter', since='A2', notes='random and tracked level/pan'),
+    dict(opcode='global_volume/master_volume/group_volume', since='A2', notes='volume hierarchy, dB'),
+    dict(opcode='global_amplitude/master_amplitude/group_amplitude', since='A2', notes='amplitude hierarchy, percent'),
+    dict(opcode='ampeg_start/ampeg_vel2delay/ampeg_vel2hold/ampeg_vel2decay/ampeg_vel2sustain', since='A3',
+         notes='envelope stages by velocity (SSO ampeg_vel2decay: 98 lines)'),
+    dict(opcode='ampeg_*_onccN', since='A3', notes='envelope stages by CC'),
+    dict(opcode='ampeg_dynamic', since='A3', notes='re-read CC stage values live (VSCO: 1 opcode)'),
+    dict(opcode='ampeg_attack_shape/ampeg_decay_shape/ampeg_release_shape', since='A3', notes='envelope shapes'),
+    dict(opcode='fileg_*', since='A3', notes='filter envelope, depth in cents'),
+    dict(opcode='pitcheg_*', since='A3', notes='pitch envelope, depth in cents'),
+    dict(opcode='amplfo_*/fillfo_*/pitchlfo_*', since='A4', notes='SFZ v1 LFOs (SSO amplfo_*: 120 groups)'),
+    dict(opcode='lfoN_*', since='A4', notes='SFZ v2 LFOs, incl. the CC21 vibrato in includes/vibrato.sfz'),
+    dict(opcode='eq1_*/eq2_*/eq3_*', since='A4', notes='per-region three-band EQ'),
+    dict(opcode='trigger=first/trigger=legato', since='A5', notes='legato triggers (SSO: 93 of each)'),
+    dict(opcode='off_by/off_mode', since='A5', notes='standard choke (SSO: 188/186 lines)'),
+    dict(opcode='delay/delay_random/delay_onccN', since='A5', notes='note start delay (SSO staccato: delay=0.04)'),
+    dict(opcode='offset_random/offset_onccN', since='A5', notes='sample start offset (SSO: 72 groups)'),
+    dict(opcode='polyphony/note_polyphony/note_selfmask', since='A5', notes='voice stealing'),
+    dict(opcode='sustain_cc/sustain_sw/sustain_lo', since='A5', notes='pedal rules'),
+    dict(opcode='count/on_loccN/on_hiccN/lohdccN/hihdccN/lobend/hibend/lochan/hichan/lobpm/hibpm', since='A5',
+         notes='CC, bend, channel and tempo triggered regions'),
+    dict(opcode='sw_up/sw_down/sw_previous/sw_vel/sw_lolast/sw_hilast', since='A5', notes='keyswitch variants'),
+    dict(opcode='<curve> headers, curveccN', since='A6', notes='built-in and patch curves'),
+    dict(opcode='set_ccN/set_hdccN', since='A6', notes='controller power-on defaults (SSO set_cc1: 212 lines)'),
+    dict(opcode='smoothccN/stepccN', since='A6', notes='controller smoothing and quantising'),
+    dict(opcode='pitch_veltrack/pitch_random/pitch_onccN/tune_onccN', since='A6', notes='pitch by velocity, random and CC'),
+    dict(opcode='bend_up/bend_down/bend_step', since='A6', notes='pitch-bend ranges'),
+    dict(opcode='group_tune/master_tune/global_tune/note_offset/octave_offset', since='A6', notes='tuning hierarchy'),
+    dict(opcode='label_ccN/label_keyN/sw_label/group_label/master_label', since='A6',
+         notes='labels for controllers and keyswitches (read and reported, not played)'),
+    dict(opcode='rt_dead', since='A6', notes='release trigger skipped when the attack voice ended'),
+]
+
+
+def opcode_counts(library, project=None, dest=None, patch=None):
+    """{opcode: number of regions carrying it} over an installed library (one patch when `patch` is given):
+    the A0 opcode report. Raises LookupError when the library is not installed."""
+    import sfz_py
+    e = get_entry(library, 'library')
+    files = []
+    if patch:
+        files = [find_patch(library, patch, project)]
+    else:
+        ed = resolve_entry_dir(library, e, project, dest)
+        if ed is None:
+            raise LookupError(f'library "{library}" is not installed in this project or skill libs/. Run: sfz_libs.py get {library}')
+        files = sorted(ed.rglob('*.sfz'))
+    counts = {}
+    for f in files:
+        try:
+            for k, v in sfz_py.parse_patch(f).unread.items():
+                counts[k] = counts.get(k, 0) + v
+        except Exception:
+            continue
+    return counts
+
+
+def cmd_opcodes(library, project, dest=None, patch=None, status_table=False):
+    """`sfz_libs.py opcodes <library> [--patch P]`: the table for one library; `--status-table`: the generated
+    `references/instruments-and-vocals/sfz-opcode-status.md` text."""
+    if status_table:
+        lines = ['# SFZ opcode status (generated)', '',
+                 'Generated by `python scripts/sfz_libs.py opcodes --status-table` from `OPCODE_STATUS` in',
+                 '`scripts/sfz_libs.py`. Do not edit this file by hand: it never drifts from what the engine reads.',
+                 'Played = the Rust sampler and `sfz_py` both apply it. "Unplayed" rows name the Track A PR that adds them.',
+                 '', '| Opcode | Status | Notes |', '| --- | --- | --- |']
+        for r in OPCODE_STATUS:
+            status = 'played' if r['since'] == '-' else f"not played (PR {r['since']})" 
+            lines.append(f"| {r['opcode']} | {status} | {r['notes']} |")
+        lines.append('')
+        print('\n'.join(lines))
+        return
+    counts = opcode_counts(library, project, dest, patch)
+    name = f'{library} {patch}' if patch else library
+    if not counts:
+        print(f'{name}: no unplayed opcodes')
+        return
+    print(f'{name}: {sum(counts.values())} unplayed opcode region(s)')
+    for k, v in sorted(counts.items(), key=lambda kv: -kv[1]):
+        print(f'  {k}: {v}')
+
+
 # ---------------------------------------------------------------- command line
 def cmd_list(project, dest=None):
     root = libs_root(project, dest)
@@ -868,7 +981,7 @@ def cmd_list(project, dest=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['list', 'get', 'engine', 'install-local', 'check', 'verify', 'find', 'remove', 'registry'])
+    ap.add_argument('cmd', choices=['list', 'get', 'engine', 'install-local', 'check', 'verify', 'find', 'remove', 'registry', 'opcodes'])
     ap.add_argument('args', nargs='*')
     ap.add_argument('--project', default=str(SKILL_ROOT), help='project dir (default: skill shared libs/ folder)')
     ap.add_argument('--part', default=None, help='comma list of parts, or all (default: the library\'s default parts)')
@@ -884,6 +997,8 @@ def main():
     ap.add_argument('--ref', default=None, help='git libraries: branch, tag or commit')
     ap.add_argument('--all-free', action='store_true', help='get: every library in the registry')
     ap.add_argument('--force', action='store_true')
+    ap.add_argument('--status-table', action='store_true', help='opcodes: print the generated opcode status table')
+    ap.add_argument('--patch', default=None, help='opcodes: report one patch of the library')
     a = ap.parse_args()
     presets.add_project(a.project)
     if a.cmd == 'registry':
@@ -920,6 +1035,11 @@ def main():
             print(p)
     elif a.cmd == 'remove':
         remove(a.args[0], a.project, a.dest)
+    elif a.cmd == 'opcodes':
+        if a.status_table:
+            cmd_opcodes('', a.project, a.dest, status_table=True)
+        elif a.args:
+            cmd_opcodes(a.args[0], a.project, a.dest, a.patch)
 
 
 if __name__ == '__main__':

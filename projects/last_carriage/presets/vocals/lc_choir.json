@@ -18,9 +18,9 @@
   },
   "ensemble": {
     "voices": 16,
-    "cohesion": 0.4,
-    "timing_spread_ms": 45,
-    "onset_spread_ms": 50,
+    "cohesion": 0.32,
+    "timing_spread_ms": 70,
+    "onset_spread_ms": 80,
     "layers": [
       {
         "name": "women",
@@ -32,7 +32,7 @@
           127
         ],
         "level_db": 0.0,
-        "pan_width": 0.7,
+        "pan_width": 0.95,
         "distance_m": 9.0,
         "overrides": {
           "source": {
@@ -58,7 +58,7 @@
           127
         ],
         "level_db": -2.0,
-        "pan_width": 0.75,
+        "pan_width": 0.95,
         "distance_m": 9.5,
         "overrides": {
           "source": {
@@ -76,12 +76,12 @@
   },
   "spatial": {
     "azimuth": 0.0,
-    "elevation": 18.0,
-    "distance": 10.0,
+    "elevation": 22.0,
+    "distance": 12.0,
     "space": "last_carriage_room",
     "kind": "spot",
     "binaural": true,
-    "binaural_why": "the choir is above and behind the orchestra at the last stand"
+    "binaural_why": "the choir is above and behind the orchestra in a huge hall at the last stand; head-filtered"
   },
   "sources": [
     "references/data/vocal-engine-data/styles.json",

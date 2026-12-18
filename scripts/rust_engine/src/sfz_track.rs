@@ -113,5 +113,9 @@ pub fn sfz_render_track<'py>(
     for (k, v) in &plan.stats {
         stats.set_item(k, v)?;
     }
+    // A0 opcode report: opcodes this patch carries that the engine does not play.
+    for (k, v) in &patch.unread {
+        stats.set_item(format!("unread:{k}"), v)?;
+    }
     Ok((PyArray2::from_owned_array_bound(py, arr), stats))
 }
