@@ -1,0 +1,70 @@
+{
+  "family": "bassoon",
+  "bands_hz": [
+    125,
+    250,
+    500,
+    1000,
+    2000,
+    4000,
+    8000
+  ],
+  "directions": {
+    "front": [
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "back": [
+      0,
+      0,
+      -1,
+      -2,
+      -3,
+      -4,
+      -5
+    ],
+    "left": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "right": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "up": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      2,
+      2
+    ],
+    "down": [
+      0,
+      0,
+      0,
+      -1,
+      -1,
+      -2,
+      -2
+    ]
+  },
+  "licence": "CC BY-SA 4.0 (derived from TU Berlin directivity database, Ackermann et al.)",
+  "source": "https://arxiv.org/html/2307.02110v1"
+}

@@ -200,6 +200,24 @@ class MicRigBus:
 
     def _early(self, mono, src, spec, n):
         geom = (self.space.get('reflections') or {}).get('geometry')
+        # B3 directivity: shape the room send (early reflections) by the instrument's radiation
+        fam = None
+        dv = spec.get('directivity', None)
+        if dv not in (False, None, 'false', '0'):
+            if isinstance(dv, str) and dv not in ('true', 'True'):
+                fam = dv
+            else:
+                fam = spec.get('family') or spec.get('inst')
+            if fam:
+                try:
+                    import directivity as _dir
+                    out = _dir.apply_room_send(mono, str(fam).lower().split('/')[-1], self.sr)
+                    out = np.asarray(out, dtype=np.float64)
+                    if out.ndim > 1:
+                        out = out.mean(axis=1)
+                    mono = out[:len(mono)]
+                except Exception:
+                    pass
         if not geom:
             return
         from .dsp_utils import wet_dryness
