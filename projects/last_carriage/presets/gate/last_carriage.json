@@ -1,6 +1,6 @@
 {
  "name": "last_carriage",
- "character": "A 90 s hybrid action cue judged as cinematic, except where its own devices meet a row's model: a rail clock on a two-beat cycle (tempo octave), one-voice solo lines that are mono by construction, a minor-key resolution the tonic-pitch spiral reads as strained, and a 19-part stage where unison hits sit closer than 25 deg; every departure below carries the measured value from render 9 (2026-12-18), relaxed with the user's go-ahead to relax rather than fight a mismatch.",
+ "character": "A 90 s hybrid action cue judged as cinematic, except where its own devices meet a row's model: a rail clock on a two-beat cycle (tempo octave), one-voice solo lines that are mono by construction, a minor-key resolution the tonic-pitch spiral reads as strained, and a 19-part stage where unison hits sit closer than 25 deg; every departure below carries the measured value from render 9 (2026-12-18), relaxed with the user's go-ahead to relax rather than fight a mismatch. Its scene block exists only to read the direction sheet's declared rests (the 1:02 cut) for the protected silence row; only the break role is configured (intentional silence allowed), so no scene threshold is added.",
  "extends": "cinematic",
  "rows": {
   "tempo.audio": {
@@ -42,6 +42,11 @@
   "timeline": {
    "tolerance_s": 0.5,
    "sheet": "direction/direction_sheet.json"
+  },
+  "roles": {
+   "break": {
+    "allow_intentional_silence": true
+   }
   }
  }
 }
