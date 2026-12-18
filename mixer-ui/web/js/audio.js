@@ -188,10 +188,9 @@ function dirXYZ(az, el) {
 // air), with no order-5 field, no MagLS head filters, no browser HRTF panners and no speaker-layout decode per block
 // (those were the crackles). LIVE_FX: a part with insert effects plays its plain stem through those effects live, so an
 // edit is heard at once, instead of a print (server or offline) that only lands after the edit. Effects that can only
-// run in a render pass dry in the preview. localStorage LIVE_STEREO=off / LIVE_FX=print bring back the old preview.
-const LS = typeof localStorage !== 'undefined' ? localStorage : null;
-export const LIVE_STEREO = !(LS && LS.getItem('LIVE_STEREO') === 'off');
-export const LIVE_FX = !(LS && LS.getItem('LIVE_FX') === 'print');
+// run in a render pass dry in the preview. Set either to false for the old preview.
+const LIVE_STEREO = true;
+const LIVE_FX = true;
 
 // The engine's print of a part's chain (POST /live/print, docs/LIVE-PLUGINS.md), when it matches the chain now.
 // With live effects the preview plays the plain stem through the effects instead (a print would apply them twice).
