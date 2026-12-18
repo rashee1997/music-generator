@@ -29,7 +29,8 @@ before, so a piece judged before this existed is judged the same.
 | every threshold | `references/data/presets/gate/data/rows.json` (the `scene.*` rows and all others) |
 | what to change when one fails | `references/data/presets/gate/data/feedback.json` |
 
-`scripts/scene_timeline.py` reads the sheet; it is the only reader. If the block declares a scene and no sheet is found,
+`scripts/quality/scene_timeline.py` (legacy import `scripts/scene_timeline.py`) reads the sheet; it is the only reader.
+If the block declares a scene and no sheet is found,
 every scene row is `INFO` ("not run"), never a pass.
 
 ```json

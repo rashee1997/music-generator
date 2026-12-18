@@ -52,7 +52,7 @@
   },
   "stem.clicks": {
    "meaning": "click/impulse on one stem (high-pass MAD + LPC residual)",
-   "why": "stem gate (scripts/stem_gate.py, before mixing)",
+   "why": "stem gate (scripts/quality/stem_gate.py; legacy import scripts/stem_gate.py, before mixing)",
    "no_skip": true,
    "params": {
     "mad_z": {
@@ -559,7 +559,7 @@
   },
   "scene.arc_step": {
    "meaning": "a peak stands measurably above the build that set it up",
-   "why": "The scene rows (scripts/scene_gate.py). Emitted only when a profile declares a `scene` block, so a piece that has not declared scenes is judged exactly as it was. Every floor is a parameter here: a project sets it in `rows` with a range and a reason, one figure, one home. Adjusting any of them IS loosening a threshold and needs the same measured evidence as the rest (`tests/test_gate_no_loosening.py` snapshots them).",
+   "why": "The scene rows (scripts/quality/scene_gate.py; legacy import scripts/scene_gate.py). Emitted only when a profile declares a `scene` block, so a piece that has not declared scenes is judged exactly as it was. Every floor is a parameter here: a project sets it in `rows` with a range and a reason, one figure, one home. Adjusting any of them IS loosening a threshold and needs the same measured evidence as the rest (`tests/test_gate_no_loosening.py` snapshots them).",
    "params": {
     "arousal_step_min": {
      "default": 0.15,
@@ -2276,7 +2276,7 @@
   },
   "env.declaration": {
    "meaning": "a biome preset is valid, and every number in it names its source or says ESTIMATE",
-   "why": "the acoustic biome (scripts/biome, scripts/env_rows.py): environment tracks written as `biome/1` presets. Starting values: none has been calibrated on real recordings; the declaration and medium rows check facts, the rest are advisory",
+   "why": "the acoustic biome (scripts/biome, scripts/quality/env_rows.py; legacy import scripts/env_rows.py): environment tracks written as `biome/1` presets. Starting values: none has been calibrated on real recordings; the declaration and medium rows check facts, the rest are advisory",
    "hint": "fix the field the message names; replace an ESTIMATE with a measurement from the research note"
   },
   "env.medium_consistency": {

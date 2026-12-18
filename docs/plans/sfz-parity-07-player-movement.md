@@ -16,11 +16,11 @@ And: **it must not clash with the humaniser or render_natural.**
 ## Who already does what today (verified)
 | Movement | Already done by | Where |
 |---|---|---|
-| Per-note micro-tuning (phrase drift, just intonation, high-note sharpening) | humaniser, note field `c` (cents) | `sfz_render.py:309-312`; `sfz_py` reads `c` itself |
-| Optional extra per-onset detune | `sfz.bend_wander_cents` (default 0) | `sfz_render.py:145`, `:262` |
+| Per-note micro-tuning (phrase drift, just intonation, high-note sharpening) | humaniser, note field `c` (cents) | `sfz_render.py:392-396`; `sfz_py` reads `c` itself |
+| Optional extra per-onset detune | `sfz.bend_wander_cents` (default 0) | `sfz_render.py:137`, `:214`, `:346-347` |
 | Vibrato with delayed onset, random rate/depth per note | render_natural, track `vibrato` (`depth_cents`, `rate_hz`, `delay_ms`) | `render_natural.py:1441-1600`; **GM/SF2 path only**: an SFZ track returns at `render_natural.py:1166` before it |
 | Per-note level arch on a mono line (hold decay, release dip) | `sfz.note_dyn` | `sfz_render.py:66-84` |
-| Glide into a slurred note (-20 cents to 0 over 40 ms) and slur overlap | `sfz.slur_glide_cents`, `slur_glide_s`, `legato_overlap_s` | `sfz_render.py:237-238`, `:324` |
+| Glide into a slurred note (-20 cents to 0 over 40 ms) and slur overlap | `sfz.slur_glide_cents`, `slur_glide_s`, `legato_overlap_s` | `sfz_render.py:321-322`, `:311` |
 | Score glides / meend (`gl`, `gs`) | humaniser / score; bowed strings clamped to ±200 cents | `render_natural.py:1528-1531` |
 | Timing and velocity spread | humaniser, before any engine | `sfz_render.py` docstring "Humanization ... happens before this" |
 | Recorded vibrato | the samples themselves: VSCO has `...SusVib` and `...SusNV` pairs (e.g. `OboeSusVib` / `OboeSusNV`, `ContrabassSusVB` / `ContrabassSusNV`); SSO sustains carry vibrato, SSO adds more on CC21 (A4) | library files |
@@ -31,7 +31,7 @@ already reads instead of inventing new ones:
 - **Micro-tuning**: owned by the humaniser (`c`). The player stage adds no per-note random tuning. When the
   humaniser is off for the part, it still adds none; `bend_wander_cents` stays the only extra, as today.
 - **Delayed vibrato**: owned by the player stage on SFZ parts, configured by the track's existing `vibrato` object
-  (same keys and same `VIBRATO_DEFAULT` table, `render_natural.py:87`), so a project gets the same vibrato whether a
+  (same keys and same `VIBRATO_DEFAULT` table, `render_natural.py:102`), so a project gets the same vibrato whether a
   part plays GM or SFZ. It never stacks on recorded vibrato:
   - patch with a vibrato and a non-vibrato twin (VSCO `...Vib` / `...NV`): play the NV sample at the onset and
     crossfade (equal power, phase-aligned with `blend.rs:97`) into the Vib sample over `delay_ms` to `delay_ms + 300`
@@ -78,7 +78,8 @@ already reads instead of inventing new ones:
 ## Schema
 - `sfz.player: {"vibrato": true, "attack": true, "release_dip_cents": -7, "legato": true}`; `false` = whole
   stage off. Default: off for projects made before this PR, on for new. Rows via
-  `preset_schema.register_fields('sfz', ...)` (A0).
+  `preset_schema.register_fields('sfz', ...)` (A0; the function lives in
+  `scripts/quality/preset_schema.py:64`, the root `scripts/preset_schema.py` is an import alias).
 - The track `vibrato` object is unchanged (`depth_cents`, `rate_hz`, `delay_ms`, `model`); its guide row now says
   "also drives SFZ parts".
 - Instrument preset key `vib_twin` (string, patch path) for libraries whose file names do not show the pair.
@@ -120,6 +121,19 @@ already reads instead of inventing new ones:
   - `player: false` renders bit-identical to before this PR.
 - `tests/test_sfz_slur_and_env.py`: `player.legato: false` keeps today's slur join.
 - `tests/test_sfz_rs.py`: Rust and Python renders of the fixtures match within 1e-4.
+
+## Coordination with [shared scripts modularization](scripts-modularization.md)
+
+Keep the SFZ player boundary stable while A7 is active: `scripts/sfz_render.py` continues to own SFZ track setup,
+`scripts/sfz_py.py` remains the Python reference, and `scripts/rust_engine/sfz_core/` remains the shared native
+and WASM implementation. Do not relocate these files, alter their build paths, or combine player movement with a
+package move. The unrelated `scripts/` domains can be modularized independently.
+
+Preserve `render_natural.py`'s documented behavior and its GM/SFZ dispatch boundary. If the general refactor moves
+the track `vibrato` contract or any shared humanizer helper, keep the current import/API available and run both
+the GM vibrato tests and A7's SFZ movement tests; no new per-note movement owner may be introduced by the
+reorganization. Once A8 is complete, review the SFZ group for a dedicated migration slice with compatibility
+wrappers for existing imports and commands.
 
 ## Risks
 - Twin detection by file name can pair the wrong files; the ingest report lists every pair it made.

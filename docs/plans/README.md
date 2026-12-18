@@ -27,5 +27,8 @@ render as noise.
 
 ## Other plan sets
 
+- [Shared scripts modularization](scripts-modularization.md): group the shared top-level `scripts/` implementation
+  by responsibility while preserving root orchestrators and command entrypoints; project-local scripts stay
+  untouched, and SFZ A6-A8 paths stay stable until A8 is complete.
 - [SSO and VSCO towards BBC Symphony Orchestra realism, and the SFZ engine to sfizz level](orch-realism-README.md)
   (Track A `sfz-parity-*`, Track B `orch-realism-B*`).

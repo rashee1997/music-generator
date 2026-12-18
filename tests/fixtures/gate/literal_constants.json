@@ -1,5 +1,5 @@
 {
- "gate_checks.py": [
+ "quality/gate_checks.py": [
   "ATTACK_STEPS",
   "CLICK_ORDER",
   "EPS",

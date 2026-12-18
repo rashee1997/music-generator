@@ -68,6 +68,13 @@ class Pivots(unittest.TestCase):
 
 
 class Report(unittest.TestCase):
+    def test_flat_import_remains_a_compatibility_entrypoint(self):
+        import quality.features_report as implementation
+
+        self.assertIs(features_report.collect, implementation.collect)
+        self.assertIs(features_report.harmony_report, implementation.harmony_report)
+        self.assertIs(features_report.main, implementation.main)
+
     def test_rows_are_advisory_and_named(self):
         score = dict(bpm=120, ts=[4, 4], sections=[dict(name='A', bars=[1, 4], energy=0.5)],
                      tracks=[dict(name='lead', role='melody', instrument='flute',

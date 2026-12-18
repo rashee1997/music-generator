@@ -14,9 +14,9 @@ placement keys (item 6 says why).
 ## Is it worth it (the answer he asked for first)
 Yes, as one small PR, for changes that stay the same on every render of a project. No, as a stand-in for the engine PRs.
 - **Presets do not do this today (verified).** A library preset (`references/data/presets/sfzlib/<lib>.json`,
-  keys `LIB_KEYS` at `sfz_libs.py:59`) holds playback options (`play`: auto_loop, min_release_s, same_key, interp,
+  keys `LIB_KEYS` at `sfz_libs.py:60`) holds playback options (`play`: auto_loop, min_release_s, same_key, interp,
   sub_hp) and `instruments` (articulation -> patch). `sso.json` has neither. Nothing edits a patch's opcodes.
-- **What a one-time fix can do:** velocity-layer crossfades (opcodes the sampler already reads, `parse.rs:551`
+- **What a one-time fix can do:** velocity-layer crossfades (opcodes the sampler already reads, `parse.rs:1051`
   `xfin_lovel` ...), a delayed vibrato built from VSCO's no-vibrato / vibrato sample pairs with envelopes, tuning,
   level and loop corrections the A0 harness finds, controller defaults and labels. A fixed patch plays the same in
   sfizz, the Rust sampler and the browser preview.
@@ -27,13 +27,13 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
 - `sfz_libs.find_patch` (`sfz_libs.py:633`) returns the library's own file; there is no place to correct a patch.
 - Fixes wanted in one project but not another (a softer vibrato delay for one score) have no home at all.
 - Several Track B and A7 steps compute per render what never changes per render: B5 crossfades layer seams per note
-  (`render.rs:423` `make_layer`); A7 pairs VSCO `...NV` / `...Vib` patches at render. Both can be written once.
+  (`render.rs:696` `make_layer`); A7 pairs VSCO `...NV` / `...Vib` patches at render. Both can be written once.
 - Library mistakes found by A0 (a sample a few cents off, a loop that clicks, one region 3 dB hot) have nowhere to be
   fixed except as a render setting in every project.
 
 ## Changes
 1. **A new preset kind, `sfz_fixes`**, one file per library: `<kind>/<library>.json` =
-   `{"library": "vsco2_ce", "review": "...", "rules": [...]}`. It uses the existing three preset layers (`scripts/presets.py:18-22`,
+   `{"library": "vsco2_ce", "review": "...", "rules": [...]}`. It uses the existing three preset layers (`scripts/presets.py:19-23`,
    later wins, merged key by key):
    - **skill** (`references/data/presets/sfz_fixes/`): only true library mistakes every project wants (a sample
      out of tune, a clicking loop, a region 3 dB hot), each with `why` and `found_by`. Shipped empty until A0 finds
@@ -53,7 +53,7 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
    Ops (closed list; an unknown op is an error):
    - `set` / `remove`: inject, override or delete opcodes on the selected regions, e.g. `tune`, `amp_veltrack`,
      `ampeg_attack`, `loop_start`, `xfin_locc1` (the sampler already reads `xfin_loccN` / `xf_cccurve`,
-     `parse.rs:586,595`).
+     `parse.rs:1047,1056`).
    - `vel_xfade`: `{"width": 8}` writes `xfin_lovel`/`xfin_hivel`/`xfout_lovel`/`xfout_hivel` and widens each
      region's `lovel`/`hivel` by the width so adjacent layers overlap; `xf_velcurve=power`. Skips patches that
      already have velocity crossfades.
@@ -103,7 +103,9 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
    serves the same copy to the browser preview (`mixer-ui/api/sfzpreview.py`), so sfizz, the Rust sampler and the
    WASM preview all play the project's fixed patch.
 4. **Mandatory, with a gate** (`scripts/sfz_fixes_gate.py`, row `preflight.sfz_fixes`, wired into
-   `scripts/preflight_lint.py` next to `mics_gate.rows`, line 1046; same style as `scripts/mics_gate.py:83`):
+   `scripts/preflight_lint.py` next to `mics_gate.rows`, line 1046; same style as `scripts/quality/mics_gate.py:83`; the root
+   `scripts/mics_gate.py` is now an import alias, and `sfz_fixes_gate.py` stays at the root as
+   `scripts-modularization.md` promises until A8 lands):
    - For every SFZ library the score's tracks play (`sfz:<lib>/...`, an `sfz` block, or a hybrid's SFZ layer), the
      project has `presets/sfz_fixes/<library>.json` with a `review` line: one sentence on what was checked and what
      the rules do, e.g. `"review": "A0 report: no faults; vel_xfade on VSCO strings for the crescendos"`. A file
@@ -148,7 +150,7 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
 ## Schema
 - New preset kind `sfz_fixes` (`library`, `review`, `rules`, `off`, `use`; rule keys `id`, `match`, `where`, `op`,
   op arguments, `computed`, `why`, `found_by`), validated by `sfz_patchfix.problems()` and declared with
-  `preset_schema.register_fields('sfz_fixes', ...)`; added to the kinds list in `presets.py`'s docstring.
+  `preset_schema.register_fields('sfz_fixes', ...)` (`scripts/quality/preset_schema.py:64`); added to the kinds list in `presets.py`'s docstring.
   The library preset (`sfzlib`) gets no new key.
 - `sfz_fixes` file key `review` (string, required; `CHOOSE` fails).
 - Rule keys added: `where` selectors (`key`, `vel`, `group`, `sample`, `header`, `has`, `trigger`) and the
@@ -220,6 +222,20 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
 - `tests/test_setup_project_fx.py` (setup) and a new `tests/test_gatepanel_sfz_fixes.py` (mixer assign): first use
   of a library writes the `CHOOSE` file, a second use does not overwrite it.
 - `cargo test -p sfz_core fixed_fixtures`.
+
+## Coordination with [shared scripts modularization](scripts-modularization.md)
+
+A8's SFZ tools are a single user-facing workflow and must not be stranded by the broader `scripts/` restructuring.
+Keep these root command/import paths stable through A8: `scripts/sfz_libs.py`, `scripts/sfz_patchfix.py`,
+`scripts/sfz_fixes_gate.py`, `scripts/preflight_lint.py`, `scripts/setup_project.py`, `scripts/presets.py`,
+`scripts/sfz_render.py`, and `scripts/rust_engine/`. New commands remain invocable as written in this plan
+(`python scripts/sfz_libs.py fix ...` and `python scripts/sfz_patchfix.py analyse ...`).
+
+Implementation helpers may live in a cohesive package only if the existing root modules stay as thin, tested
+entrypoints/facades and the SFZ workflow does not acquire another overlay or registry layer. The parser,
+patch applier, gate, preset loading, and preview/native lookup must have one clear owner each. Keep project-local
+fixed files and preset paths unchanged. The broader modularization's SFZ migration happens after A8, in a
+separate change that updates imports, references, instructions, and CI path filters together.
 
 ## Risks
 - A glob can match more patches than meant; `fix --dry-run` lists every patch and rule before writing.

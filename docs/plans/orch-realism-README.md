@@ -68,6 +68,11 @@ sampler drops. **Track B** adds the room, stage and section models on top.
 | A7 | [Player movement: delayed vibrato, bow attack and release, legato blend](sfz-parity-07-player-movement.md) | L | opt-in for old projects |
 | A8 | [Fix SFZ patches once, per project: JSON fix presets](sfz-parity-08-patch-fixes.md) | S-M | yes, where a fix is written |
 
+**A5 is merged** as PR #171 (`5c8f2b23`, 2026-12-18). The shared `scripts/` modularization is tracked in
+[scripts-modularization.md](scripts-modularization.md): A6-A8 keep their named SFZ paths stable, unrelated
+domains may be reorganized independently, and the SFZ implementation is considered for migration only after A8
+in a separate compatibility-preserving change.
+
 A0-A6 make the sampler play every opcode SSO and VSCO use the way sfizz plays them, checked by renders of the same
 notes through both engines (the app can already render a part through `sfizz_render` with `"engine": "sfizz"`).
 A7 goes past sfizz: it adds what a player does, with one owner per movement so nothing doubles the humaniser or
@@ -79,8 +84,8 @@ Rasheedh's opcode list (2026-12-18), checked against `scripts/rust_engine/sfz_co
 
 | Opcodes | Where |
 |---|---|
-| `#define`, `#include` (with `\` to `/`), `<global>` > `<master>` > `<group>` > `<region>` inheritance, `default_path` | done in `sfz_core` (`parse.rs:323-371`, `:545`, `:675-690`) |
-| `xfin_loccN` / `xfout_hiccN`, `xf_cccurve=gain\|power`, `xf_velcurve` | done (`parse.rs:586-595`, `render.rs:348`) |
+| `#define`, `#include` (with `\` to `/`), `<global>` > `<master>` > `<group>` > `<region>` inheritance, `default_path` | done in `sfz_core` (`parse.rs:658`, `:690`, `:880`, `:1315-1332`) |
+| `xfin_loccN` / `xfout_hiccN`, `xf_cccurve=gain\|power`, `xf_velcurve` | done (`parse.rs:1047-1056`, `render.rs:378`) |
 | `<curve>` tables, `smoothccN`, `pitch_onccN` | A6 |
 | `group` / `off_by` / `off_mode=normal\|fast\|time`, `trigger=release\|first\|legato`, `sw_previous`, `loop_crossfade` | A5 |
 | `cutoff_onccN` | A1 |

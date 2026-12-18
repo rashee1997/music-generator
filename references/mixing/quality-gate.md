@@ -184,7 +184,7 @@ Read from the score and the presets before any audio is made; each was found by 
 | `preflight.placement` | WARN | a score-placed sound within 25 degrees in azimuth and 15 in elevation of a part that plays with it |
 | `preflight.object` | FAIL | a `spatial.object` block (track or preset) with an unknown key, a wrong type or a value out of range: the ADM export would stop on it (`scripts/spatial_engine/objects.py`) |
 
-More rows, from the score alone (`scripts/preflight_levels.py`; estimates, WARN only):
+More rows, from the score alone (`scripts/quality/preflight_levels.py`; legacy import `scripts/preflight_levels.py`; estimates, WARN only):
 
 | Row | Judges |
 |---|---|
@@ -194,7 +194,7 @@ More rows, from the score alone (`scripts/preflight_levels.py`; estimates, WARN 
 | `preflight.roughness` | two different instruments a second apart for three beats or more (Plomp and Levelt 1965) |
 | `preflight.roughness_partials` | the score's hottest frames when every note is given its overtones (`scripts/roughness_forecast.py`); WARN only, a screening model |
 
-One-shot effects, rendered once and judged alone (`scripts/preset_probe.py`): `probe.silent` and `probe.clip` and `probe.start` FAIL; `probe.tail` and `probe.dc` WARN (`probe.dc` is silent when every track that plays the effect sets `dc_hp_hz`).
+One-shot effects, rendered once and judged alone (`scripts/quality/preset_probe.py`, legacy import `scripts/preset_probe.py`): `probe.silent` and `probe.clip` and `probe.start` FAIL; `probe.tail` and `probe.dc` WARN (`probe.dc` is silent when every track that plays the effect sets `dc_hp_hz`).
 
 `focus.declared` and `intent.*` run in stage 2 as well. `scripts/lint_coverage.py` maps every gate row to the rule that catches it before a render, or to the reason only audio can; `tests/test_lint_coverage.py` fails when a gate row is missing from it. `scripts/gate_clock.py` is the one beats-to-seconds conversion for every gate module; `tests/test_gate_clock.py` fails when a gate module reads the flat `bpm` without `# flat-bpm-ok: <why>`.
 

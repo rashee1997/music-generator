@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'scripts/quality_gate.py'
+      - 'scripts/quality/**'
       - 'scripts/gate_profiles.py'
       - 'scripts/gate_*.py'
       - 'scripts/stem_gate.py'
@@ -19,6 +20,7 @@ on:
   pull_request:
     paths:
       - 'scripts/quality_gate.py'
+      - 'scripts/quality/**'
       - 'scripts/gate_profiles.py'
       - 'scripts/gate_*.py'
       - 'scripts/stem_gate.py'

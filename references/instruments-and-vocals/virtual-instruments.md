@@ -36,7 +36,7 @@ is a starting value of its mechanism, not a measurement of one instrument: measu
 
 A model has velocity, takes and a placed room but no recorded body; a SoundFont program has a body but is dry and repeats; a recorded SFZ library (VSCO 2 CE and the
 like) has velocity layers and a real room but no modelled physics. A **hybrid** plays the same written part through two or more of those back-ends and sums them into
-ONE stem (`scripts/hybrid.py`, presets in `references/data/presets/hybrids/` or `<project>/presets/hybrids/`), so the mix, the gate and the score see one instrument.
+ONE stem (`scripts/rendering/hybrid.py`, with `scripts/hybrid.py` retained as a legacy import; presets in `references/data/presets/hybrids/` or `<project>/presets/hybrids/`), so the mix, the gate and the score see one instrument.
 Use it for an instrument that does not exist: a bowed glass over a cello, a flute that breathes a choir, a handpan with a music-box tick. Use it just as often to
 fix what one back-end lacks: a model's continuous velocity under a recorded library whose layers step, or a recorded attack under a dry body.
 
@@ -188,7 +188,7 @@ velocity-dependent loss (a harder strike is brighter), the strike position (`str
 (`strings` 1..4, `detune_cents`) and a mallet roll of 0.25-0.85 ms between strings, and a hard strike's pitch rise (`pitch_droop_cents`, velocity-scaled).
 `f1: "note"` puts it on the written pitch; `t60` / `t60_at_hz` / `decay_scale` set the decay. Every number is a preset key with a range
 (`instrument_synth.py laws`); the shipped `santoor.json` is the worked example, and its body modes and detune are **starting values, not measurements**.
-The loop is compiled with numba when it is installed and runs as plain Python when it is not (`scripts/jit_compat.py`; `MUSICGEN_NO_JIT=1` forces the fallback).
+The loop is compiled with numba when it is installed and runs as plain Python when it is not (`scripts/mixing/jit_compat.py`; `MUSICGEN_NO_JIT=1` forces the fallback).
 Facts, laws and limits: `knowledgebase/sound-design/waveguide-strings.md`. A waveguide has no key-off sample and no microphone positions (AGENTS.md section 1).
 
 ## Limits, stated
@@ -215,4 +215,4 @@ Facts, laws and limits: `knowledgebase/sound-design/waveguide-strings.md`. A wav
 
 ## Modular DSP Grid (`grid/1`)
 
-Arbitrary node-and-cable DSP graphs (`osc_sin`, `osc_saw`, `svf_lp`, `add`, `mul`, `mix`, `tanh`, `z1_read`/`z1_write`) validate against `references/schemas/grid.schema.json`, compile via `scripts/grid_engine.py`, execute in Rust (`grid_eval_f64`), and are checked by `grid.stability`.
+Arbitrary node-and-cable DSP graphs (`osc_sin`, `osc_saw`, `svf_lp`, `add`, `mul`, `mix`, `tanh`, `z1_read`/`z1_write`) validate against `references/schemas/grid.schema.json`, compile via `scripts/mixing/grid_engine.py` (legacy import `scripts/grid_engine.py`), execute in Rust (`grid_eval_f64`), and are checked by `grid.stability`.

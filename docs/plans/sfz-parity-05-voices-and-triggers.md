@@ -1,6 +1,6 @@
 # Track A, PR A5: voice management and triggers (legato triggers, choke, delay, offsets, polyphony)
 
-Status: plan only. No code changed.
+Status: implemented and merged as PR #171 (`5c8f2b23`, 2026-12-18).
 
 ## Problem (verified)
 - `render.rs:704`: a region plays at note-on only when `trigger == "attack"`. Regions with `trigger=first` or

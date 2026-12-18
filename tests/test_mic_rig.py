@@ -85,7 +85,7 @@ class BusTest(unittest.TestCase):
 
 class FilmSectionsTest(unittest.TestCase):
     def test_missing_family_only_warns(self):
-        import film_sections
+        from media import film_sections
         s = {'piece_type': 'cinematic', 'tracks': [{'instrument': i} for i in ('violin', 'cello', 'horn', 'timpani')]}
         rows = film_sections.rows(s)
         self.assertEqual([r[0] for r in rows], ['WARN'])
