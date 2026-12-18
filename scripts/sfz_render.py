@@ -180,6 +180,7 @@ BLOCK_KEYS = {
     'player': ('object', None, None, None, '', 'Player movement stage: {vibrato, attack, release_dip_cents, legato} (A7); false disables it'),
     'spectral': ('object', None, None, None, '', 'Spectral dynamics: {on, tilt_db, brass_drive} (B4)'),
     'vel_xfade': ('int', 0, 20, 0, 'vel steps', 'Velocity-layer seam smoothing band (B5); 0 off'),
+    'blend': ('object', None, None, None, '', 'Second library/patch blended under the main one (B6): {library, patch, mix, trim_db}'),
 }
 
 
@@ -505,13 +506,8 @@ def expand_block(blk):
     return blk
 
 
-def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
-    """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing.
-
-    A block with an `articulations` map (directly, or from a library `instrument`) is played as one sub-render per
-    patch: each note goes to the patch its `art` names (ART_ALIASES), so one part can move between sustain, spiccato,
-    pizzicato and tremolo like a real section, on libraries that keep each articulation in its own .sfz (VSCO 2 CE).
-    """
+def _render_core(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
+    """Stereo float32 stem for one track (no blend handling). Raises SfzUnavailable when the library or engine is missing."""
     blk = expand_block(blk)
     div = blk.get('divisi')
     if isinstance(div, dict) and int(div.get('players', 1)) >= 2:
@@ -520,7 +516,7 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
         sp_ms = float(div.get('spread_ms', 14.0))
         sp_vel = float(div.get('vel_spread', 6.0))
         rng = np.random.default_rng(int(div.get('seed', 17)))
-        base_blk = {k: v for k, v in blk.items() if k != 'divisi'}
+        base_blk = {k: v for k, v in blk.items() if k not in ('divisi', 'blend')}
         passes = []
         for pi in range(players):
             ev_p = []
@@ -534,7 +530,7 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
                 kw_p['bend_cents'] = float(kw_p.get('bend_cents', 0.0)) + dc
                 ev_p.append(dict(e, t=t_new, v=float(np.clip(float(e['v']) + dv, 1.0, 127.0)), kw=kw_p))
                 offs_p.append(max(t_new + 0.02, float(offs[idx_e]) + dt))
-            passes.append(render(ev_p, offs_p, tm, base_blk, dyn_level, sr, project, quality, polyphony))
+            passes.append(_render_core(ev_p, offs_p, tm, base_blk, dyn_level, sr, project, quality, polyphony))
         n = max((len(p) for p in passes), default=0)
         y = np.zeros((n, 2), np.float32)
         gain = np.float32(1.0 / np.sqrt(players))
@@ -547,7 +543,7 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
         groups = {}
         for i, e in enumerate(ev):
             groups.setdefault(patch_for_art(arts, e.get('art'), default), []).append(i)
-        base = {k: v for k, v in blk.items() if k not in ('articulations', 'articulation_default', 'instrument')}
+        base = {k: v for k, v in blk.items() if k not in ('articulations', 'articulation_default', 'instrument', 'blend')}
         outs = []
         for patch, idx in groups.items():
             sub = _render_one([ev[i] for i in idx], [offs[i] for i in idx], tm, dict(base, patch=patch), dyn_level,
@@ -560,6 +556,85 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
             y[:len(o)] += o
         return y
     return _render_one(ev, offs, tm, blk, dyn_level, sr, project, quality, polyphony)
+
+
+def _onset_index(x, threshold=0.01):
+    """Index of the first sample whose magnitude exceeds `threshold` (onset). 0 if none."""
+    x = np.asarray(x)
+    if x.size == 0:
+        return 0
+    env = np.max(np.abs(x), axis=1) if x.ndim == 2 else np.abs(x)
+    idx = np.argmax(env > threshold)
+    if not (env[idx] > threshold):
+        return 0
+    return int(idx)
+
+
+def _blend_stems(main, blend, mix, sr):
+    """Align `blend` to `main` by onset, check polarity, mix equal-power by `mix` (0=main, 1=blend)."""
+    main = np.asarray(main, dtype=np.float32).copy()
+    blend = np.asarray(blend, dtype=np.float32).copy()
+    if main.ndim == 1:
+        main = main.reshape(-1, 1)
+    if blend.ndim == 1:
+        blend = blend.reshape(-1, 1)
+    if blend.shape[1] == 1 and main.shape[1] == 2:
+        blend = np.repeat(blend, 2, axis=1)
+    if main.shape[1] == 1 and blend.shape[1] == 2:
+        main = np.repeat(main, 2, axis=1)
+    n = max(len(main), len(blend))
+    if len(main) < n:
+        main = np.pad(main, ((0, n - len(main)), (0, 0)))
+    if len(blend) < n:
+        blend = np.pad(blend, ((0, n - len(blend)), (0, 0)))
+    o_main = _onset_index(main)
+    o_blend = _onset_index(blend)
+    max_shift = max(1, int(round(0.005 * sr)))
+    lag = int(np.clip(o_blend - o_main, -max_shift, max_shift))
+    aligned = np.zeros_like(blend)
+    if lag >= 0:
+        if lag < n:
+            aligned[:n - lag] = blend[lag:]
+    else:
+        sh = -lag
+        if sh < n:
+            aligned[sh:] = blend[:n - sh]
+    # polarity check over the first 50 ms from the main onset
+    win = min(int(round(0.05 * sr)), n - o_main)
+    if win > 0:
+        a = main[o_main:o_main + win].ravel().astype(np.float64)
+        b = aligned[o_main:o_main + win].ravel().astype(np.float64)
+        if float(np.dot(a, b)) < 0:
+            aligned = -aligned
+    mix = float(np.clip(mix, 0.0, 1.0))
+    g_main = float(np.sqrt(max(0.0, 1.0 - mix)))
+    g_blend = float(np.sqrt(mix))
+    out = (main * g_main + aligned * g_blend).astype(np.float32)
+    # restore original channel count shape if needed
+    return out
+
+
+def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
+    """Stereo float32 stem for one track. Handles `blend` (B6) on top of `_render_core`."""
+    blk = dict(blk or {})
+    blend_cfg = blk.pop('blend', None)
+    y_main = _render_core(ev, offs, tm, blk, dyn_level, sr, project, quality, polyphony)
+    if not isinstance(blend_cfg, dict):
+        return y_main
+    bblk = dict(blk)
+    if blend_cfg.get('library') is not None:
+        bblk['library'] = blend_cfg['library']
+    if blend_cfg.get('patch') is not None:
+        bblk['patch'] = blend_cfg['patch']
+    if 'trim_db' in blend_cfg:
+        bblk['trim_db'] = blend_cfg['trim_db']
+    bblk.pop('blend', None)
+    try:
+        y_blend = _render_core(ev, offs, tm, bblk, dyn_level, sr, project, quality, polyphony)
+    except Exception:
+        return y_main
+    mix = float(blend_cfg.get('mix', 0.4))
+    return _blend_stems(y_main, y_blend, mix, sr)
 
 
 def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
