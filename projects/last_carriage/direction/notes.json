@@ -1637,7 +1637,7 @@
   {
    "name": "high_strings",
    "role": "pad",
-   "instrument": "hybrid:hollywood_strings",
+   "instrument": "hybrid:lc_strings",
    "why": "the chords, high and held, out of the engine's register; the choir's line at the last stand",
    "phrases": [
     {
@@ -1930,7 +1930,7 @@
   {
    "name": "tune_horns",
    "role": "melody",
-   "instrument": "hybrid:hollywood_brass",
+   "instrument": "hybrid:lc_brass",
    "why": "the survivors' call in the fight; the polychord and the low brass harmony at the last stand",
    "phrases": [
     {

@@ -1,0 +1,50 @@
+{
+  "name": "lc_brass",
+  "character": "The horns (recorded VSCO 2 CE horns with a trumpet-model flare on loud notes): the survivors' call in the fight, the G#m polychord and the low harmony at the last stand.",
+  "invention": false,
+  "sustain": true,
+  "range": [
+    41,
+    84
+  ],
+  "layers": [
+    {
+      "name": "horn_body",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "horn",
+      "gain_db": -1.0,
+      "why": "recorded French horn section with natural hall weight"
+    },
+    {
+      "name": "brass_flare",
+      "source": "model",
+      "instrument": "trumpet",
+      "gain_db": -8.0,
+      "hpf_hz": 650.0,
+      "env_mode": "attack",
+      "attack_ms": 140.0,
+      "vel_xfade": [
+        70,
+        127
+      ],
+      "why": "physical lip-reed harmonic flare that cuts through on fortissimo brass hits"
+    }
+  ],
+  "sources": [
+    "VSCO 2 CE (CC0) French horn section.",
+    "Shipped trumpet physical model (lip-reed high-velocity flare).",
+    "copied from the shipped hybrid hollywood_brass (layers unchanged), seated for Last Carriage",
+    "vsco_stage_section",
+    "knowledgebase/genre-and-feel/cinematic-hybrid-scoring.md (id cinematic-hybrid-scoring)"
+  ],
+  "spatial": {
+    "azimuth": 12.0,
+    "elevation": 3.0,
+    "distance": 8.0,
+    "space": "last_carriage_room",
+    "kind": "spot",
+    "binaural": true,
+    "binaural_why": "the horn row, right of centre behind the strings; head-filtered with the orchestra"
+  }
+}

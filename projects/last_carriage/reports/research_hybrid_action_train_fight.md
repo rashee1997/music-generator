@@ -323,3 +323,18 @@ TinyFish is not installed in this session (no skill, no key); these come from or
 - Carriers: a pulse that never stops (rail-joint clock + low-string two-note ostinato + synth pulse), low brass/BRAAM only at 3-4 turning points, constant percussion from 0:22, a Shepard-type rising string/synth line in the last build.
 - Loudness: film cue, target about -14 LUFS integrated for the stereo master (film/video mastering figure above); a binaural headphone copy judged on its own target.
 - Vocals: the engine sings vowels only. Choir = classical_choir + powerful (last stand); solo = bulgarian_chant + cinematic (the Rahman-style soaring hook, a western/Balkan open-throat voice, no Indian vocal style).
+
+## Real-world references: vsco_stage_section
+
+The violins and horns of the stage (lc_strings, lc_brass) are the recorded VSCO 2 Community Edition sections, layered
+with the shipped bowed-violin and trumpet physical models exactly as the shipped hollywood_strings and hollywood_brass
+hybrids lay them out; only the seat changes for this piece.
+
+- https://github.com/sgossner/VSCO-2-CE - the library itself: chamber violin section (sustain, spiccato, tremolo) and
+  horn (sustain, staccato, marcato) recorded in a hall, sampled ranges violins 55-86 and horn 33-77 (read from the
+  patch regions in references/data/presets/sfzlib/vsco2_ce.json).
+- https://vis.versilstudios.com/vsco-community.html - Versilian Studios' page for the Community Edition: what was
+  recorded and the CC0 release.
+
+Licence: CC0 1.0 (public domain dedication); the samples may be kept and the output licence is unconstrained. Credit
+line kept in STATUS.md: "VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0".

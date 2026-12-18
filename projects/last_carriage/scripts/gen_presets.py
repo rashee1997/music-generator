@@ -162,6 +162,21 @@ for nm, h in hybrids.items():
     h["sources"] = [SRC_MODEL, "VSCO 2 CE (CC0) for the sampled layers: references/data/presets/sfzlib/vsco2_ce.json", RES, KB]
     w('hybrids', nm, h)
 
+# ------------------------------------------------------------------ the stage strings and horns: the shipped Hollywood hybrids, seated for this piece
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
+for src, nm, ch, spat in [
+        ("hollywood_strings", "lc_strings",
+         "The violins of the stage (recorded VSCO 2 CE violins with a bowed-violin model sharpening forte attacks): the chords high and held, tremolo in the horde, the choir's line in unison at the last stand.",
+         sp(-25.0, 5.0, 6.0, True, "the first violins seat, front left of the stage; head-filtered with the orchestra")),
+        ("hollywood_brass", "lc_brass",
+         "The horns (recorded VSCO 2 CE horns with a trumpet-model flare on loud notes): the survivors' call in the fight, the G#m polychord and the low harmony at the last stand.",
+         sp(12.0, 3.0, 8.0, True, "the horn row, right of centre behind the strings; head-filtered with the orchestra"))]:
+    with open(os.path.join(ROOT, 'references', 'data', 'presets', 'hybrids', src + '.json')) as fh:
+        h = json.load(fh)
+    h.update(name=nm, character=ch, spatial=spat)
+    h["sources"] = list(h.get("sources") or []) + [f"copied from the shipped hybrid {src} (layers unchanged), seated for Last Carriage", "vsco_stage_section", KB]
+    w('hybrids', nm, h)
+
 # ------------------------------------------------------------------ instrument presets
 def inst(name, character, family, role, spatial, extra, sources):
     d = {"name": name, "character": character, "description": character, "family": family, "role": role, "spatial": spatial}
@@ -175,7 +190,7 @@ inst("lc_celli_engine", "Celli playing the engine: spiccato on 2+2+3 in the figh
      {"sfz": {"library": "vsco2_ce", "instrument": "celli", "tail_s": 1.2, "articulation_default": "spiccato"},
       "humanize": {"preset": "natural", "timing_ms": 4.0, "vel_sigma": 4.0}}, [VS, RES, KB])
 inst("lc_sub", "The one owner of everything under 80 Hz, played by real players: a recorded contrabass section holding the roots, the D pedal in the calm and the horde (no synth).",
-     "bowed", "bass", sp(0.0, 0.0, 3.0, False, "the bottom octave stays out of the head filter and centred (bass_head rule)"),
+     "bowed", "bass", sp(0.0, 0.0, 1.8, False, "the bottom octave stays out of the head filter and centred (bass_head rule)"),
      {"sfz": {"library": "vsco2_ce", "instrument": "contrabass", "tail_s": 1.5, "articulation_default": "sustain"}},
      [VS, RES, KB])
 inst("lc_trombones", "Trombones: stabs at the turning points and long roots under the last stand.",
@@ -218,7 +233,7 @@ w('vocals', 'lc_solo_voice', dict(solo, name="lc_solo_voice", role="melody", phr
       spatial=sp(0.0, 8.0, 2.5, True, "the cry is close and in front, inside the carriage")))
 w('vocals', 'lc_solo_descant', dict(solo, name="lc_solo_descant", role="counter", phrasing={"role": "counter"}, register_range=["D5", "C6"],
       character="The same singer soaring above the choir at the last stand, peaking once on C6.",
-      spatial=sp(0.0, 15.0, 3.0, True, "above the choir, in front")))
+      spatial=sp(6.0, 15.0, 3.4, True, "above the choir, in front, a little right of the first cry")))
 
 # ------------------------------------------------------------------ performance: nothing asked of a bank that it cannot deliver
 w('performance', 'performance', {

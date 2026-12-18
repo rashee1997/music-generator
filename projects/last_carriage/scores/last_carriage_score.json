@@ -5890,7 +5890,7 @@
   {
    "name": "high_strings",
    "role": "pad",
-   "instrument": "hybrid:hollywood_strings",
+   "instrument": "hybrid:lc_strings",
    "notes": [
     {
      "t": 28.0,
@@ -6359,7 +6359,7 @@
   {
    "name": "tune_horns",
    "role": "melody",
-   "instrument": "hybrid:hollywood_brass",
+   "instrument": "hybrid:lc_brass",
    "notes": [
     {
      "t": 35.0,

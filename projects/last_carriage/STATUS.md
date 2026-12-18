@@ -81,3 +81,7 @@ user asked for organic instruments); no ambience or SFX (not asked).
 - master / all: no mastering fx; why: the shipped theatrical tone and limiter are enough, and the dynamics between the cut and the last stand are the point.
 
 ## Decisions / feedback
+
+## Credits
+- VSCO 2 Community Edition, Versilian Studios LLC, CC0 1.0 (recorded strings, brass, flute, marimba, piano, percussion).
+- SADIE II head-related transfer functions (H11), University of York, for the binaural render.

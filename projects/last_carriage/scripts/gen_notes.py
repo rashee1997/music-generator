@@ -223,7 +223,7 @@ hs.append({"bar": 50, "notes": "D4+G#4:2:112:marcato", "why": "out of the tunnel
 hs.append({"bar": 50, "notes": "A4:2:124:marcato"})
 hs.append({"bar": 54, "notes": "D4+G#4+Eb5:4.75:118:marcato", "why": "the last hit: nothing resolves"})
 hs.append({"bar": 54, "notes": "A5:4.75:127:marcato"})
-parts.append({"name": "high_strings", "role": "pad", "instrument": "hybrid:hollywood_strings",
+parts.append({"name": "high_strings", "role": "pad", "instrument": "hybrid:lc_strings",
               "why": "the chords, high and held, out of the engine's register; the choir's line at the last stand", "phrases": hs})
 
 # ---------------------------------------------------------------- the tune: horns in the fight (7/8, 2+2+3)
@@ -249,7 +249,7 @@ horns += [
     (46, "Eb3+G3:4:96", "Eb"), (47, "Eb3+Bb3:3.75:102", "under the peak"),
     (48, "E3+G3:4:100", "A with its flat ninth above"), (49, "E3+G3+C#4:3.75:106", "the leading note in the brass too"),
 ]
-parts.append({"name": "tune_horns", "role": "melody", "instrument": "hybrid:hollywood_brass",
+parts.append({"name": "tune_horns", "role": "melody", "instrument": "hybrid:lc_brass",
               "why": "the survivors' call in the fight; the polychord and the low brass harmony at the last stand", "phrases": [{"bar": b_, "notes": n_, "why": w_} for b_, n_, w_ in horns]})
 
 # ---------------------------------------------------------------- the solo voice: the call sung, climbing (horde)
