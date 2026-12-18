@@ -32,3 +32,6 @@ render as noise.
   untouched, and SFZ A6-A8 paths stay stable until A8 is complete.
 - [SSO and VSCO towards BBC Symphony Orchestra realism, and the SFZ engine to sfizz level](orch-realism-README.md)
   (Track A `sfz-parity-*`, Track B `orch-realism-B*`).
+- [One plugin engine for VST3 (and CLAP), readable by an AI](plugin-engine-plan.md): fold the DawDreamer, CLAP,
+  catalog, scan and MGP code into `scripts/plugin_engine/`, then scan, knob JSON, per-plugin MIDI maps (BBC SO
+  Discover first), presets and mixer sliders. Six small PRs, after SFZ A6-A8.
