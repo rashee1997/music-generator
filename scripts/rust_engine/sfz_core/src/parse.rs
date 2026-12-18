@@ -99,6 +99,25 @@ pub struct Region {
     pub cutoff: f64,
     pub resonance: f64,
     pub fil_keytrack: f64,
+    /// A1 filter opcodes: velocity tracking (cents), key centre, random cents, shelf/peak gain (dB), and the
+    /// per-controller cutoff (cents at CC 127) and resonance (dB at CC 127) maps
+    pub fil_veltrack: f64,
+    pub fil_keycenter: f64,
+    pub fil_random: f64,
+    pub fil_gain: f64,
+    pub cutoff_cc: BTreeMap<u32, f64>,
+    pub resonance_cc: BTreeMap<u32, f64>,
+    /// the second filter in series (`fil2_type` empty: none)
+    pub fil2_type: String,
+    pub cutoff2: f64,
+    pub resonance2: f64,
+    pub fil2_keytrack: f64,
+    pub fil2_keycenter: f64,
+    pub fil2_veltrack: f64,
+    pub fil2_random: f64,
+    pub fil2_gain: f64,
+    pub cutoff2_cc: BTreeMap<u32, f64>,
+    pub resonance2_cc: BTreeMap<u32, f64>,
     pub group: Option<i64>,
     pub off_group: Option<i64>,
     pub off_time: f64,
@@ -136,11 +155,18 @@ pub const READ_OPCODES: &[&str] = &[
     "xfin_lovel", "xfin_hivel", "xfout_lovel", "xfout_hivel", "xf_velcurve", "xf_cccurve",
     "note_polyphony", "default_path", "label_cc", "label_key", "sw_label",
     "locc", "hicc", "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc",
+    // A1 filter opcodes
+    "fil_veltrack", "fil_keycenter", "fil_random", "fil_gain",
+    "fil2_type", "cutoff2", "resonance2", "fil2_keytrack", "fil2_keycenter", "fil2_veltrack", "fil2_random",
+    "fil2_gain", "cutoff_oncc", "cutoff_cc", "resonance_oncc", "cutoff2_oncc", "cutoff2_cc", "resonance2_oncc",
 ];
 
 /// The opcode name a raw key carries (per-controller names keep their number): mirrors `_unread_opcode`.
 pub fn unread_opcode(raw: &str) -> &str {
-    for kind in ["xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc"] {
+    for kind in [
+        "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc", "cutoff2_oncc", "cutoff2_cc",
+        "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc",
+    ] {
         if raw.starts_with(kind) && raw[kind.len()..].chars().all(|c| c.is_ascii_digit()) {
             return kind;
         }
@@ -550,7 +576,10 @@ fn sample_path(value: Option<&String>, base: &str) -> Option<String> {
 }
 
 fn cc_ops(raw: &HashMap<String, String>) -> HashMap<&'static str, BTreeMap<u32, f64>> {
-    const KINDS: [&str; 6] = ["xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc"];
+    const KINDS: [&str; 12] = [
+        "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc", "cutoff2_oncc", "cutoff2_cc",
+        "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc",
+    ];
     let mut out: HashMap<&'static str, BTreeMap<u32, f64>> = HashMap::new();
     for (k, v) in raw {
         for kind in KINDS {
@@ -624,6 +653,30 @@ pub fn region(raw: &HashMap<String, String>, base: &str) -> Region {
         cutoff: num(raw, "cutoff", 0.0),
         resonance: num(raw, "resonance", 0.0),
         fil_keytrack: num(raw, "fil_keytrack", 0.0),
+        fil_veltrack: num(raw, "fil_veltrack", 0.0),
+        fil_keycenter: num(raw, "fil_keycenter", 60.0),
+        fil_random: num(raw, "fil_random", 0.0),
+        fil_gain: num(raw, "fil_gain", 0.0),
+        cutoff_cc: {
+            let mut m = take("cutoff_oncc");
+            m.extend(take("cutoff_cc"));
+            m
+        },
+        resonance_cc: take("resonance_oncc"),
+        fil2_type: lower("fil2_type", ""),
+        cutoff2: num(raw, "cutoff2", 0.0),
+        resonance2: num(raw, "resonance2", 0.0),
+        fil2_keytrack: num(raw, "fil2_keytrack", 0.0),
+        fil2_keycenter: num(raw, "fil2_keycenter", 60.0),
+        fil2_veltrack: num(raw, "fil2_veltrack", 0.0),
+        fil2_random: num(raw, "fil2_random", 0.0),
+        fil2_gain: num(raw, "fil2_gain", 0.0),
+        cutoff2_cc: {
+            let mut m = take("cutoff2_oncc");
+            m.extend(take("cutoff2_cc"));
+            m
+        },
+        resonance2_cc: take("resonance2_oncc"),
         group: nonzero(int_num(raw, "group", 0.0)),
         off_group: nonzero(int_num(raw, "off_group", 0.0)),
         off_time: num(raw, "off_time", 0.006),
@@ -696,7 +749,14 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
                     }
                     *unread.entry(unread_opcode(k).to_string()).or_default() += 1;
                 }
-                regions.push(region(&raw, &base));
+                let reg = region(&raw, &base);
+                // an unknown filter type is reported like an unplayed opcode, and the region plays unfiltered
+                for t in [&reg.fil_type, &reg.fil2_type] {
+                    if !t.is_empty() && !crate::dsp::is_filter_type(t) {
+                        *unread.entry(format!("fil_type={t}")).or_default() += 1;
+                    }
+                }
+                regions.push(reg);
             }
             _ => {} // <curve>, <effect>, <midi> and ARIA headers carry no playable region
         }
@@ -768,7 +828,10 @@ mod tests {
                 .to_string(),
         );
         let p = parse(&mut Mem(m), "/lib/p.sfz", None).unwrap();
-        assert_eq!(p.unread.get("fil_veltrack"), Some(&2));   // group value, region 2 overrides: still one per region
+        // A1: fil_veltrack is now read, so it is no longer reported
+        assert!(!p.unread.contains_key("fil_veltrack"));
+        assert_eq!(p.regions[0].fil_veltrack, 4800.0);
+        assert_eq!(p.regions[1].fil_veltrack, 6000.0);
         assert_eq!(p.unread.get("gain_cc1"), Some(&2));        // group value inherited by both regions (matches sfz_py)
         assert!(!p.unread.contains_key("xfin_locc"));
     }

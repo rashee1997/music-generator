@@ -249,16 +249,22 @@ READ_OPCODES = frozenset((
     'xfin_lovel', 'xfin_hivel', 'xfout_lovel', 'xfout_hivel', 'xf_velcurve', 'xf_cccurve',
     'note_polyphony', 'default_path', 'label_cc', 'label_key', 'sw_label',
     'locc', 'hicc', 'xfin_locc', 'xfin_hicc', 'xfout_locc', 'xfout_hicc',
+    # A1 filter opcodes
+    'fil_veltrack', 'fil_keycenter', 'fil_random', 'fil_gain',
+    'fil2_type', 'cutoff2', 'resonance2', 'fil2_keytrack', 'fil2_keycenter', 'fil2_veltrack', 'fil2_random',
+    'fil2_gain', 'cutoff_oncc', 'cutoff_cc', 'resonance_oncc', 'cutoff2_oncc', 'cutoff2_cc', 'resonance2_oncc',
 ))
 
 
+# The per-controller opcodes: the SFZ xfin/xfout/locc/hicc set and the A1 cutoff/resonance CC set.
+_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc)(\d+)$')
+
+
 def _unread_opcode(raw):
-    """The opcode name a raw key carries, for the unread report: per-controller names keep their number
-    (gain_cc1 stays gain_cc1, xfin_locc1 is reported as xfin_locc), A0."""
-    for kind in ('xfin_locc', 'xfin_hicc', 'xfout_locc', 'xfout_hicc', 'locc', 'hicc'):
-        if raw.startswith(kind) and raw[len(kind):].isdigit():
-            return kind
-    return raw
+    """The opcode name a raw key carries, for the unread report: a numbered per-controller name is reported as its
+    family (xfin_locc1 -> xfin_locc, cutoff_oncc1 -> cutoff_oncc), A0."""
+    m = _CC_OP.match(raw)
+    return m.group(1) if m else raw
 
 
 class Patch:
@@ -287,9 +293,6 @@ def _sample_path(value, base):
         return None                    # an unexpanded macro: the region cannot be played
     path = Path(p)
     return path if path.is_absolute() else (base / path)
-
-
-_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc)(\d+)$')
 
 
 def _cc_ops(raw):
@@ -357,6 +360,23 @@ def _region(raw, base):
         'cutoff': _num(raw, 'cutoff', 0.0),
         'resonance': _num(raw, 'resonance', 0.0),
         'fil_keytrack': _num(raw, 'fil_keytrack', 0.0),
+        # A1 filter opcodes (same names as sfz_core::parse::Region)
+        'fil_veltrack': _num(raw, 'fil_veltrack', 0.0),
+        'fil_keycenter': _num(raw, 'fil_keycenter', 60.0),
+        'fil_random': _num(raw, 'fil_random', 0.0),
+        'fil_gain': _num(raw, 'fil_gain', 0.0),
+        'cutoff_cc': {**cc.get('cutoff_oncc', {}), **cc.get('cutoff_cc', {})},
+        'resonance_cc': cc.get('resonance_oncc', {}),
+        'fil2_type': str(g('fil2_type', '')).strip().lower(),
+        'cutoff2': _num(raw, 'cutoff2', 0.0),
+        'resonance2': _num(raw, 'resonance2', 0.0),
+        'fil2_keytrack': _num(raw, 'fil2_keytrack', 0.0),
+        'fil2_keycenter': _num(raw, 'fil2_keycenter', 60.0),
+        'fil2_veltrack': _num(raw, 'fil2_veltrack', 0.0),
+        'fil2_random': _num(raw, 'fil2_random', 0.0),
+        'fil2_gain': _num(raw, 'fil2_gain', 0.0),
+        'cutoff2_cc': {**cc.get('cutoff2_oncc', {}), **cc.get('cutoff2_cc', {})},
+        'resonance2_cc': cc.get('resonance2_oncc', {}),
         'group': int(_num(raw, 'group', 0)) or None,
         'off_group': int(_num(raw, 'off_group', 0)) or None,
         'off_time': _num(raw, 'off_time', 0.006),
@@ -411,13 +431,17 @@ def parse_patch(path):
             raw.update(master)
             raw.update(group)
             raw.update(ops)
-            regions.append(_region(raw, base))
+            reg = _region(raw, base)
+            regions.append(reg)
             for k in raw:
-                m = _CC_OP.match(k)
-                if k not in READ_OPCODES:
-                    name = _unread_opcode(k) if m else k
-                    if _unread_opcode(k) not in READ_OPCODES:
-                        unread[_unread_opcode(k)] = unread.get(_unread_opcode(k), 0) + 1
+                name = _unread_opcode(k)
+                if name not in READ_OPCODES:
+                    unread[name] = unread.get(name, 0) + 1
+            # an unknown filter type is reported like an unplayed opcode, and the region plays unfiltered
+            for t in (reg['fil_type'], reg['fil2_type']):
+                if t and t not in FILTER_TYPES:
+                    key_t = f'fil_type={t}'
+                    unread[key_t] = unread.get(key_t, 0) + 1
         # <curve>, <effect>, <midi> and ARIA headers carry no playable region
     patch = Patch(path, regions, control, base)
     patch.unread = unread
@@ -660,11 +684,40 @@ def _xf_gain(x, lo_in, hi_in, lo_out, hi_out, curve):
     return np.sqrt(g) if curve == 'power' else g
 
 
-def _biquad(kind, fc, q, sr):
-    """RBJ cookbook coefficients: one biquad is a 2-pole filter, two in series a 4-pole one."""
+# The SFZ `fil_type` values this engine plays (mirrors sfz_core::dsp::FILTER_TYPES). Any other value is reported as
+# `fil_type=<name>` in the opcode report and plays unfiltered.
+FILTER_TYPES = ('lpf_1p', 'hpf_1p', 'lpf_2p', 'hpf_2p', 'bpf_2p', 'brf_2p', 'lpf_4p', 'hpf_4p', 'lpf_6p', 'hpf_6p',
+                'pkf_2p', 'peq', 'lsh', 'hsh')
+BUTTER6_Q = (0.5176, 0.7071, 1.9319)
+
+
+def _biquad(kind, fc, q, sr, gain_db=0.0):
+    """RBJ cookbook coefficients (b0, b1, b2, a1, a2), as sfz_core::dsp::biquad_gain: `gain_db` (`fil_gain`) for
+    the peaking and shelving types; the `*_1p` types are the bilinear one-pole forms."""
     fc = float(np.clip(fc, 20.0, sr * 0.49))
+    if kind in ('lpf_1p', 'hpf_1p'):
+        k = math.tan(math.pi * fc / sr)
+        a1 = (k - 1.0) / (k + 1.0)
+        b = [k / (1.0 + k), k / (1.0 + k), 0.0] if kind == 'lpf_1p' else [1.0 / (1.0 + k), -1.0 / (1.0 + k), 0.0]
+        return np.array(b, float), np.array([1.0, a1, 0.0], float)
     w0 = 2.0 * math.pi * fc / sr
     cw, sw = math.cos(w0), math.sin(w0)
+    if kind in ('pkf_2p', 'peq'):
+        a = 10.0 ** (gain_db / 40.0)
+        alpha = sw / (2.0 * max(1e-3, q))
+        b = [1.0 + alpha * a, -2.0 * cw, 1.0 - alpha * a]
+        d = [1.0 + alpha / a, -2.0 * cw, 1.0 - alpha / a]
+        return np.array(b, float) / d[0], np.array(d, float) / d[0]
+    if kind in ('lsh', 'hsh'):
+        a = 10.0 ** (gain_db / 40.0)
+        sa = 2.0 * math.sqrt(a) * sw / 2.0 * math.sqrt(2.0)
+        if kind == 'lsh':
+            b = [a * ((a + 1.0) - (a - 1.0) * cw + sa), 2.0 * a * ((a - 1.0) - (a + 1.0) * cw), a * ((a + 1.0) - (a - 1.0) * cw - sa)]
+            d = [(a + 1.0) + (a - 1.0) * cw + sa, -2.0 * ((a - 1.0) + (a + 1.0) * cw), (a + 1.0) + (a - 1.0) * cw - sa]
+        else:
+            b = [a * ((a + 1.0) + (a - 1.0) * cw + sa), -2.0 * a * ((a - 1.0) + (a + 1.0) * cw), a * ((a + 1.0) + (a - 1.0) * cw - sa)]
+            d = [(a + 1.0) - (a - 1.0) * cw + sa, 2.0 * ((a - 1.0) - (a + 1.0) * cw), (a + 1.0) - (a - 1.0) * cw - sa]
+        return np.array(b, float) / d[0], np.array(d, float) / d[0]
     alpha = sw / (2.0 * max(1e-3, q))
     if kind.startswith(('lpf', 'lp')):
         b = [(1.0 - cw) / 2.0, 1.0 - cw, (1.0 - cw) / 2.0]
@@ -684,6 +737,65 @@ def _biquad(kind, fc, q, sr):
     return np.array(b, float) / a0, np.array(a, float) / a0
 
 
+def _filter_sections(kind, fc, q, gain_db, sr):
+    """The biquad sections of one filter type (mirrors sfz_core::dsp::filter_sections): 1 for a two-pole or
+    one-pole type, 2 for a 4-pole type, 3 for a 6-pole type, [] for an unsupported type."""
+    if kind == 'lpf_4p':
+        return [_biquad('lpf_2p', fc, qq, sr) for qq in BUTTER4_Q]
+    if kind == 'hpf_4p':
+        return [_biquad('hpf_2p', fc, qq, sr) for qq in BUTTER4_Q]
+    if kind == 'lpf_6p':
+        return [_biquad('lpf_2p', fc, qq, sr) for qq in BUTTER6_Q]
+    if kind == 'hpf_6p':
+        return [_biquad('hpf_2p', fc, qq, sr) for qq in BUTTER6_Q]
+    if kind in FILTER_TYPES:
+        ba = _biquad(kind, fc, q, sr, gain_db)
+        return [ba] if ba is not None else []
+    return []
+
+
+def _filter_jitter(pitch, random_c):
+    """Deterministic per-pitch jitter in [-1, 1] for `fil_random` (mirrors render.rs::filter_jitter)."""
+    if not random_c:
+        return 0.0
+    h = (int(pitch) * 1103515245 + int(random_c * 1000.0)) & 0xffff
+    return (h / 65535.0) * 2.0 - 1.0
+
+
+def _filter_fc(cutoff, pitch, vel, keytrack, keycenter, veltrack, random_c):
+    """The A1 cutoff: cutoff * 2^(((key - keycenter)*keytrack + veltrack*vel/127 + random*jitter)/1200)."""
+    return cutoff * 2.0 ** (((pitch - keycenter) * keytrack + veltrack * (vel / 127.0)
+                              + random_c * _filter_jitter(pitch, random_c)) / 1200.0)
+
+
+def _has_dyn_filter(reg):
+    return bool(reg.get('cutoff_cc') or reg.get('resonance_cc') or reg.get('cutoff2_cc') or reg.get('resonance2_cc'))
+
+
+def _static_biquads(reg, pitch, vel, sr):
+    """[b0, b1, b2, a1, a2] sections for the Rust voice binding: filter 1, filter 2, then the caller's sub_hp."""
+    out = []
+    for kind, cutoff, res, kt, kc, vt, rnd, gain, _cc, _rcc in _stage_values(reg, pitch, vel):
+        fc = _filter_fc(cutoff, pitch, vel, kt, kc, vt, rnd)
+        q = 0.7071 * 10.0 ** (res / 20.0)
+        out.extend(_filter_sections(kind, fc, q, gain, sr))
+    return out
+
+
+def _stage_values(reg, pitch, vel):
+    """The raw per-stage values for `_static_biquads` and `_apply_filter` (a tuple per active filter stage)."""
+    out = []
+    specs = [('fil_type', 'cutoff', 'resonance', 'fil_keytrack', 'fil_keycenter', 'fil_veltrack', 'fil_random',
+              'fil_gain', 'cutoff_cc', 'resonance_cc')]
+    if reg.get('fil2_type'):
+        specs.append(('fil2_type', 'cutoff2', 'resonance2', 'fil2_keytrack', 'fil2_keycenter', 'fil2_veltrack',
+                      'fil2_random', 'fil2_gain', 'cutoff2_cc', 'resonance2_cc'))
+    for tk, ck, rk, ktk, kck, vtk, rnk, gk, cck, rcck in specs:
+        if reg[ck] and reg[ck] > 0 and reg[tk] in FILTER_TYPES:
+            out.append((reg[tk], reg[ck], reg[rk], reg[ktk], reg[kck], reg[vtk], reg[rnk], reg[gk], reg[cck], reg[rcck]))
+    return out
+
+
 def _filter_fft(y, b, a, sr):
     """Apply one biquad to each channel in the frequency domain: the same spectral shape as the difference
     equation, with no scipy and no per-sample loop. Padded so the ringing of a note does not wrap to its start."""
@@ -698,18 +810,56 @@ def _filter_fft(y, b, a, sr):
     return y
 
 
-def _apply_filter(y, reg, pitch, sr):
-    cutoff = reg['cutoff']
-    if not cutoff or cutoff <= 0:
+def _apply_filter(y, reg, pitch, vel, sr):
+    """The static filter chain (filter 1, filter 2), each section in the frequency domain (A1)."""
+    for kind, cutoff, res, kt, kc, vt, rnd, gain, _cc, _rcc in _stage_values(reg, pitch, vel):
+        fc = _filter_fc(cutoff, pitch, vel, kt, kc, vt, rnd)
+        q = 0.7071 * 10.0 ** (res / 20.0)       # resonance in dB: 0 is a Butterworth response
+        for b, a in _filter_sections(kind, fc, q, gain, sr):
+            y = _filter_fft(y, b, a, sr)
+    return y
+
+
+def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s):
+    """A1: a controller-driven filter. The coefficients are rebuilt every 32 samples from the cutoff smoothed with a
+    5 ms one-pole and run with a stateful biquad (scipy.signal.lfilter), the same arithmetic as
+    `render.rs::apply_dyn_filter`. `cc_fn(num, t)` is the controller value at time t for this note."""
+    m = len(y)
+    if m < 8 or not _has_dyn_filter(reg):
         return y
-    fc = cutoff * 2.0 ** ((pitch - 60.0) * reg['fil_keytrack'] / 1200.0)
-    q = 0.7071 * 10.0 ** (reg['resonance'] / 20.0)       # resonance in dB: 0 is a Butterworth response
-    passes = 1 if reg['fil_type'].endswith('_1p') else 2
-    for _ in range(passes):
-        ba = _biquad(reg['fil_type'], fc, q, sr)
-        if ba is None:
-            break
-        y = _filter_fft(y, ba[0], ba[1], sr)
+    import scipy.signal as sig
+    HOP = 32
+    ks = 1.0 - math.exp(-HOP / (sr * 0.005))
+    stages = []
+    for kind, cutoff, res, kt, kc, vt, rnd, gain, cc, rcc in _stage_values(reg, pitch, vel):
+        stages.append(dict(kind=kind, base_fc=_filter_fc(cutoff, pitch, vel, kt, kc, vt, rnd), res_db=res,
+                           gain_db=gain, cents_cc=cc, res_cc=rcc))
+    if not stages:
+        return y
+    nsec = sum(2 if s['kind'] in ('lpf_4p', 'hpf_4p') else 3 if s['kind'] in ('lpf_6p', 'hpf_6p') else 1
+               for s in stages)
+    zi = [np.zeros((2, y.shape[1]), dtype=np.float64) for _ in range(nsec)]
+    sm = [0.0] * len(stages)
+    nblocks = (m + HOP - 1) // HOP
+    for b in range(nblocks):
+        i0, i1 = b * HOP, min(m, (b + 1) * HOP)
+        t = on_s + i0 / float(sr)
+        secs = []
+        for si, s in enumerate(stages):
+            cents = sum(c * float(cc_fn(n, t)) / 127.0 for n, c in s['cents_cc'].items())
+            target = min(max(s['base_fc'] * 2.0 ** (cents / 1200.0), 20.0), sr * 0.45)
+            if b == 0:
+                sm[si] = target
+                fc = target
+            else:
+                sm[si] += (target - sm[si]) * ks
+                fc = sm[si]
+            res = s['res_db'] + sum(c * float(cc_fn(n, t)) / 127.0 for n, c in s['res_cc'].items())
+            q = 0.7071 * 10.0 ** (res / 20.0)
+            secs.extend(_filter_sections(s['kind'], fc, q, s['gain_db'], sr))
+        for k, (bb, aa) in enumerate(secs):
+            seg, zi[k] = sig.lfilter(bb, aa, y[i0:i1].astype(np.float64), axis=0, zi=zi[k])
+            y[i0:i1] = seg.astype(np.float32)
     return y
 
 
@@ -746,7 +896,7 @@ def _env_gain(times, delay, hold, attack, decay, sustain):
 
 
 # ------------------------------------------------------------------ one voice
-def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True, glide_cents=0.0, glide_s=0.0, bend_cents=0.0):
+def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True, glide_cents=0.0, glide_s=0.0, bend_cents=0.0, cc_fn=None):
     """(audio [n,2] float32, onset seconds) for one region playing one note.
 
     `opts` are the playback options (`play_options`); `level_curve` False skips the relative dynamics curve, for a patch
@@ -813,7 +963,8 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     n_glide = min(n_glide, max(0, n_hold - 1))
     if _RS is None:
         _warn_numpy_voice()
-    if _RS is not None and opts.get('interp', 'cubic') == 'cubic' and not opts.get('python_voice'):
+    dyn = _has_dyn_filter(reg) and cc_fn is not None
+    if _RS is not None and opts.get('interp', 'cubic') == 'cubic' and not opts.get('python_voice') and not dyn:
         y = _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
                              glide_cents, sample_s, sr, opts)
         return _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
@@ -884,8 +1035,10 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     vg = (max(0.0, float(vel)) / 127.0) ** (2.0 * max(0.0, reg['amp_veltrack']) / 100.0)
     y *= np.float32(vg * (reg['amplitude'] / 100.0) * (10.0 ** (reg['volume'] / 20.0)))
 
-    if reg['cutoff']:
-        y = _apply_filter(y, reg, pitch, sr)
+    if dyn:
+        y = _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s)
+    elif reg['cutoff'] or reg.get('fil2_type'):
+        y = _apply_filter(y, reg, pitch, vel, sr)
     hp = sub_hp_hz(pitch, opts.get('sub_hp'))
     if hp is not None:
         y = _highpass(y, hp, sr, BUTTER4_Q)
@@ -910,15 +1063,7 @@ def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel
     src = _antialiased((reg['sample'], ls, le) if looping else reg['sample'], data, fs, step)
     vg = (max(0.0, float(vel)) / 127.0) ** (2.0 * max(0.0, reg['amp_veltrack']) / 100.0)
     gain = vg * (reg['amplitude'] / 100.0) * (10.0 ** (reg['volume'] / 20.0))
-    bqs = []
-    if reg['cutoff'] and reg['cutoff'] > 0:
-        fc = reg['cutoff'] * 2.0 ** ((pitch - 60.0) * reg['fil_keytrack'] / 1200.0)
-        q = 0.7071 * 10.0 ** (reg['resonance'] / 20.0)
-        for _ in range(1 if reg['fil_type'].endswith('_1p') else 2):
-            ba = _biquad(reg['fil_type'], fc, q, sr)
-            if ba is None:
-                break
-            bqs.append(ba)
+    bqs = _static_biquads(reg, pitch, vel, sr)
     hp = sub_hp_hz(pitch, opts.get('sub_hp'))
     if hp is not None:
         for q in BUTTER4_Q:
@@ -1250,7 +1395,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
             for r in chosen:
                 y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven,
                                       glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0,
-                                      bend_cents=bend_c)
+                                      bend_cents=bend_c, cc_fn=lambda num, t: cc_value(num, t, e))
                 t_axis = on + np.arange(len(y), dtype=np.float64) / sr
                 g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis, e))
                 g_arr = np.asarray(g, dtype=np.float64) if np.ndim(g) else np.full(len(y), float(g), dtype=np.float64)
@@ -1294,7 +1439,8 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 chosen = []
         for r in chosen:
             y, at = _render_voice(r, p, vel, on, off, sr, dyn_level, opts=opts, level_curve=not cc_driven,
-                                  glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0, bend_cents=bend_c)
+                                  glide_cents=glide_cents if slurred else 0.0, glide_s=glide_s if slurred else 0.0, bend_cents=bend_c,
+                                  cc_fn=lambda num, t: cc_value(num, t, e))
             if cc_driven or _has_xf(r):
                 t_axis = on + np.arange(len(y), dtype=np.float64) / sr
                 g = _xfade_curve(r, vel, lambda num: cc_value(num, t_axis, e))
@@ -1326,7 +1472,8 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         # release-trigger regions play from the note-off, with the note-on's velocity
         for r in _release_candidates(patch, p, vel, rand=rand):
             ring = _release_ring(r)
-            y, at = _render_voice(r, p, vel, off, off + ring, sr, lambda t: 1.0, opts=opts)
+            y, at = _render_voice(r, p, vel, off, off + ring, sr, lambda t: 1.0, opts=opts,
+                                  cc_fn=lambda num, t: cc_value(num, t, e))
             if r['rt_decay']:
                 y *= np.float32(10.0 ** (-r['rt_decay'] * (off - on) / 20.0))
             active.append({'y': y, 'at': at, 'reg': r, 'end': off + ring + 1.0, 'p': None})

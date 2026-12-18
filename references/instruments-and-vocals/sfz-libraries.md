@@ -51,6 +51,14 @@ a later different file is refused unless `--force`. `libs/sfz/LICENCES.md` lists
   puts the files you downloaded in the project. `verified: true` means someone read the page and the licence; an unverified entry came from a
   search result, so open its page and read the licence before using it. None is required.
 
+## Sonatina (SSO) dynamics
+
+SSO shapes dynamics with filter velocity tracking: the patches set `cutoff`, `fil_veltrack`, `fil_keycenter` and
+`cutoff_cc1`, so a louder note opens the filter and a CC1 swell moves the cutoff over the note (PR A1 plays these
+opcodes; before it they were skipped and SSO sounded muffled). Play SSO dynamics with velocity (layer) and CC1
+together; do not add an extra low-pass or tilt to brighten the patch, and do not reach for `inst_eq` to fix a
+muffled SSO part: write the dynamics instead.
+
 ## Optional libraries and the fallback chain (`scripts/sfz_catalog.py`)
 No library is required. When one is missing, another can play the part:
 

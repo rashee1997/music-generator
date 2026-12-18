@@ -14,19 +14,19 @@ Played = the Rust sampler and `sfz_py` both apply it. "Unplayed" rows name the T
 | ampeg_delay/hold/attack/decay/sustain/release | played | amp envelope (played) |
 | ampeg_vel2attack/ampeg_vel2release | played | velocity on attack and release (played) |
 | fil_type/cutoff/resonance/fil_keytrack | played | first filter (played) |
+| fil_veltrack | played | velocity opens the filter, cents (SSO: 358 lines) |
+| fil_keycenter | played | key centre of the keytrack (SSO: 414 lines) |
+| fil_random | played | random filter cents, one offset per pitch, winsorised by the 5 ms smoother |
+| cutoff_onccN/cutoff_ccN | played | CC moves the cutoff, cents at CC 127, smoothed every 32 samples (SSO cutoff_cc1: 121 lines) |
+| resonance_onccN | played | CC moves the resonance, dB at CC 127 |
+| fil_gain | played | gain of peaking/shelf filter types |
+| fil2_type/cutoff2/resonance2/fil2_keytrack/fil2_keycenter/fil2_veltrack/fil2_random/fil2_gain/cutoff2_onccN/cutoff2_ccN/resonance2_onccN | played | second filter in series (SSO Performance patches) |
 | group/off_group/off_time | played | choke groups (played; standard off_by/off_mode is A5) |
 | seq_length/seq_position/lorand/hirand | played | round robin (played) |
 | sw_last/sw_lokey/sw_hikey/sw_default | played | keyswitches (played) |
 | trigger/rt_decay/direction | played | triggers and release samples (played; first/legato triggers are A5) |
 | loccN/hiccN/xfin_*/xfout_* | played | controller ranges and crossfades (played) |
 | xf_velcurve/xf_cccurve | played | crossfade curve (played) |
-| fil_veltrack | not played (PR A1) | velocity opens the filter (SSO: 358 lines) |
-| fil_keycenter | not played (PR A1) | key centre of the keytrack (SSO: 414 lines) |
-| fil_random | not played (PR A1) | random filter cents |
-| cutoff_onccN/cutoff_ccN | not played (PR A1) | CC moves the cutoff (SSO cutoff_cc1: 121 lines) |
-| resonance_onccN | not played (PR A1) | CC moves the resonance |
-| fil_gain | not played (PR A1) | gain of peaking/shelf filter types |
-| fil2_type/cutoff2/resonance2/fil2_keytrack/fil2_keycenter/fil2_veltrack/cutoff2_onccN | not played (PR A1) | second filter (SSO Performance patches) |
 | gain_onccN/gain_ccN/volume_onccN | not played (PR A2) | CC gain, dB at CC 127 (SSO gain_cc1: 582 lines) |
 | amplitude_onccN/amplitude_ccN | not played (PR A2) | CC amplitude, percent |
 | pan_onccN/position/position_onccN/width/width_onccN | not played (PR A2) | CC pan, position and stereo width |

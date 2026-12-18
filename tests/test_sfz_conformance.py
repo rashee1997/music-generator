@@ -45,13 +45,32 @@ class TestUnreadReport(unittest.TestCase):
         return p
 
     def test_counts_per_region(self):
-        p = self._patch('<group> fil_veltrack=4800 gain_cc1=6\n'
+        p = self._patch('<group> amp_keytrack=3 gain_cc1=6\n'
                         '<region> sample=$D/a.wav key=60\n'
-                        '<region> sample=$D/a.wav key=61 fil_veltrack=6000 xfin_locc1=0\n')
+                        '<region> sample=$D/a.wav key=61 amp_keytrack=5 xfin_locc1=0\n')
         patch = sfz_py.parse_patch(p)
-        self.assertEqual(patch.unread.get('fil_veltrack'), 2)   # group value, region 2 overrides: still one per region
+        self.assertEqual(patch.unread.get('amp_keytrack'), 2)   # group value, region 2 overrides: still one per region
         self.assertEqual(patch.unread.get('gain_cc1'), 2)        # group value inherited by both regions
         self.assertNotIn('xfin_locc', patch.unread)
+
+    def test_a1_filter_opcodes_are_read(self):
+        p = self._patch('<region> sample=$D/a.wav key=60 cutoff=1000 fil_veltrack=4800 fil_keycenter=72 '
+                        'cutoff_oncc1=1200 fil_gain=3 fil2_type=hpf_2p cutoff2=200 cutoff2_cc1=600\n')
+        patch = sfz_py.parse_patch(p)
+        self.assertEqual(patch.unread, {})
+        r = patch.regions[0]
+        self.assertEqual(r['fil_veltrack'], 4800.0)
+        self.assertEqual(r['fil_keycenter'], 72.0)
+        self.assertEqual(r['cutoff_cc'], {1: 1200.0})
+        self.assertEqual(r['fil2_type'], 'hpf_2p')
+        self.assertEqual(r['cutoff2_cc'], {1: 600.0})
+
+    def test_unknown_filter_type_is_reported(self):
+        p = self._patch('<region> sample=$D/a.wav key=60 cutoff=1000 fil_type=comb\n'
+                        '<region> sample=$D/a.wav key=62 cutoff=1000 fil2_type=pink\n')
+        patch = sfz_py.parse_patch(p)
+        self.assertEqual(patch.unread.get('fil_type=comb'), 1)
+        self.assertEqual(patch.unread.get('fil_type=pink'), 1)
 
     def test_clean_patch_has_empty_report(self):
         p = self._patch('<region> sample=$D/a.wav key=60 volume=-3 cutoff=4000\n')
@@ -68,9 +87,10 @@ class TestUnreadReport(unittest.TestCase):
             self.skipTest('musicgen_dsp_rs is not built')
         d = Path(tempfile.mkdtemp(prefix='a0rs_'))
         import soundfile as sf
-        sf.write(str(d / 'a.wav'), np.zeros(22050, np.float32), 22050)
-        p = d / 'p.sfz'
-        p.write_text(f'<region> sample={str(d).replace(chr(92), "/")}/a.wav key=60 fil_veltrack=4800 gain_cc1=6\n')
+        lib = d / 'libs' / 'sfz' / 'a0rs'
+        lib.mkdir(parents=True)
+        sf.write(str(lib / 'a.wav'), np.zeros(22050, np.float32), 22050)
+        (lib / 'p.sfz').write_text('<region> sample=a.wav key=60 amp_keytrack=3 gain_cc1=6\n')
         (d / 'presets' / 'sfzlib').mkdir(parents=True)
         (d / 'presets' / 'sfzlib' / 'a0rs.json').write_text(json.dumps(
             dict(name='a0rs', character='a0 test library', type='library', licence='test', share_alike=False,
@@ -84,7 +104,7 @@ class TestUnreadReport(unittest.TestCase):
         s = sfz_rs.build_spec(ev, offs, blk, lambda t: 0.0, 22050, project=str(d))
         y, stats = sfz_rs._RS.sfz_render_track(s['patch_path'], s['spec'], s['dyn_hop'], s['dyn_vals'], s['rand'], sfz_rs._load_other)
         got = {k.split(':', 1)[1]: int(v) for k, v in stats.items() if str(k).startswith('unread:')}
-        self.assertEqual(got.get('fil_veltrack'), 1)
+        self.assertEqual(got.get('amp_keytrack'), 1)
         self.assertEqual(got.get('gain_cc1'), 1)
 
     def test_opcode_cli_table_agrees_with_status_list(self):

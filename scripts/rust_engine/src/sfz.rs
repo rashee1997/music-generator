@@ -61,7 +61,7 @@ pub fn sfz_voice_f32<'py>(
         .ok_or_else(|| PyValueError::new_err("sfz_voice_f32: sample is not C-contiguous"))?;
     let plan = VoicePlan {
         start, stop, step, n_hold, n_rel, looping, ls, le, reverse, n_glide, glide_cents, env, sr, end_fade, gain,
-        biquads, pan,
+        biquads, dyn_filter: None, pan,
     };
     let y = py.allow_threads(|| render_voice(data, &plan));
     let m = y.len() / 2;

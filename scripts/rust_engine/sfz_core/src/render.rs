@@ -19,9 +19,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use crate::blend::phase_align_blend;
-use crate::dsp::{biquad, biquads_stereo, butter8_lowpass, interp_points, pan_gains, sosfilt_stereo, xf_gain, xfade_loop, BUTTER4_Q};
+use crate::dsp::{biquad, biquads_stereo, butter8_lowpass, filter_sections, interp_points, is_filter_type, pan_gains, sosfilt_stereo, xf_gain, xfade_loop, BUTTER4_Q};
 use crate::parse::{py_round, Patch, Region};
-use crate::voice::{linspace_at, render_voice, VoicePlan};
+use crate::voice::{linspace_at, render_voice, DynFilter, FilterStage, VoicePlan};
 use crate::wav::Sample;
 
 /// Where sample frames come from (the disk natively, memory the page filled in the browser).
@@ -419,6 +419,25 @@ struct VoiceArgs {
     bend: f64,
 }
 
+/// A deterministic per-pitch jitter in [-1, 1] for `fil_random` (A1): a hash of the pitch and the random cents,
+/// identical in `sfz_py._filter_jitter` (a repeated pitch gets the same offset, said in the docs).
+fn filter_jitter(pitch: i32, random_c: f64) -> f64 {
+    if random_c == 0.0 {
+        return 0.0;
+    }
+    let h = (pitch as i64).wrapping_mul(1103515245).wrapping_add((random_c * 1000.0) as i64) & 0xffff;
+    (h as f64 / 65535.0) * 2.0 - 1.0
+}
+
+/// The number of biquad sections one A1 filter type is (`lpf_4p` = 2, `lpf_6p` = 3, the rest 1).
+fn dyn_section_count(kind: &str) -> usize {
+    match kind {
+        "lpf_4p" | "hpf_4p" => 2,
+        "lpf_6p" | "hpf_6p" => 3,
+        _ => 1,
+    }
+}
+
 /// `sfz_py._render_voice` up to the audio: the read plan, the source (anti-aliased, auto-looped) and the gains.
 fn make_layer(
     r: &Region,
@@ -519,28 +538,64 @@ fn make_layer(
     let env = [r.delay.seconds(sample_s), r.hold.seconds(sample_s), attack, r.decay.seconds(sample_s), r.sustain];
     let vg = (vel.max(0.0) / 127.0).powf(2.0 * r.amp_veltrack.max(0.0) / 100.0);
     let gain = (vg * (r.amplitude / 100.0) * 10f64.powf(r.volume / 20.0)) as f32;
+    // A1: the cutoff of each filter stage (1 and its optional second filter in series) is
+    //   cutoff * 2^(((key - fil_keycenter)*fil_keytrack + fil_veltrack*vel/127 + fil_random*jitter) / 1200)
+    // plus the controller terms (cutoff_onccN cents * CC/127). A stage with a controller term changes over the
+    // note: the coefficients are rebuilt every 32 samples from the smoothed cutoff (see `apply_dyn_filter`).
+    let vel_f = a.vel as f64;
+    let mk_stage = |kind: &str, cutoff: f64, res: f64, kt: f64, kc: f64, vt: f64, rnd: f64, gain: f64,
+                    cc: &BTreeMap<u32, f64>, rcc: &BTreeMap<u32, f64>| -> Option<FilterStage> {
+        if cutoff <= 0.0 || !is_filter_type(kind) {
+            return None;
+        }
+        let jit = if rnd == 0.0 { 0.0 } else { filter_jitter(a.pitch, rnd) };
+        let base_fc = cutoff * 2f64.powf(((a.pitch as f64 - kc) * kt + vt * vel_f / 127.0 + rnd * jit) / 1200.0);
+        Some(FilterStage {
+            kind: kind.to_string(),
+            base_fc,
+            res_db: res,
+            gain_db: gain,
+            cents_cc: cc.iter().map(|(&n, &v)| (n, v)).collect(),
+            res_cc: rcc.iter().map(|(&n, &v)| (n, v)).collect(),
+        })
+    };
+    let s1 = mk_stage(&r.fil_type, r.cutoff, r.resonance, r.fil_keytrack, r.fil_keycenter, r.fil_veltrack,
+                      r.fil_random, r.fil_gain, &r.cutoff_cc, &r.resonance_cc);
+    let s2 = if r.fil2_type.is_empty() {
+        None
+    } else {
+        mk_stage(&r.fil2_type, r.cutoff2, r.resonance2, r.fil2_keytrack, r.fil2_keycenter, r.fil2_veltrack,
+                 r.fil2_random, r.fil2_gain, &r.cutoff2_cc, &r.resonance2_cc)
+    };
+    let has_cc = !r.cutoff_cc.is_empty() || !r.resonance_cc.is_empty() || !r.cutoff2_cc.is_empty() || !r.resonance2_cc.is_empty();
+    let dynamic = has_cc && (s1.is_some() || s2.is_some());
     let mut bqs = Vec::new();
-    if r.cutoff > 0.0 {
-        let fc = r.cutoff * 2f64.powf((a.pitch as f64 - 60.0) * r.fil_keytrack / 1200.0);
-        let q = 0.7071 * 10f64.powf(r.resonance / 20.0);
-        for _ in 0..(if r.fil_type.ends_with("_1p") { 1 } else { 2 }) {
-            match biquad(&r.fil_type, fc, q, sr) {
-                Some(b) => bqs.push(b),
-                None => break,
-            }
+    let mut stages: Vec<FilterStage> = Vec::new();
+    for s in [s1, s2].into_iter().flatten() {
+        if dynamic {
+            stages.push(s);
+        } else {
+            let q = 0.7071 * 10f64.powf(s.res_db / 20.0);
+            bqs.extend(filter_sections(&s.kind, s.base_fc, q, s.gain_db, sr));
         }
     }
+    let mut post = Vec::new();
     if let Some(ratio) = p.sub_hp {
         let fc = ratio * 440.0 * 2f64.powf((a.pitch as f64 - 69.0) / 12.0);
         if ratio > 0.0 && fc >= 20.0 {
             for q in BUTTER4_Q {
                 if let Some(b) = biquad("hpf_2p", fc, q, sr) {
-                    bqs.push(b);
+                    if dynamic {
+                        post.push(b);
+                    } else {
+                        bqs.push(b);
+                    }
                 }
             }
             *stats.entry("sub_hp".into()).or_default() += 1;
         }
     }
+    let dyn_filter = if dynamic { Some(Box::new(DynFilter { stages, post })) } else { None };
     let plan = VoicePlan {
         start,
         stop,
@@ -558,6 +613,7 @@ fn make_layer(
         end_fade: (p.sample_end_fade_s * sr) as usize,
         gain,
         biquads: bqs,
+        dyn_filter,
         pan: pan_gains(r.pan),
     };
     let lv0 = if a.level { Some(if note_lv0.is_finite() { note_lv0.clamp(1e-3, 8.0) } else { 1.0 }) } else { None };
@@ -851,8 +907,80 @@ pub fn plan_track(
     Ok(TrackPlan { jobs, n, stats })
 }
 
-fn render_layer(ctx: &Ctx, l: &Layer) -> Vec<f32> {
+/// A1: a controller-driven filter. The coefficients are rebuilt every 32 samples from the cutoff smoothed with a
+/// 5 ms one-pole (`sfz_py._apply_filter_dyn` is the same arithmetic) and run with a stateful biquad, so a CC1 swell
+/// does not zipper. `y` is pre-pan stereo interleaved.
+fn apply_dyn_filter(y: &mut [f32], stages: &[FilterStage], post: &[[f64; 5]], ctx: &Ctx, note: usize, on: f64) {
+    let sr = ctx.p.sr;
+    let m = y.len() / 2;
+    if m < 8 || stages.is_empty() {
+        return;
+    }
+    const HOP: usize = 32;
+    let ks = 1.0 - (-(HOP as f64) / (sr * 0.005)).exp();
+    let total: usize = stages.iter().map(|s| dyn_section_count(&s.kind)).sum::<usize>() + post.len();
+    let mut st = vec![[0.0f64; 4]; total];
+    let mut sm = vec![0.0f64; stages.len()];
+    let nblocks = (m + HOP - 1) / HOP;
+    for b in 0..nblocks {
+        let i0 = b * HOP;
+        let i1 = ((b + 1) * HOP).min(m);
+        let t = on + (i0 as f64) / sr;
+        let mut secs: Vec<[f64; 5]> = Vec::with_capacity(total);
+        for (si, s) in stages.iter().enumerate() {
+            let mut cents = 0.0;
+            for &(n, c) in &s.cents_cc {
+                cents += c * ctx.cc_at(n, t, note) / 127.0;
+            }
+            let target = (s.base_fc * 2f64.powf(cents / 1200.0)).clamp(20.0, sr * 0.45);
+            let fc = if b == 0 {
+                sm[si] = target;
+                target
+            } else {
+                sm[si] += (target - sm[si]) * ks;
+                sm[si]
+            };
+            let mut res = s.res_db;
+            for &(n, c) in &s.res_cc {
+                res += c * ctx.cc_at(n, t, note) / 127.0;
+            }
+            let q = 0.7071 * 10f64.powf(res / 20.0);
+            secs.extend(filter_sections(&s.kind, fc, q, s.gain_db, sr));
+        }
+        secs.extend_from_slice(post);
+        for (k, bq) in secs.iter().enumerate() {
+            let [b0, b1, b2, a1, a2] = *bq;
+            let s = &mut st[k];
+            for i in i0..i1 {
+                let xl = y[i * 2] as f64;
+                let xr = y[i * 2 + 1] as f64;
+                let ol = b0 * xl + s[0];
+                let or = b0 * xr + s[2];
+                s[0] = b1 * xl - a1 * ol + s[1];
+                s[2] = b1 * xr - a1 * or + s[3];
+                s[1] = b2 * xl - a2 * ol;
+                s[3] = b2 * xr - a2 * or;
+                if s[0].abs() < 1e-300 { s[0] = 0.0; }
+                if s[1].abs() < 1e-300 { s[1] = 0.0; }
+                if s[2].abs() < 1e-300 { s[2] = 0.0; }
+                if s[3].abs() < 1e-300 { s[3] = 0.0; }
+                y[i * 2] = ol as f32;
+                y[i * 2 + 1] = or as f32;
+            }
+        }
+    }
+}
+
+fn render_layer(ctx: &Ctx, l: &Layer, note: usize) -> Vec<f32> {
     let mut y = render_voice(&l.src, &l.plan);
+    if let Some(df) = &l.plan.dyn_filter {
+        apply_dyn_filter(&mut y, &df.stages, &df.post, ctx, note, l.on);
+        let (pl, pr) = (l.plan.pan[0], l.plan.pan[1]);
+        for fr in y.chunks_exact_mut(2) {
+            fr[0] *= pl;
+            fr[1] *= pr;
+        }
+    }
     if let Some(lv0) = l.lv0 {
         if ctx.dynv.known() {
             let m = y.len() / 2;
@@ -911,7 +1039,7 @@ pub fn render_job(plan_ctx: (&[Event], &Params, &DynCurve, &Patch), job: &Job) -
     let ctx = Ctx { events, p, dynv, cc_driven };
     let mut y = match &job.kind {
         JobKind::Single(l) => {
-            let mut y = render_layer(&ctx, l);
+            let mut y = render_layer(&ctx, l, job.note);
             let m = y.len() / 2;
             if let Some(g) = xf_curve(&ctx, l, job.note, m) {
                 let xf = l.xf.as_ref().unwrap();
@@ -935,7 +1063,7 @@ pub fn render_job(plan_ctx: (&[Event], &Params, &DynCurve, &Patch), job: &Job) -
             let mut bufs: Vec<Vec<f32>> = Vec::with_capacity(layers.len());
             let mut w: Vec<f64> = Vec::with_capacity(layers.len() * n);
             for l in layers {
-                let mut y = render_layer(&ctx, l);
+                let mut y = render_layer(&ctx, l, job.note);
                 let m = y.len() / 2;
                 let g = xf_curve(&ctx, l, job.note, m).unwrap_or_else(|| vec![1.0; m]);
                 y.resize(n * 2, 0.0);

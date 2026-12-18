@@ -4,11 +4,58 @@
 
 use std::f64::consts::PI;
 
+/// The SFZ `fil_type` values this engine plays (`docs/plans/sfz-parity-01-filters.md`). A region with any other
+/// value is reported in the opcode report (`fil_type=<name>`) and plays unfiltered, never as lpf_2p by accident.
+pub const FILTER_TYPES: &[&str] = &[
+    "lpf_1p", "hpf_1p", "lpf_2p", "hpf_2p", "bpf_2p", "brf_2p", "lpf_4p", "hpf_4p", "lpf_6p", "hpf_6p", "pkf_2p",
+    "peq", "lsh", "hsh",
+];
+
+pub fn is_filter_type(kind: &str) -> bool {
+    FILTER_TYPES.contains(&kind)
+}
+
 /// RBJ cookbook coefficients (b0, b1, b2, a1, a2), normalised by a0, as `sfz_py._biquad`. None for an unknown type.
-pub fn biquad(kind: &str, fc: f64, q: f64, sr: f64) -> Option<[f64; 5]> {
+/// `gain_db` is used by the peaking (`pkf_2p`, `peq`) and shelving (`lsh`, `hsh`) types (`fil_gain`); `*_1p` types
+/// use the bilinear one-pole forms. The second filter's `peq` is the same as `pkf_2p`.
+pub fn biquad_gain(kind: &str, fc: f64, q: f64, gain_db: f64, sr: f64) -> Option<[f64; 5]> {
     let fc = fc.clamp(20.0, sr * 0.49);
+    if kind == "lpf_1p" || kind == "hpf_1p" {
+        // bilinear transform of 1/(s+1) and s/(s+1): one pole, 6 dB/octave
+        let k = (PI * fc / sr).tan();
+        let a1 = (k - 1.0) / (k + 1.0);
+        return Some(if kind == "lpf_1p" {
+            [k / (1.0 + k), k / (1.0 + k), 0.0, a1, 0.0]
+        } else {
+            [1.0 / (1.0 + k), -1.0 / (1.0 + k), 0.0, a1, 0.0]
+        });
+    }
     let w0 = 2.0 * PI * fc / sr;
     let (cw, sw) = (w0.cos(), w0.sin());
+    if kind == "pkf_2p" || kind == "peq" {
+        let a = 10f64.powf(gain_db / 40.0);
+        let alpha = sw / (2.0 * q.max(1e-3));
+        let b = [1.0 + alpha * a, -2.0 * cw, 1.0 - alpha * a];
+        let d = [1.0 + alpha / a, -2.0 * cw, 1.0 - alpha / a];
+        return Some([b[0] / d[0], b[1] / d[0], b[2] / d[0], d[1] / d[0], d[2] / d[0]]);
+    }
+    if kind == "lsh" || kind == "hsh" {
+        // RBJ shelving with slope S = 1 (`alpha = sin(w0)/2 * sqrt((A + 1/A)(1/S - 1) + 2)`)
+        let a = 10f64.powf(gain_db / 40.0);
+        let sa = 2.0 * a.sqrt() * sw / 2.0 * 2f64.sqrt();
+        let (b, d) = if kind == "lsh" {
+            (
+                [a * ((a + 1.0) - (a - 1.0) * cw + sa), 2.0 * a * ((a - 1.0) - (a + 1.0) * cw), a * ((a + 1.0) - (a - 1.0) * cw - sa)],
+                [(a + 1.0) + (a - 1.0) * cw + sa, -2.0 * ((a - 1.0) + (a + 1.0) * cw), (a + 1.0) + (a - 1.0) * cw - sa],
+            )
+        } else {
+            (
+                [a * ((a + 1.0) + (a - 1.0) * cw + sa), -2.0 * a * ((a - 1.0) + (a + 1.0) * cw), a * ((a + 1.0) + (a - 1.0) * cw - sa)],
+                [(a + 1.0) - (a - 1.0) * cw + sa, 2.0 * ((a - 1.0) - (a + 1.0) * cw), (a + 1.0) - (a - 1.0) * cw - sa],
+            )
+        };
+        return Some([b[0] / d[0], b[1] / d[0], b[2] / d[0], d[1] / d[0], d[2] / d[0]]);
+    }
     let alpha = sw / (2.0 * q.max(1e-3));
     let a = [1.0 + alpha, -2.0 * cw, 1.0 - alpha];
     let b = if kind.starts_with("lpf") || kind.starts_with("lp") {
@@ -24,6 +71,29 @@ pub fn biquad(kind: &str, fc: f64, q: f64, sr: f64) -> Option<[f64; 5]> {
     };
     let a0 = a[0];
     Some([b[0] / a0, b[1] / a0, b[2] / a0, a[1] / a0, a[2] / a0])
+}
+
+/// `biquad_gain` with no gain (`fil_gain = 0`): every two-pole type.
+pub fn biquad(kind: &str, fc: f64, q: f64, sr: f64) -> Option<[f64; 5]> {
+    biquad_gain(kind, fc, q, 0.0, sr)
+}
+
+/// The Butterworth section Qs of a 4-pole and a 6-pole filter (`lpf_4p`, `hpf_4p`, `lpf_6p`, `hpf_6p`).
+pub const BUTTER6_Q: [f64; 3] = [0.5176, 0.7071, 1.9319];
+
+/// The biquad sections one SFZ filter type is (filter 1 or 2): one section for a two-pole type, two for a 4-pole
+/// type, three for a 6-pole type; [] for an unsupported type. `q` is the resonance-derived Q of a two-pole type;
+/// the multi-pole types use the Butterworth Qs. Shared with `sfz_py._filter_sections`.
+pub fn filter_sections(kind: &str, fc: f64, q: f64, gain_db: f64, sr: f64) -> Vec<[f64; 5]> {
+    let mk = |k: &str, qq: f64| biquad_gain(k, fc, qq, 0.0, sr).into_iter().collect::<Vec<_>>();
+    match kind {
+        "lpf_4p" => BUTTER4_Q.iter().flat_map(|&qq| mk("lpf_2p", qq)).collect(),
+        "hpf_4p" => BUTTER4_Q.iter().flat_map(|&qq| mk("hpf_2p", qq)).collect(),
+        "lpf_6p" => BUTTER6_Q.iter().flat_map(|&qq| mk("lpf_2p", qq)).collect(),
+        "hpf_6p" => BUTTER6_Q.iter().flat_map(|&qq| mk("hpf_2p", qq)).collect(),
+        k if is_filter_type(k) => biquad_gain(k, fc, q, gain_db, sr).into_iter().collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// The two section Qs of a 4th-order Butterworth (`sfz_py.BUTTER4_Q`).
@@ -197,5 +267,47 @@ mod tests {
     fn xf_law() {
         assert_eq!(xf_gain(64.0, 0.0, 127.0, 127.0, 127.0, false), 64.0 / 127.0);
         assert_eq!(xf_gain(10.0, 0.0, 0.0, 0.0, 64.0, true), (54.0f64 / 64.0).sqrt());
+    }
+
+    // A1 filter types
+    #[test]
+    fn filter_one_pole_dc_and_nyquist() {
+        // lpf_1p at 1 kHz / 44.1 kHz: DC gain 1, Nyquist gain ~k/(1+k)
+        let b = biquad("lpf_1p", 1000.0, 0.7071, 44100.0).unwrap();
+        let dc = (b[0] + b[1] + b[2]) / (1.0 + b[3] + b[4]);
+        assert!((dc - 1.0).abs() < 1e-12, "{dc}");
+        let h = biquad("hpf_1p", 1000.0, 0.7071, 44100.0).unwrap();
+        let dc_h = (h[0] + h[1] + h[2]) / (1.0 + h[3] + h[4]);
+        assert!(dc_h.abs() < 1e-12, "{dc_h}");
+    }
+
+    #[test]
+    fn filter_sections_counts() {
+        assert_eq!(filter_sections("lpf_2p", 1000.0, 0.7071, 0.0, 44100.0).len(), 1);
+        assert_eq!(filter_sections("lpf_4p", 1000.0, 0.7071, 0.0, 44100.0).len(), 2);
+        assert_eq!(filter_sections("lpf_6p", 1000.0, 0.7071, 0.0, 44100.0).len(), 3);
+        assert_eq!(filter_sections("hpf_6p", 1000.0, 0.7071, 0.0, 44100.0).len(), 3);
+        assert_eq!(filter_sections("pkf_2p", 1000.0, 0.7071, 6.0, 44100.0).len(), 1);
+        assert_eq!(filter_sections("lsh", 1000.0, 0.7071, 6.0, 44100.0).len(), 1);
+        assert_eq!(filter_sections("hsh", 1000.0, 0.7071, 6.0, 44100.0).len(), 1);
+        assert_eq!(filter_sections("comb", 1000.0, 0.7071, 0.0, 44100.0).len(), 0);
+        assert!(!is_filter_type("comb"));
+        assert!(is_filter_type("lpf_1p"));
+    }
+
+    #[test]
+    fn filter_peaking_gain_at_centre() {
+        // pkf_2p with +6 dB at its centre frequency gives ~+6 dB at fc
+        let b = biquad_gain("pkf_2p", 1000.0, 1.0, 6.0, 44100.0).unwrap();
+        let w0 = 2.0 * std::f64::consts::PI * 1000.0 / 44100.0;
+        // response at w0: |H(e^jw0)|
+        let cos = w0.cos();
+        let sin = w0.sin();
+        let num = ((b[0] + b[1] * cos + b[2] * (2.0 * cos * cos - 1.0)).powi(2)
+            + (b[1] * sin + b[2] * 2.0 * sin * cos).powi(2)).sqrt();
+        let den = ((1.0 + b[3] * cos + b[4] * (2.0 * cos * cos - 1.0)).powi(2)
+            + (b[3] * sin + b[4] * 2.0 * sin * cos).powi(2)).sqrt();
+        let db = 20.0 * (num / den).log10();
+        assert!((db - 6.0).abs() < 0.5, "{db}");
     }
 }
