@@ -66,12 +66,12 @@ sampler drops. **Track B** adds the room, stage and section models on top.
 | A5 | [Voices and triggers: legato triggers, choke, delay, offsets, polyphony, pedal](sfz-parity-05-voices-and-triggers.md) | L | yes, SSO legato patches as designed |
 | A6 | [Curves, controller defaults, pitch opcodes, closing the gap list](sfz-parity-06-curves-pitch-and-status.md) | M | yes |
 | A7 | [Player movement: delayed vibrato, bow attack and release, legato blend](sfz-parity-07-player-movement.md) | L | opt-in for old projects |
-| A8 | [Fix SFZ patches once: JSON fix lists applied at ingest](sfz-parity-08-patch-fixes.md) | S-M | yes, where a fix is written |
+| A8 | [Fix SFZ patches once, per project: JSON fix presets](sfz-parity-08-patch-fixes.md) | S-M | yes, where a fix is written |
 
 A0-A6 make the sampler play every opcode SSO and VSCO use the way sfizz plays them, checked by renders of the same
 notes through both engines (the app can already render a part through `sfizz_render` with `"engine": "sfizz"`).
 A7 goes past sfizz: it adds what a player does, with one owner per movement so nothing doubles the humaniser or
-render_natural (its owner table lists who does what today). A8 is separate: it writes fixed copies of patches once
+render_natural (its owner table lists who does what today). A8 is separate: each project keeps a JSON fix preset and gets its own fixed copies of patches
 (layer crossfades, VSCO delayed-vibrato pairs, tuning, levels, loops, defaults) for anything that never changes per
 render; it can follow A0 at any point.
 
