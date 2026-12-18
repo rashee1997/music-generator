@@ -45,12 +45,12 @@ class TestUnreadReport(unittest.TestCase):
         return p
 
     def test_counts_per_region(self):
-        p = self._patch('<group> eg01_time1=1 lfo01_freq=5\n'
+        p = self._patch('<group> eg01_time1=1 lfo01_freqcc21=5\n'
                         '<region> sample=$D/a.wav key=60\n'
                         '<region> sample=$D/a.wav key=61 eg01_time1=1 xfin_locc1=0\n')
         patch = sfz_py.parse_patch(p)
         self.assertEqual(patch.unread.get('eg01_time1'), 2)   # group value, region 2 overrides: still one per region
-        self.assertEqual(patch.unread.get('lfo01_freq'), 2)   # group value inherited by both regions
+        self.assertEqual(patch.unread.get('lfoN_freqcc21'), 2)   # group value inherited by both regions (unplayed smoothcc form)
         self.assertNotIn('xfin_locc', patch.unread)
 
     def test_a1_filter_opcodes_are_read(self):
@@ -108,7 +108,7 @@ class TestUnreadReport(unittest.TestCase):
         lib = d / 'libs' / 'sfz' / 'a0rs'
         lib.mkdir(parents=True)
         sf.write(str(lib / 'a.wav'), np.zeros(22050, np.float32), 22050)
-        (lib / 'p.sfz').write_text('<region> sample=a.wav key=60 eg01_time1=1 lfo01_freq=5\n')
+        (lib / 'p.sfz').write_text('<region> sample=a.wav key=60 eg01_time1=1 lfo01_freqcc21=5\n')
         (d / 'presets' / 'sfzlib').mkdir(parents=True)
         (d / 'presets' / 'sfzlib' / 'a0rs.json').write_text(json.dumps(
             dict(name='a0rs', character='a0 test library', type='library', licence='test', share_alike=False,
@@ -123,7 +123,7 @@ class TestUnreadReport(unittest.TestCase):
         y, stats = sfz_rs._RS.sfz_render_track(s['patch_path'], s['spec'], s['dyn_hop'], s['dyn_vals'], s['rand'], sfz_rs._load_other)
         got = {k.split(':', 1)[1]: int(v) for k, v in stats.items() if str(k).startswith('unread:')}
         self.assertEqual(got.get('eg01_time1'), 1)
-        self.assertEqual(got.get('lfo01_freq'), 1)
+        self.assertEqual(got.get('lfoN_freqcc21'), 1)
 
     def test_opcode_cli_table_agrees_with_status_list(self):
         import sfz_libs

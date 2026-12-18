@@ -172,6 +172,23 @@ pub struct Region {
     pub pitcheg_release_oncc: BTreeMap<u32, f64>,
     pub pitcheg_start_oncc: BTreeMap<u32, f64>,
     pub pitcheg_depth_oncc: BTreeMap<u32, f64>,
+    /// A4 LFOs: the three SFZ v1 LFOs, their modulation depths (dB for `amplfo`, cents for `fillfo`/`pitchlfo`)
+    /// with their `_ccN`/`_onccN` depth terms, the SFZ v2 `lfoN` LFOs by number, and their targets by name:
+    /// `pitch`/`volume`/`amplitude`/`pan`/`width`/`cutoff`/`cutoff2`/`resonance`/`resonance2`/`eq1gain`/`eq1freq`/
+    /// `eq1bw`/`eq2...`/`eq3...` (each LFO number carries its own map)
+    pub amplfo: LfoSpec,
+    pub amplfo_depth: f64,
+    pub amplfo_depth_cc: BTreeMap<u32, f64>,
+    pub fillfo: LfoSpec,
+    pub fillfo_depth: f64,
+    pub fillfo_depth_cc: BTreeMap<u32, f64>,
+    pub pitchlfo: LfoSpec,
+    pub pitchlfo_depth: f64,
+    pub pitchlfo_depth_cc: BTreeMap<u32, f64>,
+    pub lfos: BTreeMap<u32, LfoSpec>,
+    pub lfo_targets: BTreeMap<u32, BTreeMap<String, LfoTarget>>,
+    /// A4 EQ: three bands per region (`eq1`..`eq3`); a band with only gain still uses sfizz's default freq
+    pub eq: [EqBand; 3],
     pub fil_type: String,
     pub cutoff: f64,
     pub resonance: f64,
@@ -230,6 +247,66 @@ pub struct Region {
     pub width_cc: BTreeMap<u32, f64>,
 }
 
+/// A4: one LFO (shared by the SFZ v1 `amplfo`/`fillfo`/`pitchlfo` and the SFZ v2 `lfoN` families).
+/// Waves use the sfizz/ARIA numbers: 0 triangle, 1 sine, 2 pulse 75, 3 square, 4 pulse 25,
+/// 5 pulse 12.5, 6 ramp, 7 saw (pulses are unipolar 0..1, the rest bipolar -1..1; 12 is sample & hold).
+/// `wave` is the main wave, `wave2` the optional second wave (`wave2 < 0`: none; `ratio2` its frequency
+/// ratio, `scale2`/`offset2` the same shape price as `scale`/`offset`). SFZ v1 LFOs use sine as default
+/// and never get sub-waves. CC terms are per-block additions (`freq` in Hz, `depth` in target units,
+/// `phase` in cycles, `delay`/`fade` in seconds sampled once at note-on).
+#[derive(Clone, Debug)]
+pub struct LfoSpec {
+    pub freq: f64,
+    pub delay: f64,
+    pub fade: f64,
+    pub phase: f64,
+    /// cycle count (`lfoN_count`, 0 = infinite; sfizz parses but ignores it, the plan keeps it)
+    pub count: f64,
+    pub wave: i32,
+    pub wave2: i32,
+    pub ratio2: f64,
+    pub scale2: f64,
+    pub offset2: f64,
+    pub scale: f64,
+    pub offset: f64,
+    pub freq_cc: BTreeMap<u32, f64>,
+    pub phase_cc: BTreeMap<u32, f64>,
+    pub delay_cc: BTreeMap<u32, f64>,
+    pub fade_cc: BTreeMap<u32, f64>,
+}
+
+impl Default for LfoSpec {
+    fn default() -> Self {
+        LfoSpec {
+            freq: 0.0, delay: 0.0, fade: 0.0, phase: 0.0, count: 0.0, wave: 0, wave2: -1,
+            ratio2: 1.0, scale2: 1.0, offset2: 0.0, scale: 1.0, offset: 0.0,
+            freq_cc: BTreeMap::new(), phase_cc: BTreeMap::new(), delay_cc: BTreeMap::new(), fade_cc: BTreeMap::new(),
+        }
+    }
+}
+
+/// A4: one LFO target: its static depth and the per-CC depth terms (target units at CC 127, added).
+#[derive(Clone, Debug, Default)]
+pub struct LfoTarget {
+    pub depth: f64,
+    pub oncc: BTreeMap<u32, f64>,
+}
+
+/// A4: one EQ band (`eqN`): frequency Hz, bandwidth octaves, gain dB, type (`peak` default, `lshelf`, `hshelf`),
+/// velocity terms, and per-CC terms for freq/gain/bandwidth.
+#[derive(Clone, Debug, Default)]
+pub struct EqBand {
+    pub freq: f64,
+    pub bw: f64,
+    pub gain: f64,
+    pub typ: String,
+    pub vel2freq: f64,
+    pub vel2gain: f64,
+    pub freq_cc: BTreeMap<u32, f64>,
+    pub gain_cc: BTreeMap<u32, f64>,
+    pub bw_cc: BTreeMap<u32, f64>,
+}
+
 impl Region {
     /// The region crossfades on velocity.
     pub fn vel_xf(&self) -> bool {
@@ -280,13 +357,37 @@ pub const READ_OPCODES: &[&str] = &[
     "pitcheg_vel2sustain", "pitcheg_vel2release", "pitcheg_vel2depth",
     "pitcheg_delay_oncc", "pitcheg_attack_oncc", "pitcheg_hold_oncc", "pitcheg_decay_oncc", "pitcheg_sustain_oncc",
     "pitcheg_release_oncc", "pitcheg_start_oncc", "pitcheg_depth_oncc",
+    // A4 LFOs and EQ (v1 by the *_wave default-sine rule; depths dB for amplfo, cents for the other two)
+    "amplfo_delay", "amplfo_fade", "amplfo_freq", "amplfo_depth", "amplfo_wave",
+    "amplfo_freqcc", "amplfo_depthcc", "amplfo_freq_oncc", "amplfo_depth_oncc",
+    "fillfo_delay", "fillfo_fade", "fillfo_freq", "fillfo_depth", "fillfo_wave",
+    "fillfo_freqcc", "fillfo_depthcc", "fillfo_freq_oncc", "fillfo_depth_oncc",
+    "pitchlfo_delay", "pitchlfo_fade", "pitchlfo_freq", "pitchlfo_depth", "pitchlfo_wave",
+    "pitchlfo_freqcc", "pitchlfo_depthcc", "pitchlfo_freq_oncc", "pitchlfo_depth_oncc",
+    "eq1_freq", "eq1_gain", "eq1_bw", "eq1_type", "eq1_vel2freq", "eq1_vel2gain",
+    "eq1_freqcc", "eq1_freq_oncc", "eq1_gaincc", "eq1_gain_oncc", "eq1_bwcc", "eq1_bw_oncc",
+    "eq2_freq", "eq2_gain", "eq2_bw", "eq2_type", "eq2_vel2freq", "eq2_vel2gain",
+    "eq2_freqcc", "eq2_freq_oncc", "eq2_gaincc", "eq2_gain_oncc", "eq2_bwcc", "eq2_bw_oncc",
+    "eq3_freq", "eq3_gain", "eq3_bw", "eq3_type", "eq3_vel2freq", "eq3_vel2gain",
+    "eq3_freqcc", "eq3_freq_oncc", "eq3_gaincc", "eq3_gain_oncc", "eq3_bwcc", "eq3_bw_oncc",
+    // A4 SFZ v2 LFO families (report names normalised to lfoN_*, see unread_opcode)
+    "lfoN_freq", "lfoN_delay", "lfoN_fade", "lfoN_phase", "lfoN_count", "lfoN_wave", "lfoN_offset",
+    "lfoN_ratio", "lfoN_scale", "lfoN_wave2", "lfoN_ratio2", "lfoN_scale2", "lfoN_offset2",
+    "lfoN_pitch", "lfoN_volume", "lfoN_amplitude", "lfoN_pan", "lfoN_width", "lfoN_cutoff", "lfoN_cutoff2",
+    "lfoN_resonance", "lfoN_resonance2", "lfoN_eq1gain", "lfoN_eq1freq", "lfoN_eq1bw",
+    "lfoN_eq2gain", "lfoN_eq2freq", "lfoN_eq2bw", "lfoN_eq3gain", "lfoN_eq3freq", "lfoN_eq3bw",
+    "lfoN_freq_oncc", "lfoN_delay_oncc", "lfoN_fade_oncc", "lfoN_phase_oncc", "lfoN_pitch_oncc",
+    "lfoN_volume_oncc", "lfoN_amplitude_oncc", "lfoN_pan_oncc", "lfoN_width_oncc", "lfoN_cutoff_oncc",
+    "lfoN_cutoff2_oncc", "lfoN_resonance_oncc", "lfoN_resonance2_oncc", "lfoN_eq1gain_oncc", "lfoN_eq1freq_oncc",
+    "lfoN_eq1bw_oncc", "lfoN_eq2gain_oncc", "lfoN_eq2freq_oncc", "lfoN_eq2bw_oncc", "lfoN_eq3gain_oncc",
+    "lfoN_eq3freq_oncc", "lfoN_eq3bw_oncc",
 ];
 
 /// The opcode name a raw key carries (per-controller names keep their number): mirrors `_unread_opcode`.
-pub fn unread_opcode(raw: &str) -> &str {
+pub fn unread_opcode(raw: &str) -> String {
     if let Some(n) = raw.strip_prefix("amp_velcurve_") {
         if !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit()) {
-            return "amp_velcurve";
+            return "amp_velcurve".to_string();
         }
     }
     for kind in [
@@ -298,12 +399,40 @@ pub fn unread_opcode(raw: &str) -> &str {
         "fileg_decay_oncc", "fileg_sustain_oncc", "fileg_release_oncc", "fileg_start_oncc", "fileg_depth_oncc",
         "pitcheg_delay_oncc", "pitcheg_attack_oncc", "pitcheg_hold_oncc", "pitcheg_decay_oncc", "pitcheg_sustain_oncc",
         "pitcheg_release_oncc", "pitcheg_start_oncc", "pitcheg_depth_oncc",
-    ] {
+    ]
+    {
         if raw.starts_with(kind) && raw[kind.len()..].chars().all(|c| c.is_ascii_digit()) {
-            return kind;
+            return kind.to_string();
         }
     }
-    raw
+    // A4 numbered LFOs: `lfo01_pitch_oncc21` reports as its family `lfoN_pitch_oncc`
+    if raw.strip_prefix("lfo").is_some() {
+        if let Some(name) = lfo_name(raw) {
+            return name;
+        }
+    }
+    raw.to_string()
+}
+
+/// Split `lfo<digits>_<body>`: the LFO number and the rest of the opcode. A played `_onccN` form reports as its
+/// family (`lfoN_pitch_oncc`); unplayed smooth/step/curve forms keep their number so they still report.
+fn lfo_name(raw: &str) -> Option<String> {
+    let rest = raw.strip_prefix("lfo")?;
+    let n = rest.bytes().take_while(|c| c.is_ascii_digit()).count();
+    if n == 0 || rest.as_bytes().get(n) != Some(&b'_') {
+        return None;
+    }
+    let body = &rest[n + 1..];
+    if body.is_empty() {
+        return None;
+    }
+    if let Some(i) = body.rfind("_oncc") {
+        let cc = &body[i + 5..];
+        if !cc.is_empty() && cc.bytes().all(|c| c.is_ascii_digit()) {
+            return Some(format!("lfoN_{}_oncc", &body[..i]));
+        }
+    }
+    Some(format!("lfoN_{body}"))
 }
 
 /// One parsed `.sfz`.
@@ -707,8 +836,8 @@ fn sample_path(value: Option<&String>, base: &str) -> Option<String> {
     Some(join(base, &p))
 }
 
-fn cc_ops(raw: &HashMap<String, String>) -> HashMap<&'static str, BTreeMap<u32, f64>> {
-    const KINDS: [&str; 43] = [
+fn cc_ops(raw: &HashMap<String, String>) -> HashMap<String, BTreeMap<u32, f64>> {
+    const KINDS: [&str; 73] = [
         "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc", "cutoff2_oncc", "cutoff2_cc",
         "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc", "gain_oncc", "gain_cc", "volume_oncc",
         "amplitude_oncc", "amplitude_cc", "pan_oncc", "position_oncc", "width_oncc",
@@ -717,14 +846,21 @@ fn cc_ops(raw: &HashMap<String, String>) -> HashMap<&'static str, BTreeMap<u32, 
         "fileg_decay_oncc", "fileg_sustain_oncc", "fileg_release_oncc", "fileg_start_oncc", "fileg_depth_oncc",
         "pitcheg_delay_oncc", "pitcheg_attack_oncc", "pitcheg_hold_oncc", "pitcheg_decay_oncc", "pitcheg_sustain_oncc",
         "pitcheg_release_oncc", "pitcheg_start_oncc", "pitcheg_depth_oncc",
+        // A4: v1 LFOs (freqcc/depthcc and the oncc aliases) and the EQ bands' controller terms
+        "amplfo_freqcc", "amplfo_depthcc", "amplfo_freq_oncc", "amplfo_depth_oncc",
+        "fillfo_freqcc", "fillfo_depthcc", "fillfo_freq_oncc", "fillfo_depth_oncc",
+        "pitchlfo_freqcc", "pitchlfo_depthcc", "pitchlfo_freq_oncc", "pitchlfo_depth_oncc",
+        "eq1_freqcc", "eq1_freq_oncc", "eq1_gaincc", "eq1_gain_oncc", "eq1_bwcc", "eq1_bw_oncc",
+        "eq2_freqcc", "eq2_freq_oncc", "eq2_gaincc", "eq2_gain_oncc", "eq2_bwcc", "eq2_bw_oncc",
+        "eq3_freqcc", "eq3_freq_oncc", "eq3_gaincc", "eq3_gain_oncc", "eq3_bwcc", "eq3_bw_oncc",
     ];
-    let mut out: HashMap<&'static str, BTreeMap<u32, f64>> = HashMap::new();
+    let mut out: HashMap<String, BTreeMap<u32, f64>> = HashMap::new();
     for (k, v) in raw {
         for kind in KINDS {
             if let Some(n) = k.strip_prefix(kind) {
                 if !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit()) {
                     if let (Ok(num), Some(val)) = (n.parse::<u32>(), py_float(v)) {
-                        out.entry(kind).or_default().insert(num, val);
+                        out.entry(kind.to_string()).or_default().insert(num, val);
                     }
                 }
                 break;
@@ -732,6 +868,24 @@ fn cc_ops(raw: &HashMap<String, String>) -> HashMap<&'static str, BTreeMap<u32, 
         }
     }
     out
+}
+
+/// A4 v1 LFO (`amplfo_*`, `fillfo_*`, `pitchlfo_*`): freq/delay/fade/wave + depth with its `_ccN`/`_onccN`
+/// terms (the two aliases summed). Wave defaults to sine in SFZ v1 (0 sine, 1 triangle, 2 square, 3 saw).
+/// `_depthchanaft` and the poly/channel-aftertouch forms are not read (no aftertouch in our events), they report
+/// as unread by leaving them out of `READ_OPCODES`.
+fn v1_lfo(pp: &str, cc: &mut HashMap<String, BTreeMap<u32, f64>>, raw: &HashMap<String, String>) -> (LfoSpec, f64, BTreeMap<u32, f64>) {
+    let mut spec = LfoSpec::default();
+    spec.wave = num(raw, &format!("{pp}_wave"), 0.0) as i32;
+    spec.freq = num(raw, &format!("{pp}_freq"), 0.0);
+    spec.delay = num(raw, &format!("{pp}_delay"), 0.0);
+    spec.fade = num(raw, &format!("{pp}_fade"), 0.0);
+    let mut fcc = cc.remove(&format!("{pp}_freqcc")).unwrap_or_default();
+    fcc.extend(cc.remove(&format!("{pp}_freq_oncc")).unwrap_or_default());
+    spec.freq_cc = fcc;
+    let mut dcc = cc.remove(&format!("{pp}_depthcc")).unwrap_or_default();
+    dcc.extend(cc.remove(&format!("{pp}_depth_oncc")).unwrap_or_default());
+    (spec, num(raw, &format!("{pp}_depth"), 0.0), dcc)
 }
 
 /// One region's opcodes as typed values, with the format defaults applied.
@@ -743,7 +897,90 @@ pub fn region(raw: &HashMap<String, String>, base: &str) -> Region {
     let center = pitch(g("pitch_keycenter"), Some(key.unwrap_or(60))).unwrap_or(60);
     let loop_mode = g("loop_mode").map(|s| s.trim().to_ascii_lowercase());
     let mut cc = cc_ops(raw);
+    // A4 SFZ v1 LFOs (taken before the `take` closure below so it can own `cc`)
+    let (amplfo, amplfo_depth, amplfo_depth_cc) = v1_lfo("amplfo", &mut cc, raw);
+    let (fillfo, fillfo_depth, fillfo_depth_cc) = v1_lfo("fillfo", &mut cc, raw);
+    let (pitchlfo, pitchlfo_depth, pitchlfo_depth_cc) = v1_lfo("pitchlfo", &mut cc, raw);
     let mut take = |k: &str| cc.remove(k).unwrap_or_default();
+    // A4 SFZ v2 LFOs: lfo<digits>_<body>, where body is a shape opcode (`freq`, `wave2`, ...) or a
+    // target (`pitch`, `cutoff`, `eq1gain`, ...), plain (depth) or `<target>_oncc<cc>`
+    const T: &[&str] = &["pitch", "volume", "amplitude", "pan", "width", "cutoff", "cutoff2", "resonance",
+        "resonance2", "eq1gain", "eq1freq", "eq1bw", "eq2gain", "eq2freq", "eq2bw", "eq3gain", "eq3freq",
+        "eq3bw"];
+    let mut lfos: BTreeMap<u32, LfoSpec> = BTreeMap::new();
+    let mut lfo_targets: BTreeMap<u32, BTreeMap<String, LfoTarget>> = BTreeMap::new();
+    for (k, v) in raw.iter() {
+        let Some(rest) = k.strip_prefix("lfo") else { continue };
+        let n = rest.bytes().take_while(|c| c.is_ascii_digit()).count();
+        if n == 0 || rest.as_bytes().get(n) != Some(&b'_') {
+            continue;
+        }
+        let Ok(ln) = rest[..n].parse::<u32>() else { continue };
+        let Some(val) = py_float(v) else { continue };
+        let body = &rest[n + 1..];
+        // shape opcodes
+        match body {
+            "freq" => { lfos.entry(ln).or_default().freq = val; continue; }
+            "delay" => { lfos.entry(ln).or_default().delay = val; continue; }
+            "fade" => { lfos.entry(ln).or_default().fade = val; continue; }
+            "phase" => { lfos.entry(ln).or_default().phase = val; continue; }
+            "count" => { lfos.entry(ln).or_default().count = val; continue; }
+            "wave" => { lfos.entry(ln).or_default().wave = val as i32; continue; }
+            "offset" => { lfos.entry(ln).or_default().offset = val; continue; }
+            "scale" => { lfos.entry(ln).or_default().scale = val; continue; }
+            "wave2" => { lfos.entry(ln).or_default().wave2 = val as i32; continue; }
+            "ratio2" => { lfos.entry(ln).or_default().ratio2 = val; continue; }
+            "scale2" => { lfos.entry(ln).or_default().scale2 = val; continue; }
+            "offset2" => { lfos.entry(ln).or_default().offset2 = val; continue; }
+            "ratio" => continue, // main-wave ratio is 1 in this engine (it only weights sub-waves)
+            _ => {}
+        }
+        // `<target>` or `<target>_oncc<cc>`, and the LFO's own `<param>_oncc<cc>` (freq/delay/fade/phase)
+        let (base, oncc) = match body.rfind("_oncc") {
+            Some(i) if !body[i + 5..].is_empty() && body[i + 5..].bytes().all(|c| c.is_ascii_digit()) => {
+                (&body[..i], Some(body[i + 5..].parse::<u32>().unwrap_or(0)))
+            }
+            _ => (body, None),
+        };
+        if let Some(ccn) = oncc {
+            match base {
+                "freq" => { lfos.entry(ln).or_default().freq_cc.insert(ccn, val); continue; }
+                "delay" => { lfos.entry(ln).or_default().delay_cc.insert(ccn, val); continue; }
+                "fade" => { lfos.entry(ln).or_default().fade_cc.insert(ccn, val); continue; }
+                "phase" => { lfos.entry(ln).or_default().phase_cc.insert(ccn, val); continue; }
+                _ => {}
+            }
+        }
+        if T.contains(&base) {
+            let tgt = lfo_targets.entry(ln).or_default().entry(base.to_string()).or_default();
+            match oncc {
+                Some(ccn) => { tgt.oncc.insert(ccn, val); }
+                None => { tgt.depth = val; }
+            }
+        }
+        // anything else (smoothcc/stepcc/curvecc/steps/flex-style `<body>`) stays unread by the report
+    }
+    // A4 EQ bands (sfizz defaults: 50/500/5000 Hz, one octave, peak)
+    let mut eq = [EqBand::default(), EqBand::default(), EqBand::default()];
+    for (i, &bb) in ["eq1", "eq2", "eq3"].iter().enumerate() {
+        let mut fcc = take(&format!("{bb}_freqcc"));
+        fcc.extend(take(&format!("{bb}_freq_oncc")));
+        let mut gcc = take(&format!("{bb}_gaincc"));
+        gcc.extend(take(&format!("{bb}_gain_oncc")));
+        let mut bcc = take(&format!("{bb}_bwcc"));
+        bcc.extend(take(&format!("{bb}_bw_oncc")));
+        eq[i] = EqBand {
+            freq: num(raw, &format!("{bb}_freq"), [50.0, 500.0, 5000.0][i]),
+            bw: num(raw, &format!("{bb}_bw"), 1.0),
+            gain: num(raw, &format!("{bb}_gain"), 0.0),
+            typ: g(&format!("{bb}_type")).unwrap_or("peak").trim().to_ascii_lowercase(),
+            vel2freq: num(raw, &format!("{bb}_vel2freq"), 0.0),
+            vel2gain: num(raw, &format!("{bb}_vel2gain"), 0.0),
+            freq_cc: fcc,
+            gain_cc: gcc,
+            bw_cc: bcc,
+        };
+    }
     let lower = |k: &str, d: &str| g(k).unwrap_or(d).trim().to_ascii_lowercase();
     Region {
         lorand: num(raw, "lorand", 0.0),
@@ -899,6 +1136,18 @@ pub fn region(raw: &HashMap<String, String>, base: &str) -> Region {
         pitcheg_release_oncc: take("pitcheg_release_oncc"),
         pitcheg_start_oncc: take("pitcheg_start_oncc"),
         pitcheg_depth_oncc: take("pitcheg_depth_oncc"),
+        amplfo,
+        amplfo_depth,
+        amplfo_depth_cc,
+        fillfo,
+        fillfo_depth,
+        fillfo_depth_cc,
+        pitchlfo,
+        pitchlfo_depth,
+        pitchlfo_depth_cc,
+        lfos,
+        lfo_targets,
+        eq,
         fil_type: lower("fil_type", "lpf_2p"),
         cutoff: num(raw, "cutoff", 0.0),
         resonance: num(raw, "resonance", 0.0),
@@ -994,10 +1243,11 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
                 raw.extend(group.iter().map(|(k, v)| (k.clone(), v.clone())));
                 raw.extend(o);
                 for k in raw.keys() {
-                    if READ_OPCODES.contains(&unread_opcode(k)) {
+                    let name = unread_opcode(k);
+                    if READ_OPCODES.contains(&name.as_str()) {
                         continue;
                     }
-                    *unread.entry(unread_opcode(k).to_string()).or_default() += 1;
+                    *unread.entry(name).or_default() += 1;
                 }
                 let reg = region(&raw, &base);
                 // an unknown filter type is reported like an unplayed opcode, and the region plays unfiltered
@@ -1022,6 +1272,26 @@ pub fn parse(src: &mut dyn TextSource, path: &str, text: Option<String>) -> Resu
                   &r.pitcheg_delay_oncc, &r.pitcheg_attack_oncc, &r.pitcheg_hold_oncc, &r.pitcheg_decay_oncc,
                   &r.pitcheg_sustain_oncc, &r.pitcheg_release_oncc, &r.pitcheg_start_oncc, &r.pitcheg_depth_oncc] {
             cc_used.extend(m.keys().copied());
+        }
+        // A4: v1 LFO depth/freq controllers, lfoN target and shape controllers, EQ controllers
+        for m in [&r.amplfo.freq_cc, &r.amplfo_depth_cc, &r.fillfo.freq_cc, &r.fillfo_depth_cc,
+                  &r.pitchlfo.freq_cc, &r.pitchlfo_depth_cc] {
+            cc_used.extend(m.keys().copied());
+        }
+        for s in r.lfos.values() {
+            for m in [&s.freq_cc, &s.phase_cc, &s.delay_cc, &s.fade_cc] {
+                cc_used.extend(m.keys().copied());
+            }
+        }
+        for t in r.lfo_targets.values() {
+            for tg in t.values() {
+                cc_used.extend(tg.oncc.keys().copied());
+            }
+        }
+        for b in &r.eq {
+            for m in [&b.freq_cc, &b.gain_cc, &b.bw_cc] {
+                cc_used.extend(m.keys().copied());
+            }
         }
     }
     Ok(Patch { path: path.to_string(), regions, control, sw_default, cc_used, unread })

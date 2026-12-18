@@ -69,6 +69,15 @@ already rings longer. The same PR plays `ampeg_*_onccN` stage control, `ampeg_dy
 live every 32 samples), `*_shape` bends (0 linear, positive slow start, negative fast start), and the `fileg_*` /
 `pitcheg_*` filter and pitch envelopes, all per 32-sample block.
 
+SSO vibrato include (`includes/vibrato.sfz`): `lfo01_pitch_oncc21`, `lfo01_volume_oncc21` and `lfo01_freq_oncc21`
+read CC21, with `eq1_freq=2000`, `eq1_bw=3` and `lfo01_eq1gain_oncc21=3`, `lfo01_eq1freq_oncc21=500` (the waves
+are `wave=0` triangle, `wave2=1` sine at `ratio2=0.48`, `scale2=0.2`). PR A4 plays them: the LFO waves use the
+sfizz/ARIA numbers (0 triangle, 1 sine, 2 pulse-75, 3 square, 4 pulse-25, 5 pulse-12.5, 6 ramp, 7 saw), the pulses
+are unipolar (sfizz `LFO.cpp`), EQ is the RBJ cookbook biquad, and the `*_onccN` mods re-read every 32 samples,
+so a CC21 vibrato now follows the controller; the depth opcodes read it live. To use it, drive CC21 in the track's
+CC curve or a note's `cc` block. The patch's own performance patches set its vibrato in the same include, so no
+extra vibrato is needed.
+
 ## Optional libraries and the fallback chain (`scripts/sfz_catalog.py`)
 No library is required. When one is missing, another can play the part:
 
@@ -270,6 +279,7 @@ pages). What it reads:
 | expression | `play.pedal`, `play.vel_curve`, `play.bend_range_cents` | sustain pedal, velocity remap into layers, and per-note bend range. Set a `vel_curve` when a written velocity must reach the patch's loud layer |
 | filter | `fil_type` (`lpf_1p/2p`, `hpf_1p/2p`, `bpf_2p`, `brf_2p`), `cutoff`, `resonance`, `fil_keytrack` | an RBJ biquad per voice; resonance in dB, `0` is Butterworth |
 | controllers | `loccN`/`hiccN`, `xfin_loccN`/`xfin_hiccN`/`xfout_loccN`/`xfout_hiccN`, `xfin/xfout_lovel/hivel`, `xf_cccurve`, `xf_velcurve` | controller N is the note's own `cc` curve, else the block's `cc_curves`, else the dynamics curve on its `cc` controller, else `controls`, else MIDI's power-on value |
+| LFOs + EQ (PR A4) | `amplfo_*`, `fillfo_*`, `pitchlfo_*` (delay/fade/freq/depth + `_*ccN`/`_*onccN`), `lfoN_*` (freq/delay/fade/phase/count/wave/offset/scale and sub-waves `wave2/ratio2/scale2/offset2`, targets pitch/volume/amplitude/pan/width/cutoff/cutoff2/resonance/resonance2/eqNGain/eqNFreq/eqNBw + `_onccN`), `eq1-3` (freq/bw/gain/type/vel2freq/vel2gain + controller terms) | evaluated once per 32-sample block; waves use the sfizz/ARIA numbers (0 triangle, 1 sine, 2 pulse-75, 3 square, 4 pulse-25, 5 pulse-12.5, 6 ramp, 7 saw) with unipolar pulses; pitch in cents into the read rate, volume in dB and amplitude in percent into the gain, pan/width into the pan stage, cutoff/resonance in cents/dB, EQ is the RBJ cookbook biquad; `*_depthchanaft` is not read (no aftertouch) and stays in the unread report |
 
 Output is one stereo float32 stem with every voice at its onset, deterministic for the same events and library.
 Nothing is written to disk and no audio device opens.

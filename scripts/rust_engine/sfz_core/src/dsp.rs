@@ -100,6 +100,77 @@ pub fn filter_sections(kind: &str, fc: f64, q: f64, gain_db: f64, sr: f64) -> Ve
 pub const BUTTER4_Q: [f64; 2] = [0.5412, 1.3066];
 
 /// Run biquads in series over interleaved stereo f32, in f64 state (transposed direct form II).
+/// A4 LFO waves (sfizz/ARIA numbers, `LFO.cpp::evalWave`): 0 triangle, 1 sine, 2 pulse 75, 3 square,
+/// 4 pulse 25, 5 pulse 12.5, 6 ramp, 7 saw. Uses the raw phase `u` in `[0, 1)`; the pulses are unipolar
+/// (0..1), all others bipolar (-1..1). Any other number is triangle-shaped after wrap, as sfizz's switch
+/// defaults defensively (wave 12 sample-&-hold has no holder here and is asibo triangle).
+pub fn lfo_wave(wave: i32, u: f64) -> f64 {
+    match wave {
+        1 => { // sine: -4 x (1 - |x|), x = 2u - 1
+            let x = 2.0 * u - 1.0;
+            -4.0 * x * (1.0 - x.abs())
+        }
+        2 => if u < 0.75 { 1.0 } else { -1.0 },   // pulse 75
+        3 => if u < 0.5 { 1.0 } else { -1.0 },    // square
+        4 => if u < 0.25 { 1.0 } else { -1.0 },   // pulse 25
+        5 => if u < 0.125 { 1.0 } else { -1.0 },  // pulse 12.5
+        6 => 2.0 * u - 1.0,                       // ramp
+        7 => 1.0 - 2.0 * u,                       // saw
+        _ => if u < 0.5 { 4.0 * u - 1.0 } else { 3.0 - 4.0 * u }, // triangle
+    }
+}
+
+/// A4 EQ (`eqN_type`/`eqN_freq`/`eqN_bw`/`eqN_gain`): the RBJ Audio EQ Cookbook biquads (W3C `audio-eq-cookbook`),
+/// normalised by a0, as in `sfz_py._eq_coeffs`. `kind` is `peak` (default), `lshelf` or `hshelf`; `bw` in octaves
+/// (0.001..4) enters through the cookbook's bandwidth alpha `sin(w0) * sinh((ln2/2) * bw * w0 / sin(w0))`, and
+/// the shelf slope is the bandwidth-driven one (the cookbook notes only `S = 1` is strictly monotonic, so a
+/// bandwidth shelf can overshoot slightly near the corner, as this one does). Returns `(b0, b1, b2, a1, a2)`.
+pub fn eq_biquad(kind: &str, freq: f64, bw: f64, gain: f64, sr: f64) -> [f64; 5] {
+    let f0 = freq.clamp(0.5, 0.495 * sr);
+    let bw = bw.clamp(0.001, 4.0);
+    let g = 10f64.powf(gain / 40.0);
+    let w0 = 2.0 * PI * f0 / sr;
+    let (cw, sw) = (w0.cos(), w0.sin());
+    let alpha = sw * ((0.5 * std::f64::consts::LN_2 * bw) * w0 / sw.max(1e-9)).sinh();
+    let sa = 2.0 * g.sqrt() * alpha;
+    let (mut b0, mut b1, mut b2, a0, a1, a2) = match kind {
+        "lshelf" => {
+            let a = [g * ((g + 1.0) - (g - 1.0) * cw + sa),
+                     2.0 * g * ((g - 1.0) - (g + 1.0) * cw),
+                     g * ((g + 1.0) - (g - 1.0) * cw - sa)];
+            let d = [(g + 1.0) + (g - 1.0) * cw + sa,
+                     -2.0 * ((g - 1.0) + (g + 1.0) * cw),
+                     (g + 1.0) + (g - 1.0) * cw - sa];
+            (a[0], a[1], a[2], d[0], d[1], d[2])
+        }
+        "hshelf" => {
+            let a = [g * ((g + 1.0) + (g - 1.0) * cw + sa),
+                     -2.0 * g * ((g - 1.0) + (g + 1.0) * cw),
+                     g * ((g + 1.0) + (g - 1.0) * cw - sa)];
+            let d = [(g + 1.0) - (g - 1.0) * cw + sa,
+                     2.0 * ((g - 1.0) - (g + 1.0) * cw),
+                     (g + 1.0) - (g - 1.0) * cw - sa];
+            (a[0], a[1], a[2], d[0], d[1], d[2])
+        }
+        _ => { // peak (default for any unknown type, as sfizz's EqType default)
+            (1.0 + alpha * g, -2.0 * cw, 1.0 - alpha * g,
+             1.0 + alpha / g, -2.0 * cw, 1.0 - alpha / g)
+        }
+    };
+    b0 /= a0; b1 /= a0; b2 /= a0;
+    [b0, b1, b2, a1 / a0, a2 / a0]
+}
+
+/// Apply one biquad section to a mono buffer, carrying the two state samples.
+pub fn biquad_run(x: &[f64], bq: [f64; 5], st: &mut [f64; 2]) -> Vec<f64> {
+    x.iter().map(|&x| {
+        let y = bq[0] * x + st[0];
+        st[0] = bq[1] * x - bq[3] * y + st[1];
+        st[1] = bq[2] * x - bq[4] * y;
+        y
+    }).collect()
+}
+
 pub fn biquads_stereo(y: &mut [f32], bqs: &[[f64; 5]]) {
     for bq in bqs {
         let [b0, b1, b2, a1, a2] = *bq;
@@ -309,5 +380,45 @@ mod tests {
             + (b[3] * sin + b[4] * 2.0 * sin * cos).powi(2)).sqrt();
         let db = 20.0 * (num / den).log10();
         assert!((db - 6.0).abs() < 0.5, "{db}");
+    }
+
+    #[test]
+    fn lfo_wave_shapes() {
+        // triangle: 0->-1, 0.25->0, 0.5->1, 0.75->0
+        assert!((lfo_wave(0, 0.0) + 1.0).abs() < 1e-12);
+        assert!(lfo_wave(0, 0.25).abs() < 1e-12);
+        assert!((lfo_wave(0, 0.5) - 1.0).abs() < 1e-12);
+        // sine: sfizz's -4x(1-|x|) form peaks at u=0.25 (+1) and u=0.75 (-1)
+        assert!((lfo_wave(1, 0.25) - 1.0).abs() < 1e-12);
+        assert!((lfo_wave(1, 0.75) + 1.0).abs() < 1e-12);
+        assert!(lfo_wave(1, 0.0).abs() < 1e-12);
+        // pulses are unipolar: high for frac < width
+        assert_eq!(lfo_wave(2, 0.5), 1.0);
+        assert_eq!(lfo_wave(2, 0.8), -1.0);
+        assert_eq!(lfo_wave(5, 0.1), 1.0);
+        assert_eq!(lfo_wave(5, 0.2), -1.0);
+        // square
+        assert_eq!(lfo_wave(3, 0.5), -1.0);
+        // ramp and saw are the two bipolar ramps
+        assert!(lfo_wave(6, 0.0) < -0.9 && lfo_wave(6, 0.9) > 0.7);
+        assert!(lfo_wave(7, 0.0) > 0.9 && lfo_wave(7, 0.9) < -0.7);
+    }
+
+    #[test]
+    fn eq_peak_gives_its_gain_at_centre() {
+        let b = eq_biquad("peak", 1000.0, 1.0, 6.0, 44100.0);
+        let w0 = 2.0 * std::f64::consts::PI * 1000.0 / 44100.0;
+        let (cos, sin) = (w0.cos(), w0.sin());
+        let num = ((b[0] + b[1] * cos + b[2] * (2.0 * cos * cos - 1.0)).powi(2)
+            + (b[1] * sin + b[2] * 2.0 * sin * cos).powi(2)).sqrt();
+        let den = ((1.0 + b[3] * cos + b[4] * (2.0 * cos * cos - 1.0)).powi(2)
+            + (b[3] * sin + b[4] * 2.0 * sin * cos).powi(2)).sqrt();
+        let db = 20.0 * (num / den).log10();
+        assert!((db - 6.0).abs() < 0.5, "{db}");
+        // a shelf at 100 Hz with +6 dB gives ~+6 dB at DC and ~0 at Nyquist
+        let s = eq_biquad("lshelf", 100.0, 1.0, 6.0, 44100.0);
+        let (n, d) = (s[0] + s[1] + s[2], 1.0 + s[3] + s[4]);
+        let db = 20.0 * (n / d).log10();
+        assert!((db - 6.0).abs() < 0.35, "{db}");
     }
 }
