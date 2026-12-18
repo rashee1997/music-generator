@@ -1,0 +1,49 @@
+{
+  "idea": "Deep in a tunnel of another world, survivors hold a train against the dead in the next carriage; a clock made of the train's own wheels counts down their chance, stops dead once when they cut the carriage loose, and starts again as the train bursts out with something still aboard.",
+  "hook": {
+    "track": "tune_horns",
+    "at_bar": 10,
+    "shape": "D-A-Bb, short-short-long, cut to the 7/8 grouping (1+1+1.5 beats = 2+2+3 eighths): a rising fifth then a semitone step leaning on the fifth; answered A-G-F-E landing open on the ninth. The solo voice later climbs it D, E, G in the horde; the choir finally sings it square in 4/4 at half speed in the last stand."
+  },
+  "form": [
+    "The clock (bars 1-7, 4/4): only the wheel ticks, a heartbeat and the dead's one scraped glass note G#3 against the D below: a tritone that never moves. The square bar is the calm before it breaks.",
+    "Breach and fight (8-24, 7/8 as 2+2+3): BRAAM at the door; the low string engine starts on the 2+2+3 cell and never stops; the horns state the call (bar 10), twice, sequence it up a fourth over Gm and Eb, then twist it onto A with a flat ninth.",
+    "Lights out (25-26, 5/4 as 3+2): everything but the clock and heartbeat goes; the bar is lopsided; a semitone cluster D-Eb-E creeps in one voice at a time in the breathing choir.",
+    "The horde (27-38, 7/8): the engine doubles to sixteenths over a D pedal, the solo voice cries the call for the first time and climbs it D, E, G; strings rise without end.",
+    "Cut loose (39, 4/4): the clock stops for the only time in the cue; near silence and a reversed swell.",
+    "Last stand (40-49, 4/4): biggest hit; the survivors find their footing: choir and brass sing the call square at half speed over a D/G#m polychord, the solo voice soars above and peaks on C6 at bar 47.",
+    "Out of the tunnel (50-54, 4/4 x3, 7/8, 5/4): all falls away to clock and heartbeat, the bar stumbles (7/8 then 5/4), one last enormous hit on a D-G#-Eb cluster on bar 54, the glass note slides up again: not over."
+  ],
+  "orchestration": [
+    "rail_clock (invented rail_marimba) owns the high tick A5/G#5; nothing else lives at C5-C6 short.",
+    "string_engine (VSCO celli + basses spiccato) owns D2-A3 eighths; the sub_bass owns everything under 80 Hz; low brass only on hits.",
+    "tune_horns (hybrid hollywood_brass) carries the call F3-Eb5 in the fight; the solo voice (bulgarian_chant, cinematic) carries it D4-Eb5 in the horde and the descant A5-C6 in the last stand; the choir (classical_choir, powerful) carries it D4-G5 in the last stand.",
+    "high_strings (hybrid hollywood_strings) hold the chords G4-A5 and the endless rise; glass_cello is the dead, one note, never a tune.",
+    "BRAAM, trailer_impact, riser, epic percussion and modelled timpani mark the four turning points only (bars 8, 23, 37, 50)."
+  ],
+  "bold_choices": [
+    {
+      "choice": "The train's wheel clock ticks every beat at one steady speed (136 BPM, the rail-joint rate of 12 m rails at about 98 km/h) while the bar around it changes with the story: 4/4 calm, 7/8 fight, 5/4 dark, 4/4 last stand, a stumbling 7/8-5/4 ending.",
+      "why": "The person asked why a twisting scene should be square; the meter is the twist: the machine stays steady, the people lose their balance and only find a square bar when they make their stand.",
+      "evidence": "score meter_plan at bars 8, 25, 27, 39, 53, 54; rail_clock every beat"
+    },
+    {
+      "choice": "The clock stops once, at bar 36, when the carriage is cut loose.",
+      "why": "A pulse that has never stopped for 60 seconds makes its one absence the loudest moment before the last stand's hit.",
+      "evidence": "rail_clock rests through bar 39; the hit on bar 40 beat 1"
+    },
+    {
+      "choice": "The dead get no melody: one bowed glass note, G#3, a tritone from the home D, that slides up and never resolves, and is the last sound of the cue.",
+      "why": "The Joker idea (a sound, not a tune) applied to the horde; the tritone against the D pedal is the threat, and ending on it is the cliffhanger.",
+      "evidence": "glass_cello at bars 1-7, 25-26 and 53-54; final chord D-G#-Eb"
+    }
+  ],
+  "generic_version": "A square 4/4 trailer with taiko, a braam every four bars, a choir aah pad from the first bar, a string ostinato that never changes chord, and a triumphant major ending.",
+  "copy_ok": [
+    "rail_clock",
+    "heartbeat",
+    "sub_bass",
+    "string_engine"
+  ],
+  "max_copy_share": 0.5
+}

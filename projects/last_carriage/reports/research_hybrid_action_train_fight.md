@@ -318,7 +318,7 @@ TinyFish is not installed in this session (no skill, no key); these come from or
 
 ## Decisions taken from this research
 
-- Meter 4/4 at 136 BPM (the user asked for a steady 4/4; the pulse IS the subject: a train and a countdown). Rejected: 7/8 chase (the user ruled it out; also breaks the rail-joint grid), 5/4 (a limp, not a machine).
+- Meter plan (the person chose it after asking why a twisting scene should stay in 4/4): the rail clock ticks every beat at 136 BPM throughout (rail-joint rate) while the bar changes with the story: 4/4 clock (bars 1-7), 7/8 2+2+3 fight (8-24), 5/4 3+2 lights out (25-26), 7/8 horde (27-38), 4/4 cut (39, clock stops), 4/4 last stand (40-49), 4/4 x3 + 7/8 + 5/4 ending (50-54) = 54 bars, 204 beats, 90.0 s. Rejected: 4/4 throughout (too square for the twists; the person said so), 7/8 throughout (no arrival for the last stand: the square bar there is the survivors finding their footing).
 - Key centre D minor area with an octatonic cell for the zombie material; tension devices: tritone pedal (D/G#), semitone cluster in strings, staggered cluster before the twist, polychord (D minor over G# minor) at the last stand. Final chord unresolved (cliffhanger) unless the plan says otherwise.
 - Carriers: a pulse that never stops (rail-joint clock + low-string two-note ostinato + synth pulse), low brass/BRAAM only at 3-4 turning points, constant percussion from 0:22, a Shepard-type rising string/synth line in the last build.
 - Loudness: film cue, target about -14 LUFS integrated for the stereo master (film/video mastering figure above); a binaural headphone copy judged on its own target.

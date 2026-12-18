@@ -2,13 +2,13 @@
 
 <!-- Written by scripts/plan_gate.py from direction/plan.json. Edit plan.json, not this file. -->
 
-**Status:** Approved by the person.
+**Status:** Changed after the person approved it: waiting for their yes again.
 
 **What the person asked for:** "read the skill and agentmd follow the instruction , create a indian action film score train scene , its complyely otherworld , Fight between zompies and survivors in the train under the tunnel last cahnce to survive with hi tense fight twists turns, resarch deeply using tiny fish only crate 90 sec action cue with the using the pattern of nolan and zimmer and ARR rahman but dont use indian instruemnts full western , full immersive binural steroe resarch first then plan use 15 types of hybrid , invented and natural instruemnts if need downlaod extra sfz library to patch missing instruemnts , but instruemnet should not be clashed also use vocals . chose steady beats or 4/4 meter its hi tesne scene"
 
-**Approved by the person** (2026-12-18T04:52:10+00:00): "Yes, approve it (picked: direction A, cliffhanger, keep both twists, all rights reserved)"
+**Approved earlier, for an older version of the plan** (2026-12-18T04:52:10+00:00): "Yes, approve it (picked: direction A, cliffhanger, keep both twists, all rights reserved)"
 
-Plan digest: `970cbf4cb073`
+Plan digest: `2fcdb1807f4b`
 
 ## The plan, in everyday words
 
@@ -18,14 +18,14 @@ A 90-second, very tense action cue for a fight between survivors and zombies on 
 Where it plays: under the film scene, loud and up front like an action trailer, leaving room for screams and crashes
 Length: about 1:30
 Feeling: starts dread: something is already on the train with us, and the clock is running, ends desperate courage, then shock: they made it out, but it is not over
-  0:00: only the ticking of the wheels, a low heartbeat pulse, and one scraped glassy note sliding up: the dead are in the next carriage
-  0:12: a huge brass blast as the door gives way; the strings start running and do not stop
-  0:22: full fight: big drums on a steady beat, brass jabs, the survivors' short three-note call on the horns
-  0:40: twist one: the lights die; almost everything stops except the ticking and a breathing choir, about four seconds of near silence
-  0:45: the horde floods in: drums double up, the strings climb and climb, and a solo voice cries out the survivors' tune for the first time
-  1:02: twist two: they cut the carriage loose; a cut to silence, a sound sucked backwards, then the biggest hit of the cue
-  1:04: the last stand: the whole choir and the brass sing the survivors' tune huge, the solo voice soars above it
-  1:22: the train bursts out of the tunnel: everything falls away to the ticking, one last enormous hit, and the glassy note slides up again: not over
+  0:00: only the steady ticking of the wheels, a low heartbeat, and one scraped glassy note sliding up: the dead are in the next carriage
+  0:12: a huge brass blast as the door gives way; the strings start running in an uneven seven-count that leans forward and does not stop
+  0:20: full fight: big drums in the uneven seven-count, brass jabs, the survivors' short three-note call on the horns
+  0:39: twist one: the lights die; almost everything stops except the ticking and a breathing choir, and the beat goes lopsided (five-count)
+  0:43: the horde floods in: drums double up, the strings climb and climb, a solo voice cries out the survivors' tune for the first time
+  1:02: twist two: they cut the carriage loose; the ticking stops for the only time, a sound sucked backwards
+  1:03: the biggest hit; the last stand: the survivors find their footing on a steady four-count, choir and brass sing their tune huge, the solo voice soars above
+  1:21: the train bursts out of the tunnel: everything falls away to the ticking, the beat stumbles once more, one last enormous hit, and the glassy note slides up again: not over
 The tune is carried by: the horns first (as a short call), then a solo voice, then the full choir and brass at the last stand
 Sounds like: a dark, modern film action score: orchestra with blended and invented instruments, heavy drums, deep brass blasts, metallic train-wheel ticking, and voices; huge but clear, each instrument in its own space
 Leaves out: Indian instruments and Indian singing styles; a gentle or happy ending; a mushy wall of sound where instruments fight each other
