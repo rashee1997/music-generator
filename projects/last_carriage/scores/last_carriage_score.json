@@ -5875,9 +5875,15 @@
     },
     {
      "t": 183.5,
-     "d": 15.5,
+     "d": 7.75,
      "p": 26,
      "v": 92
+    },
+    {
+     "t": 191.5,
+     "d": 7.5,
+     "p": 26,
+     "v": 96
     },
     {
      "t": 199.0,
@@ -6331,28 +6337,28 @@
      "d": 4.75,
      "p": 62,
      "v": 118,
-     "art": "marcato"
+     "art": "sustain"
     },
     {
      "t": 199.0,
      "d": 4.75,
      "p": 68,
      "v": 118,
-     "art": "marcato"
+     "art": "sustain"
     },
     {
      "t": 199.0,
      "d": 4.75,
      "p": 75,
      "v": 118,
-     "art": "marcato"
+     "art": "sustain"
     },
     {
      "t": 199.0,
      "d": 4.75,
      "p": 81,
      "v": 127,
-     "art": "marcato"
+     "art": "sustain"
     }
    ]
   },
@@ -7370,14 +7376,14 @@
      "d": 4.0,
      "p": 50,
      "v": 122,
-     "art": "marcato"
+     "art": "sustain"
     },
     {
      "t": 199.0,
      "d": 4.0,
      "p": 56,
      "v": 122,
-     "art": "marcato"
+     "art": "sustain"
     }
    ]
   },
@@ -7475,7 +7481,7 @@
      "d": 4.0,
      "p": 38,
      "v": 118,
-     "art": "marcato"
+     "art": "sustain"
     }
    ]
   },
@@ -7575,7 +7581,7 @@
   {
    "name": "drums",
    "role": "drum",
-   "instrument": "lc_drums",
+   "instrument": "hybrid:lc_drums",
    "notes": [
     {
      "t": 28.0,
@@ -8826,6 +8832,24 @@
      "v": 122
     },
     {
+     "t": 187.5,
+     "d": 4.0,
+     "p": 34,
+     "v": 58
+    },
+    {
+     "t": 191.5,
+     "d": 4.0,
+     "p": 34,
+     "v": 66
+    },
+    {
+     "t": 195.5,
+     "d": 3.5,
+     "p": 50,
+     "v": 96
+    },
+    {
      "t": 199.0,
      "d": 4.5,
      "p": 36,
@@ -9899,7 +9923,7 @@
   {
    "name": "low_piano",
    "role": "bass",
-   "instrument": "lc_piano_low",
+   "instrument": "hybrid:lc_piano_low",
    "notes": [
     {
      "t": 87.5,

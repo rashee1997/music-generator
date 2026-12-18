@@ -1626,7 +1626,11 @@
     },
     {
      "bar": 50,
-     "notes": "D1:15.5:92"
+     "notes": "D1:7.75:92"
+    },
+    {
+     "bar": 52,
+     "notes": "D1:7.5:96"
     },
     {
      "bar": 54,
@@ -1918,12 +1922,12 @@
     },
     {
      "bar": 54,
-     "notes": "D4+G#4+Eb5:4.75:118:marcato",
-     "why": "the last hit: nothing resolves"
+     "notes": "D4+G#4+Eb5:4.75:118:sustain",
+     "why": "the last hit, held: nothing resolves"
     },
     {
      "bar": 54,
-     "notes": "A5:4.75:127:marcato"
+     "notes": "A5:4.75:127:sustain"
     }
    ]
   },
@@ -2373,8 +2377,8 @@
     },
     {
      "bar": 54,
-     "notes": "D3+G#3:4:122:marcato",
-     "why": "the last hit"
+     "notes": "D3+G#3:4:122:sustain",
+     "why": "the last hit, held"
     }
    ]
   },
@@ -2477,8 +2481,8 @@
     },
     {
      "bar": 54,
-     "notes": "D2:4:118:marcato",
-     "why": "the last hit"
+     "notes": "D2:4:118:sustain",
+     "why": "the last hit, held"
     }
    ]
   },
@@ -2578,7 +2582,7 @@
   {
    "name": "drums",
    "role": "drum",
-   "instrument": "lc_drums",
+   "instrument": "hybrid:lc_drums",
    "unpitched": true,
    "why": "recorded orchestral percussion on its drum-map keys",
    "phrases": [
@@ -2744,6 +2748,16 @@
      "notes": "36+49:2:122"
     },
     {
+     "bar": 51,
+     "notes": "34:4:58 34:4:66",
+     "why": "the bass drum rubbed under the heartbeat: the train still rumbling as the music falls away"
+    },
+    {
+     "bar": 53,
+     "notes": "50:3.5:96",
+     "why": "a suspended-cymbal swell into the last hit"
+    },
+    {
      "bar": 54,
      "notes": "36+49+46:4.5:124"
     }
@@ -2873,7 +2887,7 @@
   {
    "name": "low_piano",
    "role": "bass",
-   "instrument": "lc_piano_low",
+   "instrument": "hybrid:lc_piano_low",
    "why": "one struck instrument in the dark",
    "phrases": [
     {

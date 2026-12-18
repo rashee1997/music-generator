@@ -14,7 +14,7 @@
       "name": "body",
       "source": "model",
       "instrument": "timpani",
-      "gain_db": -1.0,
+      "gain_db": -5.0,
       "why": "membrane body on the home D"
     },
     {
@@ -23,7 +23,7 @@
       "library": "vsco2_ce",
       "instrument": "orch_perc",
       "transpose": -2,
-      "gain_db": -3.0,
+      "gain_db": -7.0,
       "why": "orchestral bass drum (key 36)"
     },
     {
@@ -32,7 +32,7 @@
       "library": "vsco2_ce",
       "instrument": "orch_perc",
       "transpose": 11,
-      "gain_db": -9.0,
+      "gain_db": -13.0,
       "hpf_hz": 400.0,
       "why": "crash (key 49) for the top of the hit"
     }

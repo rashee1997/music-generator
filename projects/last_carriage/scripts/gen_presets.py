@@ -118,9 +118,9 @@ hybrids = {
         "character": "INVENTED: the turning-point impact. A struck timpani model on the low D, a recorded bass drum and a crash at drum-map keys, all in one hit.",
         "invention": True, "sustain": False, "range": [38, 50], "family": "struck_membrane", "role": "fx",
         "layers": [
-            {"name": "body", "source": "model", "instrument": "timpani", "gain_db": -1.0, "why": "membrane body on the home D"},
-            {"name": "kick", "source": "sfz", "library": "vsco2_ce", "instrument": "orch_perc", "transpose": -2, "gain_db": -3.0, "why": "orchestral bass drum (key 36)"},
-            {"name": "crash", "source": "sfz", "library": "vsco2_ce", "instrument": "orch_perc", "transpose": 11, "gain_db": -9.0, "hpf_hz": 400.0, "why": "crash (key 49) for the top of the hit"}],
+            {"name": "body", "source": "model", "instrument": "timpani", "gain_db": -5.0, "why": "membrane body on the home D"},
+            {"name": "kick", "source": "sfz", "library": "vsco2_ce", "instrument": "orch_perc", "transpose": -2, "gain_db": -7.0, "why": "orchestral bass drum (key 36)"},
+            {"name": "crash", "source": "sfz", "library": "vsco2_ce", "instrument": "orch_perc", "transpose": 11, "gain_db": -13.0, "hpf_hz": 400.0, "why": "crash (key 49) for the top of the hit"}],
         "spatial": sp(0.0, 0.0, 6.0, False, "a hit keeps its punch outside the head filter (Atmos practice for centred impacts)", kind="bed"),
         "fx": "lc_impact_bloom"},
     "lc_glass_dead": {
@@ -139,6 +139,21 @@ hybrids = {
             {"name": "body", "source": "sfz", "library": "vsco2_ce", "instrument": "flute", "gain_db": -8.0, "delay_ms": 25.0, "why": "a recorded flute (sustain_nv per note) under the model's breath"}],
         "spatial": sp(-30.0, 10.0, 1.5, True, "breath close around the head in the black carriage"),
         "fx": "lc_breath_dark"},
+    "lc_drums": {
+        "character": "INVENTED: the drum ensemble. Recorded orchestral percussion on its drum-map keys (bass drum 36, snare 38, taps 37, rolls 39, brake drum 68, crash 49, gong 46, rubbed bass drum 34, suspended-cymbal swell 50), with a timpani model tuned to the home D sounding only under the bass drum, so every kick is pitched to the key.",
+        "invention": True, "sustain": False, "range": [32, 104], "family": "struck_membrane", "role": "drum",
+        "layers": [
+            {"name": "kit", "source": "sfz", "library": "vsco2_ce", "instrument": "orch_perc", "gain_db": -10.0, "why": "the recorded kit; -10 dB because the raw stem peaked +7.4 dBFS"},
+            {"name": "tuned_kick", "source": "model", "instrument": "timpani", "pitch_range": [35, 36], "transpose": 2, "gain_db": -16.0, "lpf_hz": 300.0, "vel_xfade": [70, 127], "why": "a membrane on D2 (MIDI 38, inside the model's range, lesson E25) under the loud bass-drum strokes only"}],
+        "spatial": sp(0.0, 0.0, 6.5, False, "drums keep their punch outside the head filter", kind="bed"),
+        "fx": "lc_drums_punch"},
+    "lc_piano_low": {
+        "character": "INVENTED: the low piano in the dark. A recorded piano strikes the D octaves and a modelled grand's strings ring under it, so the low strokes have a body that keeps sounding after the hammer.",
+        "invention": True, "sustain": False, "range": [24, 60], "family": "struck_string", "role": "bass",
+        "layers": [
+            {"name": "piano", "source": "sfz", "library": "vsco2_ce", "instrument": "piano", "gain_db": -13.0, "why": "the recorded piano; -13 dB because the raw stem peaked +9.8 dBFS"},
+            {"name": "strings", "source": "model", "instrument": "piano_grand", "gain_db": -18.0, "lpf_hz": 1200.0, "why": "the modelled grand's string body under the low strokes"}],
+        "spatial": sp(-15.0, 0.0, 4.0, True, "one close instrument in the dark, head-filtered")},
     "lc_braam": {
         "character": "INVENTED: the BRAAM, built from real brass only. A recorded trombone section and tuba blast the low D in marcato, with a trumpet model's lip-reed flare an octave up giving the swell its rasp; no synth layer, no drive.",
         "invention": True, "sustain": True, "range": [38, 55], "family": "blown_brass", "role": "fx",
@@ -174,6 +189,9 @@ for src, nm, ch, spat in [
     with open(os.path.join(ROOT, 'references', 'data', 'presets', 'hybrids', src + '.json')) as fh:
         h = json.load(fh)
     h.update(name=nm, character=ch, spatial=spat)
+    if nm == "lc_brass":                      # the raw horn stem peaked +7.7 dBFS: 10 dB off every layer
+        for ly in h["layers"]:
+            ly["gain_db"] = round(float(ly.get("gain_db", 0.0)) - 10.0, 1)
     h["sources"] = list(h.get("sources") or []) + [f"copied from the shipped hybrid {src} (layers unchanged), seated for Last Carriage", "vsco_stage_section", KB]
     w('hybrids', nm, h)
 
@@ -199,17 +217,9 @@ inst("lc_trombones", "Trombones: stabs at the turning points and long roots unde
 inst("lc_tuba", "Tuba: the floor of the last stand and the four hits, never under 80 Hz for long (the sub owns it).",
      "blown_brass", "bass", sp(28.0, 0.0, 8.5, True, "brass row, beside the trombones"),
      {"sfz": {"library": "vsco2_ce", "instrument": "tuba", "tail_s": 1.5, "articulation_default": "sustain"}}, [VS, RES, KB])
-inst("lc_drums", "The drum ensemble, all recorded orchestral percussion on its drum-map keys: bass drum (36), snare (38), snare taps (37) and rolls (39), the brake drum (68) as the train's metal, crash (49) and gong (46) at the hits.",
-     "struck_membrane", "drum", sp(0.0, 0.0, 6.5, False, "drums keep their punch outside the head filter", kind="bed"),
-     {"sfz": {"library": "vsco2_ce", "instrument": "orch_perc", "tail_s": 2.5, "articulation_default": "hit"}, "fx": "lc_drums_punch"},
-     [VS + " Keys read from GM-StylePerc.sfz regions.", RES, KB])
 inst("lc_timpani", "Modelled timpani: rolls into the hits and D/G# strokes marking the fight's two-bar phrases.",
      "struck_membrane", "drum", sp(-10.0, 0.0, 9.0, False, "timpani keep their punch outside the head filter", kind="bed"),
      {"instrument": "synth:timpani"}, [SRC_MODEL.replace('<model>', 'timpani'), RES, KB])
-inst("lc_piano_low", "A low piano in the dark: struck D octaves under the lights-out cluster and at the last hits.",
-     "struck_string", "bass", sp(-15.0, 0.0, 4.0, True, "one close instrument in the dark, head-filtered"),
-     {"sfz": {"library": "vsco2_ce", "instrument": "piano", "tail_s": 3.0, "articulation_default": "sustain"}}, [VS, RES, KB])
-
 # ------------------------------------------------------------------ voices (vocal engine)
 VSRC = ["references/data/vocal-engine-data/styles.json", "references/instruments-and-vocals/vocals-and-choirs.md", RES,
         "lessons E07, E20, E26 (choir layers, wide velocity steps, ragged entries)"]

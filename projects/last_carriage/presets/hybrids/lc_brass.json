@@ -13,14 +13,14 @@
       "source": "sfz",
       "library": "vsco2_ce",
       "instrument": "horn",
-      "gain_db": -1.0,
+      "gain_db": -11.0,
       "why": "recorded French horn section with natural hall weight"
     },
     {
       "name": "brass_flare",
       "source": "model",
       "instrument": "trumpet",
-      "gain_db": -8.0,
+      "gain_db": -18.0,
       "hpf_hz": 650.0,
       "env_mode": "attack",
       "attack_ms": 140.0,
