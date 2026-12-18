@@ -1,5 +1,5 @@
 {
-  "_what": "How a harder strike changes a per-note sampled part: a brief pitch rise (string tension) and a brighter low-pass (MIDI CC74). Read by scripts/strike_response.py; a track or an instrument preset overrides any key with its own `strike_response` block, and `pitch_droop_cents` on a track or preset is the shortcut for pitch_droop.cents (0 switches the droop off).",
+  "_what": "How a harder strike changes a per-note sampled part: a brief pitch rise (string tension) and a brighter low-pass (MIDI CC74). Read by scripts/sounddesign/strike_response.py (legacy import scripts/strike_response.py); a track or an instrument preset overrides any key with its own `strike_response` block, and `pitch_droop_cents` on a track or preset is the shortcut for pitch_droop.cents (0 switches the droop off).",
   "pitch_droop": {
     "cents": 6.5,
     "vel_floor": 0.55,

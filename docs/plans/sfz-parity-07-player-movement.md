@@ -121,6 +121,19 @@ already reads instead of inventing new ones:
 - `tests/test_sfz_slur_and_env.py`: `player.legato: false` keeps today's slur join.
 - `tests/test_sfz_rs.py`: Rust and Python renders of the fixtures match within 1e-4.
 
+## Coordination with [shared scripts modularization](scripts-modularization.md)
+
+Keep the SFZ player boundary stable while A7 is active: `scripts/sfz_render.py` continues to own SFZ track setup,
+`scripts/sfz_py.py` remains the Python reference, and `scripts/rust_engine/sfz_core/` remains the shared native
+and WASM implementation. Do not relocate these files, alter their build paths, or combine player movement with a
+package move. The unrelated `scripts/` domains can be modularized independently.
+
+Preserve `render_natural.py`'s documented behavior and its GM/SFZ dispatch boundary. If the general refactor moves
+the track `vibrato` contract or any shared humanizer helper, keep the current import/API available and run both
+the GM vibrato tests and A7's SFZ movement tests; no new per-note movement owner may be introduced by the
+reorganization. Once A8 is complete, review the SFZ group for a dedicated migration slice with compatibility
+wrappers for existing imports and commands.
+
 ## Risks
 - Twin detection by file name can pair the wrong files; the ingest report lists every pair it made.
 - A fixed attack sweep on every note becomes its own pattern; the sweep length and depth take small per-note

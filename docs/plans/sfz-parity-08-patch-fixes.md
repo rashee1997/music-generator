@@ -221,6 +221,20 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
   of a library writes the `CHOOSE` file, a second use does not overwrite it.
 - `cargo test -p sfz_core fixed_fixtures`.
 
+## Coordination with [shared scripts modularization](scripts-modularization.md)
+
+A8's SFZ tools are a single user-facing workflow and must not be stranded by the broader `scripts/` restructuring.
+Keep these root command/import paths stable through A8: `scripts/sfz_libs.py`, `scripts/sfz_patchfix.py`,
+`scripts/sfz_fixes_gate.py`, `scripts/preflight_lint.py`, `scripts/setup_project.py`, `scripts/presets.py`,
+`scripts/sfz_render.py`, and `scripts/rust_engine/`. New commands remain invocable as written in this plan
+(`python scripts/sfz_libs.py fix ...` and `python scripts/sfz_patchfix.py analyse ...`).
+
+Implementation helpers may live in a cohesive package only if the existing root modules stay as thin, tested
+entrypoints/facades and the SFZ workflow does not acquire another overlay or registry layer. The parser,
+patch applier, gate, preset loading, and preview/native lookup must have one clear owner each. Keep project-local
+fixed files and preset paths unchanged. The broader modularization's SFZ migration happens after A8, in a
+separate change that updates imports, references, instructions, and CI path filters together.
+
 ## Risks
 - A glob can match more patches than meant; `fix --dry-run` lists every patch and rule before writing.
 - A mandatory gate adds a step to every new SFZ project; the `CHOOSE` file and a one-line `review` keep it short,

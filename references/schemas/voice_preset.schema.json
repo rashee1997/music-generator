@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/rashee1997/music-generator/references/schemas/voice_preset.schema.json",
   "title": "Voice preset",
-  "description": "references/data/presets/voice/<name>.json (or a project's presets/voice/): a repair and tone chain for a recorded voice, its loudness target with the delivery spec it comes from, how far it ducks the music, and the limits the gate measures it against (voice_engine/preset.py, scripts/voice_gate.py).",
+  "description": "references/data/presets/voice/<name>.json (or a project's presets/voice/): a repair and tone chain for a recorded voice, its loudness target with the delivery spec it comes from, how far it ducks the music, and the limits the gate measures it against (voice_engine/preset.py, scripts/quality/voice_gate.py).",
   "type": "object",
   "required": [
     "name",

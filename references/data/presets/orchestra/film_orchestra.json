@@ -1,6 +1,6 @@
 {
   "name": "film_orchestra",
-  "character": "The full film scoring orchestra as a template: the five families, how many players each section has, where they sit on the scoring stage, and the voicings and doublings a film cue leans on. Read by preflight.film_sections (scripts/film_sections.py), which only warns.",
+  "character": "The full film scoring orchestra as a template: the five families, how many players each section has, where they sit on the scoring stage, and the voicings and doublings a film cue leans on. Read by preflight.film_sections (scripts/media/film_sections.py; legacy import scripts/film_sections.py), which only warns.",
   "status": "starting value",
   "provenance": "Section sizes are the usual large symphonic layout (strings 16-14-12-10-8, triple woodwinds, six horns). Seats match the decca_tree_scoring rig. Voicings and doublings are common practice (Rimsky-Korsakov, Principles of Orchestration, 1922, public domain). None of it is a rule for a given cue.",
   "families": {

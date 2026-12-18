@@ -1047,7 +1047,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += mics_gate.rows(score)
     import spatial_choice_gate
     rows += spatial_choice_gate.rows(score)
-    import film_sections
+    from media import film_sections
     rows += film_sections.rows(score)
     rows += performance_rows(score, lookup)
     import plan_gate
@@ -1055,7 +1055,7 @@ def checks(score, project_dir=None, lookup=None, patch_range=None, probe=True, r
     rows += brief_rows(score, project_dir)
     import notes_plan
     rows += notes_plan.preflight_rows(score, project_dir)
-    import preflight_levels
+    from quality import preflight_levels
     rows += preflight_levels.checks(score)
     import roughness_forecast
     rows += roughness_forecast.forecast_rows(score, lambda name_kind, name=None: lookup(*(name_kind if isinstance(name_kind, tuple) else ('instrument', name_kind))) if name is None else lookup(name_kind, name))

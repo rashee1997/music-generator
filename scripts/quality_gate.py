@@ -2052,7 +2052,8 @@ def _features_rows(score, sheet, out):
     """Musical structure, advisory (tier 3): does the theme develop, are the voices independent, does the form return,
     is the meter plan playable, does the harmony move?
 
-    The measurements live in `scripts/features_report.py` (motivic, counterpoint, meter, form). They are telemetry:
+    The measurements live in `scripts/quality/features_report.py`
+    (motivic, counterpoint, meter, form). They are telemetry:
     each row is PASS, WARN or INFO and none of them can FAIL, because none of these numbers has been calibrated on a
     corpus and a form is a decision about the piece. A crash is reported as INFO rather than breaking the gate.
     """

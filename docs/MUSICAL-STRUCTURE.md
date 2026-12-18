@@ -19,7 +19,7 @@ and none of them could be fixed by another threshold.
 | `theory.py` (extended) | secondary dominants (`V/V`), slash basses (`I/E`), cadence classification, pivot chords | `feature.harmony` |
 | `scripts/meter.py` | validated `meter_plan`, shared bar map, metric modulation, tuplets | `feature.meter` |
 | `scripts/form.py` | section windows, hook returns, payoff check | `feature.form` |
-| `scripts/features_report.py` | the five rows in one scoreboard; called by `quality_gate._features_rows` | `feature.report` on failure |
+| `scripts/quality/features_report.py` (`scripts/features_report.py` remains the CLI/import shim) | the structural rows in one scoreboard; called by `quality_gate._features_rows` | `feature.report` on failure |
 | `scripts/notation_export.py` | MusicXML 4.0 parts and expressive MIDI (CC11, pitch bends, tempo map) | delivery |
 | `scripts/adaptive_export.py` | adaptive manifest (sections, layers, curves, transitions, stingers) + validation + seam verification | delivery |
 | `scripts/reference_match.py` | tonal balance, loudness/LRA/crest/width/true peak against a reference, bounded proposal | mixing |

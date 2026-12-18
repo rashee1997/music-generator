@@ -71,7 +71,7 @@ real round robins, ensemble spread, pitch-dependent attack): `knowledgebase/soun
 ## 2d. Strike response per note: pitch droop and CC74 (`strike_response`)
 
 A per-note part (microtones, glides, sustained patches, or `per_note_channels: true`) also gets, from each note's written velocity (data:
-`references/data/presets/strike/strike_response.json`, code `scripts/strike_response.py`):
+`references/data/presets/strike/strike_response.json`, code `scripts/sounddesign/strike_response.py`):
 
 - **Pitch droop.** For a struck or plucked role (`pluck`, `arp`, `ostinato`, `melody`, `lead`, `bass`, or `expression` `pluck` / `mallet`; never a bowed or
   breath-driven note) above velocity 0.55 the note starts up to `cents` (6.5) sharp and settles with a 45 ms constant:

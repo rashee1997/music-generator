@@ -50,5 +50,18 @@ Status: plan only. No code changed.
   cents, same on re-render. `bend_up=1200` beats `play.bend_range_cents`.
 - `tests/test_sfz_libs.py`: `opcodes --status-table` lists no "unread" row for SSO or VSCO fixtures.
 
+## Coordination with [shared scripts modularization](scripts-modularization.md)
+
+The shared `scripts/` modularization may proceed in unrelated domains while A6 is in flight, but A6's public
+command and implementation paths are held stable for this PR: `scripts/sfz_libs.py`, `scripts/sfz_py.py`,
+`scripts/sfz_render.py`, `scripts/preflight_lint.py`, `scripts/rust_engine/`, and their tests/fixtures. Do not
+move these files or change how the native/WASM build finds them as part of A6. Keep the documented
+`python scripts/sfz_libs.py opcodes ...` command working.
+
+If a shared non-SFZ module needs to move, preserve its existing import/CLI path with a thin compatibility wrapper
+and test both the wrapper and the new package import. Update documentation paths alongside that independent move.
+After A8, the SFZ files can be assessed as a separate modularization slice; this plan does not pre-emptively
+specify their destination package.
+
 ## Risks
 - `set_ccN` changes the starting sound of every SSO part that sends no curve (it now starts where SSO meant).

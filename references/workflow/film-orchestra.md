@@ -18,7 +18,8 @@ A sampled section already holds several players (VSCO, SF2 ensembles). Write one
 
 ## What the check does
 
-`preflight.film_sections` (`scripts/film_sections.py`) looks at a cue that reads as orchestral film music: its
+`preflight.film_sections` (`scripts/media/film_sections.py`, with `scripts/film_sections.py` retained as a legacy
+import) looks at a cue that reads as orchestral film music: its
 `piece_type`, mix, space or title says cinematic, orchestral, film or trailer, it uses `decca_tree_scoring`, or it has
 three families or more. If one of strings, woodwinds, brass or percussion is missing, it **warns**. It never fails.
 Leaving a family out is a musical choice. Say so in the score and the warning goes:

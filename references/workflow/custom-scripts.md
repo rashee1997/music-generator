@@ -57,6 +57,11 @@ python scripts/setup_project.py --new-project <project_path> --title "My Piece"
 
 The loop is the same as in `music-direction.md`: decide, write, direct, render, listen, revise.
 
+Shared implementations are grouped under domain packages (see `docs/system_architecture.md`); stable commands and
+legacy flat imports remain available while callers migrate. Prefer the package path for moved code, e.g.
+`from quality.features_report import collect`. Keep project-specific composition scripts in the project's own
+`scripts/` directory as shown above.
+
 ## 1. The steps
 
 1. **Decide** from the direction sheet: feel, arc, key and mode, tempo, form, instruments, loop, voice-over, hit points.

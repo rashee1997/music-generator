@@ -21,7 +21,7 @@ that cannot hear can still edit a podcast, an ad or a sung take and know whether
 | Repair and tone plugins | `plugins/voice_denoise`, `voice_eq`, `voice_de_breath`, `voice_de_plosive`, `voice_de_click`, `voice_de_reverb`; the analyzer `voice_check` |
 | Engine | `scripts/voice_engine/` (detect, ops, measure, duck, preset, render, mixing, classify) |
 | Script or lyric sheet | `direction/script.json` (`templates/script.json`, schema `references/schemas/voice_script.schema.json`), `scripts/voice_script.py`, the sheet `direction/script_sheet.md` |
-| Gate rows | `scripts/voice_gate.py`: `voice.*`, and `plan.voice` in `scripts/plan_gate.py` |
+| Gate rows | `scripts/quality/voice_gate.py` (legacy import: `scripts/voice_gate.py`): `voice.*`, and `plan.voice` in `scripts/plan_gate.py` |
 | Mixer | Browser > Voice presets (drag onto a recorded part, or **Use**), the drop dialog's **Lane**, the clip editor's **Lane** |
 
 ## How the work is split (Python, Rust, WebAssembly)

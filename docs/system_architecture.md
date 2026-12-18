@@ -37,6 +37,30 @@
 +-----------------------------------------------------------------------------------+
 ```
 
+### Shared `scripts/` module ownership
+
+User-facing commands and orchestration remain at `scripts/` (notably `pipeline.py`); reusable implementations are
+grouped by responsibility. Existing flat imports remain supported by root-level compatibility aliases during this
+migration, so current callers can move separately without duplicate implementations.
+
+| Package | Responsibility |
+|---|---|
+| `scripts/music_analysis/` | `affect`, `auditory`, `expectation`, `realism_cinema` |
+| `scripts/composition/` | `mpe`, `patterns` |
+| `scripts/media/` | `film_layout`, `film_sections` |
+| `scripts/mixing/` | `dsp`, `family_dsp`, `live_fx`, `loudness`, `mix_context`, `part_profile`, `deep_merge`, `jit_compat`, `grid_engine` |
+| `scripts/quality/` | `features_report`, `channel_qa`, `chem_rows`, `cut_windows`, `ear_rows`, gate checks/reports, `stem_cache`, `preset_schema`, `preset_probe`, `voice_gate`, `preflight_levels` |
+| `scripts/rendering/` | `articulation_map`, `bank_performance`, `env_parts`, `sf2_read`, `hybrid` |
+| `scripts/sounddesign/` | `airabs`, `mechanics`, `note_fx`, `texture`, `strike_response` |
+| `scripts/timeline/` | `audio_clip`, `automation`, `clip_layers`, `comping`, `daw_automation`, `daw_session`, `daw_export`, `daw_import`, `freeze`, `modifiers`, `warp` |
+| `scripts/workflow/` | `bwf`, `session_launcher`, `cli_util`, `resources` |
+
+Keep the Rust/WASM SFZ implementation paths and the A6-A8 CLI contracts stable. Do not add a new package or
+general-purpose utility layer without a concrete ownership need. Root compatibility aliases should be removed
+only after callers and documentation have migrated, at least one release cycle has elapsed, and a separate change
+explicitly ends the compatibility window. Path-sensitive libraries and user-facing CLI commands remain at the
+root until they have their own tested migration.
+
 ---
 
 ## 2. Frontend (HTML/JS) Module & Playback Map
