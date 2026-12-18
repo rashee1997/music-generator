@@ -2769,8 +2769,8 @@
     },
     {
      "bar": 54,
-     "beat": 3,
-     "notes": "G#4:1.75:50:sustain",
+     "beat": 2,
+     "notes": "G#4:2:50:sustain",
      "cresc": [
       36,
       62
@@ -2986,12 +2986,12 @@
     },
     {
      "bar": 53,
-     "notes": "A1:3.25:100:sustain",
+     "notes": "A2:3.25:100:sustain",
      "cresc": [
       92,
       120
      ],
-     "why": "the drive"
+     "why": "the drive (A1 fluttered in the VSCO tuba: stem.tick; the sub owns A1)"
     },
     {
      "bar": 54,

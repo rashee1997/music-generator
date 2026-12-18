@@ -33,9 +33,9 @@
       "evidence": "rail_clock rests through bar 39; the hit on bar 40 beat 1"
     },
     {
-      "choice": "The dead get no melody: one bowed glass note, G#3, a tritone from the home D, that slides up and never resolves, and is the last sound of the cue.",
-      "why": "The Joker idea (a sound, not a tune) applied to the horde; the tritone against the D pedal is the threat, and ending on it is the cliffhanger.",
-      "evidence": "glass_cello at bars 1-7, 25-26 and 53-54; final chord D-G#-Eb"
+      "choice": "The dead get no melody: one bowed glass note, G#4, a tritone from the home D. At the end it rises a semitone into the fifth of the D minor hit, then slips back to G#: the last sound of the cue and the sequel hook.",
+      "why": "The Joker idea (a sound, not a tune) applied to the horde; the tritone against the D pedal is the threat, and the cue resolves (the user asked for D minor) but the glass slipping back is the cliffhanger.",
+      "evidence": "glass_cello at bars 1-7, 25-26 and 53-54; final chord D minor, glass A4 then G#4 at bar 54 beat 3"
     }
   ],
   "generic_version": "A square 4/4 trailer with taiko, a braam every four bars, a choir aah pad from the first bar, a string ostinato that never changes chord, and a triumphant major ending.",

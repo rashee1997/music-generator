@@ -13,7 +13,7 @@
     "give the survivors a call that grows from horns to a voice to a whole choir",
     "end open: out of the tunnel, not safe"
   ],
-  "story": "A steady train clock and a heartbeat wait under the dead's one glass note; the door breaks into an uneven fight; the lights die; the horde floods in and a voice cries the survivors' call; the clock stops as they cut the carriage loose; the last stand sings the call square and huge; the train bursts out and the glass note is still there.",
+  "story": "A steady train clock and a heartbeat wait under the dead's one glass note; the door breaks into an uneven fight; the lights die; the horde floods in and a voice cries the survivors' call; the clock stops as they cut the carriage loose; the last stand sings the call square and huge; the train bursts out on an A7 drive into one hard D minor hit, and the glass note slips back to G#: something is still aboard.",
   "duration_s": 90.0,
   "in_point_s": 0.0,
   "out_point_s": 90.0,
@@ -23,7 +23,7 @@
     "relentless",
     "desperate",
     "defiant",
-    "unresolved"
+    "resolved, with a sting"
   ],
   "avoid_feel": [
     "synthetic",
@@ -109,7 +109,7 @@
       "name": "the dead",
       "first_at_s": 1.76,
       "shape": "one bowed glass note G#3, a tritone over D, sliding up",
-      "returns": "in the dark at 0:39 and as the last sound at 1:28"
+      "returns": "in the dark at 0:39 and resolving into the final hit and slipping back to G# as the last sound at 1:29"
     },
     {
       "name": "the clock",

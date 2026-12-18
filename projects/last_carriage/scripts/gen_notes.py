@@ -309,7 +309,7 @@ glass = [
     {"bar": 25, "notes": "G#4:9:50:sustain", "cresc": [40, 70], "why": "in the dark, they are close"},
     {"bar": 53, "notes": "G#4:3.5:60:sustain", "cresc": [48, 80], "why": "it is still aboard"},
     {"bar": 54, "notes": "A4:2.5:88:sustain", "cresc": [88, 58], "why": "it resolves up a semitone into the D minor fifth"},
-    {"bar": 54, "beat": 3, "notes": "G#4:1.75:50:sustain", "cresc": [36, 62], "why": "and slides back: the last sound of the cue, the sequel hook"},
+    {"bar": 54, "beat": 2, "notes": "G#4:2:50:sustain", "cresc": [36, 62], "why": "and slides back: the last sound of the cue, the sequel hook"},
 ]
 parts.append({"name": "glass_cello", "role": "texture", "instrument": "hybrid:lc_glass_dead",
               "why": "the horde as a sound, not a melody (the Joker idea): one note a tritone from home", "phrases": glass})
@@ -346,7 +346,7 @@ tu = [P(8, "D2:1.5:110:marcato", "the breach"), P(40, "D2:3.6:84:sustain", "the 
       P(42, "Bb2:3.6:86:sustain", cresc=[80, 89]), P(43, "Bb2:3.6:89:sustain", cresc=[89, 98]), P(44, "G2:3.6:90:sustain", cresc=[84, 92]), P(45, "G2:3.6:92:sustain", cresc=[92, 100]),
       P(46, "Eb2:3.6:94:sustain", cresc=[88, 97]), P(47, "Eb2:3.6:97:sustain", cresc=[97, 106]), P(48, "A2:3.6:98:sustain", cresc=[92, 102]), P(49, "A2:3.6:102:sustain", cresc=[102, 112]),
       P(50, "D2:1.5:116:marcato", "the hit"),
-      P(53, "A1:3.25:100:sustain", "the drive", cresc=[92, 120]), P(54, "D2:3:122:sustain", "the D minor hit")]
+      P(53, "A2:3.25:100:sustain", "the drive (A1 fluttered in the VSCO tuba: stem.tick; the sub owns A1)", cresc=[92, 120]), P(54, "D2:3:122:sustain", "the D minor hit")]
 parts.append({"name": "tuba", "role": "bass", "instrument": "lc_tuba", "why": "weight at the hits and the last stand", "phrases": tu})
 
 # BRAAM: real brass blasts on D3 at the three structural doors
