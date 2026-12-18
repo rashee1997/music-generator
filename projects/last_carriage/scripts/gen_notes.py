@@ -95,8 +95,11 @@ def clock_phrases(start, end, salt):
     k = 0
     while t < end - 1e-9:
         bar, off = bar_at(t)
-        v1 = 90 + wiggle(k, salt, 6)
-        v2 = v1 - 26 + wiggle(k + 3, salt, 4)
+        base = 80 if bar <= 7 else 92 if bar <= 24 else 68 if bar <= 26 else 98 if bar <= 38 else 94 if bar <= 49 else 78
+        walk = wiggle(k // 3, salt + 5, 5) + wiggle(k, salt, 4)                  # drifts over a few beats, plus a jitter
+        lean = 6 if abs(off) < 1e-6 else 0                                         # the first tick of a bar leans
+        v1 = max(40, min(127, base + walk + lean))
+        v2 = max(30, v1 - 18 - abs(wiggle(k + 3, salt, 7)))
         hi = 'A5' if k % 2 == 0 else 'G#5'
         out.append({"bar": bar, "beat": round(off, 4), "notes": f"{hi}:0.25:{v1} {hi}:0.25:{v2}"})
         t += 1.0
@@ -160,27 +163,29 @@ sub = []
 def subnote(bar, note, beats, v):
     sub.append({"bar": bar, "notes": f"{note}:{fmt(beats)}:{v}"})
 sub_len = lambda a, z: sum(bars[i - 1][1] for i in range(a, z + 1))
-subnote(1, 'D1', sub_len(1, 7) - 0.25, 70)
-bi = 8
-while bi <= 49:
-    if bi in harm:
-        z = bi
-        while z + 1 in harm and harm[z + 1] == harm[bi]:
-            z += 1
-        root = CH[harm[bi]][0]
-        if 27 <= bi <= 34:
-            root = 'D'                                          # the horde holds a D pedal under climbing chords
-            z = min(z, 34)
-            while z + 1 <= 34:
-                z += 1
-        subnote(bi, SUB[root], sub_len(bi, z) - 0.25, (88 if bi >= 40 else 80) + wiggle(bi, 2, 6))
-        bi = z + 1
-    else:
-        bi += 1
+subnote(1, 'D1', sub_len(1, 7) - 0.25, 84)
+for bi in range(8, 50):
+    if bi not in harm:
+        continue
+    root = 'D' if 27 <= bi <= 34 else CH[harm[bi]][0]          # the horde pulses a D pedal under climbing chords
+    num = bars[bi - 1][2]
+    if num == 7:                                                # 2+2+3 eighths: short, separated, the bite of the engine
+        cell = [(0.75, 1), (0.75, 0), (1.25, 0)]
+        gaps = [1.0, 1.0, 1.5]
+    else:                                                       # 4/4 as 3+3+2 in the last stand
+        cell = [(1.25, 1), (1.25, 0), (0.85, 0)]
+        gaps = [1.5, 1.5, 1.0]
+    toks = []
+    for (d_, acc), g_ in zip(cell, gaps):
+        v = (100 if acc else 82) + wiggle(bi, len(toks), 5) + (8 if bi >= 40 else 0)
+        toks.append(f"{SUB[root]}:{fmt(d_)}:{min(127, v)}:spiccato")
+        if g_ > d_:
+            toks.append(f"r:{fmt(g_ - d_)}")
+    sub.append({"bar": bi, "notes": " ".join(toks)})
 subnote(50, 'D1', sub_len(50, 51) - 0.25, 92)
 subnote(52, 'D1', sub_len(52, 53), 96)
 subnote(54, 'D1', 5, 112)
-sub[0]['why'] = 'one owner under 80 Hz: pedal D in the calm, chord roots in the fight, D pedal in the horde'
+sub[0]['why'] = 'one owner under 80 Hz: a held D in the calm; short spiccato roots on the 2+2+3 groups in the fight, a pulsed D pedal in the horde, 3+3+2 in the last stand (the producer heard the held bass smear the 7/8)'
 parts.append({"name": "sub_bass", "role": "bass", "instrument": "lc_sub",
               "why": "the low end has one owner; low strings and brass stay above it", "phrases": sub})
 
@@ -349,9 +354,8 @@ parts.append({"name": "impacts", "role": "fx", "instrument": "hybrid:lc_door_imp
 
 # riser: strings that climb into the breach, swell through the A7b9 into the cut, and suck backwards at bar 39
 ri = [P(6, "D5:7.75:30:tremolo", "into the breach: a tremolo that swells while the filter opens", cresc=[24, 112]),
-      P(35, "A5:13.75:40:tremolo", "the horde's last turn: the top A swells over the voice's A, an octave above it", cresc=[30, 118]),
-      P(39, "A5:3.5:90:tremolo", "the cut: the riser alone, played into the reverse swell", cresc=[60, 120])]
-parts.append({"name": "riser", "role": "fx", "instrument": "hybrid:lc_riser", "why": "the endless rise, then the suck", "phrases": ri})
+      P(35, "A5:13.5:40:tremolo", "the horde's last turn: the top A swells over the voice's A, an octave above it, and stops dead", cresc=[30, 118])]
+parts.append({"name": "riser", "role": "fx", "instrument": "hybrid:lc_riser", "why": "the endless rise, then dead air", "phrases": ri})
 
 # drums: kick on the group starts, snare on the 3-group, brake drum metal; the square bar in the last stand
 K, S, T, RL, BR, CR, GO = 36, 38, 37, 39, 68, 49, 46
@@ -441,8 +445,35 @@ def widen(part_name, k, lo=36, hi=127):
             ph['notes'] = _re.sub(r'(:[^: ]+:)(\d+)', lambda m: m.group(1) + str(f(int(m.group(2)))), ph['notes'])
         if 'cresc' in ph:
             ph['cresc'] = [f(v) for v in ph['cresc']]
-for nm, k in (('tune_horns', 2.2), ('tune_voice', 1.9), ('choir', 2.3), ('sub_bass', 2.2), ('voice_descant', 1.6)):
+for nm, k in (('tune_horns', 2.2), ('tune_voice', 1.9), ('choir', 2.3), ('sub_bass', 1.3), ('voice_descant', 1.6)):
     widen(nm, k)
+
+# ---------------------------------------------------------------- the mix moves with the form (producer review of draft 4)
+FIGHT = ["drums", "timpani", "trombones", "tune_horns", "high_strings", "string_engine", "sub_bass"]
+AUTOMATION = {
+    # the cut (bar 39) is dead air: the whole mix, reverb tails included, fades out in the last half-beat of bar 38
+    "master": {"gain_db": [{"bar": 38, "beat": 3.0, "v": 0, "shape": "linear"}, {"bar": 38, "beat": 3.4, "v": -60, "shape": "step"},
+                           {"bar": 39, "beat": 3.85, "v": 0}]},
+    # the singer's climb (bars 34-38) gets 2.5 dB of room; her own reverb send is lower so she sits in front of the drums
+    "tune_voice": {"send": [{"bar": 27, "v": 0.6, "shape": "step"}, {"bar": 39, "v": 0.6}]},
+    # the last stand opens 4 dB under and grows to the peak; the choir steps back 2.5 dB while the descant takes C6
+    "choir": {"gain_db": [{"bar": 40, "v": -4, "shape": "exp"}, {"bar": 46, "v": 0, "shape": "linear"}, {"bar": 46, "beat": 2, "v": -2.5, "shape": "step"},
+                          {"bar": 48, "v": 0, "shape": "linear"}, {"bar": 49, "beat": 3, "v": 0, "shape": "exp"}, {"bar": 49, "beat": 3.9, "v": 0}],
+              "send": [{"bar": 49, "beat": 2.5, "v": 1.0, "shape": "exp"}, {"bar": 49, "beat": 3.75, "v": 1.8, "shape": "step"}, {"bar": 51, "v": 1.0}]},
+    "voice_descant": {"gain_db": [{"bar": 46, "v": 0, "shape": "linear"}, {"bar": 46, "beat": 2, "v": 1.5, "shape": "step"}, {"bar": 48, "v": 0}]},
+    "high_strings": {"gain_db": [{"bar": 34, "v": 0, "shape": "linear"}, {"bar": 34, "beat": 1, "v": -2.5, "shape": "step"}, {"bar": 39, "v": 0, "shape": "step"},
+                                 {"bar": 40, "v": -4, "shape": "exp"}, {"bar": 46, "v": 0}],
+                     "send": [{"bar": 24, "v": 1.0, "shape": "linear"}, {"bar": 24, "beat": 2, "v": 0.3, "shape": "step"}, {"bar": 27, "v": 1.0, "shape": "step"},
+                              {"bar": 49, "beat": 2.5, "v": 1.0, "shape": "exp"}, {"bar": 49, "beat": 3.75, "v": 1.8, "shape": "step"}, {"bar": 51, "v": 1.0}]},
+    # lights out: the impact slams dry
+    "impacts": {"send": [{"bar": 25, "v": 0.0, "shape": "step"}, {"bar": 26, "v": 1.0, "shape": "step"}]},
+}
+for nm_ in ("drums", "trombones", "timpani", "string_engine"):
+    AUTOMATION[nm_] = {"gain_db": [{"bar": 34, "v": 0, "shape": "linear"}, {"bar": 34, "beat": 1, "v": -2.5, "shape": "step"}, {"bar": 39, "v": 0}],
+                       "send": [{"bar": 24, "v": 1.0, "shape": "linear"}, {"bar": 24, "beat": 2, "v": 0.3, "shape": "step"}, {"bar": 27, "v": 1.0}]}
+AUTOMATION["drums"]["gain_db"] += [{"bar": 40, "v": -3, "shape": "exp"}, {"bar": 44, "v": 0}]
+AUTOMATION["tune_horns"] = {"send": [{"bar": 24, "v": 1.0, "shape": "linear"}, {"bar": 24, "beat": 2, "v": 0.3, "shape": "step"}, {"bar": 27, "v": 1.0, "shape": "step"},
+                                     {"bar": 49, "beat": 2.5, "v": 1.0, "shape": "exp"}, {"bar": 49, "beat": 3.75, "v": 1.8, "shape": "step"}, {"bar": 51, "v": 1.0}]}
 
 doc = {
     "_what": "Last Carriage: the notes of every instrument (sketch parts first: tune, bass, chords, clock, heartbeat). Written by the composer; sound lives in presets.",
@@ -456,6 +487,7 @@ doc = {
               "mics": {"rig": "decca_tree_scoring", "why": "the orchestra and choir sit on a film scoring stage under a Decca tree with outriggers and section spots, as the plan says; the hybrids get their own spots, the electronic parts none"},
               "master": {"lufs": -14.0, "true_peak": -1.5, "tone": "theatrical"},
               "output_targets": ["stereo", "binaural"],
+              "automation": AUTOMATION,
               "sections_omitted": {"woodwinds": "no woodwind section: the only wind is the breath in the dark (a flute model on a recorded flute); the brief is metal, strings, brass and voices, and woodwind lines would sit in the register the solo voice needs"},
               "plan": {"sections": [{"name": n_, "start_s": a_, "end_s": b_} for n_, a_, b_ in [
                   ("The clock", 0.0, 12.35), ("Breach and fight", 12.35, 38.6), ("Lights out", 38.6, 43.01), ("The horde", 43.01, 61.54),

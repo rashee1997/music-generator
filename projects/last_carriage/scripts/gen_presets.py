@@ -39,20 +39,21 @@ FX = {
         ],
         "intent": ["the second hit of each tick answered off the tunnel wall; tighter in the dark so the room seems to close in"]},
     "lc_glass_dread": {
-        "character": "The dead's glass note: a slow upward pitch glide (+3 semitones) on each of its last two entries and a long dark reverse swell, so the note seems to creep up behind the head and arrive before it sounds.",
+        "character": "The dead's glass note: unstable pitch (a slow 18-cent wow and a fast flutter, so it never sits still), a faint ring modulation at 37 Hz that gives it a sickly beating edge, a slow upward pitch glide (+3 semitones) on each of its last two entries and a long dark reverse swell, so the note seems to creep up behind the head and arrive before it sounds.",
         "chain": [
             {"type": "reverse_swell", "decay_s": 2.4, "wet_db": -10.0},
             {"type": "pitch_glide", "semitones": 3.0, "start_s": 86.25, "end_s": 90.0, "edge_ms": 80},
+            {"type": "tape_wobble", "wow_hz": 0.35, "wow_cents": 18.0, "flutter_hz": 7.0, "flutter_cents": 5.0},
+            {"type": "ring_mod", "freq_hz": 37.0, "mix": 0.18},
         ],
         "intent": ["the dead approach from behind; the last note slides up and does not land"]},
     "lc_riser_suck": {
-        "character": "The riser: a low-pass sweep opening through each build, then at the cut loose bar the riser played into a reverse swell, a sound sucked backwards into the biggest hit.",
+        "character": "The riser: a low-pass sweep opening through each build, into the breach and through the horde's last turn, then nothing: the cut is real silence.",
         "chain": [
             {"type": "filter_sweep", "kind": "lowpass", "f_start_hz": 400.0, "f_end_hz": 9000.0, "start_s": 8.82, "end_s": 12.35, "curve": "exp"},
             {"type": "filter_sweep", "kind": "lowpass", "f_start_hz": 300.0, "f_end_hz": 12000.0, "start_s": 55.37, "end_s": 61.54, "curve": "exp"},
-            {"type": "reverse_swell", "decay_s": 1.8, "wet_db": -4.0, "start_s": 61.54, "end_s": 63.31, "edge_ms": 40},
         ],
-        "intent": ["the endless rise in the horde, then the backwards suck in the silence"]},
+        "intent": ["the endless rise in the horde, then dead air"]},
     "lc_impact_bloom": {
         "character": "The impacts: a slightly sharpened front (+1.5 dB; +4 dB clicked through the master limiter at 38.7 s and 63.4 s) and a long dark tail so each hit lands hard and then fills the stage for about two seconds, dying before the next phrase.",
         "chain": [
@@ -69,9 +70,9 @@ FX = {
         ],
         "intent": ["brass in a resonant room with electronics on top, opening as it speaks"]},
     "lc_breath_dark": {
-        "character": "The breathing choir in the dark: a long, close, damped reverb so the breath seems to be inside the black carriage, plus a slow tremolo (one cycle a bar of 5/4) so the cluster breathes in and out.",
+        "character": "The breathing choir in the dark: almost dry (a short 0.9 s damped reverb at -20 dB), right at the ear, so the breath seems to be inside the black carriage, plus a slow tremolo (one cycle a bar of 5/4) so the cluster breathes in and out.",
         "chain": [
-            {"type": "reverb", "decay_s": 1.6, "predelay_ms": 6.0, "damp_hz": 2400.0, "wet_db": -10.0},
+            {"type": "reverb", "decay_s": 0.9, "predelay_ms": 3.0, "damp_hz": 2400.0, "wet_db": -20.0},
             {"type": "tremolo", "rate_hz": round(1.0 / (5 * BEAT), 3), "depth": 0.35},
         ],
         "intent": ["breath inside the dark carriage"]},
@@ -100,11 +101,12 @@ for nm, c in FX.items():
 SRC_MODEL = "references/data/presets/instruments/<model>.json (the shipped physical model, its own cited sources)"
 hybrids = {
     "lc_rail_clock": {
-        "character": "INVENTED: the train's wheel clock. A recorded marimba gives each tick a hard wooden click at written pitch, and a steel-rail model an octave below rings under it like a wheel striking a rail joint.",
+        "character": "INVENTED: the train's wheel clock. A recorded marimba gives each tick a hard click at written pitch, a steel-rail model an octave below rings under it like a wheel striking a rail joint, and a recorded brake drum and anvil (one per tick) add struck steel.",
         "invention": True, "sustain": False, "range": [60, 90], "family": "struck_pitched", "role": "arp",
         "layers": [
             {"name": "click", "source": "sfz", "library": "vsco2_ce", "instrument": "marimba", "gain_db": -3.0, "why": "a recorded hard-mallet attack: the tick"},
-            {"name": "rail", "source": "model", "instrument": "rail_harp", "transpose": -12, "gain_db": -6.0, "hpf_hz": 180.0, "why": "free-free steel bars an octave down: the wheel on the rail joint"}],
+            {"name": "rail", "source": "model", "instrument": "rail_harp", "transpose": -12, "gain_db": -6.0, "hpf_hz": 180.0, "why": "free-free steel bars an octave down: the wheel on the rail joint"},
+            {"name": "metal", "source": "sfz", "library": "vsco2_ce", "instrument": "orch_perc", "transpose": -13, "gain_db": -15.0, "hpf_hz": 1200.0, "why": "A5 lands on the brake drum (key 68) and G#5 on the anvil (key 67): real struck steel, a different metal on each tick"}],
         "spatial": sp(0.0, -20.0, 2.0, True, "the clock is under our feet: head-filtered so it sits below on headphones"),
         "fx": "lc_clock_steel"},
     "lc_heart_drum": {
@@ -127,17 +129,17 @@ hybrids = {
         "character": "INVENTED: the dead. A rubbed-glass model sings the one note above a sampled cello body: a tone, not a tune, a tritone over the home D.",
         "invention": True, "sustain": True, "range": [60, 84], "family": "bowed", "role": "texture",
         "layers": [
-            {"name": "glass", "source": "model", "instrument": "glass_harmonica", "gain_db": -2.0, "pitch_range": [60, 96], "why": "rubbed glass at G#4"},
-            {"name": "body", "source": "sfz", "library": "vsco2_ce", "instrument": "celli", "transpose": -12, "gain_db": -8.0, "why": "a cello an octave down gives the glass a body"}],
-        "spatial": sp(180.0, 0.0, 3.0, True, "the dead are behind us: only the head filter can put a sound behind the listener"),
+            {"name": "glass", "source": "model", "instrument": "glass_harmonica", "gain_db": 1.0, "pitch_range": [60, 96], "why": "rubbed glass at G#4"},
+            {"name": "body", "source": "sfz", "library": "vsco2_ce", "instrument": "celli", "transpose": -12, "gain_db": -5.0, "why": "a cello an octave down gives the glass a body"}],
+        "spatial": sp(180.0, 0.0, 1.8, True, "the dead are right behind us: only the head filter can put a sound behind the listener"),
         "fx": "lc_glass_dread"},
     "lc_breath_dark": {
         "character": "INVENTED: breathing in the dark. A modelled flute's air jet carries the creeping cluster, over a recorded flute played without vibrato, so the breath has a real wooden-room body (both organic, no GM).",
         "invention": True, "sustain": True, "range": [60, 84], "family": "blown_reed", "role": "texture",
         "layers": [
-            {"name": "jet", "source": "model", "instrument": "flute", "gain_db": -3.0, "why": "air jet and breath noise"},
-            {"name": "body", "source": "sfz", "library": "vsco2_ce", "instrument": "flute", "gain_db": -8.0, "delay_ms": 25.0, "why": "a recorded flute (sustain_nv per note) under the model's breath"}],
-        "spatial": sp(-30.0, 10.0, 1.5, True, "breath close around the head in the black carriage"),
+            {"name": "jet", "source": "model", "instrument": "flute", "gain_db": 0.5, "why": "air jet and breath noise"},
+            {"name": "body", "source": "sfz", "library": "vsco2_ce", "instrument": "flute", "gain_db": -4.5, "delay_ms": 25.0, "why": "a recorded flute (sustain_nv per note) under the model's breath"}],
+        "spatial": sp(-30.0, 10.0, 0.9, True, "breath right at the ear in the black carriage"),
         "fx": "lc_breath_dark"},
     "lc_drums": {
         "character": "INVENTED: the drum ensemble. Recorded orchestral percussion on its drum-map keys (bass drum 36, snare 38, taps 37, rolls 39, brake drum 68, crash 49, gong 46, rubbed bass drum 34, suspended-cymbal swell 50), with a timpani model tuned to the home D sounding only under the bass drum, so every kick is pitched to the key.",
@@ -237,7 +239,11 @@ w('vocals', 'lc_choir', {
     "spatial": sp(0.0, 18.0, 10.0, True, "the choir is above and behind the orchestra at the last stand"),
     "sources": VSRC})
 solo = {"category": "solo", "synthesis": "formant", "style": "bulgarian_chant", "expression": "cinematic", "vowel": "a",
-        "voices": 1, "formant_scale": 1.08, "sources": VSRC}
+        "voices": 1, "formant_scale": 1.08, "sources": VSRC,
+        # a human vibrato is not an LFO: wider rate and depth spread, a period that walks, stronger amplitude coupling
+        "vibrato": {"rate_var": 0.18, "rate_cycle_var": 0.03, "depth_var": 0.4, "phase_walk": 0.08, "amplitude_db": 1.8, "delay_s": 0.5},
+        # falls glide in proportion to the interval instead of stepping; a little more pitch drift and jitter
+        "performance": {"portamento_ms": 110.0, "portamento_interval_ms": 25.0, "drift_cents": 9.0, "jitter_cents": 8.0}}
 w('vocals', 'lc_solo_voice', dict(solo, name="lc_solo_voice", role="melody", phrasing={"role": "melody"}, register_range=["D4", "Eb5"],
       character="One open-throat voice (bulgarian_chant style, cinematic expression) crying the survivors' call in the horde: forward, bright, cutting over drums; the Rahman voice-led hook in a western Balkan colour.",
       spatial=sp(-12.0, 8.0, 2.5, True, "the cry is close and in front, a little left, inside the carriage")))

@@ -14,7 +14,7 @@
       "name": "glass",
       "source": "model",
       "instrument": "glass_harmonica",
-      "gain_db": -2.0,
+      "gain_db": 1.0,
       "pitch_range": [
         60,
         96
@@ -27,18 +27,18 @@
       "library": "vsco2_ce",
       "instrument": "celli",
       "transpose": -12,
-      "gain_db": -8.0,
+      "gain_db": -5.0,
       "why": "a cello an octave down gives the glass a body"
     }
   ],
   "spatial": {
     "azimuth": 180.0,
     "elevation": 0.0,
-    "distance": 3.0,
+    "distance": 1.8,
     "space": "last_carriage_room",
     "kind": "spot",
     "binaural": true,
-    "binaural_why": "the dead are behind us: only the head filter can put a sound behind the listener"
+    "binaural_why": "the dead are right behind us: only the head filter can put a sound behind the listener"
   },
   "fx": "lc_glass_dread",
   "sources": [

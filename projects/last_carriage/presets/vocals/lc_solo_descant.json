@@ -12,6 +12,20 @@
     "reports/research_hybrid_action_train_fight.md",
     "lessons E07, E20, E26 (choir layers, wide velocity steps, ragged entries)"
   ],
+  "vibrato": {
+    "rate_var": 0.18,
+    "rate_cycle_var": 0.03,
+    "depth_var": 0.4,
+    "phase_walk": 0.08,
+    "amplitude_db": 1.8,
+    "delay_s": 0.5
+  },
+  "performance": {
+    "portamento_ms": 110.0,
+    "portamento_interval_ms": 25.0,
+    "drift_cents": 9.0,
+    "jitter_cents": 8.0
+  },
   "name": "lc_solo_descant",
   "role": "counter",
   "phrasing": {

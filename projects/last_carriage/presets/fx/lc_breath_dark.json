@@ -1,13 +1,13 @@
 {
   "name": "lc_breath_dark",
-  "character": "The breathing choir in the dark: a long, close, damped reverb so the breath seems to be inside the black carriage, plus a slow tremolo (one cycle a bar of 5/4) so the cluster breathes in and out.",
+  "character": "The breathing choir in the dark: almost dry (a short 0.9 s damped reverb at -20 dB), right at the ear, so the breath seems to be inside the black carriage, plus a slow tremolo (one cycle a bar of 5/4) so the cluster breathes in and out.",
   "chain": [
     {
       "type": "reverb",
-      "decay_s": 1.6,
-      "predelay_ms": 6.0,
+      "decay_s": 0.9,
+      "predelay_ms": 3.0,
       "damp_hz": 2400.0,
-      "wet_db": -10.0
+      "wet_db": -20.0
     },
     {
       "type": "tremolo",

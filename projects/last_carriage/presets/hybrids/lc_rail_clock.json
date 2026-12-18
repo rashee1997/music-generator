@@ -1,6 +1,6 @@
 {
   "name": "lc_rail_clock",
-  "character": "INVENTED: the train's wheel clock. A recorded marimba gives each tick a hard wooden click at written pitch, and a steel-rail model an octave below rings under it like a wheel striking a rail joint.",
+  "character": "INVENTED: the train's wheel clock. A recorded marimba gives each tick a hard click at written pitch, a steel-rail model an octave below rings under it like a wheel striking a rail joint, and a recorded brake drum and anvil (one per tick) add struck steel.",
   "invention": true,
   "sustain": false,
   "range": [
@@ -26,6 +26,16 @@
       "gain_db": -6.0,
       "hpf_hz": 180.0,
       "why": "free-free steel bars an octave down: the wheel on the rail joint"
+    },
+    {
+      "name": "metal",
+      "source": "sfz",
+      "library": "vsco2_ce",
+      "instrument": "orch_perc",
+      "transpose": -13,
+      "gain_db": -15.0,
+      "hpf_hz": 1200.0,
+      "why": "A5 lands on the brake drum (key 68) and G#5 on the anvil (key 67): real struck steel, a different metal on each tick"
     }
   ],
   "spatial": {
