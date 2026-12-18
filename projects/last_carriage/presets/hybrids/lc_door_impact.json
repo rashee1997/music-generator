@@ -32,9 +32,9 @@
       "library": "vsco2_ce",
       "instrument": "orch_perc",
       "transpose": 11,
-      "gain_db": -13.0,
+      "gain_db": -19.0,
       "hpf_hz": 400.0,
-      "why": "crash (key 49) for the top of the hit"
+      "why": "crash (key 49) for the top of the hit; -19 dB, not -13: at -13 it put 10 dB more ear-weighted level at 2.5-5 kHz than the mids and clicked on the master"
     }
   ],
   "spatial": {

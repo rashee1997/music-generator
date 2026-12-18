@@ -494,7 +494,7 @@ doc = {
                          "must_hear": ["the rail clock from the first second", "the horn call by 0:16", "the voice's cry at 0:44",
                                        "the choir's call at 1:03", "the glass note as the last sound"]},
               "mics": {"rig": "decca_tree_scoring", "why": "the orchestra and choir sit on a film scoring stage under a Decca tree with outriggers and section spots, as the plan says; the hybrids get their own spots, the electronic parts none"},
-              "master": {"lufs": -14.0, "true_peak": -1.5, "tone": "theatrical"},
+              "master": {"lufs": -14.0, "true_peak": -1.5, "tone": "theatrical", "fade_out": 2.0},
               "output_targets": ["stereo", "binaural"],
               "automation": AUTOMATION,
               "sections_omitted": {"woodwinds": "no woodwind section: the only wind is the breath in the dark (a flute model on a recorded flute); the brief is metal, strings, brass and voices, and woodwind lines would sit in the register the solo voice needs"},

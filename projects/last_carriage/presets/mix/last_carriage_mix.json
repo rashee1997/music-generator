@@ -1,6 +1,6 @@
 {
   "name": "last_carriage_mix",
-  "character": "a dense hybrid action cue (orchestra, choir, invented metal and electronic low end at 136 BPM): the mix keeps one owner per band (sub under 80 Hz, low strings 80-250 Hz, the clock and the voice above 2 kHz) so 15 parts and two vocal lines stay separate, and it is staged in 3D so the headphone copy puts the listener inside the carriage Tone moves (inst_eq): Producer review of draft 4: low-mid build-up (150-400 Hz) blurred the 7/8 engine and the last-stand wall, so the beds and low brass give 2-3 dB around 250-320 Hz; the solo voice was thin and pinched at 2.5-3.5 kHz on its climb, so a narrow -3 dB at 3 kHz; the choir yields -1.5 dB there so the descant owns the top.",
+  "character": "a dense hybrid action cue (orchestra, choir, invented metal and electronic low end at 136 BPM): the mix keeps one owner per band (sub under 80 Hz, low strings 80-250 Hz, the clock and the voice above 2 kHz) so 15 parts and two vocal lines stay separate, and it is staged in 3D so the headphone copy puts the listener inside the carriage Tone moves (inst_eq): Producer review of draft 4: low-mid build-up (150-400 Hz) blurred the 7/8 engine and the last-stand wall, so the beds and low brass give 2-3 dB around 250-320 Hz; the solo voice was thin and pinched at 2.5-3.5 kHz on its climb, so a narrow -3 dB at 3 kHz; the choir yields -1.5 dB there so the descant owns the top. The door impact gives 3 dB at 3.5 kHz (spectral.equal_loudness read +10 dB of presence over its mids).",
   "lead_band_hz": 2000,
   "carve_db": -4.0,
   "max_boost_db": 12.0,
@@ -82,6 +82,14 @@
         "type": "peak",
         "f": 320,
         "gain": -2.0,
+        "q": 1.0
+      }
+    ],
+    "hybrid:lc_door_impact": [
+      {
+        "type": "peak",
+        "f": 3536,
+        "gain": -3.0,
         "q": 1.0
       }
     ]

@@ -169,6 +169,14 @@
       "why": "the lights die"
     },
     {
+      "t": 61.54,
+      "kind": "cut",
+      "sync": "hard",
+      "sound": "nothing: true silence",
+      "silence_after_s": 1.77,
+      "why": "the carriage is cut loose: the only silence in the cue, declared so the gate reads it as a rest"
+    },
+    {
       "t": 63.31,
       "kind": "musical",
       "sync": "hard",

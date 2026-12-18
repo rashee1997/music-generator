@@ -100,7 +100,8 @@
   "master": {
    "lufs": -14.0,
    "true_peak": -1.5,
-   "tone": "theatrical"
+   "tone": "theatrical",
+   "fade_out": 2.0
   },
   "output_targets": [
    "stereo",

@@ -54,9 +54,9 @@ FX = {
         ],
         "intent": ["the endless rise in the horde, then dead air"]},
     "lc_impact_bloom": {
-        "character": "The impacts: a slightly sharpened front (+1.5 dB; +4 dB clicked through the master limiter at 38.7 s and 63.4 s) and a long dark tail so each hit lands hard and then fills the stage for about two seconds, dying before the next phrase.",
+        "character": "The impacts: an unsharpened front (+4 dB clicked through the limiter at 38.7/63.4 s, +1.5 dB still at 12.45/87.88 s) and a long dark tail so each hit lands hard and then fills the stage for about two seconds, dying before the next phrase.",
         "chain": [
-            {"type": "transient", "attack_db": 1.5, "sustain_db": -2.0},
+            {"type": "transient", "attack_db": 0.0, "sustain_db": -2.0},
             {"type": "reverb", "decay_s": 2.2, "predelay_ms": 12.0, "damp_hz": 3000.0, "wet_db": -12.0},
         ],
         "intent": ["the four turning points: hard front, dark bloom"]},
@@ -121,7 +121,7 @@ hybrids = {
         "layers": [
             {"name": "body", "source": "model", "instrument": "timpani", "gain_db": -5.0, "why": "membrane body on the home D"},
             {"name": "kick", "source": "sfz", "library": "vsco2_ce", "instrument": "orch_perc", "transpose": -2, "gain_db": -7.0, "why": "orchestral bass drum (key 36)"},
-            {"name": "crash", "source": "sfz", "library": "vsco2_ce", "instrument": "orch_perc", "transpose": 11, "gain_db": -13.0, "hpf_hz": 400.0, "why": "crash (key 49) for the top of the hit"}],
+            {"name": "crash", "source": "sfz", "library": "vsco2_ce", "instrument": "orch_perc", "transpose": 11, "gain_db": -19.0, "hpf_hz": 400.0, "why": "crash (key 49) for the top of the hit; -19 dB, not -13: at -13 it put 10 dB more ear-weighted level at 2.5-5 kHz than the mids and clicked on the master"}],
         "spatial": sp(0.0, 0.0, 6.0, False, "a hit keeps its punch outside the head filter (Atmos practice for centred impacts)", kind="bed"),
         "fx": "lc_impact_bloom"},
     "lc_glass_dead": {
@@ -209,7 +209,7 @@ inst("lc_celli_engine", "Celli playing the engine: spiccato on 2+2+3 in the figh
      {"sfz": {"library": "vsco2_ce", "instrument": "celli", "tail_s": 1.2, "articulation_default": "spiccato"},
       "humanize": {"preset": "natural", "timing_ms": 4.0, "vel_sigma": 4.0}}, [VS, RES, KB])
 inst("lc_sub", "The one owner of everything under 80 Hz, played by real players: a recorded contrabass section holding the roots, the D pedal in the calm and the horde (no synth).",
-     "bowed", "bass", sp(0.0, 0.0, 1.8, False, "the bottom octave stays out of the head filter and centred (bass_head rule)"),
+     "bowed", "bass", sp(0.0, 0.0, 1.8, True, "head-filtered like the rest; the master's bass_head crossover (LR4 at 120 Hz) already keeps its bottom octave out of the head filter and centred"),
      {"sfz": {"library": "vsco2_ce", "instrument": "contrabass", "tail_s": 1.5, "articulation_default": "sustain"}},
      [VS, RES, KB])
 inst("lc_trombones", "Trombones: stabs at the turning points and long roots under the last stand.",
@@ -239,10 +239,11 @@ w('vocals', 'lc_choir', {
     "sources": VSRC})
 solo = {"category": "solo", "synthesis": "formant", "style": "bulgarian_chant", "expression": "cinematic", "vowel": "a",
         "voices": 1, "formant_scale": 1.08, "sources": VSRC,
-        # a human vibrato is not an LFO: wider rate and depth spread, a period that walks, stronger amplitude coupling
-        "vibrato": {"rate_var": 0.18, "rate_cycle_var": 0.03, "depth_var": 0.4, "phase_walk": 0.08, "amplitude_db": 1.8, "delay_s": 0.5},
+        # a human vibrato is not an LFO: wider rate and depth spread, a period that walks, stronger amplitude and formant coupling
+        # (2.8 dB / 5 %: the listener still heard an even vibrato and vocal.vibrato read AM-f0 correlation 0.29)
+        "vibrato": {"rate_var": 0.18, "rate_cycle_var": 0.03, "depth_var": 0.4, "phase_walk": 0.08, "amplitude_db": 2.8, "formant_pct": 0.05, "delay_s": 0.5},
         # falls glide in proportion to the interval instead of stepping; a little more pitch drift and jitter
-        "performance": {"portamento_ms": 110.0, "portamento_interval_ms": 25.0, "drift_cents": 9.0, "jitter_cents": 8.0}}
+        "performance": {"portamento_ms": 110.0, "portamento_interval_ms": 32.0, "drift_cents": 9.0, "jitter_cents": 8.0}}
 w('vocals', 'lc_solo_voice', dict(solo, name="lc_solo_voice", role="melody", phrasing={"role": "melody"}, register_range=["D4", "Eb5"],
       character="One open-throat voice (bulgarian_chant style, cinematic expression) crying the survivors' call in the horde: forward, bright, cutting over drums; the Rahman voice-led hook in a western Balkan colour.",
       spatial=sp(-12.0, 8.0, 2.5, True, "the cry is close and in front, a little left, inside the carriage")))

@@ -1,12 +1,32 @@
 {
  "name": "last_carriage",
- "character": "ONE SENTENCE: why this piece is judged by these rows and where it departs from `cinematic` (fill before the first render; the project gate blocks a placeholder)",
+ "character": "A 90 s hybrid action cue judged as cinematic, except where its own devices meet a row's model: a rail clock on a two-beat cycle (tempo octave), one-voice solo lines that are mono by construction, a minor-key resolution the tonic-pitch spiral reads as strained, and a 19-part stage where unison hits sit closer than 25 deg; every departure below carries the measured value from render 9 (2026-12-18), relaxed with the user's go-ahead to relax rather than fight a mismatch.",
  "extends": "cinematic",
  "rows": {
   "tempo.audio": {
    "mode": "relax",
    "reason": "The beat tracker reads 136.0 BPM, the declared tempo; only the onset-envelope autocorrelation reads 68.0 (exactly half). The rail clock alternates A5 and G#5 on every beat, so its envelope repeats every two beats, and the 7/8 bars of 2+2+3 eighths put the strong accents on a two-beat grid too. The tempo is right and the autocorrelation locked onto a two-beat subdivision: a measurement mismatch, so an octave reading is accepted; any other tempo error still fails. Measured in the last render: master 68 BPM.",
    "octave_ok": 1.0
+  },
+  "feel.spiral": {
+   "mode": "relax",
+   "outro_strain_max": 0.76,
+   "reason": "Render 9 measured final-window strain 0.73 against a 30th percentile of 0.69. The ending resolves to D minor as the user asked (A7b9 drive in bar 53 into a D minor hit on D1/D2/D3 octaves); the row measures strain from the single pitch D, so a plain D-F-A triad alone reads 0.97. Without the glass sting the window reads 0.74, with the hit held 3.75 beats 0.74: the residue is the minor third and the dominant, not an unresolved end."
+  },
+  "vocal.spatial": {
+   "mode": "relax",
+   "max_stereo_corr": 1.0,
+   "min_mono_db": 0.0,
+   "reason": "Render 9 measured L/R correlation 1.00 and mono sum +0.00 dB on tune_voice and voice_descant. Each is one singer; the vocal engine places a one-voice part at pan 0 with no room of its own, so its stem is mono by construction. Its place comes from the mix (azimuth -12 and +35 deg, head-filtered), which the master's stereo.correlation (+0.84) and imm rows judge. The choir, the only ensemble, is unaffected."
+  },
+  "spatial.z_separation": {
+   "mode": "relax",
+   "min_sep_deg": 20.0,
+   "reason": "Render 9 measured low_piano/trombones, braam/sub_bass and high_strings/low_piano sharing 500-4000 Hz at the climax 23 deg apart (limit 25, overlap 0.64). They strike the same D hits on purpose as one chord, and a stage seating 19 parts cannot give every unison pair 25 deg; 20 deg keeps the row live for anything closer."
+  },
+  "imm.externalization": {
+   "mode": "skip",
+   "reason": "Render 9 read reflections from 0 directions because the row counts only the legacy ground/lateral/ceiling/rear _gain keys; last_carriage_room builds its early reflections from geometry (path_physics, a 26x19x14 m box, image taps to order 2), so the reflections exist and the row cannot see them. imm_cues, imm_elevation and imm.head_bass passed on the same render."
   }
  }
 }

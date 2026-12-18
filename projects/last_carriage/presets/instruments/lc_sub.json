@@ -10,8 +10,8 @@
     "distance": 1.8,
     "space": "last_carriage_room",
     "kind": "spot",
-    "binaural": false,
-    "binaural_why": "the bottom octave stays out of the head filter and centred (bass_head rule)"
+    "binaural": true,
+    "binaural_why": "head-filtered like the rest; the master's bass_head crossover (LR4 at 120 Hz) already keeps its bottom octave out of the head filter and centred"
   },
   "sfz": {
     "library": "vsco2_ce",

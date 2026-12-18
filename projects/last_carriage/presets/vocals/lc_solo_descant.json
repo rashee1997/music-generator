@@ -17,12 +17,13 @@
     "rate_cycle_var": 0.03,
     "depth_var": 0.4,
     "phase_walk": 0.08,
-    "amplitude_db": 1.8,
+    "amplitude_db": 2.8,
+    "formant_pct": 0.05,
     "delay_s": 0.5
   },
   "performance": {
     "portamento_ms": 110.0,
-    "portamento_interval_ms": 25.0,
+    "portamento_interval_ms": 32.0,
     "drift_cents": 9.0,
     "jitter_cents": 8.0
   },

@@ -53,3 +53,14 @@ From "Train to Busan (zombies on a train)": take hits that land because the musi
 ## The piano sketch
 
 - 2026-12-18T05:08:31+00:00: **go**, "Overall, the sketch works really well—the tune is memorable, the bass drives the mood effectively, and the meter changes create a clear dramatic arc ... The composition itself (tune, bass movement, and shifting meters) holds together tightly. The only things blurred right now are purely side effects of everything sharing one piano timbre—specifically, separating the high double ticks (so the 'double' rhythm and metric drift against the 7-count read clearly) and separating the solo voice / high 1:14 line from the dense mid-range chords."
+
+<!-- render-checks plan c4dc1e782b6a -->
+## The last render, checked against this plan
+
+Checked 2026-12-18T05:59:06+00:00.
+
+- **PASS** `plan.approved`: approved by the person: "Resolve to D minor. make it harder for dramatic ending cues for next sequel"
+- **PASS** `plan.length`: 1:33 rendered against 1:30 planned (allowed +-14 s)
+- **PASS** `plan.singing`: singing "vowels" as planned
+- **PASS** `plan.voice`: voice "none" as planned
+<!-- /render-checks -->
