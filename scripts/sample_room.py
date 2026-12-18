@@ -70,6 +70,54 @@ def _sample_paths(patch_path):
     return out[:6]
 
 
+def _band_t60(seg, sr, lo, hi):
+    """T60 for one octave band via Schroeder integration of bandpassed signal."""
+    from scipy.signal import butter, sosfilt
+    try:
+        sos = butter(4, [lo, hi], btype='band', fs=sr, output='sos')
+        y = sosfilt(sos, seg)
+    except Exception:
+        return None
+    sq = y ** 2
+    sch = np.cumsum(sq[::-1])[::-1]
+    if sch[0] <= 0:
+        return None
+    sch_db = 10.0 * np.log10(sch / (sch[0] + 1e-12) + 1e-12)
+    i5 = np.where(sch_db <= -5)[0]
+    i25 = np.where(sch_db <= -25)[0]
+    if i5.size == 0 or i25.size == 0:
+        return None
+    t5, t25 = i5[0] / sr, i25[0] / sr
+    if t25 <= t5:
+        return None
+    slope = -20.0 / (t25 - t5)
+    if slope >= 0:
+        return None
+    t60 = -60.0 / slope
+    if t60 < 0.05 or t60 > 20.0:
+        return None
+    return float(t60)
+
+
+def _octave_t60s(audio, sr):
+    x = np.asarray(audio, dtype=np.float64).ravel()
+    peak = np.max(np.abs(x)) + 1e-12
+    idx = np.where(np.abs(x) > 0.1 * peak)[0]
+    onset = int(idx[0]) if idx.size else 0
+    seg = x[onset:]
+    bands = [(125, 90, 180), (250, 180, 360), (500, 360, 720), (1000, 720, 1440),
+             (2000, 1440, 2880), (4000, 2880, 5760), (8000, 5760, 11520)]
+    out = {}
+    for fc, lo, hi in bands:
+        hi = min(hi, sr // 2 - 100)
+        if lo >= hi:
+            continue
+        t = _band_t60(seg, sr, lo, hi)
+        if t is not None:
+            out[fc] = t
+    return out
+
+
 def _measure_one(audio, sr):
     """Return (t60_s, drr_db) for one sample, or (None, None) if unusable."""
     x = np.asarray(audio, dtype=np.float64).ravel()
@@ -125,7 +173,7 @@ def measure(library, patch, project=None):
     paths = _sample_paths(str(p))
     if not paths:
         return None
-    t60s = []; drrs = []
+    t60s = []; drrs = []; band_lists = []
     for sp in paths:
         try:
             audio, sr = sf.read(sp)
@@ -136,14 +184,26 @@ def measure(library, patch, project=None):
             drrs.append(drr)
         if t60 is not None:
             t60s.append(t60)
+        b = _octave_t60s(audio, sr)
+        if b:
+            band_lists.append(b)
     if not drrs:
         return None
     drr = float(np.median(drrs))
     t60 = float(np.median(t60s)) if t60s else None
-    # dryness: linear from -5 (0) to +15 (1)
     dryness = (drr + 5.0) / 20.0
     dryness = float(min(max(dryness, 0.0), 1.0))
-    return {'t60_s': t60, 'drr_db': drr, 'dryness': dryness}
+    # aggregate bands
+    bands_out = {}
+    if band_lists:
+        all_keys = set()
+        for b in band_lists:
+            all_keys.update(b.keys())
+        for k in all_keys:
+            vals = [b[k] for b in band_lists if k in b]
+            if vals:
+                bands_out[k] = float(np.median(vals))
+    return {'t60_s': t60, 'drr_db': drr, 'dryness': dryness, 't60_bands': bands_out}
 
 
 def _cache_path(library, project=None):
@@ -206,3 +266,41 @@ if __name__ == '__main__':
     ap.add_argument('--project', default=None)
     args = ap.parse_args()
     print(json.dumps(measure(args.library, args.patch, args.project), indent=2))
+
+
+def library_bands(library, project=None, limit=6):
+    """Median octave-band T60s across several patches of a library (the hall signature)."""
+    try:
+        import sfz_libs
+        e = sfz_libs.get_entry(library, 'library')
+    except (Exception, SystemExit):
+        return {}
+    root = None
+    for pr in sfz_libs.search_roots(project):
+        ed = sfz_libs.entry_dir(sfz_libs.libs_root(pr), library, e)
+        if ed.exists():
+            root = ed; break
+    if not root:
+        return {}
+    patches = []
+    for dirpath, _, files in os.walk(root):
+        for fn in files:
+            if fn.lower().endswith('.sfz'):
+                patches.append(os.path.relpath(os.path.join(dirpath, fn), root))
+                if len(patches) >= limit:
+                    break
+        if len(patches) >= limit:
+            break
+    band_vals = {}
+    for rel in patches:
+        patch_name = rel.replace(os.sep, '/')
+        res = measure(library, patch_name, project)
+        if not res:
+            continue
+        for k, v in (res.get('t60_bands') or {}).items():
+            band_vals.setdefault(k, []).append(v)
+    out = {}
+    for k, vals in band_vals.items():
+        if vals:
+            out[k] = float(np.median(vals))
+    return out
