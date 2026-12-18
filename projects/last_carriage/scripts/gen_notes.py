@@ -388,8 +388,9 @@ for bi_ in range(40, 50):
         hits = [(first, 1.5, v), (K, 1.5, v - 8), (S, 0.5, 116), (T, 0.5, 62 + wiggle(bi_, 10, 8))]
     dr.append(dbar(bi_, [(str(p), d, v_) for p, d, v_ in hits]))
 dr.append(dbar(50, [(f"{K}+{CR}", 2, 122)]))
-dr.append(dbar(51, [("34", 4, 58), ("34", 4, 66)]))
-dr[-1]['why'] = 'the bass drum rubbed under the heartbeat: the train still rumbling as the music falls away'
+dr.append(dbar(51, [("34", 2, 80), ("34", 2, 86), ("34", 2, 84), ("34", 2, 90)]))
+dr.append(dbar(52, [("34", 2, 92), ("34", 2, 96)]))
+dr[-2]['why'] = 'the bass drum rubbed under the heartbeat: the train still rumbling as the music falls away, growing into the last hit'
 dr.append(dbar(53, [("50", 3.5, 96)]))
 dr[-1]['why'] = 'a suspended-cymbal swell into the last hit'
 dr.append(dbar(54, [(f"{K}+{CR}+{GO}", 4.5, 124)]))
