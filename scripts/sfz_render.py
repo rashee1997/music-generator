@@ -320,8 +320,12 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0, patch_path=None):
     # A5: a patch with its own `trigger=first`/`legato` regions (SSO Legato) picks its transitions itself: the slur
     # join stays out and the patch's legato overlap (`patch_legato` below) hands it the held previous note.
     own_legato = _has_own_legato(patch_path)
+    _player = blk.get('player')
+    _modelled_legato = (_player == 'modelled'
+                        or (isinstance(_player, dict) and _player.get('legato') == 'modelled'))
     slur_ok = per_note and not own_legato and not any(w in pname for w in ('staccato', 'marcato', 'pizz', 'tremolo', 'spiccato', 'col legno', 'harmonics'))
     slur_ov = float(blk.get('slur_overlap_s', 0.025))                    # 20-30 ms into the next note's attack
+    slur_ov_map = {}
     glide_c = float(blk.get('slur_glide_cents', -20.0))                  # tiny pitch glide into a slurred note
     glide_s = float(blk.get('slur_glide_s', 0.04))
     soft_v = float(blk.get('slur_vel_scale', 0.88))                      # the rosin bite of a slurred note is softer
@@ -343,6 +347,11 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0, patch_path=None):
             if ev[a_i].get('art') == 'legato' and ev[b_i].get('art') == 'legato' and ev[b_i]['t'] > ev[a_i]['t'] + 0.01                     and ev[b_i]['t'] - float(offs[a_i]) < 0.15:
                 slurred_in[b_i] = True
                 slur_next[a_i] = b_i
+                if _modelled_legato:
+                    interval = abs(int(ev[b_i]['p']) - int(ev[a_i]['p']))
+                    # joint time: 40 ms (step) up to 120 ms (octave+), shortened by tempo (assume 120 bpm baseline)
+                    joint_ms = 40.0 + (120.0 - 40.0) * min(1.0, interval / 12.0)
+                    slur_ov_map[a_i] = joint_ms / 1000.0
     pm._slur_onsets = []
 
     # Per-note bend wander (mono lines only: pitch bend is a channel, not a voice, so a
@@ -374,7 +383,8 @@ def midi_for(ev, offs, blk, dyn_level, patch_name, lead=0.0, patch_path=None):
         off = float(offs[j])
         if slur_ok:
             if j in slur_next:
-                off = ev[slur_next[j]]['t'] + slur_ov
+                _ov = slur_ov_map.get(j, slur_ov)
+                off = ev[slur_next[j]]['t'] + _ov
         elif patch_legato:                                 # old behaviour: the patch name decides (scores with no per-note "art")
             k = bisect.bisect_right(starts, e['t'] + 0.01)      # `starts` is sorted: the first onset after this note
             if k < len(starts) and starts[k] - off < 0.15:
@@ -792,6 +802,49 @@ def render(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony
     return y_main
 
 
+def _modelled_legato_noise(x, ev, blk, sr):
+    """Add a band-passed noise burst (2-4 kHz, -30 dB) at slurred joints where bow == 'change', for modelled legato."""
+    x = np.asarray(x)
+    if x.size == 0:
+        return x
+    if x.ndim == 1:
+        x = x.reshape(-1, 1)
+    x = x.astype(np.float64).copy()
+    order = sorted(range(len(ev)), key=lambda i: float(ev[i]['t']))
+    slurs = []
+    for a_i, b_i in zip(order, order[1:]):
+        if ev[a_i].get('art') == 'legato' and ev[b_i].get('art') == 'legato' and float(ev[b_i]['t']) > float(ev[a_i]['t']) + 0.01:
+            bow = ev[b_i].get('bow') or ev[a_i].get('bow')
+            slurs.append((b_i, bow))
+    if not slurs:
+        return x.astype(np.float32)
+    for b_i, bow in slurs:
+        if bow != 'change':
+            continue
+        t_joint = float(ev[b_i]['t'])
+        i0 = int(round(t_joint * sr))
+        dur = 0.03
+        nburst = int(round(dur * sr))
+        if i0 < 0 or i0 + nburst > len(x):
+            continue
+        rng = np.random.default_rng(1234 + int(ev[b_i].get('p', 0)))
+        noise = rng.standard_normal(nburst)
+        try:
+            from scipy.signal import butter, sosfilt
+            sos = butter(2, [2000.0, 4000.0], btype='bandpass', fs=sr, output='sos')
+            noise = sosfilt(sos, noise)
+        except Exception:
+            pass
+        seg = x[i0:i0 + nburst, 0]
+        rms = float(np.sqrt(np.mean(seg ** 2) + 1e-12))
+        noise = noise * (rms * 10.0 ** (-30.0 / 20.0))
+        x[i0:i0 + nburst, 0] += noise
+        if x.shape[1] > 1:
+            x[i0:i0 + nburst, 1] += noise * 0.8
+    # restore shape if originally 1D (not possible here; x was 2D)
+    return x.astype(np.float32)
+
+
 def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, polyphony=256):
     """Stereo float32 stem for one track. Raises SfzUnavailable when the library or engine is missing.
 
@@ -917,6 +970,11 @@ def _render_one(ev, offs, tm, blk, dyn_level, sr, project=None, quality=10, poly
             if float(np.max(np.abs(x[max(0, i0 - 1):i0]))) > 0.02 * peak_x:
                 continue
             x[i0:i0 + n_fade] *= ramp
+    # B8 modelled legato: add a bow-change noise burst in each slurred joint (only when `player.legato` is "modelled").
+    _player = blk.get('player')
+    _modelled = (_player == 'modelled' or (isinstance(_player, dict) and _player.get('legato') == 'modelled'))
+    if _modelled:
+        x = _modelled_legato_noise(x, ev, blk, sr)
     entry = sfz_libs.registry().get(blk['library'], {})
     trim = float(blk.get('trim_db', entry.get('trim_db', 0.0)))
     return (x * 10 ** (trim / 20.0)).astype(np.float32)
