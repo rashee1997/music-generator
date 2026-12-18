@@ -1682,6 +1682,35 @@ _PIT_KEYS = ('pitcheg_delay', 'pitcheg_attack', 'pitcheg_hold', 'pitcheg_decay',
 
 
 # ------------------------------------------------------------------ one voice
+def _player_vibrato_cents(n_blocks, sr, delay_ms, depth_cents, rate_hz, seed):
+    """Mirror of sfz_core::player::delayed_vibrato_cents (A7)."""
+    import math
+    out = [0.0] * n_blocks
+    if n_blocks <= 0 or abs(depth_cents) < 1e-9:
+        return out
+    wander = ((seed * 2654435761) % (2 ** 64)) / (2 ** 64)  # rough; redo below
+    # deterministic per-note rate wander matching Rust: seed.wrapping_mul(2654435761) as f64 / u64::MAX - 0.5, *0.4
+    s = (seed * 2654435761) & ((1 << 64) - 1)
+    wander = (s / (2 ** 64 - 1) if (2 ** 64 - 1) else 0.0) - 0.5
+    wander = wander * 0.4
+    rate = max(0.5, rate_hz + wander)
+    delay_s = max(0.0, delay_ms) / 1000.0
+    fade_s = 0.45
+    block_s = 32.0 / sr
+    phase0 = ((seed * 1103515245) & ((1 << 64) - 1)) / (2 ** 64 - 1) * 2.0 * math.pi if (2 ** 64 - 1) else 0.0
+    for b in range(n_blocks):
+        t = (b + 0.5) * block_s
+        if t < delay_s:
+            out[b] = 0.0
+            continue
+        fade = (t - delay_s) / fade_s
+        fade = max(0.0, min(1.0, fade))
+        fade = fade * fade * (3.0 - 2.0 * fade)
+        phase = 2.0 * math.pi * rate * (t - delay_s) + phase0
+        out[b] = depth_cents * fade * math.sin(phase)
+    return out
+
+
 def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_curve=True, glide_cents=0.0, glide_s=0.0, bend_cents=0.0, cc_fn=None, offset_add=0):
     """(audio [n,2] float32, onset seconds) for one region playing one note.
 
@@ -1818,12 +1847,48 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
         if pit_mults is None:
             pit_mults = [1.0] * n_blocks
         pit_mults = [pm * 2.0 ** (float(c) / 1200.0) for pm, c in zip(pit_mults, mods['pitch'])]
+    # A7 player stage: delayed vibrato (per-block pitch cents), off when depth is 0
+    _pl = opts.get('player') if isinstance(opts, dict) else None
+    _vib = (_pl.get('vibrato') if isinstance(_pl, dict) else None)
+    if isinstance(_vib, dict):
+        _delay = float(_vib.get('delay_ms', 200.0))
+        _depth = float(_vib.get('depth_cents', 0.0))
+        _rate = float(_vib.get('rate_hz', 5.0))
+        if abs(_depth) > 1e-9:
+            _base = int((_pl.get('seed') if isinstance(_pl, dict) else 0) or 0)
+            _seed = (_base + int(pitch) * 1103515245 + int(float(on_s) * 1e6)) & ((1 << 64) - 1)
+            _cents = _player_vibrato_cents(n_blocks, float(sr), _delay, _depth, _rate, _seed)
+            if pit_mults is None:
+                pit_mults = [1.0] * n_blocks
+            pit_mults = [pm * 2.0 ** (float(c) / 1200.0) for pm, c in zip(pit_mults, _cents)]
+    _pl = opts.get('player') if isinstance(opts, dict) else None
+    _player_factors = [1.0] * n_blocks
+    if isinstance(_pl, dict):
+        _ba = float(_pl.get('bow_attack_ms', 0.0) or 0.0)
+        _rd = float(_pl.get('release_dip_db', 0.0) or 0.0)
+        if _ba > 0.0:
+            k = max(1, int(np.ceil((_ba / 1000.0 * float(sr)) / 32.0)))
+            k = min(k, n_blocks)
+            for b in range(k):
+                _player_factors[b] *= (b + 1) / float(k)
+        if abs(_rd) > 1e-9:
+            dip = 10.0 ** (_rd / 20.0)
+            for b in range(max(0, n_blocks - 2), n_blocks):
+                _player_factors[b] *= dip
     def _apply_block_gain(y):
         if mods['any'] and (np.any(mods['gain_db'] != 0.0) or np.any(mods['amplitude_pct'] != 0.0)):
             m = len(y)
             for b in range((m + 31) // 32):
                 i0, i1 = b * 32, min(m, (b + 1) * 32)
                 g = 10.0 ** (float(mods['gain_db'][b]) / 20.0) * max(0.0, 1.0 + float(mods['amplitude_pct'][b]) / 100.0)
+                g *= float(_player_factors[b]) if b < len(_player_factors) else 1.0
+                if g != 1.0:
+                    y[i0:i1] *= np.float32(g)
+        elif any(f != 1.0 for f in _player_factors):
+            m = len(y)
+            for b in range((m + 31) // 32):
+                i0, i1 = b * 32, min(m, (b + 1) * 32)
+                g = float(_player_factors[b]) if b < len(_player_factors) else 1.0
                 if g != 1.0:
                     y[i0:i1] *= np.float32(g)
         return y
@@ -1832,8 +1897,10 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
         # VoicePlan.block_gain does in the whole-track renderer (the amp envelope's own per-block gain)
         bg = None
         if mods['any'] and (np.any(mods['gain_db'] != 0.0) or np.any(mods['amplitude_pct'] != 0.0)):
-            bg = [10.0 ** (float(d) / 20.0) * max(0.0, 1.0 + float(v) / 100.0)
-                  for d, v in zip(mods['gain_db'], mods['amplitude_pct'])]
+            bg = [10.0 ** (float(d) / 20.0) * max(0.0, 1.0 + float(v) / 100.0) * float(_player_factors[b])
+                  for b, (d, v) in enumerate(zip(mods['gain_db'], mods['amplitude_pct']))]
+        elif any(f != 1.0 for f in _player_factors):
+            bg = [float(f) for f in _player_factors]
         y = _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
                              glide_cents, sample_s, sr, opts, env9=env9, dyn_env=dyn_env, pitcheg=pit_mults,
                              block_gain=bg)
@@ -2149,6 +2216,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         arch = {'release_db': 2.5, 'release_s': 0.12}
 
     opts = play_options(blk)
+    opts['player'] = (blk or {}).get('player')
     poly = max(1, int(polyphony or 256))
     ccn = {'expression': 11, 'volume': 7, 'modwheel': 1}.get(str(blk.get('cc', 'expression')), None)
     controls = {int(k): float(v) for k, v in (blk.get('controls') or {}).items()}

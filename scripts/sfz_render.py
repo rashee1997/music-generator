@@ -177,6 +177,7 @@ BLOCK_KEYS = {
     'slur_fade_floor': ('float', 0.0, 1.0, None, '', 'Slur: minimum fade gain'),
     'attack_fade_s': ('float', 0.0, 1.0, 0.0, 's', 'Fade in at each note attack'),
     'instrument': ('str', None, None, None, '', 'Instrument name (when the block sits on the track)'),
+    'player': ('object', None, None, None, '', 'Player movement stage: {vibrato, attack, release_dip_cents, legato} (A7); false disables it'),
 }
 
 

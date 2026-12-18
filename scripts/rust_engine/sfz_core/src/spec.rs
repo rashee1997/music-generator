@@ -105,6 +105,30 @@ pub fn read_spec(text: &str) -> Result<(Params, Vec<Event>), String> {
         phase_align: j.get("phase_align").as_f64().map(|x| x != 0.0).unwrap_or(true),
         dc_hp_hz: f(&j, "dc_hp_hz", 0.0),
         trim_gain: 10f64.powf(f(&j, "trim_db", 0.0) / 20.0) as f32,
+        player_vib_delay_ms: {
+            let pv = j.get("player");
+            if let Json::Obj(_) = pv { f(pv.get("vibrato"), "delay_ms", 200.0) } else { 200.0 }
+        },
+        player_vib_depth_cents: {
+            let pv = j.get("player");
+            if let Json::Obj(_) = pv { f(pv.get("vibrato"), "depth_cents", 0.0) } else { 0.0 }
+        },
+        player_vib_rate_hz: {
+            let pv = j.get("player");
+            if let Json::Obj(_) = pv { f(pv.get("vibrato"), "rate_hz", 5.0) } else { 5.0 }
+        },
+        player_vib_seed_base: {
+            let pv = j.get("player");
+            if let Json::Obj(_) = pv { pv.get("seed").as_f64().map(|x| x as u64).unwrap_or(0) } else { 0 }
+        },
+        player_bow_attack_ms: {
+            let pv = j.get("player");
+            if let Json::Obj(_) = pv { f(pv, "bow_attack_ms", 0.0) } else { 0.0 }
+        },
+        player_release_dip_db: {
+            let pv = j.get("player");
+            if let Json::Obj(_) = pv { f(pv, "release_dip_db", 0.0) } else { 0.0 }
+        },
         rand_stream: Vec::new(),
     };
     let mut events: Vec<Event> = Vec::new();

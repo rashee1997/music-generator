@@ -99,6 +99,13 @@ pub struct Params {
     pub phase_align: bool,
     pub dc_hp_hz: f64,
     pub trim_gain: f32,
+    /// A7 player stage: delayed vibrato (depth 0 = off)
+    pub player_vib_delay_ms: f64,
+    pub player_vib_depth_cents: f64,
+    pub player_vib_rate_hz: f64,
+    pub player_vib_seed_base: u64,
+    pub player_bow_attack_ms: f64,
+    pub player_release_dip_db: f64,
     /// the round-robin random stream: one draw per sounding note-on, used in order (numpy's default_rng, from the caller)
     pub rand_stream: Vec<f64>,
 }
@@ -133,6 +140,12 @@ impl Default for Params {
             phase_align: true,
             dc_hp_hz: 0.0,
             trim_gain: 1.0,
+            player_vib_delay_ms: 200.0,
+            player_vib_depth_cents: 0.0,
+            player_vib_rate_hz: 5.0,
+            player_vib_seed_base: 0,
+            player_bow_attack_ms: 0.0,
+            player_release_dip_db: 0.0,
             rand_stream: Vec::new(),
         }
     }
@@ -901,12 +914,50 @@ fn make_layer(
             pitcheg[i] *= 2f64.powf(c / 1200.0);
         }
     }
-    let block_gain: Vec<f64> = if mods.any && (mods.gain_db.iter().any(|&d| d != 0.0) || mods.amplitude_pct.iter().any(|&v| v != 0.0)) {
+    // A7 player stage: delayed vibrato (per-block pitch cents), off when depth is 0
+    if p.player_vib_depth_cents.abs() > 1e-9 {
+        let seed = p.player_vib_seed_base
+            .wrapping_add((a.pitch as i64).wrapping_mul(1103515245) as u64)
+            .wrapping_add((a.on * 1e6) as u64);
+        let cents = crate::player::delayed_vibrato_cents(
+            n_blocks, sr, p.player_vib_delay_ms, p.player_vib_depth_cents, p.player_vib_rate_hz, seed);
+        if pitcheg.is_empty() {
+            pitcheg = vec![1.0; n_blocks];
+        }
+        for (i, &c) in cents.iter().enumerate() {
+            pitcheg[i] *= 2f64.powf(c / 1200.0);
+        }
+    }
+    let mut block_gain: Vec<f64> = if mods.any && (mods.gain_db.iter().any(|&d| d != 0.0) || mods.amplitude_pct.iter().any(|&v| v != 0.0)) {
         mods.gain_db.iter().zip(&mods.amplitude_pct)
             .map(|(&d, &v)| 10f64.powf(d / 20.0) * (1.0 + v / 100.0).max(0.0)).collect()
     } else {
         Vec::new()
     };
+    // A7 player stage: bow attack (fade-in) and release dip (level dip at release)
+    let n_blocks_bg = n_blocks;
+    let mut bg = if block_gain.is_empty() { vec![1.0f64; n_blocks_bg] } else { block_gain.clone() };
+    let mut changed = false;
+    if p.player_bow_attack_ms > 0.0 {
+        let k = ((p.player_bow_attack_ms / 1000.0 * sr) / 32.0).ceil().max(1.0) as usize;
+        let k = k.min(n_blocks_bg);
+        for b in 0..k {
+            let f = (b + 1) as f64 / k as f64;
+            bg[b] *= f;
+        }
+        changed = true;
+    }
+    if p.player_release_dip_db.abs() > 1e-9 {
+        let dip = 10f64.powf(p.player_release_dip_db / 20.0);
+        // apply dip to last 2 blocks
+        for b in n_blocks_bg.saturating_sub(2)..n_blocks_bg {
+            bg[b] *= dip;
+        }
+        changed = true;
+    }
+    if changed {
+        block_gain = bg;
+    }
     let gain = static_gain(r, a.pitch, vel) as f32;
     let base_pan = static_pan(r, a.pitch, vel);
     let w0 = r.width.clamp(-100.0, 100.0);
