@@ -46,8 +46,11 @@ What it implements (the SFZ v1/v2 opcodes a multisampled library uses):
   * choke groups - `group`, `off_group`, `off_time`;
   * sample playback - `loop_mode` (`no_loop`, `one_shot`, `loop_continuous`, `loop_sustain`), `loop_start`,
     `loop_end`, with linear interpolation and playback-rate pitch;
-  * envelopes - `ampeg_delay/hold/attack/decay/sustain/release` (seconds or `%` of the sample), `ampeg_vel2attack`,
-    `ampeg_vel2release`, `amp_veltrack` (the documented gain of `20*log10((v/127)^2)`), `amplitude`, `volume`;
+  * envelopes - `ampeg_delay/hold/attack/decay/sustain/release` (seconds or `%` of the sample), `ampeg_start`,
+    `ampeg_vel2*` / `ampeg_*_onccN` (velocity `vel2 * vel/127` and CC terms, the sfzformat formula verified against
+    sfizz), `ampeg_dynamic`, `*_shape` (0 linear, positive slow start, negative fast start), `fileg_*` and `pitcheg_*`
+    (filter and pitch envelopes, depth in cents), `amp_veltrack` (the documented gain of `20*log10((v/127)^2)`),
+    `amplitude`, `volume`;
   * filters - `fil_type` (`lpf_1p`, `lpf_2p`, `hpf_1p`, `hpf_2p`, `bpf_2p`, `brf_2p`), `cutoff`, `resonance`,
     `fil_keytrack`, as an RBJ biquad per voice;
   * output - one stereo float32 stem, each voice placed at its onset and summed.
@@ -258,12 +261,29 @@ READ_OPCODES = frozenset((
     'amp_keytrack', 'amp_keycenter', 'amp_velcurve', 'amp_random', 'pan_random', 'pan_veltrack', 'pan_keytrack',
     'pan_keycenter', 'position', 'width', 'gain_oncc', 'gain_cc', 'volume_oncc', 'amplitude_oncc', 'amplitude_cc',
     'pan_oncc', 'position_oncc', 'width_oncc',
+    # A3 envelopes: amp (start, dynamic, shapes, vel2 on delay/hold/decay/sustain, per-CC stages), filter and pitch
+    'ampeg_start', 'ampeg_dynamic', 'ampeg_attack_shape', 'ampeg_decay_shape', 'ampeg_release_shape',
+    'ampeg_vel2delay', 'ampeg_vel2hold', 'ampeg_vel2decay', 'ampeg_vel2sustain',
+    'ampeg_delay_oncc', 'ampeg_attack_oncc', 'ampeg_hold_oncc', 'ampeg_decay_oncc', 'ampeg_sustain_oncc',
+    'ampeg_release_oncc', 'ampeg_start_oncc',
+    'fileg_delay', 'fileg_start', 'fileg_attack', 'fileg_hold', 'fileg_decay', 'fileg_sustain', 'fileg_release',
+    'fileg_depth', 'fileg_dynamic', 'fileg_attack_shape', 'fileg_decay_shape', 'fileg_release_shape',
+    'fileg_vel2delay', 'fileg_vel2attack', 'fileg_vel2hold', 'fileg_vel2decay', 'fileg_vel2sustain',
+    'fileg_vel2release', 'fileg_vel2depth',
+    'fileg_delay_oncc', 'fileg_attack_oncc', 'fileg_hold_oncc', 'fileg_decay_oncc', 'fileg_sustain_oncc',
+    'fileg_release_oncc', 'fileg_start_oncc', 'fileg_depth_oncc',
+    'pitcheg_delay', 'pitcheg_start', 'pitcheg_attack', 'pitcheg_hold', 'pitcheg_decay', 'pitcheg_sustain',
+    'pitcheg_release', 'pitcheg_depth', 'pitcheg_dynamic', 'pitcheg_attack_shape', 'pitcheg_decay_shape',
+    'pitcheg_release_shape', 'pitcheg_vel2delay', 'pitcheg_vel2attack', 'pitcheg_vel2hold', 'pitcheg_vel2decay',
+    'pitcheg_vel2sustain', 'pitcheg_vel2release', 'pitcheg_vel2depth',
+    'pitcheg_delay_oncc', 'pitcheg_attack_oncc', 'pitcheg_hold_oncc', 'pitcheg_decay_oncc', 'pitcheg_sustain_oncc',
+    'pitcheg_release_oncc', 'pitcheg_start_oncc', 'pitcheg_depth_oncc',
 ))
 
 
 # The per-controller opcodes: the SFZ xfin/xfout/locc/hicc set, the A1 cutoff/resonance CC set and the A2
 # gain/amplitude/pan/width set.
-_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc|gain_oncc|gain_cc|volume_oncc|amplitude_oncc|amplitude_cc|pan_oncc|position_oncc|width_oncc)(\d+)$')
+_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc|gain_oncc|gain_cc|volume_oncc|amplitude_oncc|amplitude_cc|pan_oncc|position_oncc|width_oncc|ampeg_delay_oncc|ampeg_attack_oncc|ampeg_hold_oncc|ampeg_decay_oncc|ampeg_sustain_oncc|ampeg_release_oncc|ampeg_start_oncc|fileg_delay_oncc|fileg_attack_oncc|fileg_hold_oncc|fileg_decay_oncc|fileg_sustain_oncc|fileg_release_oncc|fileg_start_oncc|fileg_depth_oncc|pitcheg_delay_oncc|pitcheg_attack_oncc|pitcheg_hold_oncc|pitcheg_decay_oncc|pitcheg_sustain_oncc|pitcheg_release_oncc|pitcheg_start_oncc|pitcheg_depth_oncc)(\d+)$')
 
 
 def _unread_opcode(raw):
@@ -364,6 +384,78 @@ def _region(raw, base):
         'release': _time(raw, 'ampeg_release', 0.0),
         'vel2attack': _num(raw, 'ampeg_vel2attack', 0.0),
         'vel2release': _num(raw, 'ampeg_vel2release', 0.0),
+        # A3 amp envelope: start (%), dynamic, shapes, vel2 on delay/hold/decay/sustain, per-CC stage maps
+        'ampeg_start': _num(raw, 'ampeg_start', 0.0),
+        'ampeg_dynamic': _num(raw, 'ampeg_dynamic', 0.0) != 0.0,
+        'ampeg_attack_shape': _num(raw, 'ampeg_attack_shape', 0.0),
+        'ampeg_decay_shape': _num(raw, 'ampeg_decay_shape', 0.0),
+        'ampeg_release_shape': _num(raw, 'ampeg_release_shape', 0.0),
+        'ampeg_vel2delay': _num(raw, 'ampeg_vel2delay', 0.0),
+        'ampeg_vel2hold': _num(raw, 'ampeg_vel2hold', 0.0),
+        'ampeg_vel2decay': _num(raw, 'ampeg_vel2decay', 0.0),
+        'ampeg_vel2sustain': _num(raw, 'ampeg_vel2sustain', 0.0),
+        'ampeg_delay_oncc': cc.get('ampeg_delay_oncc', {}),
+        'ampeg_attack_oncc': cc.get('ampeg_attack_oncc', {}),
+        'ampeg_hold_oncc': cc.get('ampeg_hold_oncc', {}),
+        'ampeg_decay_oncc': cc.get('ampeg_decay_oncc', {}),
+        'ampeg_sustain_oncc': cc.get('ampeg_sustain_oncc', {}),
+        'ampeg_release_oncc': cc.get('ampeg_release_oncc', {}),
+        'ampeg_start_oncc': cc.get('ampeg_start_oncc', {}),
+        # A3 filter and pitch envelopes (same stages, depth in cents)
+        'fileg_delay': _time(raw, 'fileg_delay', 0.0),
+        'fileg_start': _num(raw, 'fileg_start', 0.0),
+        'fileg_attack': _time(raw, 'fileg_attack', 0.0),
+        'fileg_hold': _time(raw, 'fileg_hold', 0.0),
+        'fileg_decay': _time(raw, 'fileg_decay', 0.0),
+        'fileg_sustain': _num(raw, 'fileg_sustain', 0.0),
+        'fileg_release': _time(raw, 'fileg_release', 0.0),
+        'fileg_depth': _num(raw, 'fileg_depth', 0.0),
+        'fileg_dynamic': _num(raw, 'fileg_dynamic', 0.0) != 0.0,
+        'fileg_attack_shape': _num(raw, 'fileg_attack_shape', 0.0),
+        'fileg_decay_shape': _num(raw, 'fileg_decay_shape', 0.0),
+        'fileg_release_shape': _num(raw, 'fileg_release_shape', 0.0),
+        'fileg_vel2delay': _num(raw, 'fileg_vel2delay', 0.0),
+        'fileg_vel2attack': _num(raw, 'fileg_vel2attack', 0.0),
+        'fileg_vel2hold': _num(raw, 'fileg_vel2hold', 0.0),
+        'fileg_vel2decay': _num(raw, 'fileg_vel2decay', 0.0),
+        'fileg_vel2sustain': _num(raw, 'fileg_vel2sustain', 0.0),
+        'fileg_vel2release': _num(raw, 'fileg_vel2release', 0.0),
+        'fileg_vel2depth': _num(raw, 'fileg_vel2depth', 0.0),
+        'fileg_delay_oncc': cc.get('fileg_delay_oncc', {}),
+        'fileg_attack_oncc': cc.get('fileg_attack_oncc', {}),
+        'fileg_hold_oncc': cc.get('fileg_hold_oncc', {}),
+        'fileg_decay_oncc': cc.get('fileg_decay_oncc', {}),
+        'fileg_sustain_oncc': cc.get('fileg_sustain_oncc', {}),
+        'fileg_release_oncc': cc.get('fileg_release_oncc', {}),
+        'fileg_start_oncc': cc.get('fileg_start_oncc', {}),
+        'fileg_depth_oncc': cc.get('fileg_depth_oncc', {}),
+        'pitcheg_delay': _time(raw, 'pitcheg_delay', 0.0),
+        'pitcheg_start': _num(raw, 'pitcheg_start', 0.0),
+        'pitcheg_attack': _time(raw, 'pitcheg_attack', 0.0),
+        'pitcheg_hold': _time(raw, 'pitcheg_hold', 0.0),
+        'pitcheg_decay': _time(raw, 'pitcheg_decay', 0.0),
+        'pitcheg_sustain': _num(raw, 'pitcheg_sustain', 0.0),
+        'pitcheg_release': _time(raw, 'pitcheg_release', 0.0),
+        'pitcheg_depth': _num(raw, 'pitcheg_depth', 0.0),
+        'pitcheg_dynamic': _num(raw, 'pitcheg_dynamic', 0.0) != 0.0,
+        'pitcheg_attack_shape': _num(raw, 'pitcheg_attack_shape', 0.0),
+        'pitcheg_decay_shape': _num(raw, 'pitcheg_decay_shape', 0.0),
+        'pitcheg_release_shape': _num(raw, 'pitcheg_release_shape', 0.0),
+        'pitcheg_vel2delay': _num(raw, 'pitcheg_vel2delay', 0.0),
+        'pitcheg_vel2attack': _num(raw, 'pitcheg_vel2attack', 0.0),
+        'pitcheg_vel2hold': _num(raw, 'pitcheg_vel2hold', 0.0),
+        'pitcheg_vel2decay': _num(raw, 'pitcheg_vel2decay', 0.0),
+        'pitcheg_vel2sustain': _num(raw, 'pitcheg_vel2sustain', 0.0),
+        'pitcheg_vel2release': _num(raw, 'pitcheg_vel2release', 0.0),
+        'pitcheg_vel2depth': _num(raw, 'pitcheg_vel2depth', 0.0),
+        'pitcheg_delay_oncc': cc.get('pitcheg_delay_oncc', {}),
+        'pitcheg_attack_oncc': cc.get('pitcheg_attack_oncc', {}),
+        'pitcheg_hold_oncc': cc.get('pitcheg_hold_oncc', {}),
+        'pitcheg_decay_oncc': cc.get('pitcheg_decay_oncc', {}),
+        'pitcheg_sustain_oncc': cc.get('pitcheg_sustain_oncc', {}),
+        'pitcheg_release_oncc': cc.get('pitcheg_release_oncc', {}),
+        'pitcheg_start_oncc': cc.get('pitcheg_start_oncc', {}),
+        'pitcheg_depth_oncc': cc.get('pitcheg_depth_oncc', {}),
         'fil_type': str(g('fil_type', 'lpf_2p')).strip().lower(),
         'cutoff': _num(raw, 'cutoff', 0.0),
         'resonance': _num(raw, 'resonance', 0.0),
@@ -478,7 +570,13 @@ def parse_patch(path):
     patch.sw_default = next((r['sw_default'] for r in regions if r.get('sw_default') is not None), None)
     patch.cc_used = set()
     for r in regions:
-        for k in ('locc', 'hicc', 'xfin_locc', 'xfin_hicc', 'xfout_locc', 'xfout_hicc'):
+        for k in ('locc', 'hicc', 'xfin_locc', 'xfin_hicc', 'xfout_locc', 'xfout_hicc',
+                  'ampeg_delay_oncc', 'ampeg_attack_oncc', 'ampeg_hold_oncc', 'ampeg_decay_oncc',
+                  'ampeg_sustain_oncc', 'ampeg_release_oncc', 'ampeg_start_oncc',
+                  'fileg_delay_oncc', 'fileg_attack_oncc', 'fileg_hold_oncc', 'fileg_decay_oncc',
+                  'fileg_sustain_oncc', 'fileg_release_oncc', 'fileg_start_oncc', 'fileg_depth_oncc',
+                  'pitcheg_delay_oncc', 'pitcheg_attack_oncc', 'pitcheg_hold_oncc', 'pitcheg_decay_oncc',
+                  'pitcheg_sustain_oncc', 'pitcheg_release_oncc', 'pitcheg_start_oncc', 'pitcheg_depth_oncc'):
             patch.cc_used.update(r[k])
     if len(_PATCH_CACHE) > 64:
         _PATCH_CACHE.clear()
@@ -799,7 +897,18 @@ def _filter_fc(cutoff, pitch, vel, keytrack, keycenter, veltrack, random_c):
 
 
 def _has_dyn_filter(reg):
-    return bool(reg.get('cutoff_cc') or reg.get('resonance_cc') or reg.get('cutoff2_cc') or reg.get('resonance2_cc'))
+    return bool(reg.get('cutoff_cc') or reg.get('resonance_cc') or reg.get('cutoff2_cc') or reg.get('resonance2_cc')
+                or _fileg_active(reg, 100.0))
+
+
+def _fileg_active(reg, vel):
+    """A3: the region carries a filter envelope (mirrors render.rs `fileg_active`)."""
+    if abs(reg.get('fileg_depth', 0.0) + reg.get('fileg_vel2depth', 0.0) * (vel / 127.0)) > 1e-12:
+        return True
+    if reg.get('fileg_depth_oncc') or reg.get('fileg_start', 0.0) != 0.0 or reg.get('fileg_sustain', 0.0) != 0.0:
+        return True
+    return any(_seconds(reg[k], 1.0) > 0.0 for k in ('fileg_attack', 'fileg_decay', 'fileg_hold', 'fileg_delay')) \
+        or bool(reg.get('fileg_attack_oncc') or reg.get('fileg_decay_oncc') or reg.get('fileg_delay_oncc'))
 
 
 def _static_biquads(reg, pitch, vel, sr):
@@ -940,10 +1049,11 @@ def _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s):
     return y
 
 
-def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s):
+def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s, sample_s=None, n_hold=None):
     """A1: a controller-driven filter. The coefficients are rebuilt every 32 samples from the cutoff smoothed with a
     5 ms one-pole and run with a stateful biquad (scipy.signal.lfilter), the same arithmetic as
-    `render.rs::apply_dyn_filter`. `cc_fn(num, t)` is the controller value at time t for this note."""
+    `render.rs::apply_dyn_filter`. `cc_fn(num, t)` is the controller value at time t for this note.
+    A3: the `fileg` envelope adds `level * depth` cents to every stage's cutoff, per block (same as Rust)."""
     m = len(y)
     if m < 8 or not _has_dyn_filter(reg):
         return y
@@ -956,6 +1066,15 @@ def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s):
                            gain_db=gain, cents_cc=cc, res_cc=rcc))
     if not stages:
         return y
+    if sample_s is None:
+        sample_s = 0.0
+    fbase = _eg9(reg, _FILEG_KEYS, sample_s, vel, None, on_s)
+    fbase[8] = reg.get('fileg_release_shape', 0.0)
+    fdepth = reg.get('fileg_depth', 0.0) + reg.get('fileg_vel2depth', 0.0) * (vel / 127.0)
+    frel = max(0.0, _seconds(reg['fileg_release'], sample_s) + reg.get('fileg_vel2release', 0.0) * (vel / 127.0)
+                 + _cc_stage(reg.get('fileg_release_oncc', {}), cc_fn, on_s))
+    fhas = _fileg_active(reg, vel)
+    fnh = n_hold if n_hold is not None else m
     nsec = sum(2 if s['kind'] in ('lpf_4p', 'hpf_4p') else 3 if s['kind'] in ('lpf_6p', 'hpf_6p') else 1
                for s in stages)
     zi = [np.zeros((2, y.shape[1]), dtype=np.float64) for _ in range(nsec)]
@@ -964,9 +1083,28 @@ def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s):
     for b in range(nblocks):
         i0, i1 = b * HOP, min(m, (b + 1) * HOP)
         t = on_s + i0 / float(sr)
+        fc_cents = 0.0
+        if fhas:
+            t_use = t if reg.get('fileg_dynamic') else on_s
+            e = list(fbase)
+            e[0] = max(0.0, e[0] + _cc_stage(reg.get('fileg_delay_oncc', {}), cc_fn, t_use))
+            e[1] = max(0.0, e[1] + _cc_stage(reg.get('fileg_hold_oncc', {}), cc_fn, t_use))
+            e[2] = max(0.0, e[2] + _cc_stage(reg.get('fileg_attack_oncc', {}), cc_fn, t_use))
+            e[3] = max(0.0, e[3] + _cc_stage(reg.get('fileg_decay_oncc', {}), cc_fn, t_use))
+            e[4] = float(min(max(e[4] + _cc_stage(reg.get('fileg_sustain_oncc', {}), cc_fn, t_use), 0.0), 100.0))
+            e[5] = float(min(max(e[5] + _cc_stage(reg.get('fileg_start_oncc', {}), cc_fn, t_use), 0.0), 100.0))
+            t_since = i0 / float(sr)
+            if i0 < fnh:
+                val = float(_eg_value(np.array([t_since]), e)[0])
+            else:
+                t_off = fnh / float(sr)
+                g0 = float(_eg_value(np.array([t_off]), e)[0])
+                u = float(min(max((t_since - t_off) / frel, 0.0), 1.0)) if frel > 0.0 else 1.0
+                val = g0 * (1.0 - (u if e[8] == 0.0 else max(0.0, min(1.0, u)) ** (2.0 ** (e[8] / 4.0))))
+            fc_cents = val * (fdepth + _cc_stage(reg.get('fileg_depth_oncc', {}), cc_fn, t_use))
         secs = []
         for si, s in enumerate(stages):
-            cents = sum(c * float(cc_fn(n, t)) / 127.0 for n, c in s['cents_cc'].items())
+            cents = fc_cents + sum(c * float(cc_fn(n, t)) / 127.0 for n, c in s['cents_cc'].items())
             target = min(max(s['base_fc'] * 2.0 ** (cents / 1200.0), 20.0), sr * 0.45)
             if b == 0:
                 sm[si] = target
@@ -1003,16 +1141,71 @@ def _pan_gains(pan):
     return math.cos(th) * math.sqrt(2.0), math.sin(th) * math.sqrt(2.0)
 
 
-def _env_gain(times, delay, hold, attack, decay, sustain):
-    """The amp envelope's gain before release at each time (s) from the note's start."""
-    d = max(0.0, delay)
-    h = max(0.0, hold)
-    a = max(1e-6, attack)
-    dec = max(0.0, decay)
-    sus = float(np.clip(sustain, 0.0, 100.0)) / 100.0
-    xp = np.array([0.0, d, d + a, d + a + h, d + a + h + dec, 1e9], float)
-    yp = np.array([0.0, 0.0, 1.0, 1.0, sus, sus], float)
-    return np.interp(times, xp, yp)
+def _cc_stage(cc_map, cc_fn, t):
+    """One stage's `_onccN` terms at time t: the opcode value (seconds or percent at CC 127) times CC/127, added.
+    `cc_fn is None` (no track controller path) contributes 0. Mirrors render.rs::cc_sum."""
+    if not cc_map or cc_fn is None:
+        return 0.0
+    return float(sum(v * float(cc_fn(n, t)) / 127.0 for n, v in cc_map.items()))
+
+
+def _eg_value(times, env):
+    """One traditional envelope's level (0..1) at `times` (seconds from the note-on) for the 9 params:
+    [delay, hold, attack, decay (seconds), sustain (%), start (%), attack_shape, decay_shape, release_shape].
+    The delay holds `start`; attack rises start->1; hold holds 1; decay falls 1->sustain. Vectorised segment math;
+    `sfz_core::voice::env_value` is the same formula per sample."""
+    times = np.asarray(times, dtype=np.float64)
+    d, h, a = max(0.0, env[0]), max(0.0, env[1]), max(1e-6, env[2])
+    dec = max(0.0, env[3])
+    sus = float(min(max(env[4], 0.0), 100.0)) / 100.0
+    st = float(min(max(env[5], 0.0), 100.0)) / 100.0
+    def bend(u, shape):
+        return u if shape == 0.0 else np.power(np.clip(u, 0.0, 1.0), 2.0 ** (shape / 4.0))
+    out = np.full(times.shape, sus, dtype=np.float64)
+    out[times < d] = st
+    m = (times >= d) & (times < d + a)
+    if np.any(m):
+        out[m] = st + (1.0 - st) * bend((times[m] - d) / a, env[6])
+    m = (times >= d + a) & (times < d + a + h)
+    if np.any(m):
+        out[m] = 1.0
+    if dec > 0.0:
+        m = (times >= d + a + h) & (times < d + a + h + dec)
+        if np.any(m):
+            out[m] = 1.0 + (sus - 1.0) * bend((times[m] - d - a - h) / dec, env[7])
+    return out
+
+
+def _eg9(reg, keys, sample_s, vel, cc_fn, t):
+    """One traditional envelope resolved for a note at one controller moment (the VoicePlan.env layout; mirrors
+    render.rs::eg9). `keys` are the region dict names (delay/attack/... for ampeg, fileg_*/pitcheg_* for the others).
+    Time keys hold _time values; the rest hold floats or {cc: value} maps."""
+    delay_k, attack_k, hold_k, decay_k, sustain_k, start_k = keys[:6]
+    vd, va, vh, vdec, vs = keys[6:11]
+    d_cc, a_cc, h_cc, dec_cc, sus_cc, start_cc = keys[11:17]
+    ashape, dshape = keys[17:19]
+    vt = float(vel) / 127.0
+    return [max(0.0, _seconds(reg[delay_k], sample_s) + reg[vd] * vt + _cc_stage(reg[d_cc], cc_fn, t)),
+            max(0.0, _seconds(reg[hold_k], sample_s) + reg[vh] * vt + _cc_stage(reg[h_cc], cc_fn, t)),
+            max(0.0, _seconds(reg[attack_k], sample_s) + reg[va] * vt + _cc_stage(reg[a_cc], cc_fn, t)),
+            max(0.0, _seconds(reg[decay_k], sample_s) + reg[vdec] * vt + _cc_stage(reg[dec_cc], cc_fn, t)),
+            float(min(max(reg[sustain_k] + reg[vs] * vt + _cc_stage(reg[sus_cc], cc_fn, t), 0.0), 100.0)),
+            float(min(max(reg[start_k] + _cc_stage(reg[start_cc], cc_fn, t), 0.0), 100.0)),
+            reg[ashape], reg[dshape], 0.0]
+
+
+_AMP_KEYS = ('delay', 'attack', 'hold', 'decay', 'sustain', 'ampeg_start',
+             'ampeg_vel2delay', 'vel2attack', 'ampeg_vel2hold', 'ampeg_vel2decay', 'ampeg_vel2sustain',
+             'ampeg_delay_oncc', 'ampeg_attack_oncc', 'ampeg_hold_oncc', 'ampeg_decay_oncc', 'ampeg_sustain_oncc',
+             'ampeg_start_oncc', 'ampeg_attack_shape', 'ampeg_decay_shape')
+_FILEG_KEYS = ('fileg_delay', 'fileg_attack', 'fileg_hold', 'fileg_decay', 'fileg_sustain', 'fileg_start',
+               'fileg_vel2delay', 'fileg_vel2attack', 'fileg_vel2hold', 'fileg_vel2decay', 'fileg_vel2sustain',
+               'fileg_delay_oncc', 'fileg_attack_oncc', 'fileg_hold_oncc', 'fileg_decay_oncc', 'fileg_sustain_oncc',
+               'fileg_start_oncc', 'fileg_attack_shape', 'fileg_decay_shape')
+_PIT_KEYS = ('pitcheg_delay', 'pitcheg_attack', 'pitcheg_hold', 'pitcheg_decay', 'pitcheg_sustain', 'pitcheg_start',
+             'pitcheg_vel2delay', 'pitcheg_vel2attack', 'pitcheg_vel2hold', 'pitcheg_vel2decay', 'pitcheg_vel2sustain',
+             'pitcheg_delay_oncc', 'pitcheg_attack_oncc', 'pitcheg_hold_oncc', 'pitcheg_decay_oncc', 'pitcheg_sustain_oncc',
+             'pitcheg_start_oncc', 'pitcheg_attack_shape', 'pitcheg_decay_shape')
 
 
 # ------------------------------------------------------------------ one voice
@@ -1049,7 +1242,10 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     else:
         dur = max(0.02, float(off_s) - float(on_s))
         n_hold = max(1, int(round(dur * sr)))
-        rel_s = _seconds(reg['release'], sample_s) + max(0.0, reg['vel2release']) * max(0.0, (127 - vel) / 127.0)
+        # A3: the sfzformat velocity term (`vel2 * vel / 127`, verified against sfizz) plus the CC term
+        rel_s = _seconds(reg['release'], sample_s) + reg['vel2release'] * ((vel / 127.0))
+        rel_s = rel_s + _cc_stage(reg.get('ampeg_release_oncc', {}), cc_fn, float(on_s))
+        rel_s = max(0.0, rel_s)
         rel_s = max(rel_s, float(opts.get('min_release_s') or 0.0))
         n_rel = int(round(rel_s * sr)) if rel_s * sr > 8 else 0
 
@@ -1084,18 +1280,70 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     if _RS is None:
         _warn_numpy_voice()
     dyn = _has_dyn_filter(reg) and cc_fn is not None
+    # A3 ampeg: the note-on envelope (CC terms frozen at note-on), or one per 32-sample block when
+    # `ampeg_dynamic=1` re-reads them as the note plays
+    env9 = _eg9(reg, _AMP_KEYS, sample_s, vel, cc_fn, float(on_s))
+    env9[8] = reg.get('ampeg_release_shape', 0.0)
+    amp_live = bool(reg.get('ampeg_dynamic')) and any(reg.get(k) for k in (
+        'ampeg_delay_oncc', 'ampeg_attack_oncc', 'ampeg_hold_oncc', 'ampeg_decay_oncc',
+        'ampeg_sustain_oncc', 'ampeg_start_oncc', 'ampeg_release_oncc'))
+    n_blocks = (n_hold + n_rel + 31) // 32
+    dyn_env = None
+    if amp_live:
+        dyn_env = []
+        for b in range(n_blocks):
+            e = _eg9(reg, _AMP_KEYS, sample_s, vel, cc_fn, float(on_s) + (b * 32) / float(sr))
+            e[8] = reg.get('ampeg_release_shape', 0.0)
+            dyn_env.append(e)
+    # A3 pitcheg: one read-rate multiplier per 32-sample block (release from the level at the note-off)
+    pit_live = bool(reg.get('pitcheg_dynamic')) or any(reg.get(k) for k in (
+        'pitcheg_delay_oncc', 'pitcheg_attack_oncc', 'pitcheg_hold_oncc', 'pitcheg_decay_oncc',
+        'pitcheg_sustain_oncc', 'pitcheg_start_oncc', 'pitcheg_depth_oncc'))
+    pit_mults = None
+    if abs(reg.get('pitcheg_depth', 0.0) + reg.get('pitcheg_vel2depth', 0.0) * (vel / 127.0)) > 1e-12 \
+            or reg.get('pitcheg_depth_oncc'):
+        pit_mults = []
+        pit_rel = max(0.0, _seconds(reg['pitcheg_release'], sample_s)
+                      + reg.get('pitcheg_vel2release', 0.0) * (vel / 127.0)
+                      + _cc_stage(reg.get('pitcheg_release_oncc', {}), cc_fn, float(on_s)))
+        t_off = n_hold / float(sr)
+        for b in range(n_blocks):
+            i0 = b * 32
+            t_since = i0 / float(sr)
+            e = _eg9(reg, _PIT_KEYS, sample_s, vel, cc_fn, float(on_s) + t_since if pit_live else float(on_s))
+            e[8] = reg.get('pitcheg_release_shape', 0.0)
+            if i0 < n_hold:
+                val = float(_eg_value(np.array([t_since]), e)[0])
+            else:
+                e0 = _eg9(reg, _PIT_KEYS, sample_s, vel, cc_fn, float(on_s) + t_off if pit_live else float(on_s))
+                e0[8] = reg.get('pitcheg_release_shape', 0.0)
+                g0 = float(_eg_value(np.array([t_off]), e0)[0])
+                u = float(min(max((t_since - t_off) / pit_rel, 0.0), 1.0)) if pit_rel > 0.0 else 1.0
+                val = g0 * (1.0 - (u if e[8] == 0.0 else max(0.0, min(1.0, u)) ** (2.0 ** (e[8] / 4.0))))
+            depth = reg.get('pitcheg_depth', 0.0) + reg.get('pitcheg_vel2depth', 0.0) * (vel / 127.0) \
+                + _cc_stage(reg.get('pitcheg_depth_oncc', {}), cc_fn, float(on_s) + t_since if pit_live else float(on_s))
+            pit_mults.append(2.0 ** (val * depth / 1200.0))
     if _RS is not None and opts.get('interp', 'cubic') == 'cubic' and not opts.get('python_voice') and not dyn:
         y = _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
-                             glide_cents, sample_s, sr, opts)
+                             glide_cents, sample_s, sr, opts, env9=env9, dyn_env=dyn_env, pitcheg=pit_mults)
         if _amp_pan_active(reg):
             y = _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s)
         return _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
+    pit_frame = None
+    if pit_mults is not None:
+        pit_frame = np.array(pit_mults, dtype=np.float64)[(np.arange(n_hold + n_rel) // 32).clip(0, len(pit_mults) - 1)]
     if n_glide > 0:
         # a per-sample playback rate, ramped from `glide_cents` off pitch to on pitch over the glide window, then the
         # ordinary constant rate: idx is the rate's running sum, so the glide is heard as a pitch slide, not a step.
         ramp = glide_cents * (1.0 - np.arange(n_glide, dtype=np.float64) / n_glide)
         step_arr = np.full(n_hold, step, dtype=np.float64)
         step_arr[:n_glide] = step * 2.0 ** (ramp / 1200.0)
+        if pit_frame is not None:
+            step_arr = step_arr * pit_frame[:n_hold]
+        advanced = np.concatenate(([0.0], np.cumsum(step_arr)[:-1]))
+        idx = start + advanced
+    elif pit_frame is not None:
+        step_arr = step * pit_frame[:n_hold]
         advanced = np.concatenate(([0.0], np.cumsum(step_arr)[:-1]))
         idx = start + advanced
     else:
@@ -1113,12 +1361,16 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
         np.minimum(idx, stop - 1, out=idx)
 
     if n_rel:
+        # the release read advances step * (k+1) * pitcheg (the voice's own pitcheg multipliers, as Rust does)
+        adv = step * np.arange(1, n_rel + 1, dtype=np.float64)
+        if pit_frame is not None:
+            adv = adv * pit_frame[n_hold:n_hold + n_rel]
         if looping:                                   # the loop keeps turning while the release fades it
-            rel_pos = ls + np.mod((idx[-1] - ls) + step * np.arange(1, n_rel + 1), span)
+            rel_pos = ls + np.mod((idx[-1] - ls) + adv, span)
         elif reg['reverse']:
-            rel_pos = np.maximum(idx[-1] - step * np.arange(1, n_rel + 1), start)
+            rel_pos = np.maximum(idx[-1] - adv, start)
         else:
-            rel_pos = idx[-1] + step * np.arange(1, n_rel + 1)
+            rel_pos = idx[-1] + adv
             if ran_out_at is None:
                 p2 = np.nonzero(rel_pos > stop - 1)[0]
                 if len(p2):
@@ -1128,11 +1380,22 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     else:
         pos = idx
 
-    attack = _seconds(reg['attack'], sample_s) + max(0.0, reg['vel2attack']) * max(0.0, (127 - vel) / 127.0)
-    gain_pre = _env_gain(np.arange(n_hold, dtype=np.float64) / sr, _seconds(reg['delay'], sample_s),
-                         _seconds(reg['hold'], sample_s), attack, _seconds(reg['decay'], sample_s), reg['sustain'])
+    if dyn_env is not None:
+        gain_pre = np.zeros(n_hold, dtype=np.float64)
+        for b in range(n_blocks):
+            i0, i1 = b * 32, min(n_hold, (b + 1) * 32)
+            if i0 >= i1:
+                continue
+            gain_pre[i0:i1] = _eg_value(np.arange(i0, i1, dtype=np.float64) / sr, dyn_env[b])
+    else:
+        gain_pre = _eg_value(np.arange(n_hold, dtype=np.float64) / sr, env9)
     if n_rel:
-        gain = np.concatenate([gain_pre, np.linspace(gain_pre[-1], 0.0, n_rel)])
+        rshape = float(env9[8])
+        if rshape == 0.0:
+            gain = np.concatenate([gain_pre, np.linspace(gain_pre[-1], 0.0, n_rel)])
+        else:
+            u = np.arange(n_rel, dtype=np.float64) / (n_rel - 1) if n_rel > 1 else np.ones(n_rel)
+            gain = np.concatenate([gain_pre, gain_pre[-1] * (1.0 - (u if rshape == 0.0 else np.power(np.clip(u, 0.0, 1.0), 2.0 ** (rshape / 4.0))))])
     else:
         gain = gain_pre
 
@@ -1157,7 +1420,7 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     y *= np.float32(_static_gain(reg, pitch, vel))
 
     if dyn:
-        y = _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s)
+        y = _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s, sample_s=sample_s, n_hold=n_hold)
     elif reg['cutoff'] or reg.get('fil2_type'):
         y = _apply_filter(y, reg, pitch, vel, sr)
     hp = sub_hp_hz(pitch, opts.get('sub_hp'))
@@ -1174,15 +1437,16 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
 
 
 def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
-                     glide_cents, sample_s, sr, opts):
+                     glide_cents, sample_s, sr, opts, env9=None, dyn_env=None, pitcheg=None):
     """The audio half of `_render_voice` in Rust: read positions, envelope, cubic read, gain, filters, pan.
 
     Bit-identical to the numpy path up to the filters; the filters run the biquad's difference equation instead of its
     response in a padded FFT (the same filter without the circular wrap). `MUSICGEN_SFZ_RUST=0` or the play option
-    `python_voice` keeps the numpy voice."""
-    attack = _seconds(reg['attack'], sample_s) + max(0.0, reg['vel2attack']) * max(0.0, (127 - vel) / 127.0)
-    env = [_seconds(reg['delay'], sample_s), _seconds(reg['hold'], sample_s), attack,
-           _seconds(reg['decay'], sample_s), float(reg['sustain'])]
+    `python_voice` keeps the numpy voice. The A3 envelope (`env9`) is rebuilt here from the region, with the same
+    velocity/CC resolution `_render_voice` uses; `dyn_env`/`pitcheg` arrive precomputed from there."""
+    env = list(env9) if env9 is not None else _eg9(reg, _AMP_KEYS, sample_s, vel, None, 0.0)
+    if env9 is None:
+        env[8] = reg.get('ampeg_release_shape', 0.0)
     src = _antialiased((reg['sample'], ls, le) if looping else reg['sample'], data, fs, step)
     gain = _static_gain(reg, pitch, vel)
     bqs = _static_biquads(reg, pitch, vel, sr)
@@ -1198,8 +1462,9 @@ def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel
     end_fade = int(float(opts.get('sample_end_fade_s') or 0.0) * sr)
     return _RS.sfz_voice_f32(np.ascontiguousarray(src, dtype=np.float32), int(start), int(stop), float(step),
                              int(n_hold), int(n_rel), bool(looping), int(ls), int(le), bool(reg['reverse']),
-                             int(n_glide), float(glide_cents), env, float(sr), end_fade, np.float32(gain), biquads,
-                             [np.float32(gl), np.float32(gr)])
+                             int(n_glide), float(glide_cents), [float(v) for v in env], float(sr), end_fade,
+                             np.float32(gain), biquads, [np.float32(gl), np.float32(gr)],
+                             dyn_env, pitcheg)
 
 
 def _voice_tail(y, reg, on_s, sr, dyn_level, level_curve):

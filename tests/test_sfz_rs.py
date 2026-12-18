@@ -154,6 +154,19 @@ class SfzRustMatchesPython(unittest.TestCase):
                     (0.6, 57, 100, 0.4, {'cc': {'1': [[0.0, 127.0]]}}),
                     (1.1, 69, 64, 0.3), (1.5, 69, 127, 0.3)])
 
+    def test_a3_envelopes_vel2_oncc_fileg_pitcheg(self):
+        # vel2decay + attack_oncc1 + ampeg_dynamic (frozen vs live CC), fileg on the cutoff, pitcheg on the rate
+        self._both('<region> sample=a220.wav key=57 pitch_keycenter=57 ampeg_decay=1 ampeg_vel2decay=-0.5 '
+                   'ampeg_sustain=40 ampeg_release=0.1\n'
+                   '<region> sample=b660.wav key=69 pitch_keycenter=69 ampeg_attack_oncc1=0.8 ampeg_dynamic=1 '
+                   'cutoff=500 fil_type=lpf_2p fileg_depth=1800 fileg_attack=0.3 fileg_decay=0.2 fileg_sustain=50 '
+                   'pitcheg_depth=60 pitcheg_decay=0.15 pitcheg_sustain=30\n'
+                   '<region> sample=a220sq.wav key=81 pitch_keycenter=81 ampeg_start=30 ampeg_attack=0.2 '
+                   'ampeg_attack_shape=4 ampeg_decay_shape=-3 ampeg_release_shape=2 ampeg_sustain=70 ampeg_release=0.1\n',
+                   [(0.0, 57, 30, 0.9), (0.9, 57, 127, 0.9),
+                    (2.0, 69, 100, 0.8, {'cc': {'1': [[0.0, 0.0], [0.5, 127.0]]}}),
+                    (3.0, 81, 90, 0.5)])
+
     def test_slurred_legato(self):
         self._both('<region> sample=loop.wav lokey=40 hikey=90 pitch_keycenter=60\n',
                    [(0.0, 60, 90, 0.3, {'art': 'legato'}), (0.3, 62, 90, 0.3, {'art': 'legato'}),

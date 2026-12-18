@@ -45,12 +45,12 @@ class TestUnreadReport(unittest.TestCase):
         return p
 
     def test_counts_per_region(self):
-        p = self._patch('<group> ampeg_vel2decay=0.5 lfo01_freq=5\n'
+        p = self._patch('<group> eg01_time1=1 lfo01_freq=5\n'
                         '<region> sample=$D/a.wav key=60\n'
-                        '<region> sample=$D/a.wav key=61 ampeg_vel2decay=1 xfin_locc1=0\n')
+                        '<region> sample=$D/a.wav key=61 eg01_time1=1 xfin_locc1=0\n')
         patch = sfz_py.parse_patch(p)
-        self.assertEqual(patch.unread.get('ampeg_vel2decay'), 2)   # group value, region 2 overrides: still one per region
-        self.assertEqual(patch.unread.get('lfo01_freq'), 2)        # group value inherited by both regions
+        self.assertEqual(patch.unread.get('eg01_time1'), 2)   # group value, region 2 overrides: still one per region
+        self.assertEqual(patch.unread.get('lfo01_freq'), 2)   # group value inherited by both regions
         self.assertNotIn('xfin_locc', patch.unread)
 
     def test_a1_filter_opcodes_are_read(self):
@@ -64,6 +64,24 @@ class TestUnreadReport(unittest.TestCase):
         self.assertEqual(r['cutoff_cc'], {1: 1200.0})
         self.assertEqual(r['fil2_type'], 'hpf_2p')
         self.assertEqual(r['cutoff2_cc'], {1: 600.0})
+
+    def test_a3_envelope_opcodes_are_read(self):
+        p = self._patch('<region> sample=$D/a.wav key=60 ampeg_start=20 ampeg_vel2decay=-0.5 ampeg_dynamic=1 '
+                        'ampeg_attack_oncc1=1 ampeg_attack_shape=2 fileg_depth=2400 fileg_attack=0.5 '
+                        'fileg_vel2depth=100 fileg_depth_oncc1=600 pitcheg_depth=100 pitcheg_decay=0.2\n')
+        patch = sfz_py.parse_patch(p)
+        self.assertEqual(patch.unread, {})
+        r = patch.regions[0]
+        self.assertEqual(r['ampeg_start'], 20.0)
+        self.assertEqual(r['ampeg_vel2decay'], -0.5)
+        self.assertTrue(r['ampeg_dynamic'])
+        self.assertEqual(r['ampeg_attack_oncc'], {1: 1.0})
+        self.assertEqual(r['ampeg_attack_shape'], 2.0)
+        self.assertEqual(r['fileg_depth'], 2400.0)
+        self.assertEqual(r['fileg_vel2depth'], 100.0)
+        self.assertEqual(r['fileg_depth_oncc'], {1: 600.0})
+        self.assertEqual(r['pitcheg_depth'], 100.0)
+        self.assertIn(1, patch.cc_used)   # the envelope CCs join the track's driven controllers
 
     def test_unknown_filter_type_is_reported(self):
         p = self._patch('<region> sample=$D/a.wav key=60 cutoff=1000 fil_type=comb\n'
@@ -90,7 +108,7 @@ class TestUnreadReport(unittest.TestCase):
         lib = d / 'libs' / 'sfz' / 'a0rs'
         lib.mkdir(parents=True)
         sf.write(str(lib / 'a.wav'), np.zeros(22050, np.float32), 22050)
-        (lib / 'p.sfz').write_text('<region> sample=a.wav key=60 ampeg_vel2decay=0.5 lfo01_freq=5\n')
+        (lib / 'p.sfz').write_text('<region> sample=a.wav key=60 eg01_time1=1 lfo01_freq=5\n')
         (d / 'presets' / 'sfzlib').mkdir(parents=True)
         (d / 'presets' / 'sfzlib' / 'a0rs.json').write_text(json.dumps(
             dict(name='a0rs', character='a0 test library', type='library', licence='test', share_alike=False,
@@ -104,7 +122,7 @@ class TestUnreadReport(unittest.TestCase):
         s = sfz_rs.build_spec(ev, offs, blk, lambda t: 0.0, 22050, project=str(d))
         y, stats = sfz_rs._RS.sfz_render_track(s['patch_path'], s['spec'], s['dyn_hop'], s['dyn_vals'], s['rand'], sfz_rs._load_other)
         got = {k.split(':', 1)[1]: int(v) for k, v in stats.items() if str(k).startswith('unread:')}
-        self.assertEqual(got.get('ampeg_vel2decay'), 1)
+        self.assertEqual(got.get('eg01_time1'), 1)
         self.assertEqual(got.get('lfo01_freq'), 1)
 
     def test_opcode_cli_table_agrees_with_status_list(self):

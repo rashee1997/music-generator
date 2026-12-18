@@ -20,7 +20,7 @@ pub use sfz_core::voice::{render_voice, VoicePlan};
 
 /// Python entry: see `sfz_py._render_voice_rs` for the argument meanings.
 #[pyfunction]
-#[pyo3(signature = (src, start, stop, step, n_hold, n_rel, looping, ls, le, reverse, n_glide, glide_cents, env, sr, end_fade, gain, biquads, pan))]
+#[pyo3(signature = (src, start, stop, step, n_hold, n_rel, looping, ls, le, reverse, n_glide, glide_cents, env, sr, end_fade, gain, biquads, pan, dyn_env=None, pitcheg=None))]
 #[allow(clippy::too_many_arguments)]
 pub fn sfz_voice_f32<'py>(
     py: Python<'py>,
@@ -36,12 +36,14 @@ pub fn sfz_voice_f32<'py>(
     reverse: bool,
     n_glide: usize,
     glide_cents: f64,
-    env: [f64; 5],
+    env: [f64; 9],
     sr: f64,
     end_fade: usize,
     gain: f32,
     biquads: Vec<[f64; 5]>,
     pan: [f32; 2],
+    dyn_env: Option<Vec<[f64; 9]>>,
+    pitcheg: Option<Vec<f64>>,
 ) -> PyResult<Bound<'py, PyArray2<f32>>> {
     if src.shape()[1] != 2 {
         return Err(PyValueError::new_err("sfz_voice_f32: the sample must be stereo [n, 2]"));
@@ -60,7 +62,8 @@ pub fn sfz_voice_f32<'py>(
         .as_slice()
         .ok_or_else(|| PyValueError::new_err("sfz_voice_f32: sample is not C-contiguous"))?;
     let plan = VoicePlan {
-        start, stop, step, n_hold, n_rel, looping, ls, le, reverse, n_glide, glide_cents, env, sr, end_fade, gain,
+        start, stop, step, n_hold, n_rel, looping, ls, le, reverse, n_glide, glide_cents, env,
+        dyn_env: dyn_env.unwrap_or_default(), pitcheg: pitcheg.unwrap_or_default(), sr, end_fade, gain,
         biquads, dyn_filter: None, pan,
     };
     let y = py.allow_threads(|| render_voice(data, &plan));

@@ -63,6 +63,12 @@ SSO Performance patches: set `"cc": "modwheel"` so the dynamics curve drives CC1
 `gain_cc1` and `cutoff_cc1` read). In a track's own CC curve, a note's `cc` block, or the dynamics curve,
 controller 1 moves the level by `gain_cc1` dB at CC 127.
 
+SSO staccato patches set `ampeg_vel2decay` (98 lines): a louder note decays faster. PR A3 plays it — envelope
+velocity terms add `vel2 * vel/127` to the stage, the sfzformat formula measured against sfizz — so a soft off-beat
+already rings longer. The same PR plays `ampeg_*_onccN` stage control, `ampeg_dynamic` (re-reads those CC terms
+live every 32 samples), `*_shape` bends (0 linear, positive slow start, negative fast start), and the `fileg_*` /
+`pitcheg_*` filter and pitch envelopes, all per 32-sample block.
+
 ## Optional libraries and the fallback chain (`scripts/sfz_catalog.py`)
 No library is required. When one is missing, another can play the part:
 
@@ -260,7 +266,7 @@ pages). What it reads:
 | variation | `seq_length`/`seq_position`, `sw_last`/`sw_lokey`/`sw_hikey` | round robin advances once per note-on; a note inside the switch range sets the active `sw_last` |
 | life | `group`, `off_group`, `off_time`, `trigger=release`, `rt_decay` | a `group` chokes every sounding `off_group` of that number; release regions play at note-off with the note-on's velocity |
 | sample | `loop_mode` (`no_loop`, `one_shot`, `loop_continuous`, `loop_sustain`), `loop_start`, `loop_end`, `offset`, `end`, `direction=reverse` | linear interpolation at the playback ratio; loop end inclusive; `one_shot` ignores note-off |
-| amp | `volume`, `amplitude`, `pan`, `amp_veltrack`, `ampeg_delay/hold/attack/decay/sustain/release`, `ampeg_vel2attack/release` | velocity gain is the documented `(v/127)^2` at `amp_veltrack=100`; envelope times take seconds or `%` of the sample |
+| amp | `volume`, `amplitude`, `pan`, `amp_veltrack`, `ampeg_delay/hold/attack/decay/sustain/release`, `ampeg_start`, `ampeg_vel2*`, `ampeg_*_onccN`, `ampeg_dynamic`, `ampeg_*_shape`, `fileg_*`, `pitcheg_*` | velocity gain is the documented `(v/127)^2` at `amp_veltrack=100`; envelope times take seconds or `%` of the sample; `vel2` adds `vel2 * vel/127` to a stage (sfzformat, measured against sfizz), `_onccN` adds seconds or percent at CC 127 (frozen at note-on unless the envelope's `*_dynamic=1`), shapes bend linear (0) to slow/fast start, `fileg`/`pitcheg` add cents to the cutoff and the read rate in 32-sample blocks |
 | expression | `play.pedal`, `play.vel_curve`, `play.bend_range_cents` | sustain pedal, velocity remap into layers, and per-note bend range. Set a `vel_curve` when a written velocity must reach the patch's loud layer |
 | filter | `fil_type` (`lpf_1p/2p`, `hpf_1p/2p`, `bpf_2p`, `brf_2p`), `cutoff`, `resonance`, `fil_keytrack` | an RBJ biquad per voice; resonance in dB, `0` is Butterworth |
 | controllers | `loccN`/`hiccN`, `xfin_loccN`/`xfin_hiccN`/`xfout_loccN`/`xfout_hiccN`, `xfin/xfout_lovel/hivel`, `xf_cccurve`, `xf_velcurve` | controller N is the note's own `cc` curve, else the block's `cc_curves`, else the dynamics curve on its `cc` controller, else `controls`, else MIDI's power-on value |
