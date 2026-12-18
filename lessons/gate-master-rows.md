@@ -129,4 +129,12 @@ lessons:
   cause: render_natural already runs dsp.repair_clicks per stem, so the bank's single-sample steps are gone from each part; the summed master is never repaired, and the +12 dB the master gain adds lifts the quiet leftover steps over the 0.02 FS floor the row measures on
   fix: 'measure first: check_clicks on the draft and on every stem (stems 0 = the sum owns it); set mastering.repair_clicks (opt-in, default false) so master_chain repairs the delivered sum with the gate''s own rule after the loudness loop, then re-runs the ceiling limiter; glue off and bigger onset_fade_ms did not change the count (measured)'
   avoid: chasing this with per-part fades when every stem already measures 0
+- id: M16
+  title: a deliberate cut fails the protected silence row unless the sheet declares it
+  keywords: [silence, protected, cut, grand pause, silence_after_s, declared rest, hits, 1 s gap]
+  rows: [silence]
+  symptom: 'silence: silent gap of 1 s or more at the cut, once the cut is truly silent'
+  cause: silence is protected; only a declared rest exempts its window
+  fix: 'add a hit {t, kind: cut, silence_after_s} to the direction sheet''s hits and its time to hits_at'
+  evidence: last_carriage 2026-12-18 render 9, 61.5 s
 ---

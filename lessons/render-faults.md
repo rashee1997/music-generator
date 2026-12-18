@@ -74,4 +74,12 @@ lessons:
   fix: 'Fixed only what measured true: enabled mix.lead_carve (mode masking, source horn_theme), citing the ear.pitch_salience number. It ducks a bed only where it collides with the horn, not a fixed dip.'
   avoid: 'Applying all 3 fixes on the review alone: no return-bus EQ hook exists for the first, no measured support for the third.'
   evidence: antigravity_mix.json lead_carve block; render 13 ear.pitch_salience horn_theme 22%; ad-hoc L/R measurement of _draft_antigravity_vsco.wav
+- id: E29
+  title: the project gate names the wrong direction file and the relax tool cannot see quality-gate rows
+  keywords: [project gate, variation.json, direction sheet, hits_at, hits, masked error, relax refused, did not fail, quality gate rows, presets/gate/data]
+  symptom: '''variation.json: missing title...'' blocks a render after an edit to direction_sheet.json; gate_profiles.py relax says a row that failed in stage 6 ''did not fail in the last render'''
+  cause: direction_problems returns the last sheet's error, so a shape problem in direction_sheet.json (hits and hits_at disagreeing) is reported as variation.json missing every field; stage 6 rows are not written to presets/gate/data, so relax finds only stem rows
+  check: run project_gate.sheet_shape_problems on direction_sheet.json directly
+  fix: add a new hit to both hits and hits_at; for a stage-6 mismatch row, write the bounded relax into the project gate profile by hand with the measured value in the reason
+  evidence: last_carriage 2026-12-18 render 10
 ---
