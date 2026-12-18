@@ -149,7 +149,7 @@ hybrids = {
         "fx": "lc_drums_punch"},
     "lc_piano_low": {
         "character": "INVENTED: the low piano in the dark. A recorded piano strikes the D octaves and a modelled grand's strings ring under it, so the low strokes have a body that keeps sounding after the hammer.",
-        "invention": True, "sustain": False, "range": [24, 60], "family": "struck_string", "role": "bass",
+        "invention": True, "sustain": False, "range": [24, 60], "family": "keys", "role": "bass",
         "layers": [
             {"name": "piano", "source": "sfz", "library": "vsco2_ce", "instrument": "piano", "gain_db": -13.0, "why": "the recorded piano; -13 dB because the raw stem peaked +9.8 dBFS"},
             {"name": "strings", "source": "model", "instrument": "piano_grand", "gain_db": -18.0, "lpf_hz": 1200.0, "why": "the modelled grand's string body under the low strokes"}],
