@@ -84,8 +84,8 @@ Rasheedh's opcode list (2026-12-18), checked against `scripts/rust_engine/sfz_co
 
 | Opcodes | Where |
 |---|---|
-| `#define`, `#include` (with `\` to `/`), `<global>` > `<master>` > `<group>` > `<region>` inheritance, `default_path` | done in `sfz_core` (`parse.rs:323-371`, `:545`, `:675-690`) |
-| `xfin_loccN` / `xfout_hiccN`, `xf_cccurve=gain\|power`, `xf_velcurve` | done (`parse.rs:586-595`, `render.rs:348`) |
+| `#define`, `#include` (with `\` to `/`), `<global>` > `<master>` > `<group>` > `<region>` inheritance, `default_path` | done in `sfz_core` (`parse.rs:658`, `:690`, `:880`, `:1315-1332`) |
+| `xfin_loccN` / `xfout_hiccN`, `xf_cccurve=gain\|power`, `xf_velcurve` | done (`parse.rs:1047-1056`, `render.rs:378`) |
 | `<curve>` tables, `smoothccN`, `pitch_onccN` | A6 |
 | `group` / `off_by` / `off_mode=normal\|fast\|time`, `trigger=release\|first\|legato`, `sw_previous`, `loop_crossfade` | A5 |
 | `cutoff_onccN` | A1 |

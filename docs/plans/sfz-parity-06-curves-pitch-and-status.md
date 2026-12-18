@@ -21,10 +21,10 @@ Status: plan only. No code changed.
   `bend_up` / `bend_down` (cents; when a patch sets them they override `play.bend_range_cents`), `bend_step`,
   `group_tune` / `master_tune` / `global_tune`, `note_offset`, `octave_offset`.
 - Labels: `label_ccN`, `label_keyN`, `sw_label`, `group_label`, `master_label`: parsed and exposed by
-  `sfz_libs.py opcodes` (and the designer's existing keyswitch list, if it shows names) so an AI can see what CC21
+  `sfz_libs.py opcodes` (and the piano roll's Art menu, `mixer-ui/web/js/pianoroll.js:34`) so an AI can see what CC21
   or key 24 does in a patch.
 - `rt_dead` (release trigger skipped when the attack voice already ended).
-- Final sweep: run `sfz_libs.py opcodes` over SSO and VSCO and every other library in `references/data/sfz_libs.json`;
+- Final sweep: run `sfz_libs.py opcodes` over SSO and VSCO and every other library registered in `references/data/presets/sfzlib/` (the list `sfz_libs.py` reads);
   every remaining unread opcode gets a row in the status table with "not planned" and a reason, or a follow-up
   issue. Target: zero unread opcodes in SSO and VSCO.
 
@@ -32,8 +32,9 @@ Status: plan only. No code changed.
 - `sfz.controls` guide row: "overrides the patch's own `set_ccN` defaults".
 
 ## UI
-- The designer's existing keyswitch / articulation list (designer.js hybrid SFZ layers, around line 417) shows
-  `sw_label` names next to the key numbers where the patch has them. No new panel.
+- The piano roll's existing Art menu (`mixer-ui/web/js/pianoroll.js:34`) shows `sw_label` names next to the key
+  numbers where the patch has them; the designer's SFZ instrument picker (`mixer-ui/web/js/designer.js:434-436`)
+  has no keyswitch list, so nothing is added there. No new panel.
 
 ## Agent instructions
 - `sfz-libraries.md`: "Each patch's controller labels: `python scripts/sfz_libs.py opcodes <lib> --patch <p>
