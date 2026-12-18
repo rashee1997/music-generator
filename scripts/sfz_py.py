@@ -1906,7 +1906,8 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
                              block_gain=bg)
         if _amp_pan_active(reg):
             y = _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s)
-        return _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
+        y, on_s = _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
+        return y, on_s
     pit_frame = None
     if pit_mults is not None:
         pit_frame = np.array(pit_mults, dtype=np.float64)[(np.arange(n_hold + n_rel) // 32).clip(0, len(pit_mults) - 1)]
@@ -2012,7 +2013,8 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     y[:, 1] *= np.float32(gr)
     if _amp_pan_active(reg):
         y = _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s)
-    return _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
+    y, on_s = _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
+    return y, on_s
 
 
 def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
@@ -2039,11 +2041,64 @@ def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel
     biquads = [[float(b[0]), float(b[1]), float(b[2]), float(a[1]), float(a[2])] for b, a in bqs]
     gl, gr = _pan_gains(_static_pan(reg, pitch, vel))
     end_fade = int(float(opts.get('sample_end_fade_s') or 0.0) * sr)
-    return _RS.sfz_voice_f32(np.ascontiguousarray(src, dtype=np.float32), int(start), int(stop), float(step),
+    _y = _RS.sfz_voice_f32(np.ascontiguousarray(src, dtype=np.float32), int(start), int(stop), float(step),
                              int(n_hold), int(n_rel), bool(looping), int(ls), int(le), bool(reg['reverse']),
                              int(n_glide), float(glide_cents), [float(v) for v in env], float(sr), end_fade,
                              np.float32(gain), biquads, [np.float32(gl), np.float32(gr)],
                              dyn_env, pitcheg, block_gain)
+    return _y
+
+
+def _spectral_cfg(opts):
+    s = opts.get('spectral') if isinstance(opts, dict) else None
+    if s is None or s is False:
+        return None
+    if s is True:
+        s = {}
+    if not isinstance(s, dict):
+        return None
+    on = s.get('on', True)
+    if on is False or on in (0, 'false', '0', 'off', 'no'):
+        return None
+    return s
+
+
+def _spectral_apply(y, vel, sr, opts):
+    cfg = _spectral_cfg(opts)
+    if cfg is None:
+        return y
+    tilt_db = float(cfg.get('tilt_db', 6.0))
+    brass_drive = float(cfg.get('brass_drive', 0.0))
+    dynv = max(0.0, min(1.0, float(vel) / 127.0))
+    tilt = tilt_db * (dynv - 0.5)
+    alpha = float(np.exp(tilt / 20.0) - 1.0)
+    y = np.asarray(y, dtype=np.float32).copy()
+    if y.ndim == 1:
+        y = y[:, None]
+    # one-pole high-shelf (float32 to match Rust)
+    for ch in range(y.shape[1]):
+        prev = np.float32(0.0)
+        hp = np.float32(0.0)
+        coef = np.float32(0.5)
+        a = np.float32(alpha)
+        for i in range(y.shape[0]):
+            x = np.float32(y[i, ch])
+            new_hp = coef * (hp + x - prev)
+            y[i, ch] = np.float32(x + a * new_hp)
+            prev = x
+            hp = new_hp
+    # brass drive
+    if brass_drive > 0.0 and dynv > 0.63:
+        a = float(np.clip(brass_drive * (dynv - 0.63), 0.0, 0.3))
+        m = y.shape[0]
+        rms_before = float(np.sqrt(np.mean(y.astype(np.float64) ** 2))) if m else 0.0
+        y = y + (a * (y.astype(np.float64) ** 3)).astype(np.float32)
+        rms_after = float(np.sqrt(np.mean(y.astype(np.float64) ** 2))) if m else 0.0
+        if rms_after > 1e-9:
+            y = (y * (rms_before / rms_after)).astype(np.float32)
+    if y.shape[1] == 1:
+        y = y[:, 0]
+    return y
 
 
 def _voice_tail(y, reg, on_s, sr, dyn_level, level_curve):
@@ -2217,6 +2272,14 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
 
     opts = play_options(blk)
     opts['player'] = (blk or {}).get('player')
+    opts['spectral'] = (blk or {}).get('spectral')
+    opts['vel_xfade'] = (blk or {}).get('vel_xfade', 0)
+    patch_has_vel_xf = any((r.get('xfin_hivel', 0) or 0) > 0 or (r.get('xfout_lovel', 127) or 127) < 127 for r in patch.regions)
+    try:
+        _vx = int(opts['vel_xfade'])
+    except (TypeError, ValueError):
+        _vx = 0
+    vel_xfade_band = 0 if patch_has_vel_xf else max(0, _vx)
     poly = max(1, int(polyphony or 256))
     ccn = {'expression': 11, 'volume': 7, 'modwheel': 1}.get(str(blk.get('cc', 'expression')), None)
     controls = {int(k): float(v) for k, v in (blk.get('controls') or {}).items()}
@@ -2495,6 +2558,37 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 chosen += hit or rs[:1]
             else:
                 chosen += rs
+        # B5: smooth velocity-layer seams
+        if vel_xfade_band > 0:
+            ri_set = {rr[0] for rr in chosen}
+            added = []
+            for ia in range(len(patch.regions)):
+                for ja in range(len(patch.regions)):
+                    if ia == ja:
+                        continue
+                    r_a = patch.regions[ia]; r_b = patch.regions[ja]
+                    if r_a.get('sample') is None or r_b.get('sample') is None:
+                        continue
+                    if not (r_a['lokey'] <= p <= r_a['hikey']):
+                        continue
+                    if not (r_b['lokey'] <= p <= r_b['hikey']):
+                        continue
+                    if (r_a['hivel'] or 0) + 1 != (r_b['lovel'] or 0):
+                        continue
+                    seam_h = r_a['hivel']
+                    low = seam_h - vel_xfade_band + 1
+                    high = seam_h + vel_xfade_band
+                    if vel < low or vel > high:
+                        continue
+                    if ia not in ri_set:
+                        added.append(ia)
+                    if ja not in ri_set:
+                        added.append(ja)
+            for ri in added:
+                if ri not in ri_set:
+                    r = patch.regions[ri]
+                    chosen.append((ri, r))
+                    ri_set.add(ri)
         if chosen and opts['same_key'] == 'release':
             for v in active:
                 if v.get('p') == p and v['reg']['trigger'] == 'attack' and v['at'] < on:
@@ -2506,7 +2600,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
         phase_align_on = (
             bool(blk.get('phase_align', True))
             and len(chosen) > 1
-            and (cc_driven or any(_has_xf(r) for _ri, r in chosen))
+            and (cc_driven or any(_has_xf(r) for _ri, r in chosen) or (vel_xfade_band > 0 and not patch_has_vel_xf))
             and _RS is not None and hasattr(_RS, 'phase_align_blend_f32')
         )
         if phase_align_on:
@@ -2531,13 +2625,38 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                     if len(ry) < max_len:
                         ry = np.pad(ry, ((0, max_len - len(ry)), (0, 0)))
                         rg = np.pad(rg, (0, max_len - len(rg)))
+                    # B5 seam weight
+                    seam_w = 1.0
+                    if vel_xfade_band > 0 and not patch_has_vel_xf:
+                        r = _r
+                        for j, r2 in enumerate(patch.regions):
+                            if r2.get('sample') is None:
+                                continue
+                            if (r.get('hivel') or 0) + 1 == (r2.get('lovel') or 0):
+                                seam_h = r.get('hivel') or 0
+                                low = seam_h - vel_xfade_band + 1
+                                high = seam_h + vel_xfade_band
+                                if low <= vel <= high:
+                                    t = (vel - low) / max(1, high - low)
+                                    seam_w = float(np.cos(t * np.pi / 2.0))
+                                    break
+                            if (r2.get('hivel') or 0) + 1 == (r.get('lovel') or 0):
+                                seam_h = r2.get('hivel') or 0
+                                low = seam_h - vel_xfade_band + 1
+                                high = seam_h + vel_xfade_band
+                                if low <= vel <= high:
+                                    t = (vel - low) / max(1, high - low)
+                                    seam_w = float(np.sin(t * np.pi / 2.0))
+                                    break
+                    rg = np.asarray(rg, dtype=np.float64) * seam_w
                     layer_bufs.append(np.ascontiguousarray(ry, dtype=np.float32))
                     weight_rows.append(rg[:max_len])
                 w_mat = np.ascontiguousarray(np.vstack(weight_rows), dtype=np.float64)
                 f0_hz = 440.0 * (2.0 ** ((float(p) + bend_c / 100.0 - 69.0) / 12.0))
                 blended = _RS.phase_align_blend_f32(layer_bufs, w_mat, f0_hz, float(sr), True, True)
-                blended = _arch_gain(blended, sr, arch)
                 _ri0, r0, _y0, _g0, at0, va0 = rendered[0]
+                blended = _arch_gain(blended, sr, arch)
+                blended = _spectral_apply(blended, va0['vel'], sr, opts)
                 if r0['group']:
                     choke_by(r0['group'], at0)
                 ssecs = mm_sample_s(r0, va0['off_add']) if r0.get('off_mode') == 'normal' else 0.0
@@ -2551,6 +2670,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 ri0, r0, y0, g0, at0, va0 = rendered[0]
                 y0 = y0 * g0.astype(np.float32)[:, None]
                 y0 = _arch_gain(y0, sr, arch)
+                y0 = _spectral_apply(y0, va0['vel'], sr, opts)
                 if r0['group']:
                     choke_by(r0['group'], at0)
                 ssecs = mm_sample_s(r0, va0['off_add']) if r0.get('off_mode') == 'normal' else 0.0
@@ -2579,6 +2699,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 if not np.any(y):
                     continue
             y = _arch_gain(y, sr, arch)
+            y = _spectral_apply(y, va['vel'], sr, opts)
             if r['group']:
                 choke_by(r['group'], at)
             ssecs = mm_sample_s(r, va['off_add']) if r.get('off_mode') == 'normal' else 0.0
@@ -2649,6 +2770,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
             ring = _release_ring(r)
             y, at = _render_voice(r, p, vv, off_r, off_r + ring, sr, lambda t: 1.0, opts=opts,
                                   cc_fn=lambda num, t, r=r: cc_value(num, t, e, r.get('set_cc')))
+            y = _spectral_apply(y, vv, sr, opts)
             if r['rt_decay']:
                 y *= np.float32(10.0 ** (-r['rt_decay'] * (off_r - on) / 20.0))
             ofade = voice_off_fade(r, vv, off_r, e, 0.0)
@@ -2692,6 +2814,7 @@ def render_track(ev, offs, blk, dyn_level, sr, project=None, tail_s=None, qualit
                 cc_fn = lambda num, t: cc_value(num, t, None)
                 y, at = _render_voice(r, pitch, 127, st, en, sr, lambda t: 1.0, opts=opts, level_curve=False,
                                       cc_fn=cc_fn)
+                y = _spectral_apply(y, 127, sr, opts)
                 ofade = voice_off_fade(r, 127, st, None, 0.0)
                 active.append({'y': y, 'at': at, 'reg': r, 'end': en, 'p': None, 'vel': 127,
                                'group': r['group'], 'off_fade': ofade, 'off_shape': r.get('off_shape', 0.0)})

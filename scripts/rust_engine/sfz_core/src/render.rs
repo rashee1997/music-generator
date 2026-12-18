@@ -106,6 +106,10 @@ pub struct Params {
     pub player_vib_seed_base: u64,
     pub player_bow_attack_ms: f64,
     pub player_release_dip_db: f64,
+    pub spectral_on: bool,
+    pub spectral_tilt_db: f64,
+    pub spectral_brass_drive: f64,
+    pub vel_xfade: f64,
     /// the round-robin random stream: one draw per sounding note-on, used in order (numpy's default_rng, from the caller)
     pub rand_stream: Vec<f64>,
 }
@@ -146,6 +150,10 @@ impl Default for Params {
             player_vib_seed_base: 0,
             player_bow_attack_ms: 0.0,
             player_release_dip_db: 0.0,
+            spectral_on: false,
+            spectral_tilt_db: 6.0,
+            spectral_brass_drive: 0.0,
+            vel_xfade: 0.0,
             rand_stream: Vec::new(),
         }
     }
@@ -256,9 +264,12 @@ pub struct Job {
     pub kind: JobKind,
     pub at: f64,
     pub note: usize,
+    pub vel: i32,
     pub arch: bool,
     /// (cut frame, fade frames, fade shape), applied in order after rendering (A5 adds the shape)
     pub edits: Vec<(usize, usize, f64)>,
+    /// B5: per-layer constant gain for velocity-layer seam smoothing (empty = unity)
+    pub vel_xfade_w: Vec<f64>,
 }
 
 /// Everything the second pass needs.
@@ -1340,6 +1351,8 @@ pub fn plan_track(
     let mut active: Vec<Active> = Vec::new();
     let mut rand_i = 0usize;
     let arch = p.arch.is_some();
+    let patch_has_vel_xf = patch.regions.iter().any(|r| r.vel_xf());
+    let vel_xfade_band = if patch_has_vel_xf { 0 } else { p.vel_xfade.round().max(0.0) as i32 };
     let mut pressed: Vec<(i32, f64)> = Vec::new();       // A5: notes still held (written offs, pedal ignored)
     let mut last_key: Option<i32> = None;                 // A5: the previous note-on's pitch (`sw_previous`)
     let mut prev_vel: Option<i32> = None;                 // A5: the previous note-on's velocity (`sw_vel=previous`)
@@ -1482,6 +1495,32 @@ pub fn plan_track(
                 None => chosen.extend(rs),
             }
         }
+        // B5: smooth velocity-layer seams. When vel_xfade > 0 and the patch did not already crossfade on
+        // velocity, pull in the neighbour across any seam whose boundary is within `vel_xfade` steps of v.
+        if vel_xfade_band > 0 {
+            let mut to_add: Vec<usize> = Vec::new();
+            for ia in 0..patch.regions.len() {
+                for ja in 0..patch.regions.len() {
+                    if ia == ja { continue; }
+                    let a = &patch.regions[ia];
+                    let b = &patch.regions[ja];
+                    if a.sample.is_none() || b.sample.is_none() { continue; }
+                    if a.lokey > pi || a.hikey < pi { continue; }
+                    // seam: a.hivel + 1 == b.lovel
+                    if a.hivel as i32 + 1 != b.lovel as i32 { continue; }
+                    if b.lokey > pi || b.hikey < pi { continue; }
+                    let seam_h = a.hivel as i32;
+                    let low = seam_h - vel_xfade_band + 1;
+                    let high = seam_h + vel_xfade_band;
+                    if vel < low || vel > high { continue; }
+                    if !chosen.contains(&ia) { to_add.push(ia); }
+                    if !chosen.contains(&ja) { to_add.push(ja); }
+                }
+            }
+            for ri in to_add {
+                if !chosen.contains(&ri) { chosen.push(ri); }
+            }
+        }
         if !chosen.is_empty() && p.same_key_release {
             for v in active.iter_mut() {
                 if v.p == Some(pi) && v.attack && v.at < on && choke(&mut jobs, v, on, p.same_key_release_s, sr, 0.0) {
@@ -1525,7 +1564,8 @@ pub fn plan_track(
             }
         };
         let any_xf = |rs: &[usize]| rs.iter().any(|&ri| patch.regions[ri].vel_xf() || patch.regions[ri].cc_xf());
-        let phase_align_on = p.phase_align && chosen.len() > 1 && (cc_driven || any_xf(&chosen));
+        let phase_align_on = p.phase_align && chosen.len() > 1 && (cc_driven || any_xf(&chosen)
+            || (vel_xfade_band > 0 && !patch_has_vel_xf));
         let lv0 = e.dyn_on;
         let mut started: Vec<(usize, i32)> = Vec::new();
         if phase_align_on {
@@ -1548,7 +1588,44 @@ pub fn plan_track(
                 }
                 let ssecs = if r0.off_mode == "normal" { sample_s_of(r0, a0.offset_add, cache, src)? } else { 0.0 };
                 let ofade = off_fade_of(r0, a0.vel, &ctx, i, a0.on, p.min_release_s, ssecs);
-                jobs.push(Job { kind: JobKind::Blend(rendered.into_iter().map(|x| x.1).collect(), f0), at: a0.on, note: i, arch, edits: vec![] });
+                // B5: seam crossfade weights per rendered layer
+                let mut vxw: Vec<f64> = Vec::with_capacity(rendered.len());
+                for (ri, _, _) in &rendered {
+                    let r = &patch.regions[*ri];
+                    let mut w = 1.0;
+                    if vel_xfade_band > 0 && !patch_has_vel_xf {
+                        for j in 0..patch.regions.len() {
+                            if j == *ri { continue; }
+                            let r2 = &patch.regions[j];
+                            if r2.sample.is_none() { continue; }
+                            // r as lower side
+                            if r.hivel as i32 + 1 == r2.lovel as i32 {
+                                let seam_h = r.hivel as i32;
+                                let low = seam_h - vel_xfade_band + 1;
+                                let high = seam_h + vel_xfade_band;
+                                if vel >= low && vel <= high {
+                                    let t = (vel - low) as f64 / ((high - low) as f64).max(1.0);
+                                    w = (t * std::f64::consts::FRAC_PI_2).cos();
+                                    break;
+                                }
+                            }
+                            // r as upper side
+                            if r2.hivel as i32 + 1 == r.lovel as i32 {
+                                let seam_h = r2.hivel as i32;
+                                let low = seam_h - vel_xfade_band + 1;
+                                let high = seam_h + vel_xfade_band;
+                                if vel >= low && vel <= high {
+                                    let t = (vel - low) as f64 / ((high - low) as f64).max(1.0);
+                                    w = (t * std::f64::consts::FRAC_PI_2).sin();
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    vxw.push(w);
+                }
+                let rendered_layers: Vec<Layer> = rendered.into_iter().map(|x| x.1).collect();
+                jobs.push(Job { kind: JobKind::Blend(rendered_layers, f0), at: a0.on, note: i, vel: a0.vel, arch, edits: vec![], vel_xfade_w: vxw });
                 active.push(active_of(jobs.len() - 1, a0.on, len, a0.off + p.tail_s, Some(pi), r0.trigger == "attack", r0, a0.vel, ofade));
                 started.push((ri0, a0.vel));
             } else if let Some((ri, l, a_r)) = rendered.pop() {
@@ -1556,7 +1633,7 @@ pub fn plan_track(
                 let len = l.len();
                 let ssecs = if r.off_mode == "normal" { sample_s_of(r, a_r.offset_add, cache, src)? } else { 0.0 };
                 let ofade = off_fade_of(r, a_r.vel, &ctx, i, a_r.on, p.min_release_s, ssecs);
-                jobs.push(Job { kind: JobKind::Single(l), at: a_r.on, note: i, arch, edits: vec![] });
+                jobs.push(Job { kind: JobKind::Single(l), at: a_r.on, note: i, vel: a_r.vel, arch, edits: vec![], vel_xfade_w: vec![] });
                 active.push(active_of(jobs.len() - 1, a_r.on, len, a_r.off + p.tail_s, Some(pi), r.trigger == "attack", r, a_r.vel, ofade));
                 started.push((ri, a_r.vel));
             }
@@ -1578,7 +1655,7 @@ pub fn plan_track(
             let ssecs = if r.off_mode == "normal" { sample_s_of(r, a_r.offset_add, cache, src)? } else { 0.0 };
             let ofade = off_fade_of(r, a_r.vel, &ctx, i, a_r.on, p.min_release_s, ssecs);
             let len = l.len();
-            jobs.push(Job { kind: JobKind::Single(l), at: a_r.on, note: i, arch, edits: vec![] });
+            jobs.push(Job { kind: JobKind::Single(l), at: a_r.on, note: i, vel: a_r.vel, arch, edits: vec![], vel_xfade_w: vec![] });
             active.push(active_of(jobs.len() - 1, a_r.on, len, a_r.off + p.tail_s, Some(pi), r.trigger == "attack", r, a_r.vel, ofade));
             started.push((ri, a_r.vel));
         }
@@ -1681,7 +1758,7 @@ pub fn plan_track(
             }
             let len = l.len();
             let ofade = off_fade_of(r, vv, &ctx, i, off_r, p.min_release_s, 0.0);
-            jobs.push(Job { kind: JobKind::Single(l), at: off_r, note: i, arch: false, edits: vec![] });
+            jobs.push(Job { kind: JobKind::Single(l), at: off_r, note: i, vel: vv, arch: false, edits: vec![], vel_xfade_w: vec![] });
             active.push(active_of(jobs.len() - 1, off_r, len, off_r + ring + 1.0, None, false, r, vv, ofade));
         }
     }
@@ -1742,7 +1819,7 @@ pub fn plan_track(
                 l.xf = None;
                 let len = l.len();
                 let ofade = off_fade_of(r, 127, &ctx, NO_NOTE, st, p.min_release_s, 0.0);
-                jobs.push(Job { kind: JobKind::Single(l), at: st, note: NO_NOTE, arch: false, edits: vec![] });
+                jobs.push(Job { kind: JobKind::Single(l), at: st, note: NO_NOTE, vel: 127, arch: false, edits: vec![], vel_xfade_w: vec![] });
                 active.push(active_of(jobs.len() - 1, st, len, en, None, false, r, 127, ofade));
                 *stats.entry("cc_triggered".into()).or_default() += 1;
             }
@@ -2068,10 +2145,14 @@ pub fn render_job(plan_ctx: (&[Event], &Params, &DynCurve, &Patch), job: &Job) -
             let n = layers.iter().map(|l| l.len()).max().unwrap_or(0);
             let mut bufs: Vec<Vec<f32>> = Vec::with_capacity(layers.len());
             let mut w: Vec<f64> = Vec::with_capacity(layers.len() * n);
-            for l in layers {
+            for (li, l) in layers.iter().enumerate() {
                 let mut y = render_layer(&ctx, l, job.note);
                 let m = y.len() / 2;
-                let g = xf_curve(&ctx, l, job.note, m).unwrap_or_else(|| vec![1.0; m]);
+                let mut g = xf_curve(&ctx, l, job.note, m).unwrap_or_else(|| vec![1.0; m]);
+                let c = job.vel_xfade_w.get(li).copied().unwrap_or(1.0);
+                if c != 1.0 {
+                    for x in g.iter_mut() { *x *= c; }
+                }
                 y.resize(n * 2, 0.0);
                 w.extend_from_slice(&g);
                 w.extend(std::iter::repeat(0.0).take(n - m));
@@ -2110,6 +2191,77 @@ pub fn render_job(plan_ctx: (&[Event], &Params, &DynCurve, &Patch), job: &Job) -
             };
             y[(cut + i) * 2] *= g;
             y[(cut + i) * 2 + 1] *= g;
+        }
+    }
+    // B4 spectral dynamics: high-shelf tilt + brass drive (per voice, by note velocity)
+    if p.spectral_on {
+        let vel = job.vel as f64;
+        let dynv = (vel / 127.0).clamp(0.0, 1.0);
+        let tilt_db = p.spectral_tilt_db * (dynv - 0.5);
+        let m = y.len() / 2;
+        if m > 16 {
+            // FFT high-shelf: boost/cut above ~1 kHz
+            let mut buf_l = vec![0.0f32; m];
+            let mut buf_r = vec![0.0f32; m];
+            for i in 0..m {
+                buf_l[i] = y[i * 2];
+                buf_r[i] = y[i * 2 + 1];
+            }
+            let nfft = if m <= 1 { 16usize } else { 1usize << ((m - 1).ilog2() + 1).max(4) };
+            // pad
+            let mut zl = vec![0.0f32; nfft];
+            let mut zr = vec![0.0f32; nfft];
+            zl[..m].copy_from_slice(&buf_l);
+            zr[..m].copy_from_slice(&buf_r);
+            // use f64 FFT via manual? Use real FFT not available in std. Approximate with a one-pole shelf instead.
+            // One-pole high shelf: y[n] = x[n] + (10^(tilt/20)-1) * (x[n]-x[n-1])? Use a simple boost on a HP-filtered copy.
+            let alpha = (tilt_db / 20.0).exp() - 1.0;
+            let mut prev_l = 0.0f32;
+            let mut prev_r = 0.0f32;
+            let mut hp_l = 0.0f32;
+            let mut hp_r = 0.0f32;
+            let coef = 0.5f32; // highpass-ish
+            for i in 0..m {
+                let x_l = zl[i];
+                let x_r = zr[i];
+                hp_l = coef * (hp_l + x_l - prev_l);
+                hp_r = coef * (hp_r + x_r - prev_r);
+                prev_l = x_l;
+                prev_r = x_r;
+                zl[i] = x_l + (alpha as f32) * hp_l;
+                zr[i] = x_r + (alpha as f32) * hp_r;
+            }
+            for i in 0..m {
+                y[i * 2] = zl[i];
+                y[i * 2 + 1] = zr[i];
+            }
+        }
+        // brass drive
+        if p.spectral_brass_drive > 0.0 && dynv > 0.63 {
+            let a = (p.spectral_brass_drive * (dynv - 0.63)).clamp(0.0, 0.3) as f32;
+            let mut rms_before = 0.0f32;
+            let m = y.len() / 2;
+            for i in 0..m {
+                rms_before += y[i * 2] * y[i * 2] + y[i * 2 + 1] * y[i * 2 + 1];
+            }
+            rms_before = (rms_before / (m as f32 * 2.0 + 1e-9)).sqrt();
+            for i in 0..m {
+                let l = y[i * 2];
+                let r = y[i * 2 + 1];
+                y[i * 2] = l + a * l * l * l;
+                y[i * 2 + 1] = r + a * r * r * r;
+            }
+            let mut rms_after = 0.0f32;
+            for i in 0..m {
+                rms_after += y[i * 2] * y[i * 2] + y[i * 2 + 1] * y[i * 2 + 1];
+            }
+            rms_after = (rms_after / (m as f32 * 2.0 + 1e-9)).sqrt();
+            if rms_after > 1e-9 {
+                let g = rms_before / rms_after;
+                for s in y.iter_mut() {
+                    *s *= g;
+                }
+            }
         }
     }
     y
