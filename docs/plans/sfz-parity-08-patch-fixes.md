@@ -4,6 +4,8 @@ Status: plan only. No code changed. Separate from A0-A7; needs A0 (its conforman
 Asked for by Rasheedh on 2026-12-18: change the SFZ files once to get what we want, instead of changing it at every
 render, wherever a fixed change is enough. Revised the same day on his word: **the fixes are project presets**, so
 each project keeps its own fix list and its own fixed copies; the library itself carries only true library mistakes.
+Revised again on his word: **the fix step is mandatory and gated**. Every SFZ library a project plays has a reviewed
+fix preset, and turning fixes off needs a written reason, the same way `mics: false` needs `mics_reason` (PR 107).
 
 ## Is it worth it (the answer he asked for first)
 Yes, as one small PR, for changes that stay the same on every render of a project. No, as a stand-in for the engine PRs.
@@ -67,10 +69,28 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
    exists, else the skill's, else the original; a block with `"fixed": false` gets the original. The mixer server
    serves the same copy to the browser preview (`mixer-ui/api/sfzpreview.py`), so sfizz, the Rust sampler and the
    WASM preview all play the project's fixed patch.
-4. **Rust**: no engine change. `sfz_core` gets one test that parses every fixed fixture and checks the written
+4. **Mandatory, with a gate** (`scripts/sfz_fixes_gate.py`, row `preflight.sfz_fixes`, wired into
+   `scripts/preflight_lint.py` next to `mics_gate.rows`, line 1046; same style as `scripts/mics_gate.py:83`):
+   - For every SFZ library the score's tracks play (`sfz:<lib>/...`, an `sfz` block, or a hybrid's SFZ layer), the
+     project has `presets/sfz_fixes/<library>.json` with a `review` line: one sentence on what was checked and what
+     the rules do, e.g. `"review": "A0 report: no faults; vel_xfade on VSCO strings for the crescendos"`. A file
+     with `"rules": []` is fine when its `review` says why nothing is needed.
+   - Or the score (or one track) says `"sfz_fixes": false` with `"sfz_fixes_reason": "<one line>"`; a part block's
+     `"fixed": false` needs `"fixed_reason"` the same way.
+   - FAIL: `review` or a reason missing, under 3 characters, or still `CHOOSE`; a rule without `why`; a rule the
+     applier rejects (unknown op, bad glob, an op that needs an opcode the sampler skips, from A0's list); a fix
+     file for a library the score does not play is a WARN (left over).
+   - PASS lines name the library, the rule count and the `review` text, so the render report shows what was changed.
+   - Old projects (no `sfz_fixes` file and no key, made before this PR): WARN only, the original patches play, as
+     the mics gate does for scores with no `mics`.
+   - New projects: `scripts/setup_project.py` (beside the `mics` placeholder, line 451) and the mixer's instrument
+     assign (`mixer-ui/api/gatepanel.py:135` `assign_instrument`) write `presets/sfz_fixes/<library>.json` with
+     `"review": "CHOOSE"` the first time a library is used, so the preflight stops until an agent reviews it.
+   - The gate judges whether the choice is recorded and the rules are valid, never whether they suit anyone's taste.
+5. **Rust**: no engine change. `sfz_core` gets one test that parses every fixed fixture and checks the written
    crossfade and envelope opcodes are read (so a fix never relies on an opcode the sampler skips; the applier also
    refuses an op whose opcodes are on the A0 "unread" list and says which PR adds them).
-5. **One owner per change** (the A7 rule): a baked fix wins over the render-time version of the same thing.
+6. **One owner per change** (the A7 rule): a baked fix wins over the render-time version of the same thing.
    B5 already skips patches with velocity crossfades; A7 uses a `vib_twin` patch when present and adds no vibrato
    to it; the renders report "fixed patch" in the opcode line.
 
@@ -79,7 +99,11 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
   arguments, `why`, `found_by`), validated by `sfz_patchfix.problems()` and declared with
   `preset_schema.register_fields('sfz_fixes', ...)`; added to the kinds list in `presets.py`'s docstring.
   The library preset (`sfzlib`) gets no new key.
-- `sfz` block: `fixed: true|false` (default true), row via `register_fields('sfz', ...)` (A0).
+- `sfz_fixes` file key `review` (string, required; `CHOOSE` fails).
+- Score and track keys `sfz_fixes: false` + `sfz_fixes_reason` (string, required with false), in `mix_schema.py`
+  beside `mics` / `mics_reason`.
+- `sfz` block: `fixed: true|false` (default true) + `fixed_reason` (required with false), rows via
+  `register_fields('sfz', ...)` (A0).
 - Instrument articulation maps may name a written patch (`"sustain": "OboeSusDelayedVib"`).
 
 ## UI
@@ -87,14 +111,26 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
   the selected patch.
 
 ## Agent instructions
-- `AGENTS.md` / `CHECKLIST.md` (keep the 300-line cap): "To change how an SFZ patch plays in a project (layer seam,
+- `AGENTS.md` rules table (beside the "Every score chooses its microphones" row, line 141), keeping the 300-line cap:
+  **"Every SFZ library is reviewed for fixes"**: each library a score plays has `presets/sfz_fixes/<lib>.json` with a
+  `review` line (rules may be empty), or `sfz_fixes: false` / `fixed: false` with a reason. `CHOOSE`, an empty
+  `review`, a missing reason or an invalid rule fails `preflight.sfz_fixes`; old projects warn.
+- `CHECKLIST.md`: a numbered step after "Microphones chosen" (line 472): run `python scripts/sfz_conformance.py` on
+  each patch the score plays (A0), read the report, write the project's fix file with `review`, run
+  `python scripts/sfz_libs.py fix <lib> --project <dir> --dry-run`, and check `preflight.sfz_fixes` passes. The
+  plan's instrument line says in plain words what was fixed.
+- Also in `AGENTS.md` / `CHECKLIST.md`: "To change how an SFZ patch plays in a project (layer seam,
   delayed vibrato pair, tuning, level, loop, controller default), write a rule in the project's
   `presets/sfz_fixes/<library>.json` with `why`; it applies before the next render. Only a true library mistake goes
   in the skill's `sfz_fixes`, with `found_by`. Do not work round a patch with per-part trims or EQ."
 - `references/instruments-and-vocals/sfz-libraries.md`: the op list with one example each, and the line on what a
   fix cannot do (per-note movement, room, opcodes the sampler skips).
 - `scoring-with-vsco.md`: the delayed-vibrato patches the VSCO fix list writes, by name.
-- Co-pilot and JSON box guides (`mixer-ui/api/guides.py`): the `fixed` row.
+- Co-pilot and JSON box guides (`mixer-ui/api/guides.py`): the `sfz_fixes` file shape, the `review` line and the
+  `fixed` / `sfz_fixes: false` reason rule, so an outside AI writing JSON meets the gate first time.
+- `references/spatial/mic-rigs.md` style: a short `references/instruments-and-vocals/sfz-fixes.md` with the rule,
+  three example files (VSCO strings with `vel_xfade`, a VSCO oboe `vib_twin`, an SSO file with `"rules": []` and a
+  review line) and what each gate message means.
 
 ## References
 - sfzformat: https://sfzformat.com/opcodes/xfin_lovel , /xf_velcurve , /ampeg_hold , /default_path , /set_ccN
@@ -113,10 +149,18 @@ Yes, as one small PR, for changes that stay the same on every render of a projec
 - `tests/test_sfz_libs.py`: `find_patch` returns the project's fixed copy; two projects with different rules get
   different copies; a project `off` id drops a skill rule; `use` pulls in a user-library list; `fixed: false` gives
   the original.
+- `tests/test_sfz_fixes_gate.py`: a score with an SFZ part and no fix file fails (new project) or warns (old
+  project); `review: "CHOOSE"` fails; a filled `review` with empty rules passes; `sfz_fixes: false` without a
+  reason fails and with one passes; `fixed: false` needs `fixed_reason`; a rule without `why` fails; an unused
+  library's file warns; a hybrid's SFZ layer counts as playing that library.
+- `tests/test_setup_project_fx.py` (setup) and a new `tests/test_gatepanel_sfz_fixes.py` (mixer assign): first use of a library writes the
+  `CHOOSE` file, a second use does not overwrite it.
 - `cargo test -p sfz_core fixed_fixtures`.
 
 ## Risks
 - A glob can match more patches than meant; `fix --dry-run` lists every patch and rule before writing.
+- A mandatory gate adds a step to every new SFZ project; the `CHOOSE` file and a one-line `review` keep it short,
+  and old projects only warn.
 - Per-project copies cost disk only for the .sfz text (samples are never copied).
 - The `vib_twin` fade is not phase-aligned (A7's render-time crossfade is); on solo lines A7 may still sound
   smoother. The fix report says which pairs were baked.
