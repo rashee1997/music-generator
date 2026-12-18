@@ -253,16 +253,24 @@ READ_OPCODES = frozenset((
     'fil_veltrack', 'fil_keycenter', 'fil_random', 'fil_gain',
     'fil2_type', 'cutoff2', 'resonance2', 'fil2_keytrack', 'fil2_keycenter', 'fil2_veltrack', 'fil2_random',
     'fil2_gain', 'cutoff_oncc', 'cutoff_cc', 'resonance_oncc', 'cutoff2_oncc', 'cutoff2_cc', 'resonance2_oncc',
+    # A2 amplitude, gain, pan and volume hierarchy
+    'global_volume', 'master_volume', 'group_volume', 'global_amplitude', 'master_amplitude', 'group_amplitude',
+    'amp_keytrack', 'amp_keycenter', 'amp_velcurve', 'amp_random', 'pan_random', 'pan_veltrack', 'pan_keytrack',
+    'pan_keycenter', 'position', 'width', 'gain_oncc', 'gain_cc', 'volume_oncc', 'amplitude_oncc', 'amplitude_cc',
+    'pan_oncc', 'position_oncc', 'width_oncc',
 ))
 
 
-# The per-controller opcodes: the SFZ xfin/xfout/locc/hicc set and the A1 cutoff/resonance CC set.
-_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc)(\d+)$')
+# The per-controller opcodes: the SFZ xfin/xfout/locc/hicc set, the A1 cutoff/resonance CC set and the A2
+# gain/amplitude/pan/width set.
+_CC_OP = re.compile(r'^(xfin_locc|xfin_hicc|xfout_locc|xfout_hicc|locc|hicc|cutoff2_oncc|cutoff2_cc|resonance2_oncc|cutoff_oncc|cutoff_cc|resonance_oncc|gain_oncc|gain_cc|volume_oncc|amplitude_oncc|amplitude_cc|pan_oncc|position_oncc|width_oncc)(\d+)$')
 
 
 def _unread_opcode(raw):
     """The opcode name a raw key carries, for the unread report: a numbered per-controller name is reported as its
     family (xfin_locc1 -> xfin_locc, cutoff_oncc1 -> cutoff_oncc), A0."""
+    if raw.startswith('amp_velcurve_') and raw[len('amp_velcurve_'):].isdigit():
+        return 'amp_velcurve'
     m = _CC_OP.match(raw)
     return m.group(1) if m else raw
 
@@ -377,6 +385,28 @@ def _region(raw, base):
         'fil2_gain': _num(raw, 'fil2_gain', 0.0),
         'cutoff2_cc': {**cc.get('cutoff2_oncc', {}), **cc.get('cutoff2_cc', {})},
         'resonance2_cc': cc.get('resonance2_oncc', {}),
+        # A2 amplitude, gain, pan and volume hierarchy (same names as sfz_core::parse::Region)
+        'global_volume': _num(raw, 'global_volume', 0.0),
+        'master_volume': _num(raw, 'master_volume', 0.0),
+        'group_volume': _num(raw, 'group_volume', 0.0),
+        'global_amplitude': _num(raw, 'global_amplitude', 100.0),
+        'master_amplitude': _num(raw, 'master_amplitude', 100.0),
+        'group_amplitude': _num(raw, 'group_amplitude', 100.0),
+        'amp_keytrack': _num(raw, 'amp_keytrack', 0.0),
+        'amp_keycenter': _num(raw, 'amp_keycenter', 60.0),
+        'amp_velcurve': {int(k[len('amp_velcurve_'):]): float(v) for k, v in raw.items()
+                         if k.startswith('amp_velcurve_') and k[len('amp_velcurve_'):].isdigit()},
+        'amp_random': _num(raw, 'amp_random', 0.0),
+        'pan_random': _num(raw, 'pan_random', 0.0),
+        'pan_veltrack': _num(raw, 'pan_veltrack', 0.0),
+        'pan_keytrack': _num(raw, 'pan_keytrack', 0.0),
+        'pan_keycenter': _num(raw, 'pan_keycenter', 60.0),
+        'position': _num(raw, 'position', 0.0),
+        'width': _num(raw, 'width', 100.0),
+        'gain_cc': {**cc.get('gain_oncc', {}), **cc.get('gain_cc', {}), **cc.get('volume_oncc', {})},
+        'amplitude_cc': {**cc.get('amplitude_oncc', {}), **cc.get('amplitude_cc', {})},
+        'pan_cc': {**cc.get('pan_oncc', {}), **cc.get('position_oncc', {})},
+        'width_cc': cc.get('width_oncc', {}),
         'group': int(_num(raw, 'group', 0)) or None,
         'off_group': int(_num(raw, 'off_group', 0)) or None,
         'off_time': _num(raw, 'off_time', 0.006),
@@ -820,6 +850,96 @@ def _apply_filter(y, reg, pitch, vel, sr):
     return y
 
 
+def _vel_gain(reg, vel):
+    """A2: the static velocity gain. `amp_velcurve_N` points (linear, implicit (0,0) and (127,1) unless overridden)
+    replace the `amp_veltrack` curve when present (mirrors render.rs::vel_gain)."""
+    pts_map = reg.get('amp_velcurve') or {}
+    if pts_map:
+        pts = dict(pts_map)
+        pts.setdefault(0, 0.0)
+        pts.setdefault(127, 1.0)
+        xs = sorted(pts)
+        return float(min(max(np.interp(float(vel), xs, [pts[x] for x in xs]), 0.0), 4.0))
+    return (max(0.0, float(vel)) / 127.0) ** (2.0 * max(0.0, reg['amp_veltrack']) / 100.0)
+
+
+def _static_gain(reg, pitch, vel):
+    """A2: velocity gain, volume/amplitude hierarchy (dB added, percent multiplied), amp_keytrack and amp_random."""
+    amp = ((reg['amplitude'] / 100.0) * (reg['global_amplitude'] / 100.0)
+           * (reg['master_amplitude'] / 100.0) * (reg['group_amplitude'] / 100.0))
+    db = (reg['volume'] + reg['global_volume'] + reg['master_volume'] + reg['group_volume']
+          + (pitch - reg['amp_keycenter']) * reg['amp_keytrack'])
+    if reg['amp_random']:
+        db += reg['amp_random'] * _filter_jitter(pitch, reg['amp_random'])
+    return _vel_gain(reg, vel) * amp * 10.0 ** (db / 20.0)
+
+
+def _static_pan(reg, pitch, vel):
+    """A2: pan + position + pan_veltrack + pan_keytrack + pan_random, clamped -100..100."""
+    p = (reg['pan'] + reg['position'] + reg['pan_veltrack'] * (vel / 127.0)
+         + (pitch - reg['pan_keycenter']) * reg['pan_keytrack'])
+    if reg['pan_random']:
+        p += reg['pan_random'] * _filter_jitter(pitch, reg['pan_random'])
+    return float(min(max(p, -100.0), 100.0))
+
+
+def _amp_pan_active(reg):
+    return bool(reg.get('gain_cc') or reg.get('amplitude_cc') or reg.get('pan_cc') or reg.get('width_cc')
+                or abs(reg.get('width', 100.0) - 100.0) > 1e-9)
+
+
+def _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s):
+    """A2: the post-voice gain/amplitude/pan/width stage (mirrors render.rs::apply_amp_pan)."""
+    m = len(y)
+    if m == 0 or not _amp_pan_active(reg):
+        return y
+    w0 = min(max(reg.get('width', 100.0), -100.0), 100.0)
+    has_cc = bool(reg.get('gain_cc') or reg.get('amplitude_cc') or reg.get('pan_cc') or reg.get('width_cc'))
+    if not has_cc:
+        if abs(w0 - 100.0) > 1e-9:
+            wf = w0 / 100.0
+            mid = 0.5 * (y[:, 0] + y[:, 1])
+            side = 0.5 * (y[:, 0] - y[:, 1])
+            y[:, 0] = mid + wf * side
+            y[:, 1] = mid - wf * side
+        return y
+    if cc_fn is None:
+        cc_fn = lambda n, t: 0.0
+    HOP = 32
+    ks = 1.0 - math.exp(-HOP / (sr * 0.005))
+    base_pan = _static_pan(reg, pitch, vel)
+    gl0, gr0 = _pan_gains(base_pan)
+    gl0, gr0 = float(gl0), float(gr0)
+    g_sm, p_sm, w_sm = 1.0, 0.0, w0
+    nblocks = (m + HOP - 1) // HOP
+    for b in range(nblocks):
+        i0, i1 = b * HOP, min(m, (b + 1) * HOP)
+        t = on_s + i0 / float(sr)
+        db = sum(v * float(cc_fn(n, t)) / 127.0 for n, v in reg['gain_cc'].items())
+        ampx = sum(v * float(cc_fn(n, t)) / 127.0 for n, v in reg['amplitude_cc'].items())
+        pdelta = sum(v * float(cc_fn(n, t)) / 127.0 for n, v in reg['pan_cc'].items())
+        wx = sum(v * float(cc_fn(n, t)) / 127.0 for n, v in reg['width_cc'].items())
+        g_target = 10.0 ** (db / 20.0) * max(0.0, 1.0 + ampx / 100.0)
+        w_target = min(max(w0 + wx, -100.0), 100.0)
+        if b == 0:
+            g_sm, p_sm, w_sm = g_target, pdelta, w_target
+        else:
+            g_sm += (g_target - g_sm) * ks
+            p_sm += (pdelta - p_sm) * ks
+            w_sm += (w_target - w_sm) * ks
+        p_new = min(max(base_pan + p_sm, -100.0), 100.0)
+        gl1, gr1 = _pan_gains(p_new)
+        fl = float(gl1) / max(gl0, 1e-4)
+        fr = float(gr1) / max(gr0, 1e-4)
+        wf = w_sm / 100.0
+        seg = y[i0:i1].astype(np.float64)
+        mid = 0.5 * (seg[:, 0] + seg[:, 1])
+        side = 0.5 * (seg[:, 0] - seg[:, 1])
+        y[i0:i1, 0] = ((mid + wf * side) * fl * g_sm).astype(np.float32)
+        y[i0:i1, 1] = ((mid - wf * side) * fr * g_sm).astype(np.float32)
+    return y
+
+
 def _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s):
     """A1: a controller-driven filter. The coefficients are rebuilt every 32 samples from the cutoff smoothed with a
     5 ms one-pole and run with a stateful biquad (scipy.signal.lfilter), the same arithmetic as
@@ -967,6 +1087,8 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
     if _RS is not None and opts.get('interp', 'cubic') == 'cubic' and not opts.get('python_voice') and not dyn:
         y = _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel, looping, ls, le, n_glide,
                              glide_cents, sample_s, sr, opts)
+        if _amp_pan_active(reg):
+            y = _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s)
         return _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
     if n_glide > 0:
         # a per-sample playback rate, ramped from `glide_cents` off pitch to on pitch over the glide window, then the
@@ -1032,8 +1154,7 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
             y[:, c] = np.interp(pos, axis, src[:, c])
     y *= gain[:, None].astype(np.float32)
 
-    vg = (max(0.0, float(vel)) / 127.0) ** (2.0 * max(0.0, reg['amp_veltrack']) / 100.0)
-    y *= np.float32(vg * (reg['amplitude'] / 100.0) * (10.0 ** (reg['volume'] / 20.0)))
+    y *= np.float32(_static_gain(reg, pitch, vel))
 
     if dyn:
         y = _apply_filter_dyn(y, reg, pitch, vel, sr, cc_fn, on_s)
@@ -1044,9 +1165,11 @@ def _render_voice(reg, pitch, vel, on_s, off_s, sr, dyn_level, opts=None, level_
         y = _highpass(y, hp, sr, BUTTER4_Q)
         _count('sub_hp')
 
-    gl, gr = _pan_gains(reg['pan'])
+    gl, gr = _pan_gains(_static_pan(reg, pitch, vel))
     y[:, 0] *= np.float32(gl)
     y[:, 1] *= np.float32(gr)
+    if _amp_pan_active(reg):
+        y = _apply_amp_pan(y, reg, pitch, vel, sr, cc_fn, on_s)
     return _voice_tail(y, reg, on_s, sr, dyn_level, level_curve)
 
 
@@ -1061,8 +1184,7 @@ def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel
     env = [_seconds(reg['delay'], sample_s), _seconds(reg['hold'], sample_s), attack,
            _seconds(reg['decay'], sample_s), float(reg['sustain'])]
     src = _antialiased((reg['sample'], ls, le) if looping else reg['sample'], data, fs, step)
-    vg = (max(0.0, float(vel)) / 127.0) ** (2.0 * max(0.0, reg['amp_veltrack']) / 100.0)
-    gain = vg * (reg['amplitude'] / 100.0) * (10.0 ** (reg['volume'] / 20.0))
+    gain = _static_gain(reg, pitch, vel)
     bqs = _static_biquads(reg, pitch, vel, sr)
     hp = sub_hp_hz(pitch, opts.get('sub_hp'))
     if hp is not None:
@@ -1072,7 +1194,7 @@ def _render_voice_rs(reg, pitch, vel, data, fs, start, stop, step, n_hold, n_rel
                 bqs.append(ba)
         _count('sub_hp')
     biquads = [[float(b[0]), float(b[1]), float(b[2]), float(a[1]), float(a[2])] for b, a in bqs]
-    gl, gr = _pan_gains(reg['pan'])
+    gl, gr = _pan_gains(_static_pan(reg, pitch, vel))
     end_fade = int(float(opts.get('sample_end_fade_s') or 0.0) * sr)
     return _RS.sfz_voice_f32(np.ascontiguousarray(src, dtype=np.float32), int(start), int(stop), float(step),
                              int(n_hold), int(n_rel), bool(looping), int(ls), int(le), bool(reg['reverse']),

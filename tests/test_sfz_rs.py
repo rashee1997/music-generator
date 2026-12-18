@@ -142,6 +142,18 @@ class SfzRustMatchesPython(unittest.TestCase):
                    [(0.0, 57, 100, 0.6, {'cc': {'1': [[0.0, 0.0], [0.6, 127.0]]}}),
                     (0.8, 69, 100, 0.5, {'cc': {'1': [[0.0, 127.0], [0.5, 0.0]]}})])
 
+    def test_a2_gain_cc_width_and_volume_hierarchy(self):
+        # CC gain and pan/width stage, static width M/S, amp_velcurve-N, hierarchy
+        self._both('<global> global_volume=-2 global_amplitude=80\n'
+                   '<group> group_volume=-3\n'
+                   '<region> sample=a220.wav key=57 pitch_keycenter=57 gain_cc1=-18 amplitude_cc1=40 pan_oncc1=50 '
+                   'width_oncc1=60 pan=20 width=120 ampeg_release=0.1\n'
+                   '<region> sample=b660.wav key=69 pitch_keycenter=69 amp_velcurve_64=0.25 amp_keytrack=-0.5 '
+                   'amp_keycenter=60 pan_veltrack=20 position=10 width=0 ampeg_release=0.1\n',
+                   [(0.0, 57, 100, 0.5, {'cc': {'1': [[0.0, 0.0], [0.5, 127.0]]}}),
+                    (0.6, 57, 100, 0.4, {'cc': {'1': [[0.0, 127.0]]}}),
+                    (1.1, 69, 64, 0.3), (1.5, 69, 127, 0.3)])
+
     def test_slurred_legato(self):
         self._both('<region> sample=loop.wav lokey=40 hikey=90 pitch_keycenter=60\n',
                    [(0.0, 60, 90, 0.3, {'art': 'legato'}), (0.3, 62, 90, 0.3, {'art': 'legato'}),

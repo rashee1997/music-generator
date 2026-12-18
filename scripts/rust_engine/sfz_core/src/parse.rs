@@ -129,6 +129,28 @@ pub struct Region {
     pub trigger: String,
     pub rt_decay: f64,
     pub reverse: bool,
+    /// A2: volume and amplitude hierarchy (named per header level), key tracking, velocity curve, random and
+    /// tracked gain/pan, and the controller-driven gain/amplitude/pan/width maps
+    pub global_volume: f64,
+    pub master_volume: f64,
+    pub group_volume: f64,
+    pub global_amplitude: f64,
+    pub master_amplitude: f64,
+    pub group_amplitude: f64,
+    pub amp_keytrack: f64,
+    pub amp_keycenter: f64,
+    pub amp_velcurve: BTreeMap<i32, f64>,
+    pub amp_random: f64,
+    pub pan_random: f64,
+    pub pan_veltrack: f64,
+    pub pan_keytrack: f64,
+    pub pan_keycenter: f64,
+    pub position: f64,
+    pub width: f64,
+    pub gain_cc: BTreeMap<u32, f64>,
+    pub amplitude_cc: BTreeMap<u32, f64>,
+    pub pan_cc: BTreeMap<u32, f64>,
+    pub width_cc: BTreeMap<u32, f64>,
 }
 
 impl Region {
@@ -159,13 +181,24 @@ pub const READ_OPCODES: &[&str] = &[
     "fil_veltrack", "fil_keycenter", "fil_random", "fil_gain",
     "fil2_type", "cutoff2", "resonance2", "fil2_keytrack", "fil2_keycenter", "fil2_veltrack", "fil2_random",
     "fil2_gain", "cutoff_oncc", "cutoff_cc", "resonance_oncc", "cutoff2_oncc", "cutoff2_cc", "resonance2_oncc",
+    // A2 amplitude, gain, pan and volume hierarchy
+    "global_volume", "master_volume", "group_volume", "global_amplitude", "master_amplitude", "group_amplitude",
+    "amp_keytrack", "amp_keycenter", "amp_velcurve", "amp_random", "pan_random", "pan_veltrack", "pan_keytrack",
+    "pan_keycenter", "position", "width", "gain_oncc", "gain_cc", "volume_oncc", "amplitude_oncc", "amplitude_cc",
+    "pan_oncc", "position_oncc", "width_oncc",
 ];
 
 /// The opcode name a raw key carries (per-controller names keep their number): mirrors `_unread_opcode`.
 pub fn unread_opcode(raw: &str) -> &str {
+    if let Some(n) = raw.strip_prefix("amp_velcurve_") {
+        if !n.is_empty() && n.bytes().all(|c| c.is_ascii_digit()) {
+            return "amp_velcurve";
+        }
+    }
     for kind in [
         "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc", "cutoff2_oncc", "cutoff2_cc",
-        "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc",
+        "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc", "gain_oncc", "gain_cc", "volume_oncc",
+        "amplitude_oncc", "amplitude_cc", "pan_oncc", "position_oncc", "width_oncc",
     ] {
         if raw.starts_with(kind) && raw[kind.len()..].chars().all(|c| c.is_ascii_digit()) {
             return kind;
@@ -576,9 +609,10 @@ fn sample_path(value: Option<&String>, base: &str) -> Option<String> {
 }
 
 fn cc_ops(raw: &HashMap<String, String>) -> HashMap<&'static str, BTreeMap<u32, f64>> {
-    const KINDS: [&str; 12] = [
+    const KINDS: [&str; 20] = [
         "xfin_locc", "xfin_hicc", "xfout_locc", "xfout_hicc", "locc", "hicc", "cutoff2_oncc", "cutoff2_cc",
-        "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc",
+        "resonance2_oncc", "cutoff_oncc", "cutoff_cc", "resonance_oncc", "gain_oncc", "gain_cc", "volume_oncc",
+        "amplitude_oncc", "amplitude_cc", "pan_oncc", "position_oncc", "width_oncc",
     ];
     let mut out: HashMap<&'static str, BTreeMap<u32, f64>> = HashMap::new();
     for (k, v) in raw {
@@ -638,6 +672,48 @@ pub fn region(raw: &HashMap<String, String>, base: &str) -> Region {
         loop_start: int_num(raw, "loop_start", 0.0),
         loop_end: int_num(raw, "loop_end", 0.0),
         volume: num(raw, "volume", 0.0),
+        global_volume: num(raw, "global_volume", 0.0),
+        master_volume: num(raw, "master_volume", 0.0),
+        group_volume: num(raw, "group_volume", 0.0),
+        global_amplitude: num(raw, "global_amplitude", 100.0),
+        master_amplitude: num(raw, "master_amplitude", 100.0),
+        group_amplitude: num(raw, "group_amplitude", 100.0),
+        amp_keytrack: num(raw, "amp_keytrack", 0.0),
+        amp_keycenter: num(raw, "amp_keycenter", 60.0),
+        amp_velcurve: raw
+            .iter()
+            .filter_map(|(k, v)| {
+                let n = k.strip_prefix("amp_velcurve_")?;
+                if n.is_empty() || !n.bytes().all(|c| c.is_ascii_digit()) {
+                    return None;
+                }
+                Some((n.parse::<i32>().ok()?, py_float(v)?))
+            })
+            .collect(),
+        amp_random: num(raw, "amp_random", 0.0),
+        pan_random: num(raw, "pan_random", 0.0),
+        pan_veltrack: num(raw, "pan_veltrack", 0.0),
+        pan_keytrack: num(raw, "pan_keytrack", 0.0),
+        pan_keycenter: num(raw, "pan_keycenter", 60.0),
+        position: num(raw, "position", 0.0),
+        width: num(raw, "width", 100.0),
+        gain_cc: {
+            let mut m = take("gain_oncc");
+            m.extend(take("gain_cc"));
+            m.extend(take("volume_oncc"));
+            m
+        },
+        amplitude_cc: {
+            let mut m = take("amplitude_oncc");
+            m.extend(take("amplitude_cc"));
+            m
+        },
+        pan_cc: {
+            let mut m = take("pan_oncc");
+            m.extend(take("position_oncc"));
+            m
+        },
+        width_cc: take("width_oncc"),
         amplitude: num(raw, "amplitude", 100.0),
         amp_veltrack: num(raw, "amp_veltrack", 100.0),
         pan: num(raw, "pan", 0.0),
@@ -824,7 +900,7 @@ mod tests {
         let mut m = HashMap::new();
         m.insert(
             "/lib/p.sfz".to_string(),
-            "<group> fil_veltrack=4800 gain_cc1=6\n<region> sample=a.wav key=60\n<region> sample=b.wav key=61 fil_veltrack=6000 xfin_locc1=0"
+            "<group> fil_veltrack=4800 ampeg_vel2decay=0.5\n<region> sample=a.wav key=60\n<region> sample=b.wav key=61 fil_veltrack=6000 xfin_locc1=0"
                 .to_string(),
         );
         let p = parse(&mut Mem(m), "/lib/p.sfz", None).unwrap();
@@ -832,7 +908,7 @@ mod tests {
         assert!(!p.unread.contains_key("fil_veltrack"));
         assert_eq!(p.regions[0].fil_veltrack, 4800.0);
         assert_eq!(p.regions[1].fil_veltrack, 6000.0);
-        assert_eq!(p.unread.get("gain_cc1"), Some(&2));        // group value inherited by both regions (matches sfz_py)
+        assert_eq!(p.unread.get("ampeg_vel2decay"), Some(&2)); // group value inherited by both regions (matches sfz_py)
         assert!(!p.unread.contains_key("xfin_locc"));
     }
 }
