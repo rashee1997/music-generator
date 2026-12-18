@@ -602,7 +602,7 @@
     "tritone_pedal"
    ],
    "emotion": "scary",
-   "why": "falls away to the clock, the bar stumbles 7/8 then 5/4, a last D-G#-Eb-A hit that does not resolve"
+   "why": "falls away to the clock, the bar stumbles 7/8 on an A7 with a flat ninth, and the 5/4 bar lands one hard D minor hit; the dead glass slides back to G# under it: the sequel hook"
   }
  ],
  "parts": [
@@ -1592,26 +1592,6 @@
      "bar": 53,
      "beat": 3.0,
      "notes": "G#5:0.25:83 G#5:0.25:60"
-    },
-    {
-     "bar": 54,
-     "beat": 0.5,
-     "notes": "A5:0.25:81 A5:0.25:60"
-    },
-    {
-     "bar": 54,
-     "beat": 1.5,
-     "notes": "G#5:0.25:75 G#5:0.25:53"
-    },
-    {
-     "bar": 54,
-     "beat": 2.5,
-     "notes": "A5:0.25:73 A5:0.25:51"
-    },
-    {
-     "bar": 54,
-     "beat": 3.5,
-     "notes": "G#5:0.25:80 G#5:0.25:59"
     }
    ]
   },
@@ -1932,8 +1912,12 @@
    "phrases": [
     {
      "bar": 1,
-     "notes": "D1:27.75:82",
+     "notes": "D1:15.75:82",
      "why": "one owner under 80 Hz: a held D in the calm; short spiccato roots on the 2+2+3 groups in the fight, a pulsed D pedal in the horde, 3+3+2 in the last stand (the producer heard the held bass smear the 7/8)"
+    },
+    {
+     "bar": 5,
+     "notes": "D1:11.75:82"
     },
     {
      "bar": 8,
@@ -2097,11 +2081,15 @@
     },
     {
      "bar": 52,
-     "notes": "D1:7.5:98"
+     "notes": "D1:3.75:98"
+    },
+    {
+     "bar": 53,
+     "notes": "A1:3.25:108"
     },
     {
      "bar": 54,
-     "notes": "D1:5:119"
+     "notes": "D1:4:127"
     }
    ]
   },
@@ -2388,13 +2376,30 @@
      "notes": "A4:2:124:marcato"
     },
     {
-     "bar": 54,
-     "notes": "D4+G#4+Eb5:4.75:118:sustain",
-     "why": "the last hit, held: nothing resolves"
+     "bar": 53,
+     "notes": "C#5+G5:3.25:70:tremolo",
+     "cresc": [
+      56,
+      116
+     ],
+     "why": "the drive: A7 with a flat ninth, tremolo swelling into the hit"
+    },
+    {
+     "bar": 53,
+     "notes": "Bb5:3.25:82:tremolo",
+     "cresc": [
+      68,
+      127
+     ]
     },
     {
      "bar": 54,
-     "notes": "A5:4.75:127:sustain"
+     "notes": "D4+A4+F5:3:120:sustain",
+     "why": "D minor at last, hard and short: they made it"
+    },
+    {
+     "bar": 54,
+     "notes": "D6:3:127:sustain"
     }
    ]
   },
@@ -2406,77 +2411,77 @@
    "phrases": [
     {
      "bar": 10,
-     "notes": "D4:1:68 A4:1:86 Bb4:1.5:112",
+     "notes": "D4:1:67 A4:1:85 Bb4:1.5:111",
      "why": "the call: rising fifth then the semitone lean, short-short-long on 2+2+3"
     },
     {
      "bar": 11,
-     "notes": "A4:1:86 G4:0.5:68 F4:0.5:59 E4:1.5:77",
+     "notes": "A4:1:85 G4:0.5:67 F4:0.5:59 E4:1.5:76",
      "why": "the answer lands open on the ninth"
     },
     {
      "bar": 12,
-     "notes": "D4:1:77 A4:1:95 Bb4:1.5:117",
+     "notes": "D4:1:76 A4:1:94 Bb4:1.5:116",
      "why": "the call again, now over Bb, where it is at home"
     },
     {
      "bar": 13,
-     "notes": "C5:1:99 Bb4:0.5:81 A4:0.5:73 F4:1.5:86",
+     "notes": "C5:1:98 Bb4:0.5:81 A4:0.5:72 F4:1.5:85",
      "why": "a new answer that lands on a chord tone"
     },
     {
      "bar": 14,
-     "notes": "G4:1:95 D5:1:112 Eb5:1.5:127",
+     "notes": "G4:1:94 D5:1:111 Eb5:1.5:127",
      "why": "sequenced up a fourth over Gm: the lean is now a minor sixth"
     },
     {
      "bar": 15,
-     "notes": "D5:1:112 C5:0.5:95 Bb4:0.5:86 A4:1.5:99",
+     "notes": "D5:1:111 C5:0.5:94 Bb4:0.5:85 A4:1.5:98",
      "why": "falls back"
     },
     {
      "bar": 16,
-     "notes": "G4:1:103 D5:1:121 Eb5:1.5:127",
+     "notes": "G4:1:103 D5:1:120 Eb5:1.5:127",
      "why": "the same notes over Eb: they resolve, a false hope"
     },
     {
      "bar": 17,
-     "notes": "r:2 D5:0.5:95 C5:0.5:86 Bb4:0.5:81",
+     "notes": "r:2 D5:0.5:94 C5:0.5:85 Bb4:0.5:81",
      "why": "a fragment, out of breath"
     },
     {
      "bar": 18,
-     "notes": "A3:1:95 E4:1:112 F4:1.5:127",
+     "notes": "A3:1:94 E4:1:111 F4:1.5:127",
      "why": "the twist: the call on A, its lean now the flat sixth over the flat ninth"
     },
     {
      "bar": 19,
-     "notes": "E4:1:103 D4:0.5:90 C#4:0.5:95 A3:1.5:108",
+     "notes": "E4:1:103 D4:0.5:89 C#4:0.5:94 A3:1.5:107",
      "why": "the leading note, refused"
     },
     {
      "bar": 22,
-     "notes": "D4:1:95 A4:1:112 Bb4:1.5:127",
+     "notes": "D4:1:94 A4:1:111 Bb4:1.5:127",
      "why": "the call once more, louder, over Bb"
     },
     {
      "bar": 23,
-     "notes": "Bb4:1:125 A4:2.5:112",
+     "notes": "Bb4:1:125 A4:2.5:111",
      "why": "and stuck on the lean"
     },
     {
      "bar": 40,
-     "notes": "G#4+B4+D#5:4:95",
+     "notes": "G#4+B4+D#5:4:94",
      "why": "the polychord: G# minor over the D, a tritone away"
     },
     {
      "bar": 41,
-     "notes": "G#4+B4+D#5:3.75:112",
+     "notes": "G#4+B4+D#5:3.75:111",
      "why": "held against the choir's Bb: the clash is the point"
     },
     {
      "bar": 42,
-     "notes": "D3+F3:4:68",
+     "notes": "D3+F3:4:67",
      "why": "then low, under the choir: Bb"
     },
     {
@@ -2486,22 +2491,22 @@
     },
     {
      "bar": 44,
-     "notes": "D3+G3:4:77",
+     "notes": "D3+G3:4:76",
      "why": "Gm"
     },
     {
      "bar": 45,
-     "notes": "D3+Bb3:3.75:86",
+     "notes": "D3+Bb3:3.75:85",
      "why": "the third moves up"
     },
     {
      "bar": 46,
-     "notes": "Eb3+G3:4:95",
+     "notes": "Eb3+G3:4:94",
      "why": "Eb"
     },
     {
      "bar": 47,
-     "notes": "Eb3+Bb3:3.75:108",
+     "notes": "Eb3+Bb3:3.75:107",
      "why": "under the peak"
     },
     {
@@ -2511,8 +2516,18 @@
     },
     {
      "bar": 49,
-     "notes": "E3+G3+C#4:3.75:117",
+     "notes": "E3+G3+C#4:3.75:116",
      "why": "the leading note in the brass too"
+    },
+    {
+     "bar": 53,
+     "notes": "C#4+E4+G4:3.25:103",
+     "why": "the drive: the dominant, no third doubled"
+    },
+    {
+     "bar": 54,
+     "notes": "F4+A4+D5:3:127",
+     "why": "the hit: D minor in the horns"
     }
    ]
   },
@@ -2587,27 +2602,27 @@
    "phrases": [
     {
      "bar": 40,
-     "notes": "D4:2:82 A4:2:96",
+     "notes": "D4:2:81 A4:2:95",
      "why": "the call at half speed, square at last"
     },
     {
      "bar": 41,
-     "notes": "Bb4:4:114",
+     "notes": "Bb4:4:113",
      "why": "the lean, held: no longer afraid of it"
     },
     {
      "bar": 42,
-     "notes": "A4:2:91 G4:1:82 F4:1:78",
+     "notes": "A4:2:90 G4:1:81 F4:1:76",
      "why": "the answer"
     },
     {
      "bar": 43,
-     "notes": "D4:4:87",
+     "notes": "D4:4:86",
      "why": "home, briefly"
     },
     {
      "bar": 44,
-     "notes": "G4:2:101 D5:2:114",
+     "notes": "G4:2:99 D5:2:113",
      "why": "up a fourth"
     },
     {
@@ -2617,7 +2632,7 @@
     },
     {
      "bar": 46,
-     "notes": "Eb5:2:119 F5:2:127",
+     "notes": "Eb5:2:118 F5:2:127",
      "why": "climbs on"
     },
     {
@@ -2627,13 +2642,18 @@
     },
     {
      "bar": 48,
-     "notes": "F5:2:127 E5:2:114",
+     "notes": "F5:2:127 E5:2:113",
      "why": "falls over the A with flat ninth"
     },
     {
      "bar": 49,
-     "notes": "C#5:2:105 A4:2:91",
+     "notes": "C#5:2:104 A4:2:90",
      "why": "the leading note again, unanswered"
+    },
+    {
+     "bar": 54,
+     "notes": "D5:3:127",
+     "why": "answered at last: the whole choir on D"
     }
    ]
   },
@@ -2740,13 +2760,22 @@
     },
     {
      "bar": 54,
-     "beat": 1,
-     "notes": "G#4:4:84:sustain",
+     "notes": "A4:2.5:88:sustain",
      "cresc": [
-      84,
-      60
+      88,
+      58
      ],
-     "why": "the last sound of the cue: not over"
+     "why": "it resolves up a semitone into the D minor fifth"
+    },
+    {
+     "bar": 54,
+     "beat": 3,
+     "notes": "G#4:1.75:50:sustain",
+     "cresc": [
+      36,
+      62
+     ],
+     "why": "and slides back: the last sound of the cue, the sequel hook"
     }
    ]
   },
@@ -2843,9 +2872,18 @@
      "why": "the tritone hit"
     },
     {
+     "bar": 53,
+     "notes": "A2+E3+G3:3.25:100:sustain",
+     "cresc": [
+      90,
+      122
+     ],
+     "why": "the drive"
+    },
+    {
      "bar": 54,
-     "notes": "D3+G#3:4:122:sustain",
-     "why": "the last hit, held"
+     "notes": "D3+F3+A3:3:124:sustain",
+     "why": "the D minor hit"
     }
    ]
   },
@@ -2947,9 +2985,18 @@
      "why": "the hit"
     },
     {
+     "bar": 53,
+     "notes": "A1:3.25:100:sustain",
+     "cresc": [
+      92,
+      120
+     ],
+     "why": "the drive"
+    },
+    {
      "bar": 54,
-     "notes": "D2:4:118:sustain",
-     "why": "the last hit, held"
+     "notes": "D2:3:122:sustain",
+     "why": "the D minor hit"
     }
    ]
   },
@@ -2972,8 +3019,8 @@
     },
     {
      "bar": 54,
-     "notes": "D3:4.5:124:marcato",
-     "why": "out of the tunnel, and they are still aboard"
+     "notes": "D3:3:126:marcato",
+     "why": "out of the tunnel: the last door"
     }
    ]
   },
@@ -3006,7 +3053,7 @@
     },
     {
      "bar": 54,
-     "notes": "D2:4.5:127",
+     "notes": "D2:3:127",
      "why": "the last hit"
     }
    ]
@@ -3216,12 +3263,12 @@
     },
     {
      "bar": 53,
-     "notes": "50:3.5:96",
+     "notes": "39+50:3.25:110",
      "why": "a suspended-cymbal swell into the last hit"
     },
     {
      "bar": 54,
-     "notes": "36+49+46:4.5:124"
+     "notes": "36+49+46:3:127"
     }
    ]
   },
@@ -3337,12 +3384,13 @@
     },
     {
      "bar": 53,
-     "notes": "D2:0.25:45 D2:0.25:36 D2:0.25:49 D2:0.25:42 D2:0.25:57 D2:0.25:52 D2:0.25:68 D2:0.25:64 D2:0.25:81 D2:0.25:78 D2:0.25:96 D2:0.25:95 D2:0.25:114 D2:0.25:113",
-     "why": "into the last hit"
+     "notes": "A2:0.25:55 A2:0.25:46 A2:0.25:59 A2:0.25:53 A2:0.25:68 A2:0.25:63 A2:0.25:79 A2:0.25:76 A2:0.25:94 A2:0.25:92 A2:0.25:110 A2:0.25:109 A2:0.25:127",
+     "why": "the dominant roll into the last hit"
     },
     {
      "bar": 54,
-     "notes": "D2:4:124"
+     "notes": "D2:1:127 A2:0.5:110 D2:1.5:124",
+     "why": "D, A, D: the cadence struck"
     }
    ]
   },
@@ -3372,12 +3420,12 @@
     },
     {
      "bar": 54,
-     "notes": "D1+D2:4.75:104",
-     "why": "the last hit, the tritone at the bottom"
+     "notes": "D1+D2:3:108",
+     "why": "the last hit, D minor at the bottom"
     },
     {
      "bar": 54,
-     "notes": "G#2:4.75:116"
+     "notes": "A2:3:118"
     }
    ]
   },

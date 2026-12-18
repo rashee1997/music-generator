@@ -1,18 +1,11 @@
 {
   "name": "lc_glass_dread",
-  "character": "The dead's glass note: unstable pitch (a slow 18-cent wow and a fast flutter, so it never sits still), a faint ring modulation at 37 Hz that gives it a sickly beating edge, a slow upward pitch glide (+3 semitones) on each of its last two entries and a long dark reverse swell, so the note seems to creep up behind the head and arrive before it sounds.",
+  "character": "The dead's glass note: unstable pitch (a slow 18-cent wow and a fast flutter, so it never sits still), a faint ring modulation at 37 Hz that gives it a sickly beating edge, and a long dark reverse swell, so the note seems to creep up behind the head and arrive before it sounds. No pitch glide: the written notes move it now, up a semitone into the D minor fifth and back down to G#, so the ending lands and the dead return.",
   "chain": [
     {
       "type": "reverse_swell",
       "decay_s": 2.4,
       "wet_db": -10.0
-    },
-    {
-      "type": "pitch_glide",
-      "semitones": 3.0,
-      "start_s": 86.25,
-      "end_s": 90.0,
-      "edge_ms": 80
     },
     {
       "type": "tape_wobble",
@@ -28,7 +21,7 @@
     }
   ],
   "intent": [
-    "the dead approach from behind; the last note slides up and does not land"
+    "the dead approach from behind; at the end the note resolves into the chord and then slips back: the sequel hook"
   ],
   "provenance": "Authored for Last Carriage (2026-12-18). Times come from the meter plan (136 BPM, sections in direction/direction_sheet.json); effect names and ranges from references/data/presets/fx/effects.json. No shipped chain placed verbatim.",
   "relative": true

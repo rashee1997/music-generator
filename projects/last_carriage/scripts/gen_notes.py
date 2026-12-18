@@ -85,7 +85,7 @@ sections = [
     {"name": "Last stand", "from_bar": 40, "to_bar": 49, "tension": 0.85, "devices": ["polychord_tritone", "minor_ninth_stack"],
      "emotion": "determined", "why": "square 4/4 at last; the call at half speed over a D/G#m polychord, peak C6 at bar 47"},
     {"name": "Out of the tunnel", "from_bar": 50, "to_bar": 54, "tension": 0.85, "devices": ["semitone_cluster", "tritone_pedal"],
-     "emotion": "scary", "why": "falls away to the clock, the bar stumbles 7/8 then 5/4, a last D-G#-Eb-A hit that does not resolve"},
+     "emotion": "scary", "why": "falls away to the clock, the bar stumbles 7/8 on an A7 with a flat ninth, and the 5/4 bar lands one hard D minor hit; the dead glass slides back to G# under it: the sequel hook"},
 ]
 
 # ---------------------------------------------------------------- rail clock: a double tick on every beat, absolute time
@@ -108,7 +108,7 @@ def clock_phrases(start, end, salt):
 
 clock = []
 clock += clock_phrases(0.0, bars[38][0], 1)                 # bars 1-38, through every bar change
-clock += clock_phrases(bars[39][0], TOTAL - 0.5, 2)         # restarts with the last stand, aligned to its bar
+clock += clock_phrases(bars[39][0], bars[53][0] + 0.5, 2)   # restarts with the last stand; its last tick is the final downbeat
 clock[0]['why'] = 'the train: front and rear axle over each rail joint, one per beat at 136 BPM, never on the bar line in 7/8'
 parts.append({"name": "rail_clock", "role": "arp", "instrument": "hybrid:lc_rail_clock",
               "why": "the countdown is the vehicle: steady across every bar change, stops only at bar 39", "phrases": clock})
@@ -163,7 +163,8 @@ sub = []
 def subnote(bar, note, beats, v):
     sub.append({"bar": bar, "notes": f"{note}:{fmt(beats)}:{v}"})
 sub_len = lambda a, z: sum(bars[i - 1][1] for i in range(a, z + 1))
-subnote(1, 'D1', sub_len(1, 7) - 0.25, 84)
+subnote(1, 'D1', sub_len(1, 4) - 0.25, 84)                  # two bows: one 12 s note ran out of sample (845 ms hole)
+subnote(5, 'D1', sub_len(5, 7) - 0.25, 84)
 for bi in range(8, 50):
     if bi not in harm:
         continue
@@ -183,8 +184,9 @@ for bi in range(8, 50):
             toks.append(f"r:{fmt(g_ - d_)}")
     sub.append({"bar": bi, "notes": " ".join(toks)})
 subnote(50, 'D1', sub_len(50, 51) - 0.25, 92)
-subnote(52, 'D1', sub_len(52, 53), 96)
-subnote(54, 'D1', 5, 112)
+subnote(52, 'D1', sub_len(52, 52) - 0.25, 96)
+subnote(53, 'A1', 3.25, 104)                                # the dominant under the 7/8 drive
+subnote(54, 'D1', 4, 120)
 sub[0]['why'] = 'one owner under 80 Hz: a held D in the calm; short spiccato roots on the 2+2+3 groups in the fight, a pulsed D pedal in the horde, 3+3+2 in the last stand (the producer heard the held bass smear the 7/8)'
 parts.append({"name": "sub_bass", "role": "bass", "instrument": "lc_sub",
               "why": "the low end has one owner; low strings and brass stay above it", "phrases": sub})
@@ -227,8 +229,10 @@ for k, (b_, n_) in enumerate(CHOIR_LINE):
     hs.append(ph)
 hs.append({"bar": 50, "notes": "D4+G#4:2:112:marcato", "why": "out of the tunnel: the tritone"})
 hs.append({"bar": 50, "notes": "A4:2:124:marcato"})
-hs.append({"bar": 54, "notes": "D4+G#4+Eb5:4.75:118:sustain", "why": "the last hit, held: nothing resolves"})
-hs.append({"bar": 54, "notes": "A5:4.75:127:sustain"})
+hs.append({"bar": 53, "notes": "C#5+G5:3.25:70:tremolo", "cresc": [56, 116], "why": "the drive: A7 with a flat ninth, tremolo swelling into the hit"})
+hs.append({"bar": 53, "notes": "Bb5:3.25:82:tremolo", "cresc": [68, 127]})
+hs.append({"bar": 54, "notes": "D4+A4+F5:3:120:sustain", "why": "D minor at last, hard and short: they made it"})
+hs.append({"bar": 54, "notes": "D6:3:127:sustain"})
 parts.append({"name": "high_strings", "role": "pad", "instrument": "hybrid:lc_strings",
               "why": "the chords, high and held, out of the engine's register; the choir's line at the last stand", "phrases": hs})
 
@@ -254,6 +258,7 @@ horns += [
     (44, "D3+G3:4:88", "Gm"), (45, "D3+Bb3:3.75:92", "the third moves up"),
     (46, "Eb3+G3:4:96", "Eb"), (47, "Eb3+Bb3:3.75:102", "under the peak"),
     (48, "E3+G3:4:100", "A with its flat ninth above"), (49, "E3+G3+C#4:3.75:106", "the leading note in the brass too"),
+    (53, "C#4+E4+G4:3.25:100", "the drive: the dominant, no third doubled"), (54, "F4+A4+D5:3:124", "the hit: D minor in the horns"),
 ]
 parts.append({"name": "tune_horns", "role": "melody", "instrument": "hybrid:lc_brass",
               "why": "the survivors' call in the fight; the polychord and the low brass harmony at the last stand", "phrases": [{"bar": b_, "notes": n_, "why": w_} for b_, n_, w_ in horns]})
@@ -282,6 +287,7 @@ choir = [
     (44, "G4:2:104 D5:2:110", "up a fourth"), (45, "Eb5:4:116", "the lean over Gm"),
     (46, "Eb5:2:112 F5:2:118", "climbs on"), (47, "G5:4:124", "the peak of the choir, over Eb"),
     (48, "F5:2:116 E5:2:110", "falls over the A with flat ninth"), (49, "C#5:2:106 A4:2:100", "the leading note again, unanswered"),
+    (54, "D5:3:124", "answered at last: the whole choir on D"),
 ]
 parts.append({"name": "choir", "role": "vocal", "instrument": "lc_choir",
               "why": "the last stand: the whole choir sings the survivors' call", "phrases": [{"bar": b_, "notes": n_, "why": w_} for b_, n_, w_ in choir]})
@@ -302,7 +308,8 @@ glass = [
     {"bar": 4, "beat": 2, "notes": "G#4:10:52:sustain", "cresc": [36, 74], "why": "again, longer, louder; the slide up is the preset's"},
     {"bar": 25, "notes": "G#4:9:50:sustain", "cresc": [40, 70], "why": "in the dark, they are close"},
     {"bar": 53, "notes": "G#4:3.5:60:sustain", "cresc": [48, 80], "why": "it is still aboard"},
-    {"bar": 54, "beat": 1, "notes": "G#4:4:84:sustain", "cresc": [84, 60], "why": "the last sound of the cue: not over"},
+    {"bar": 54, "notes": "A4:2.5:88:sustain", "cresc": [88, 58], "why": "it resolves up a semitone into the D minor fifth"},
+    {"bar": 54, "beat": 3, "notes": "G#4:1.75:50:sustain", "cresc": [36, 62], "why": "and slides back: the last sound of the cue, the sequel hook"},
 ]
 parts.append({"name": "glass_cello", "role": "texture", "instrument": "hybrid:lc_glass_dead",
               "why": "the horde as a sound, not a melody (the Joker idea): one note a tritone from home", "phrases": glass})
@@ -329,7 +336,8 @@ tb = [P(8, "D3+A3:1:116:marcato", "the breach: one stab with the BRAAM"),
       P(40, "D3+A3:8:88:sustain", "the roots of the last stand, low", cresc=[80, 100]),
       P(42, "Bb2+F3:8:90:sustain", cresc=[82, 100]), P(44, "G2+D3:8:94:sustain", cresc=[86, 104]),
       P(46, "Eb3+Bb3:8:100:sustain", cresc=[92, 112]), P(48, "A2+E3:7.75:104:sustain", cresc=[96, 118]),
-      P(50, "D3+G#3:1.5:120:marcato", "the tritone hit"), P(54, "D3+G#3:4:122:sustain", "the last hit, held")]
+      P(50, "D3+G#3:1.5:120:marcato", "the tritone hit"),
+      P(53, "A2+E3+G3:3.25:100:sustain", "the drive", cresc=[90, 122]), P(54, "D3+F3+A3:3:124:sustain", "the D minor hit")]
 parts.append({"name": "trombones", "role": "bass", "instrument": "lc_trombones",
               "why": "stabs at the turning points, low roots under the last stand", "phrases": tb})
 
@@ -337,18 +345,19 @@ parts.append({"name": "trombones", "role": "bass", "instrument": "lc_trombones",
 tu = [P(8, "D2:1.5:110:marcato", "the breach"), P(40, "D2:3.6:84:sustain", "the floor of the last stand", cresc=[78, 87]), P(41, "D2:3.6:87:sustain", cresc=[87, 96]),
       P(42, "Bb2:3.6:86:sustain", cresc=[80, 89]), P(43, "Bb2:3.6:89:sustain", cresc=[89, 98]), P(44, "G2:3.6:90:sustain", cresc=[84, 92]), P(45, "G2:3.6:92:sustain", cresc=[92, 100]),
       P(46, "Eb2:3.6:94:sustain", cresc=[88, 97]), P(47, "Eb2:3.6:97:sustain", cresc=[97, 106]), P(48, "A2:3.6:98:sustain", cresc=[92, 102]), P(49, "A2:3.6:102:sustain", cresc=[102, 112]),
-      P(50, "D2:1.5:116:marcato", "the hit"), P(54, "D2:4:118:sustain", "the last hit, held")]
+      P(50, "D2:1.5:116:marcato", "the hit"),
+      P(53, "A1:3.25:100:sustain", "the drive", cresc=[92, 120]), P(54, "D2:3:122:sustain", "the D minor hit")]
 parts.append({"name": "tuba", "role": "bass", "instrument": "lc_tuba", "why": "weight at the hits and the last stand", "phrases": tu})
 
 # BRAAM: real brass blasts on D3 at the three structural doors
 br = [P(8, "D3:3.25:120:marcato", "the breach: the doors open"), P(40, "D3:3.75:124:marcato", "the last stand begins"),
-      P(54, "D3:4.5:124:marcato", "out of the tunnel, and they are still aboard")]
+      P(54, "D3:3:126:marcato", "out of the tunnel: the last door")]
 parts.append({"name": "braam", "role": "fx", "instrument": "hybrid:lc_braam", "unpitched": False,
               "why": "the Inception blast, played by trombones and tuba with a lip-reed flare: three doors, no more", "phrases": br})
 
 # impacts: the turning points
 im = [P(8, "D2:3:122", "the breach"), P(25, "D2:4:104", "lights out"), P(40, "D2:4:124", "the last stand"),
-      P(50, "D2:3:120", "out of the tunnel"), P(54, "D2:4.5:127", "the last hit")]
+      P(50, "D2:3:120", "out of the tunnel"), P(54, "D2:3:127", "the last hit")]
 parts.append({"name": "impacts", "role": "fx", "instrument": "hybrid:lc_door_impact", "unpitched": True,
               "why": "five turning points marked by a membrane, a bass drum and a crash in one hit", "phrases": im})
 
@@ -395,9 +404,9 @@ dr.append(dbar(50, [(f"{K}+{CR}", 2, 122)]))
 dr.append(dbar(51, [("34", 2, 80), ("34", 2, 86)]))
 dr.append(dbar(52, [("34", 2, 90), ("34", 2, 96)]))
 dr[-2]['why'] = 'the bass drum rubbed under the heartbeat: the train still rumbling as the music falls away, growing into the last hit'
-dr.append(dbar(53, [("50", 3.5, 96)]))
+dr.append(dbar(53, [("39+50", 3.25, 110)]))
 dr[-1]['why'] = 'a suspended-cymbal swell into the last hit'
-dr.append(dbar(54, [(f"{K}+{CR}+{GO}", 4.5, 124)]))
+dr.append(dbar(54, [(f"{K}+{CR}+{GO}", 3, 127)]))
 dr[0]['why'] = 'the fight: bass drum on the 2+2 group starts, snare on the 3, brake-drum metal every third bar; rolls at the twist'
 parts.append({"name": "drums", "role": "drum", "instrument": "hybrid:lc_drums", "unpitched": True,
               "why": "recorded orchestral percussion on its drum-map keys", "phrases": dr})
@@ -415,14 +424,14 @@ tp += [P(27, "D2:1:104 D2:1:90"), P(31, "C3:1:106 G2:1:92"), P(33, "Eb2:1:110 Bb
 tp += [P(bi_, f"{'G#2' if bi_ in (40, 41) else {42:'Bb2',43:'Bb2',44:'G2',45:'G2',46:'Eb2',47:'Eb2',48:'A2'}[bi_]}:1.5:{106 + wiggle(bi_, 13, 6)} D2:1.5:{94 + wiggle(bi_, 14, 6)}") for bi_ in range(40, 49)]
 tp.append(roll(49, 'A2', 4, 70, 124, "into the tunnel mouth"))
 tp.append(P(50, "D2:2:122"))
-tp.append(roll(53, 'D2', 3.5, 40, 118, "into the last hit"))
-tp.append(P(54, "D2:4:124"))
+tp.append(roll(53, 'A2', 3.25, 50, 124, "the dominant roll into the last hit"))
+tp.append(P(54, "D2:1:127 A2:0.5:110 D2:1.5:124", "D, A, D: the cadence struck"))
 parts.append({"name": "timpani", "role": "drum", "instrument": "lc_timpani", "why": "rolls into the doors, the tritone stroke at the twist", "phrases": tp})
 
 # low piano in the dark and at the last hits
 lp = [P(25, "D1:9.5:76", "lights out: struck low octaves, the only low note in the dark"), P(25, "D2:9.5:88"),
       P(50, "D1:3.5:96", "out of the tunnel"), P(50, "D2:3.5:108"),
-      P(54, "D1+D2:4.75:104", "the last hit, the tritone at the bottom"), P(54, "G#2:4.75:116")]
+      P(54, "D1+D2:3:108", "the last hit, D minor at the bottom"), P(54, "A2:3:118")]
 parts.append({"name": "low_piano", "role": "bass", "instrument": "hybrid:lc_piano_low", "why": "one struck instrument in the dark", "phrases": lp})
 
 # breath: the lights-out cluster, moved from the strings

@@ -30,7 +30,7 @@
     },
     {
       "q": "How does it end?",
-      "answer": "on a cliffhanger: the train bursts out of the tunnel, one last huge hit, and it is not over",
+      "answer": "resolved, hard and dramatic, with a hook for the sequel: the train bursts out of the tunnel, the A chord drives into one enormous D minor hit (orchestra, choir, brass, drums, the dead's glass G# rising to A inside the chord, the clock stopping on that downbeat); then, as it rings away, the glass G# comes back once, quietly: home, but not over",
       "from": "user"
     },
     {
@@ -138,7 +138,7 @@
       },
       {
         "at": "1:21",
-        "what": "the train bursts out of the tunnel: everything falls away to the ticking, the beat stumbles once more, one last enormous hit, and the glassy note slides up again: not over"
+        "what": "the train bursts out of the tunnel: everything falls away to the ticking, the beat stumbles once more on the A chord, then one enormous D minor hit lands home and the clock stops; as it rings away, the glassy note returns once, quietly, a hook for the sequel"
       }
     ],
     "tune_carried_by": "the horns first (as a short call), then a solo voice, then the full choir and brass at the last stand",
@@ -159,9 +159,9 @@
   },
   "approved": {
     "by_user": true,
-    "at": "2026-12-18T04:57:43+00:00",
-    "words": "Yes, approve it (updated plan with the changing beat, after asking: in this twisting why we need to use 4/4?)",
-    "sha256": "2fcdb1807f4b658464ce9d96ce1f81d73362ada91b5b016706e716d1b9a3582e"
+    "at": "2026-12-18T05:47:49+00:00",
+    "words": "Resolve to D minor. make it harder for dramatic ending cues for next sequel",
+    "sha256": "c4dc1e782b6aa35adb37f71b2569e158076e610ea38fc2e8128bbbe5b27cf343"
   },
   "skip_plan": null,
   "sketch": [

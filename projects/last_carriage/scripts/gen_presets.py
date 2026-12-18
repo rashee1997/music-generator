@@ -39,14 +39,13 @@ FX = {
         ],
         "intent": ["the second hit of each tick answered off the tunnel wall; tighter in the dark so the room seems to close in"]},
     "lc_glass_dread": {
-        "character": "The dead's glass note: unstable pitch (a slow 18-cent wow and a fast flutter, so it never sits still), a faint ring modulation at 37 Hz that gives it a sickly beating edge, a slow upward pitch glide (+3 semitones) on each of its last two entries and a long dark reverse swell, so the note seems to creep up behind the head and arrive before it sounds.",
+        "character": "The dead's glass note: unstable pitch (a slow 18-cent wow and a fast flutter, so it never sits still), a faint ring modulation at 37 Hz that gives it a sickly beating edge, and a long dark reverse swell, so the note seems to creep up behind the head and arrive before it sounds. No pitch glide: the written notes move it now, up a semitone into the D minor fifth and back down to G#, so the ending lands and the dead return.",
         "chain": [
             {"type": "reverse_swell", "decay_s": 2.4, "wet_db": -10.0},
-            {"type": "pitch_glide", "semitones": 3.0, "start_s": 86.25, "end_s": 90.0, "edge_ms": 80},
             {"type": "tape_wobble", "wow_hz": 0.35, "wow_cents": 18.0, "flutter_hz": 7.0, "flutter_cents": 5.0},
             {"type": "ring_mod", "freq_hz": 37.0, "mix": 0.18},
         ],
-        "intent": ["the dead approach from behind; the last note slides up and does not land"]},
+        "intent": ["the dead approach from behind; at the end the note resolves into the chord and then slips back: the sequel hook"]},
     "lc_riser_suck": {
         "character": "The riser: a low-pass sweep opening through each build, into the breach and through the horde's last turn, then nothing: the cut is real silence.",
         "chain": [

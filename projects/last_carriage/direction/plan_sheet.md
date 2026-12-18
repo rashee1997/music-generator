@@ -6,9 +6,9 @@
 
 **What the person asked for:** "read the skill and agentmd follow the instruction , create a indian action film score train scene , its complyely otherworld , Fight between zompies and survivors in the train under the tunnel last cahnce to survive with hi tense fight twists turns, resarch deeply using tiny fish only crate 90 sec action cue with the using the pattern of nolan and zimmer and ARR rahman but dont use indian instruemnts full western , full immersive binural steroe resarch first then plan use 15 types of hybrid , invented and natural instruemnts if need downlaod extra sfz library to patch missing instruemnts , but instruemnet should not be clashed also use vocals . chose steady beats or 4/4 meter its hi tesne scene"
 
-**Approved by the person** (2026-12-18T04:57:43+00:00): "Yes, approve it (updated plan with the changing beat, after asking: in this twisting why we need to use 4/4?)"
+**Approved by the person** (2026-12-18T05:47:49+00:00): "Resolve to D minor. make it harder for dramatic ending cues for next sequel"
 
-Plan digest: `2fcdb1807f4b`
+Plan digest: `c4dc1e782b6a`
 
 ## The plan, in everyday words
 
@@ -25,7 +25,7 @@ Feeling: starts dread: something is already on the train with us, and the clock 
   0:43: the horde floods in: drums double up, the strings climb and climb, a solo voice cries out the survivors' tune for the first time
   1:02: twist two: they cut the carriage loose; the ticking stops for the only time, a sound sucked backwards
   1:03: the biggest hit; the last stand: the survivors find their footing on a steady four-count, choir and brass sing their tune huge, the solo voice soars above
-  1:21: the train bursts out of the tunnel: everything falls away to the ticking, the beat stumbles once more, one last enormous hit, and the glassy note slides up again: not over
+  1:21: the train bursts out of the tunnel: everything falls away to the ticking, the beat stumbles once more on the A chord, then one enormous D minor hit lands home and the clock stops; as it rings away, the glassy note returns once, quietly, a hook for the sequel
 The tune is carried by: the horns first (as a short call), then a solo voice, then the full choir and brass at the last stand
 Sounds like: a dark, modern film action score: orchestra with blended and invented instruments, heavy drums, deep brass blasts, metallic train-wheel ticking, and voices; huge but clear, each instrument in its own space
 Leaves out: Indian instruments and Indian singing styles; a gentle or happy ending; a mushy wall of sound where instruments fight each other
@@ -53,14 +53,3 @@ From "Train to Busan (zombies on a train)": take hits that land because the musi
 ## The piano sketch
 
 - 2026-12-18T05:08:31+00:00: **go**, "Overall, the sketch works really well—the tune is memorable, the bass drives the mood effectively, and the meter changes create a clear dramatic arc ... The composition itself (tune, bass movement, and shifting meters) holds together tightly. The only things blurred right now are purely side effects of everything sharing one piano timbre—specifically, separating the high double ticks (so the 'double' rhythm and metric drift against the 7-count read clearly) and separating the solo voice / high 1:14 line from the dense mid-range chords."
-
-<!-- render-checks plan 2fcdb1807f4b -->
-## The last render, checked against this plan
-
-Checked 2026-12-18T05:35:49+00:00.
-
-- **PASS** `plan.approved`: approved by the person: "Yes, approve it (updated plan with the changing beat, after asking: in this twisting why we need to use 4/4?)"
-- **PASS** `plan.length`: 1:33 rendered against 1:30 planned (allowed +-14 s)
-- **PASS** `plan.singing`: singing "vowels" as planned
-- **PASS** `plan.voice`: voice "none" as planned
-<!-- /render-checks -->
