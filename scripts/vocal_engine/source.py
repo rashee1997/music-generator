@@ -208,7 +208,9 @@ def glottal_source(f0, sr, rng, reg, breathiness=0.03, phase0=0.0, subharmonic=F
                    tilt_poles=1, model='pulse', oversample=1):
     """The source at `oversample` times the rate, low-passed and decimated: the pulse has a corner at every closure,
     and at soprano pitch its harmonics above half the rate fold back between the real ones. 1 = the engine as it was.
-    `model`: "pulse" (the Rosenberg-family flow) or "lf" (Liljencrants-Fant, shaped by reg["rd"])."""
+    `model`: "pulse" (the Rosenberg-family flow) or "lf" (Liljencrants-Fant, shaped by reg["rd"]).
+    Note: at oversample k>1 the [1,-1]/[1,-0.7] aspiration noise is shaped at sr*k, so its corner rides up by k
+    and its RMS falls ~1/sqrt(k) after decimation; the 4 kHz one-pole above is in Hz, so it stays put."""
     if model not in MODELS:
         raise ValueError(f'source.model "{model}" is not one of {", ".join(MODELS)}')
     k = int(oversample)
@@ -292,6 +294,9 @@ def _source(f0, sr, rng, reg, breathiness=0.03, phase0=0.0, subharmonic=False, s
         # `pulse` shape is kept only when a preset asks for it explicitly.
         if aspiration_shape == 'shaped':
             noise = lfilter([1, -1], [1, -0.7], rng.standard_normal(n))
+            # same 4 kHz one-pole as 'pulse' mode, so shaped breath loses no harsh hiss;
+            # 'pulse' path below stays unchanged
+            noise = one_pole_lp(noise, 4000.0, sr)
             gate = np.clip(g, 0.0, None)
             noise = noise * (0.35 + aspiration_depth * gate / (np.mean(gate) + 1e-12))
         else:
@@ -299,8 +304,12 @@ def _source(f0, sr, rng, reg, breathiness=0.03, phase0=0.0, subharmonic=False, s
             # at ~6 kHz takes the harsh 10-20 kHz hiss off without changing
             # the intended breath level.
             noise = lfilter([1, -1], [1, -0.7], rng.standard_normal(n))
-            noise = one_pole_lp(noise, 6000.0, sr)
-            noise = noise * ((1.0 - aspiration_depth) + aspiration_depth * g)
+            noise = one_pole_lp(noise, 4000.0, sr)
+            # real aspiration follows the open phase but never steps in ~3 ms:
+            # smooth the flow gate with a 5 ms one-pole so the noise swells
+            # with the voice instead of switching on as a digital step
+            g_smooth = one_pole_lp(np.asarray(g, dtype=float), 400.0, sr)
+            noise = noise * ((1.0 - aspiration_depth) + aspiration_depth * g_smooth)
         d = d + breathiness * noise / (rms(noise) + 1e-12)
     if amp_mod is not None:                                      # level oscillates with the vibrato
         d = d * amp_mod

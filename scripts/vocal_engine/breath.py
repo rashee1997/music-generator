@@ -116,6 +116,8 @@ def _breath_noise(rng, n, sr, B, lo, hi, body_hz, tilt_db):
     air = _bp(w, sr, lo, hi) if hi > lo * 1.1 else _bp(w, sr, 0.8 * lo, 1.2 * lo)
     air = _lp(air, sr, hi)                      # one more pole: takes the sizzle off the top edge
     y = body + 10.0 ** (float(tilt_db) / 20.0) * air
+    # two poles cap the top so inhale air is dark chest air, not bright hiss
+    y = _lp(_lp(y, sr, min(hi, 1200.0)), sr, min(hi, 1200.0))
     y = y * _turbulence(n, sr, rng, B)
     return y / (np.sqrt(np.mean(y ** 2)) + 1e-12)
 
@@ -136,7 +138,6 @@ def airflow_env(n, sr, B, spans, jitter=None):
     and a singer's breath is not the same person's reaction time as their exhale."""
     floor = 10.0 ** (float(B['inhale_floor_db']) / 20.0)
     env = np.zeros(n, dtype=float)            # the floor is laid in at the end, where `floor_gate` allows it
-    t = np.arange(n) / sr
     peak_db = float(B['inhale_peak_db'])
     rel_db = float(B['release_peak_db'])
     lead = float(B['inhale_lead_ms']) * 1e-3
@@ -180,9 +181,9 @@ def airflow_env(n, sr, B, spans, jitter=None):
         if c > 4 and b < n:
             tail = level * 0.45 * np.exp(-np.arange(c) / (0.45 * c))
             env[b:b + c] = np.maximum(env[b:b + c], tail[:max(0, n - b)])
-    # the envelope is a control signal: smooth it over 30 ms so no seam (a release starting, a crossfade
+    # the envelope is a control signal: smooth it over 60 ms so no seam (a release starting, a crossfade
     # ending) can step the level and be heard as an object. Then hold the floor, so the bed never goes to zero.
-    w = np.hanning(max(3, int(0.03 * sr)))
+    w = np.hanning(max(3, int(0.06 * sr)))
     env = _conv_same(env, w / w.sum())
     return np.maximum(env, floor * floor_gate(n, sr, spans, B.get('inhale_floor_hold_s')))
 
@@ -253,8 +254,8 @@ def onset_puff(sr, rng, B, ref_rms, dur_s=None, level_scale=1.0, character=0.0):
     x = np.linspace(0.0, 1.0, n)
     env = np.sin(0.5 * np.pi * np.clip(x / 0.7, 0, 1)) ** 2 * np.clip((1 - x) / 0.25, 0, 1)
     d = _breath_noise(rng, n, sr, B, 300.0 * (1 + 0.2 * c), 2600.0 * (1 + 0.25 * c),
-                      body_hz=float(B['inhale_body_hz']) * 2.0,
-                      tilt_db=float(B['inhale_tilt_db']) + 6.0)
+                      body_hz=float(B['inhale_body_hz']) * (1.6 + 0.2 * c),
+                      tilt_db=float(B['inhale_tilt_db']) + 3.0)
     return d * env * B['onset_puff_gain'] * ref_rms * level_scale
 
 

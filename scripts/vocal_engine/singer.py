@@ -66,11 +66,14 @@ def make_singer(cfg, index, seed, diversity=None):
     # the ensemble mean and is driven by the generator, so renders are
     # reproducible and centred on the preset's formant_scale.
     if out.get('ensemble', {}).get('body_size_variation', False):
-        body = 1.0 + 0.08 * float(rng.standard_normal()) * float(div)
-        for path in ('tract.formant_scale', 'tract.length_scale'):
+        body = float(np.clip(1.0 + 0.08 * float(rng.standard_normal()) * float(div), 0.80, 1.25))
+        # apply the body to the length only: performance multiplies formant_scale * length_scale,
+        # so scaling both would square the body (body ** 2)
+        for path in ('tract.length_scale',):
             try:
                 cur = _get(out, path)
                 _set(out, path, float(cur) * body)
+                ident[path] = float(cur) * body
                 ident[path + '*body'] = body
             except KeyError:
                 pass

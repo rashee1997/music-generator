@@ -319,8 +319,11 @@ def kl(x, areas, r_glottis=1.0, r_lip=-1.0):
     """
     x = np.asarray(x, dtype=float)
     a = np.asarray(areas, dtype=float)
-    from spatial_hrtf import _rust_ops
-    got = _rust_ops.kl_waveguide(x, a, r_glottis, r_lip)
+    try:
+        from spatial_hrtf import _rust_ops
+        got = _rust_ops.kl_waveguide(x, a, r_glottis, r_lip)
+    except ImportError:
+        got = None
     if got is not None:
         return got
     n = len(a)

@@ -251,9 +251,11 @@ def render(events, sr=44100, cfg=None, seed=1, hum=False, default_vowel=None, vo
                         gap = t0 - spans[i - 1][1] if i else 0.0
                         if i and gap >= float(B['inhale_min_s']) * 0.6:
                             continue
-                        puff = breath.onset_puff(sr, rng_p, scfg['breathing'], ref, level_scale=amt)
+                        puff = breath.onset_puff(sr, rng_p, scfg['breathing'], ref, level_scale=amt,
+                                                   character=character)
                         k = max(0, int(round(t0 * sr)))    # a consonant on the first note starts before time 0
-                        air[k:k + len(puff)] += puff[:max(0, N - k)]
+                        # scale the puff exactly like the bed, or every singer adds a full solo-level burst
+                        air[k:k + len(puff)] += (puff * gain)[:max(0, N - k)]
                 brs[j] += air[:N]
                 R['inhales'] += sum(1 for i in range(len(spans) - 1)
                                     if spans[i + 1][0] - spans[i][1] >= float(B['inhale_min_s']) * 0.6)

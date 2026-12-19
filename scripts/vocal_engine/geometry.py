@@ -158,7 +158,7 @@ def solve(target, wv, p0=None, weights=None):
             # Normal equations. The penalties are scaled to the data (trace of J^T J), otherwise a Jacobian of order
             # 1e4 Hz per unit log-area makes a fixed 0.12 smoothness weight vanish and the step walks the null space.
             Jw = J * wts[None, :]                # (cp, k): weighted sensitivity of each target to each control point
-            H = Jw @ J.T                         # (cp, cp)
+            H = Jw @ Jw.T                        # (cp, cp) — both sides weighted once, so weights square (not cube)
             scale = float(np.trace(H)) / cp
             M = H + curv * scale * (D.T @ D) + pin ** 2 * scale * np.outer(S, S)
             rhs = -(Jw @ (err * wts))

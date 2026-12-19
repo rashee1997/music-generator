@@ -105,6 +105,7 @@ def render(events, sr, cfg, seed, hum, default_vowel, render_one):
             parts.append((s, None, None))
             continue
         mix, info = render_one(ev, sr, layer_config(cfg, s), int(seed) + 1009 * (i + 1), hum, default_vowel)
+        info = dict(info, _notes=len(ev))
         parts.append((s, mix * float(10 ** (s['level_db'] / 20.0)), info))
     live = [p for p in parts if p[1] is not None]
     if not live:
@@ -129,6 +130,6 @@ def render(events, sr, cfg, seed, hum, default_vowel, render_one):
     rep = dict(lead['report'])
     rep['voices'] = sum(p[2]['report']['voices'] for p in live)
     info = dict(lead, voices=voices, stems=stems, breath_stems=breaths, report=rep,
-                layers=[dict(name=s['name'], voices=s['voices'], notes=(None if info is None else int(sum(1 for _ in info['voices']))),
+                layers=[dict(name=s['name'], voices=s['voices'], notes=(None if info is None else int(info.get('_notes', 0))),
                              level_db=s['level_db'], sings=(m is not None)) for s, m, info in parts])
     return total.astype(np.float32), info

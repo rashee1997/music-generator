@@ -1,0 +1,32 @@
+{
+  "name": "vocal_dynamic_ensemble",
+  "category": "choir_dynamic",
+  "phonetic_sound": "ah / oh, opening with level",
+  "register_range": ["C3", "C6"],
+  "role": "melody",
+  "character": "A multi-singer choir that changes make-up with the dynamics. Soft high voices enter first, full voices enter as it swells. Lung pressure drives the swell.",
+  "sources": ["starting values, not measured: layers by velocity from vocal_choir_cinematic, breathing.subglottal from Hertergard 1995"],
+  "vowel": "a",
+  "expression": "cinematic",
+  "expression_intensity": 1.0,
+  "breathing": {"capacity_s": 7.0, "inhale_gain": 0.4, "inhale_peak_db": -30.0, "inhale_floor_db": -44.0, "inhale_min_s": 0.45, "inhale_gap_frac": 0.65, "release_breath_gain": 0.03, "inhale_band_hz": [180.0, 1400.0], "inhale_body_hz": 450.0, "inhale_tilt_db": -13.0, "turbulence_depth": 0.2, "aspirate_gain": 0.02, "subglottal": {"amount": 0.7, "depth": 0.25}},
+  "dsp": {"space": {"mix": 0.15, "rt60_s": 0.9, "hf_ratio": 0.5, "predelay_ms": 20.0, "size": 0.8, "diffusion": 0.5}},
+  "consonants": {"pressure_drive": 0.4, "softness_db": -4.0, "burst_gain": 0.7, "fricative_gain": 0.65},
+  "dynamics": {"timbre_follow": 0.55},
+  "articulation": {"legato_dip": 0.04},
+  "phrasing": {"formants": {"tongue_inertia_ms": 50.0}},
+  "ensemble": {
+    "voices": 9,
+    "cohesion": 0.5,
+    "pitch_spread_cents": 10.0,
+    "timing_spread_ms": 25.0,
+    "pan_width": 0.6,
+    "diversity": 1.0,
+    "layers": [
+      {"name": "high_soft", "voices": 3, "select": "highest", "shift": 12, "vowel": "u", "vel": [1, 60], "level_db": -3.0, "pan_width": 0.7, "distance_m": 4.0, "overrides": {"source": {"register": "head", "breathiness": 0.25}, "vibrato": {"depth_cents": 8.0, "delay_s": 0.8}, "tract": {"formant_scale": 1.12}}},
+      {"name": "mid_warm", "voices": 5, "select": "all", "vowel": "a", "vel": [50, 127], "level_db": 0.0, "pan_width": 0.6, "distance_m": 3.0, "overrides": {"source": {"register": "modal"}, "vibrato": {"depth_cents": 16.0, "delay_s": 0.5}}},
+      {"name": "low_forte", "voices": 4, "select": "lowest", "shift": -12, "vowel": "a", "vel": [85, 127], "level_db": 1.0, "pan_width": 0.6, "distance_m": 3.4, "overrides": {"source": {"register": "chest"}, "tract": {"formant_scale": 0.88}, "vibrato": {"depth_cents": 22.0, "delay_s": 0.4}}}
+    ]
+  },
+  "spatial": {"azimuth": 0.0, "distance": 2.5}
+}

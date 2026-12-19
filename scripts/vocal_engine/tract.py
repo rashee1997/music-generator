@@ -46,6 +46,7 @@ def block_track(v, n, block):
 def resonate(x, f, bw, sr, block=220):
     """One resonator with scalar or per-sample f, bw. Unity gain at f."""
     n = len(x)
+    block = max(8, min(int(block), 32))   # cap: coefs step at most every 32 samples, or glides zipper
     f, bw = block_track(f, n, block), block_track(bw, n, block)
     if len(f) == 1 and len(bw) == 1:
         A, B, C = coefs(f[0], bw[0], sr)

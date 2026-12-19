@@ -33,6 +33,7 @@ import numpy as np
 
 from . import data
 from . import nasal as nasal_mod
+from . import pressure as pressure_mod
 from . import source, tract
 from .utils import bandpass as _bp
 from .utils import lowpass as _lp
@@ -99,7 +100,8 @@ def _soft(cn, key, row=None):
     return float((cn or {}).get(key, 1.0)) if cn else 1.0
 
 
-def _stop(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
+def _stop(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse', pressure_norm=1.0):
+    drive = float((cn or {}).get('pressure_drive', 0.0)) if cn else 0.0
     # Final-plosive silence gap: a word-final T/K/P seals airflow for 40-60 ms
     # of near-silence before the release click. The ear uses that pocket of
     # silence to recognize a crisp stop. `final_gap_ms` (default 50) is added
@@ -118,11 +120,19 @@ def _stop(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
         floor_db = min(floor_db, float((cn or {}).get('final_gap_floor_db', -70.0)))
     floor = 10.0 ** (floor_db / 20.0)
     closure = _lp(rng.standard_normal(nc), sr, 120.0) * floor
+    if drive > 0.0:
+        # mouth pressure builds while the tract is sealed; the burst releases it
+        closure = closure * pressure_mod.intraoral_closure_envelope(nc, sr, subglottal_norm=pressure_norm, drive=drive)
     # burst: broadband release coloured by the place of articulation, decaying in a few ms
     burst = _bp(rng.standard_normal(nb), sr, band[0], band[1])
     burst = burst * np.exp(-np.arange(nb) / max(0.35 * nb, 1.0))
+    # a real release has a ~10 ms transition, not a one-sample step from
+    # the closure floor to full burst, which reads as a digital click
+    burst = burst * _env(nb, 3.0, 2.0, sr)
     burst = _tract_colour(burst, vowel, cn, sr)
     burst = burst / (rms(burst) + 1e-12) * _soft(cn, 'burst_gain', row)
+    if drive > 0.0:
+        burst = burst * (1.0 + drive * (pressure_norm - 1.0) * 0.5)
     # voice-onset time: aspiration between the release and the voicing, falling into the note.
     # The voicing overlaps the last ~20 ms of the aspiration (crossover_ms): the cords start
     # vibrating under the noise tail, so the handoff has no seam.
@@ -152,7 +162,8 @@ def _stop(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
     return np.concatenate([closure, tail]), dict(vot_ms=vot)
 
 
-def _fricative(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
+def _fricative(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse', pressure_norm=1.0):
+    drive = float((cn or {}).get('pressure_drive', 0.0)) if cn else 0.0
     scale = float((cn or {}).get('fricative_dur', 1.0)) if cn else 1.0
     # Trim the dramatic long hiss into a sung cadence: cap the recipe duration
     # at fricative_max_ms (default 130 ms) and apply a level trim relative to
@@ -196,6 +207,9 @@ def _fricative(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
         y = _tract_colour(y, vowel, cn, sr)
     y = y * _env(n, 12.0, 18.0, sr)
     y = y / (rms(y) + 1e-12) * _soft(cn, 'fricative_gain', row) * trim_gain
+    if drive > 0.0:
+        # lung pressure feeds the noise: louder singing hisses a little more
+        y = y * (1.0 + drive * (pressure_norm - 1.0) * 0.5)
     return y, dict(vot_ms=None)
 
 
@@ -244,10 +258,10 @@ def _glide(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
     y = _resonate(_buzz(n, sr, f0, rng, cn, reg, model), list(row.get('formants', [300.0, 900.0, 2400.0])),
                   list(row.get('bandwidths', [80.0, 110.0, 220.0])), sr)
     y = y * _env(n, 12.0, 18.0, sr)
-    return y / (rms(y) + 1e-12) * _soft(cn, 'fricative_gain', row), dict(vot_ms=None)
+    return y / (rms(y) + 1e-12) * _soft(cn, 'glide_gain', row), dict(vot_ms=None)
 
 
-def _affricate(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
+def _affricate(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse', pressure_norm=1.0):
     """ch/j: stop closure + fricative release. Built from the stop then the fricative
     recipes in sequence, so the affricate's place is the fricative band that follows."""
     ns = max(int(float(row.get('closure_ms', 40.0)) * 1e-3 * sr), 8)
@@ -255,7 +269,7 @@ def _affricate(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
     closure = _lp(rng.standard_normal(ns), sr, 120.0) * floor
     f = row.get('fricative') or {'band': [2200.0, 5200.0], 'dur_ms': float(row.get('dur_ms', 90.0)),
                                 'tilt_db': -8.0, 'voiced': bool(row.get('voiced', False))}
-    y = _fricative(f, sr, rng, f0, vowel, cn, reg, model)[0]
+    y = _fricative(f, sr, rng, f0, vowel, cn, reg, model, pressure_norm=pressure_norm)[0]
     if row.get('voiced'):
         buzz = 0.3 * _resonate(_buzz(len(y), sr, f0, rng, cn, reg, model),
                                list(vowel or [500.0, 1500.0, 2500.0]),
@@ -265,9 +279,9 @@ def _affricate(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
     return np.concatenate([closure, y]), dict(vot_ms=float(row.get('vot_ms', 50.0)))
 
 
-def _voiced_fricative(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse'):
+def _voiced_fricative(row, sr, rng, f0, vowel, cn=None, reg=None, model='pulse', pressure_norm=1.0):
     """z/v/zh/th: band noise plus a voiced buzz through the following vowel."""
-    y, meta = _fricative(row, sr, rng, f0, vowel, cn, reg, model)
+    y, meta = _fricative(row, sr, rng, f0, vowel, cn, reg, model, pressure_norm=pressure_norm)
     n = len(y)
     buzz = 0.35 * _resonate(_buzz(n, sr, f0, rng, cn, reg, model),
                            list(vowel or [500.0, 1500.0, 2500.0]),
@@ -293,6 +307,16 @@ def length_s(cn, code):
     if row.get('type') == 'stop':
         return (float(row.get('closure_ms', 40.0)) + max(float(row.get('vot_ms', 60.0)),
                                                          float(row.get('burst_ms', 6.0)))) * 1e-3
+    if row.get('type') == 'affricate':
+        f = row.get('fricative') or {}
+        scale = float((cn or {}).get('fricative_dur', 1.0)) if cn else 1.0
+        max_ms = float((cn or {}).get('fricative_max_ms', 130.0)) if cn else 130.0
+        fms = min(float(f.get('dur_ms', 90.0)) * scale, max_ms)
+        return (float(row.get('closure_ms', 40.0)) + fms) * 1e-3
+    if row.get('type') in ('fricative', 'voiced_fricative'):
+        scale = float((cn or {}).get('fricative_dur', 1.0)) if cn else 1.0
+        max_ms = float((cn or {}).get('fricative_max_ms', 130.0)) if cn else 130.0
+        return min(float(row.get('dur_ms', 110.0)) * scale, max_ms) * 1e-3
     return float(row.get('dur_ms', 100.0)) * 1e-3
 
 
@@ -315,14 +339,15 @@ def measure(seg, sr):
         start = int(np.argmax(energy))
     else:
         start = 0
-    win = seg[start:start + w] * np.hanning(min(w, len(seg) - start) if len(seg) - start >= 8 else 8)
+    seg_w = seg[start:start + w]
+    win = seg_w * np.hanning(len(seg_w)) if len(seg_w) >= 2 else seg_w
     spec = np.abs(np.fft.rfft(win))
     fr = np.fft.rfftfreq(len(win), 1 / sr)
     centroid = float((spec * fr).sum() / (spec.sum() + 1e-20)) if len(win) else 0.0
     return dict(centroid_hz=centroid, dur_ms=dur_ms, vot_ms=dur_ms)
 
 
-def render(code, cn, sr, rng, f0=150.0, vowel=None, reg=None, model='pulse'):
+def render(code, cn, sr, rng, f0=150.0, vowel=None, reg=None, model='pulse', pressure_norm=1.0):
     """code -> (signal, meta). meta carries the recipe's declared band/VOT and the measured values."""
     row = recipe(cn, code)
     if not row:
@@ -330,7 +355,10 @@ def render(code, cn, sr, rng, f0=150.0, vowel=None, reg=None, model='pulse'):
     kind = _KINDS.get(str(row.get('type')))
     if kind is None:
         return np.zeros(0), dict(code=str(code), error=f'unknown recipe type {row.get("type")!r}')
-    y, extra = kind(row, sr, rng, f0, vowel, cn, reg, model)
+    try:
+        y, extra = kind(row, sr, rng, f0, vowel, cn, reg, model, pressure_norm=pressure_norm)
+    except TypeError:
+        y, extra = kind(row, sr, rng, f0, vowel, cn, reg, model)
     m = measure(y, sr)
     return y, dict(code=str(code), type=row.get('type'), band=row.get('band'),
                    vot_ms=extra.get('vot_ms'), measured=m)

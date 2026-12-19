@@ -38,7 +38,7 @@ import json
 
 import numpy as np
 
-from . import breath, consonant, data, tract, voice
+from . import breath, consonant, data, pressure as pressure_mod, tract, voice
 from .utils import cents_to_hz, smooth_noise
 
 _CAL = {}
@@ -368,9 +368,9 @@ def _locus_transitions(F_track, s, codes, CN, sr, n, Fn):
     Each consonant place has a locus (starting) frequency for F2/F3 (Ladefoged
     1967 locus theory; see the consonant inventory's `locus` rows). At the
     start of a consonant the formants begin *at* the locus and blend into the
-    vowel over `trans_ms` (default 40 ms). F1 also bends because the lips do
-    open, so the whole tract articulates rather than the formant pair alone.
-    No locus row = no bend, so existing renders are unchanged.
+    vowel over `trans_ms` (default 40 ms). Only F2/F3 bend (loop starts at
+    index 1): the shipped inventory `locus` rows hold two values (F2, F3)
+    and carry no F1 locus. No locus row = no bend, so existing renders are unchanged.
     """
     F = np.asarray(F_track, dtype=float)
     if F.ndim == 1:
@@ -395,8 +395,8 @@ def _locus_transitions(F_track, s, codes, CN, sr, n, Fn):
         K = min(3, len(target))
         w = np.linspace(0, 1, a1 - a0) ** 2.0 * (3.0 - 2.0 * np.linspace(0, 1, a1 - a0))
         for j in range(1, K):
-            start = locus_hz[j] if j < len(locus_hz) else target[j]
-            F[j, a0:a1] = start + (target[j] - start) * (1.0 - w)
+            start = locus_hz[j - 1] if j - 1 < len(locus_hz) else target[j]
+            F[j, a0:a1] = start + (target[j] - start) * w
     return F
 
 
@@ -559,6 +559,23 @@ def _metric_weight(t, beat_s, beats_per_bar):
     return 1.0 if abs(b % bar) < 0.12 or bar - (b % bar) < 0.12 else 0.5
 
 
+def _tongue_smooth(F_track, sr, tau_ms):
+    """Tongue inertia: the tongue cannot jump in 5 ms. Exponential smoothing
+    of the formant track with time constant tau_ms (Ohman 1966). 0 = old render.
+    """
+    if tau_ms <= 0:
+        return F_track
+    F = np.asarray(F_track, dtype=float)
+    single = F.ndim == 1
+    if single:
+        F = F[:, None]
+    alpha = float(np.clip(1.0 / sr / max(float(tau_ms) * 1e-3, 1e-4), 0.0, 1.0))
+    from scipy.signal import lfilter  # same one-pole, vectorised
+    zi = F[:, :1] * (1.0 - alpha)
+    out = lfilter([alpha], [1.0, -(1.0 - alpha)], F, axis=1, zi=zi)[0]
+    return out[:, 0] if single else out
+
+
 # ---------------------------------------------------------------- the phrase
 def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nasality=0.0, breath_track=None, ctx=None):
     """notes: monophonic, time-sorted event dicts (t, dur, p, v, optional c, gl, vowel, formants, art, attack,
@@ -696,7 +713,11 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
             # gs (seconds) is how long the written glide takes to land; the curve settles in about three time constants
             tau = (max(float(e.get('gs', 0.24)), 0.01) / 3.0) if gl else A['onset_scoop_ms'] * 1e-3
             seg = np.arange(e_[i] - s[i]) / sr
-            cents[s[i]:e_[i]] += (gl if gl else -abs(scoop)) * np.exp(-seg / tau)
+            _sh = np.exp(-seg / tau)
+            _af = max(4, int(0.007 * sr))          # 7 ms attack ramp, so the scoop never steps vertically
+            if len(_sh) > _af:
+                _sh[:_af] *= 0.5 * (1.0 - np.cos(np.pi * np.arange(_af) / _af))
+            cents[s[i]:e_[i]] += (gl if gl else -abs(scoop)) * _sh
     orn_vib = np.ones(k)                                    # written pitch shapes: a bend, or a named ornament
     so_last, so_long = style.get('orn_last'), style.get('orn_long') or {}
     for i, e in enumerate(notes):
@@ -747,6 +768,18 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
         ramp = np.clip((t - delay) / onset, 0, 1)
         floor = V['carry_floor'] * prev_end if (i > 0 and connected[i - 1]) else 0.0
         seg = floor + (1 - floor) * ramp
+        if i > 0:                                # no 1-sample step from prev_end down to floor
+            _nf = min(int(0.03 * sr), len(seg))
+            if _nf > 4 and abs(seg[0] - prev_end) > 1e-9:
+                seg[:_nf] = prev_end + (seg[:_nf] - prev_end) * 0.5 * (1.0 - np.cos(np.pi * np.arange(_nf) / _nf))
+        # ease the wobble off before the next note, so it never runs flat
+        # from start to end like a sine LFO (a human vibrato blooms then softens)
+        if i + 1 >= k or not connected[i]:
+            rel = int(0.25 * sr)
+            sung = int(max(0, e_[i] - s[i]))           # anchor to the sung end, not to the tail
+            at = min(sung + rel, len(seg))
+            if at > rel + 4:
+                seg[at - rel:at] *= 0.5 * (1.0 + np.cos(np.pi * np.arange(rel) / rel))
         env[s[i]:hi] = seg
         prev_end = float(seg[-1]) if len(seg) else 0.0
 
@@ -794,6 +827,10 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
                                  * smooth_noise(rng, n, sr, 0.35))
     vib_curve = depth_t * env * depth_mod * wave
     cents += vib_curve
+    # 12 ms one-pole across note boundaries, so a low voice (10-15 ms cycles) cannot snap mid-cycle
+    from scipy.signal import lfilter as _lp_f
+    _al = float(np.clip(1.0 / sr / 0.012, 0.0, 1.0))
+    cents = _lp_f([_al], [1.0, -(1.0 - _al)], cents, zi=np.array([cents[0] * (1.0 - _al)]))[0]
     f0 = cents_to_hz(cents)
     # vibrato is not F0-only: subglottal pressure oscillates with the rate, so level and formants move too
     vib_depth = depth_t * env * depth_mod
@@ -851,7 +888,11 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
                 g += float(AC.get('long_note_db', 0.0))
             m = max(2, min(int(float(AC.get('decay_ms', 240.0)) * 1e-3 * sr), n - s[i0]))
             if m > 2 and g:
-                acc_db[s[i0]:s[i0] + m] = g * np.exp(-np.arange(m) / (0.35 * m))
+                _acc = np.exp(-np.arange(m) / (0.35 * m))
+                _af = max(4, int(0.007 * sr))   # 7 ms cosine ramp-in, so the accent never steps in 1 sample
+                if m > _af:
+                    _acc[:_af] *= 0.5 * (1.0 - np.cos(np.pi * np.arange(_af) / _af))
+                acc_db[s[i0]:s[i0] + m] = g * _acc
         acc_db = acc_db * amt
         acc_db -= acc_db.mean()                            # accents shape the phrase, they do not raise it
     gate = np.zeros(n)
@@ -868,7 +909,9 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
         seg = np.ones(b_end - a)
         seg[:att] = _ramp(att)
         seg[-rel:] = np.minimum(seg[-rel:], _ramp(rel)[::-1])
-        gate[a:b_end] = seg[:n - a]
+        # max, not hard write: a detached group must not erase a release still sounding there
+        _m = min(len(seg), n - a)
+        gate[a:a + _m] = np.maximum(gate[a:a + _m], seg[:_m])
         for j, idx in enumerate(grp[1:], 1):               # dips on connected joins
             nl = arts[idx] == 'non_legato'
             depth_d = A['non_legato_dip'] if nl else A['legato_dip']
@@ -951,6 +994,8 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
                     continue
                 ref = neutral if (i == 0 or connected[i - 1]) else Fn[i - 1]
                 ramp = np.exp(-np.arange(m) / (0.35 * m))
+                _fa = min(int(0.02 * sr), m)    # 20 ms raised-cosine fade-in, ramp[0] == 1 was a 1-sample jump
+                ramp[:_fa] *= 0.5 * (1.0 - np.cos(np.pi * np.arange(_fa) / _fa))
                 F_track[:, a0:a0 + m] += amt * g_amt * (ref - Fn[i])[:, None] * ramp[None, :]
 
         if drift_amt > 0:
@@ -966,6 +1011,9 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
                     hi = s[i + 1] if i + 1 < k else n
                     if hi > a0 + ln:
                         F_track[:, a0 + ln:hi] += delta[:, None]
+                        _tm = min(int(0.05 * sr), hi - (a0 + ln))  # fade back out, never drop to 0 in 1 sample
+                        if _tm > 4:
+                            F_track[:, hi - _tm:hi] -= delta[:, None] * (0.5 * (1.0 + np.cos(np.pi * np.arange(_tm) / _tm)))[None, :]
 
         # Slow bidirectional formant wander: a held note is not a frozen filter. The walks are per-note
         # and independent (so stacked voices do not wander in lockstep into a glassy stack) and the mask
@@ -999,6 +1047,13 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
                     F_track[0, a0:a0 + ln] + amt * f1_scale * wander_hz * mask * w1i, 80.0)
                 F_track[1, a0:a0 + ln] = np.maximum(
                     F_track[1, a0:a0 + ln] + amt * wander_hz * mask * w2i, F_track[0, a0:a0 + ln] + 50.0)
+    # the locus bend must reach the audio, so it runs before the synth,
+    # and before tongue inertia, so the bend itself is smoothed too
+    F_track = _locus_transitions(F_track, s, codes, CN, sr, n, Fn)
+    # ---- tongue inertia and subglottal pressure (amount 0 = old render)
+    tongue_ms = float((FH.get('tongue_inertia_ms', 0.0)) or 0.0) if amt > 0 else 0.0
+    if tongue_ms > 0:
+        F_track = _tongue_smooth(F_track, sr, tongue_ms)
     # ---- formant tuning and formant vibrato (a real singer moves F1 toward f0 and lets the vibrato reach the tract)
     F_track = np.asarray(F_track, dtype=float)
     if F_track.ndim == 1:                              # per-sample track: a frozen vowel is still one formant set
@@ -1017,6 +1072,17 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
     cal = step_curve(n, cals[0], [(c, w, cals[i + 1] - cals[i]) for i, (c, w, _) in enumerate(vsteps)])
     reg_cfg = voice.register_track(cfg, reg or (cfg['humming']['register'] if hum else None), f0)
     tilt = np.asarray(reg_cfg['tilt_hz'], dtype=float) * 2.0 ** (D['timbre_follow'] * (np.clip(level, 0, 1) - 0.5) * 2.0)
+    subglottal_gain = None
+    _sub = (cfg.get('breathing') or {}).get('subglottal') or {}
+    if float(_sub.get('amount', 0.0)) > 0:
+        # air pressure under the folds follows loudness and pitch (Hertergard 1995)
+        _p = pressure_mod.subglottal_pressure(np.clip(level, 0, 1), f0, _sub)
+        _base = float(_sub.get('base_cmH2O', 5.0))
+        _loud = max(float(_sub.get('loud_gain_cmH2O', 10.0)), 1e-6)
+        _norm = np.clip((_p - _base) / _loud, 0.0, 2.0)
+        _tilt_mod = 1.0 + float(_sub.get('depth', 0.2)) * (_norm - float(np.clip(np.mean(_norm), 0.0, 2.0)))
+        tilt = tilt * _tilt_mod
+        subglottal_gain = pressure_mod.subglottal_curve(level, f0, cfg.get('breathing'))
     dip_db = float(D.get('presence_dip_db', 0.0))          # dynamic presence: loud moments darken instead of getting harsher; 0 = old render
     if dip_db > 0:
         d0 = float(D.get('presence_dip_start', 0.65))
@@ -1041,7 +1107,7 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
             for i in range(k):
                 hi_i = s[i + 1] if i + 1 < k else n
                 base_br[s[i]:hi_i] = per_note_br[i]
-            _w = max(3, int(0.03 * sr)); _ker = np.hanning(_w); _ker = _ker / _ker.sum()
+            _w = max(3, int(0.06 * sr)); _ker = np.hanning(_w); _ker = _ker / _ker.sum()
             base_br = np.convolve(np.pad(base_br, (_w // 2,), mode='edge'), _ker, mode='valid')[:n]
         weights = None
         if amt > 0 and acc_db.any() and onsets:
@@ -1061,7 +1127,11 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
         cm = int(float(TE.get('creak_ms', 90.0)) * 1e-3 * sr)
         creak_env = np.zeros(n)
         if cm > 4 and e_[-1] > cm:
-            creak_env[e_[-1] - cm:e_[-1]] = _ramp(cm)
+            _cr = _ramp(cm)
+            _tm = min(int(0.05 * sr), cm)       # taper down over the tail, never hard-cut at e_[-1]
+            if _tm > 4:
+                _cr[-_tm:] *= 0.5 * (1.0 + np.cos(np.pi * np.arange(_tm) / _tm))
+            creak_env[e_[-1] - cm:e_[-1]] = _cr
         floor_hz = max(float(TE.get('creak_floor_hz', 100.0)), 1.0)
         creak_env = np.maximum(creak_env, np.clip((floor_hz - f0) / (0.25 * floor_hz), 0.0, 1.0))
         creak_env = creak * creak_env
@@ -1089,10 +1159,8 @@ def render_phrase(notes, sr, rng, cfg, hum=False, style=None, register=None, nas
             note_rms.append(float(np.sqrt(np.mean(meas ** 2))))
             note_v.append(float(e.get('v', 80)))
             dev.append(float(np.mean(cents_nov[a:b]) - base[i]))
-    sig = sig * cal * level * arc * flutter * (10 ** (acc_db / 20.0)) * gate * press
-    # Locus transitions weave the consonant's F2/F3 bend into the *voiced* track,
-    # so the consonant and the vowel are one articulatory gesture, not two layers.
-    F_track = _locus_transitions(F_track, s, codes, CN, sr, n, Fn)
+    _press_mod = subglottal_gain if subglottal_gain is not None else 1.0
+    sig = sig * cal * level * arc * flutter * (10 ** (acc_db / 20.0)) * gate * press * _press_mod
     cons_report = _place_consonants(sig, codes, CN, sr, rng, f0, s, e_, Fn, lv, n, notes, _register_params(cfg, reg),
                                  model=str(cfg['source'].get('model', 'pulse')))
     tech = _technique_report(sig, sr, f0, F_track, s, e_, k, reg, cfg, vib_am, src_stats=vstats)
@@ -1169,8 +1237,30 @@ def _place_consonants(sig, codes, cn, sr, rng, f0, s, e_, Fn, lv, n, notes, reg=
         a, b = s[i], max(s[i] + 8, e_[i])
         f0i = float(np.mean(f0[a:b]))
         lvl = float(lv[min(i, len(lv) - 1)])
-        y, meta = consonant.render(code, cn, sr, rng, f0=f0i, vowel=list(Fn[i]), reg=reg, model=model)
+        _drive = float(cn.get('pressure_drive', 0.0)) if cn else 0.0
+        if _drive > 0:
+            _p = pressure_mod.subglottal_pressure(lvl, f0i, {'base_cmH2O': 5.0, 'loud_gain_cmH2O': 10.0, 'pitch_gain_per_octave_cmH2O': 2.0, 'ref_midi': 60.0})
+            _pnorm = float(np.clip((_p - 5.0) / 10.0, 0.0, 2.0))
+        else:
+            _pnorm = 1.0
+        y, meta = consonant.render(code, cn, sr, rng, f0=f0i, vowel=list(Fn[i]), reg=reg, model=model, pressure_norm=_pnorm)
         if len(y):
+            # A consonant after a rest starts from quiet breath air. A 5 ms
+            # fade from digital zero to full buzz is the digital glitch.
+            # After a rest use a 25 ms fade and a lower level, so the
+            # consonant grows out of the breath instead of firing into silence.
+            _gap = (s[i] - e_[i - 1]) / sr if i > 0 else 1.0
+            _after_rest = i == 0 or _gap > 0.3
+            _fade_ms = 25.0 if _after_rest else 5.0
+            _scale = 0.5 if _after_rest else 1.0
+            if len(y) > 16:
+                m5 = max(4, int(_fade_ms * 1e-3 * sr))
+                m5 = min(m5, len(y) // 2)
+                fade = 0.5 * (1.0 - np.cos(np.pi * np.arange(m5) / m5))
+                y = np.asarray(y, dtype=float) * _scale
+                y = y - float(np.mean(y))   # no DC step at the splice
+                y[:m5] *= fade
+                y[-m5:] *= fade[::-1]
             at = a - len(y)
             if at < 0:
                 y = y[-at:]
@@ -1191,8 +1281,14 @@ def _place_consonants(sig, codes, cn, sr, rng, f0, s, e_, Fn, lv, n, notes, reg=
             row['final'] = True
             inv[str(c[0])] = row
             coda_cn['inventory'] = inv
-            y2, meta2 = consonant.render(c[0], coda_cn, sr, rng, f0=f0i, vowel=list(Fn[i]), reg=reg, model=model)
+            y2, meta2 = consonant.render(c[0], coda_cn, sr, rng, f0=f0i, vowel=list(Fn[i]), reg=reg, model=model, pressure_norm=_pnorm)
             if len(y2):
+                y2 = np.asarray(y2, dtype=float) - float(np.mean(y2))   # no DC; coda gets the same fades as an onset
+                if len(y2) > 16:
+                    m5 = max(4, int(0.005 * sr))
+                    fade = 0.5 * (1.0 - np.cos(np.pi * np.arange(m5) / m5))
+                    y2[:m5] *= fade
+                    y2[-m5:] *= fade[::-1]
                 at = max(0, e_[i] - len(y2))
                 m = min(len(y2), n - at)
                 if m > 8:

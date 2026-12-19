@@ -107,7 +107,7 @@ def synth(f0, sr, rng, cfg, formants=None, bandwidths=None, gains=None, hum=Fals
         if st.get('harmonic_lock'):
             F = tract.lock_to_harmonics(F.reshape(k, -1), f0[None, :] if F.ndim > 1 else np.mean(f0), s['harmonic_lock_amount'])
         tract_mode = (cfg.get('waveguide') or {}).get('render_mode', 'bank')
-        use_kl = tract_mode == 'kl' and F_arr.ndim == 1 and F_arr.size >= 3
+        use_kl = tract_mode == 'kl' and F.ndim == 1 and F.size >= 3
         if use_kl:
             y = _kl_render(src, sr, F, cfg, block)
         else:

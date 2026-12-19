@@ -401,13 +401,31 @@ export function createVocalDesigner(cb) {
     return svg;
   }
   function dynModule() {
+    const pressureTab = () => {
+      // Lung pressure under the folds, mouth pressure for consonants, tongue slide time.
+      const sub = () => { if (!P.breathing) P.breathing = {}; if (!P.breathing.subglottal) P.breathing.subglottal = {}; return P.breathing.subglottal; };
+      const cons = () => { if (!P.consonants) P.consonants = {}; return P.consonants; };
+      const phr = () => { if (!P.phrasing) P.phrasing = {}; if (!P.phrasing.formants) P.phrasing.formants = {}; return P.phrasing.formants; };
+      const D = V.defaults || {};
+      const dSub = (D.breathing || {}).subglottal || {}, dCons = D.consonants || {}, dPhr = ((D.phrasing || {}).formants) || {};
+      const knobOf = (obj, key, def, range, label, help) => paramKnob({ obj, key, spec: specOf(key, def, { range, label, help }), onChange: () => changed() });
+      return [h('div', { class: 'vd-pressure' },
+        h('div', { class: 'sk-knobs' },
+          knobOf(sub(), 'amount', dSub.amount ?? 0, [0, 1], 'Lung pressure', 'Air pressure under the folds. Higher pitch and louder singing need higher pressure. 0 is off.'),
+          knobOf(sub(), 'depth', dSub.depth ?? 0.2, [0, 0.5], 'Depth', 'How far pressure moves level and brightness around unity.'),
+          knobOf(cons(), 'pressure_drive', dCons.pressure_drive ?? 0, [0, 1], 'Mouth pressure', 'Mouth pressure for stops and fricatives. The stop holds air, then the burst releases it.'),
+          knobOf(phr(), 'tongue_inertia_ms', dPhr.tongue_inertia_ms ?? 0, [0, 300], 'Tongue slide ms', 'The tongue cannot jump. A larger value slows vowel slides. 0 is instant.'),
+          paramKnob({ obj: sub(), key: 'pitch_gain_per_octave_cmH2O', spec: specOf('pitch_gain_per_octave_cmH2O', dSub.pitch_gain_per_octave_cmH2O ?? 2, { range: [0, 6], label: 'Pitch gain', help: 'Extra pressure per octave up.' }), onChange: () => changed() }))),
+        h('div', { class: 'sub' }, 'Solo samples: vocal_solo_female (C4-C6), vocal_solo_male (C2-C5), vocal_dynamic_ensemble (sections by dynamics). Hear them in demo_vocals/.')];
+    };
     const [strip, body] = tabbed(tabs, 'dyn', [
       ['dyn', 'Dynamics', () => { const gph = velGraph(); return [h('div', { class: 'vd-dynrow' }, gph, secRack('dynamics', { onInput: () => gph.redraw() }))]; }, setBadge(['dynamics'])],
       ['breath', 'Breathing', () => secRack('breathing'), setBadge(['breathing'])],
       ['cons', 'Consonants', () => secRack('consonants'), setBadge(['consonants'])],
+      ['pressure', 'Pressure', pressureTab, (P.breathing || {}).subglottal || (P.consonants || {}).pressure_drive != null || (P.phrasing || {}).formants],
       ['hum', 'Humming', () => [h('div', { class: 'sk-row' }, toggle('Hum (closed mouth)', P.hum, false, (v) => { if (v) P.hum = true; else delete P.hum; changed(true); }, 'The voice hums: nasal tract, lips closed')), secRack('humming')], setBadge(['humming']) || !!P.hum],
     ]);
-    return rackModule('Dynamics & breath', [strip, body], { id: 'dyn', cls: 'vd-m-dyn', sub: 'how velocity, breath and syllables shape the line' });
+    return rackModule('Dynamics & breath', [strip, body], { id: 'dyn', cls: 'vd-m-dyn', sub: 'how velocity, breath, lung pressure and syllables shape the line' });
   }
 
   // ------------------------------------------------------------------ Choir: the ensemble and its sections

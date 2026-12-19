@@ -58,7 +58,7 @@ def blend(base, over, w):
     for k, v in over.items():
         if isinstance(v, dict) and isinstance(out.get(k), dict):
             out[k] = blend(out[k], v, w)
-        elif isinstance(v, (int, float)) and not isinstance(v, bool) and isinstance(out.get(k), (int, float)):
+        elif isinstance(v, (int, float)) and not isinstance(v, bool) and isinstance(out.get(k), (int, float)) and not isinstance(out.get(k), bool):
             out[k] = out[k] + w * (v - out[k])
         elif w >= 0.5:
             out[k] = copy.deepcopy(v)
