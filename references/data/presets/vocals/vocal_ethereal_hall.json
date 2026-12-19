@@ -1,0 +1,134 @@
+{
+  "name": "vocal_ethereal_hall",
+  "category": "solo",
+  "phonetic_sound": "ah / oh, open vowels",
+  "register_range": [
+    "C4",
+    "C6"
+  ],
+  "role": "melody",
+  "character": "A hall choir of different singers. One breath, many mouths. Shimmer halo climbs an octave in the tail. Dynamics swell and fall with the line.",
+  "sources": [
+    "starting values, not measured: space rt60 and shimmer from sounddesign/texture space defaults; taste needs a listener check"
+  ],
+  "vowel": "a",
+  "expression": "ethereal",
+  "expression_intensity": 1.0,
+  "tract": {
+    "formant_scale": 1.15
+  },
+  "source": {
+    "register": "modal",
+    "breathiness": 0.06,
+    "breath_level_coupling": 0.7
+  },
+  "vibrato": {
+    "depth_cents": 22.0,
+    "rate_hz": 4.8,
+    "delay_s": 0.5,
+    "onset_s": 0.7,
+    "rate_var": 0.1,
+    "depth_var": 0.2
+  },
+  "articulation": {
+    "mode": "legato",
+    "attack_ms": 500.0,
+    "release_ms": 900.0,
+    "legato_dip": 0.02
+  },
+  "dynamics": {
+    "timbre_follow": 0.5
+  },
+  "performance": {
+    "portamento_ms": 380.0,
+    "portamento_interval_ms": 20.0,
+    "pitch_stability": 1.0
+  },
+  "breathing": {
+    "capacity_s": 8.0,
+    "inhale_gain": 0.35,
+    "inhale_peak_db": -32.0,
+    "inhale_floor_db": -56.0,
+    "inhale_min_s": 0.5,
+    "inhale_gap_frac": 0.7,
+    "release_breath_gain": 0.04,
+    "inhale_band_hz": [
+      220.0,
+      2000.0
+    ],
+    "inhale_body_hz": 560.0,
+    "inhale_tilt_db": -14.0,
+    "turbulence_depth": 0.05,
+    "aspirate_gain": 0.01,
+    "subglottal": {
+      "amount": 0.6,
+      "depth": 0.2
+    }
+  },
+  "consonants": {
+    "pressure_drive": 0.3,
+    "softness_db": -6.0,
+    "burst_gain": 0.5,
+    "fricative_gain": 0.5
+  },
+  "phrasing": {
+    "formants": {
+      "tongue_inertia_ms": 120.0
+    }
+  },
+  "ensemble": {
+    "voices": 12,
+    "cohesion": 0.6,
+    "pitch_spread_cents": 8.0,
+    "timing_spread_ms": 25.0,
+    "diversity": 1.0,
+    "body_size_variation": true
+  },
+  "dsp": {
+    "highpass_hz": 70.0,
+    "presence": {
+      "hz": 3400.0,
+      "gain_db": -0.5,
+      "q": 0.7
+    },
+    "air": {
+      "hz": 11000.0,
+      "gain_db": 0.5,
+      "q": 0.6
+    },
+    "compressor": {
+      "threshold_db": -20.0,
+      "ratio": 2.2,
+      "attack_ms": 25.0,
+      "release_ms": 220.0
+    },
+    "chorus": {
+      "rate_hz": 0.6,
+      "depth": 0.3,
+      "mix": 0.3
+    },
+    "harmonies": {
+      "semitones": [
+        -12,
+        7
+      ],
+      "mix": 0.3
+    },
+    "space": {
+      "mix": 0.45,
+      "rt60_s": 4.5,
+      "hf_ratio": 0.4,
+      "predelay_ms": 60.0,
+      "size": 1.0,
+      "diffusion": 0.85,
+      "shimmer_semitones": 12.0,
+      "shimmer_feedback": 0.35,
+      "shimmer_passes": 2,
+      "low_cut_hz": 220.0
+    }
+  },
+  "spatial": {
+    "azimuth": 0.0,
+    "distance": 2.5
+  }
+}
